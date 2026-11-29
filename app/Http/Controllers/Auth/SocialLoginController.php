@@ -15,48 +15,122 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\GoogleProvider;
 use Throwable;
 
 class SocialLoginController extends Controller
 {
+    /**
+     * @return array<int, string>
+     */
+    private function allowedProviders(): array
+    {
+        return ['google', 'belajarid'];
+    }
+
+    private function normalizeRole(?string $rawRole): string
+    {
+        $peran = strtolower(trim((string) $rawRole));
+
+        $peran = match ($peran) {
+            'dudi' => 'pembimbing_dudi',
+            'ortu', 'wali' => 'orang_tua',
+            'kepsek' => 'kepala_sekolah',
+            default => $peran,
+        };
+
+        $validRoles = ['siswa', 'orang_tua', 'guru', 'pembimbing_dudi', 'kepala_sekolah', 'admin'];
+
+        return in_array($peran, $validRoles, true) ? $peran : 'siswa';
+    }
+
+    private function resolveRedirectUrl(string $provider): string
+    {
+        $configured = config("services.{$provider}.redirect");
+        if (! empty($configured)) {
+            return (string) $configured;
+        }
+
+        return rtrim((string) config('app.url'), '/')."/auth/{$provider}/callback";
+    }
+
+    private function buildProviderDriver(Request $request, string $provider): GoogleProvider
+    {
+        $serviceConfig = config("services.{$provider}", []);
+        $googleConfig = config('services.google', []);
+
+        $clientId = $serviceConfig['client_id'] ?? $googleConfig['client_id'] ?? '';
+        $clientSecret = $serviceConfig['client_secret'] ?? $googleConfig['client_secret'] ?? '';
+        $redirectUrl = $this->resolveRedirectUrl($provider);
+
+        $httpClient = app()->environment('local')
+            ? ['verify' => false]
+            : [];
+
+        $driver = Socialite::buildProvider(GoogleProvider::class, [
+            'client_id' => $clientId,
+            'client_secret' => $clientSecret,
+            'redirect' => $redirectUrl,
+            'guzzle' => $httpClient,
+        ]);
+
+        $params = ['prompt' => 'select_account'];
+        if ($provider === 'belajarid') {
+            $params['hd'] = 'belajar.id';
+        }
+
+        return $driver->with($params);
+    }
+
     public function redirect(Request $request, string $provider): RedirectResponse
     {
-        $peran = strtolower(trim((string) $request->query('peran', 'siswa')));
-        if ($peran === 'dudi') {
-            $peran = 'pembimbing_dudi';
-        } elseif ($peran === 'ortu') {
-            $peran = 'orang_tua';
-        } elseif ($peran === 'kepsek') {
-            $peran = 'kepala_sekolah';
+        $provider = strtolower(trim($provider));
+        if (! in_array($provider, $this->allowedProviders(), true)) {
+            return redirect()
+                ->route('login')
+                ->with('error', 'Layanan masuk pihak ketiga tidak dikenali.');
         }
 
-        if (! in_array($peran, ['siswa', 'orang_tua', 'guru', 'pembimbing_dudi', 'kepala_sekolah', 'admin'], true)) {
-            $peran = 'siswa';
-        }
-
+        $peran = $this->normalizeRole($request->query('peran', 'siswa'));
         $request->session()->put('oauth_peran', $peran);
+        $request->session()->put('oauth_provider', $provider);
 
-        $driver = Socialite::driver('google')
-            ->redirectUrl(config("services.{$provider}.redirect"));
+        try {
+            return $this->buildProviderDriver($request, $provider)->redirect();
+        } catch (Throwable $e) {
+            report($e);
 
-        if ($provider === 'belajarid') {
-            // Hint domain belajar.id pada layar pemilihan akun Google
-            $driver->with(['hd' => 'belajar.id']);
+            return redirect()
+                ->route('login')
+                ->with('error', 'Gagal mengarahkan ke '.$provider.': '.$e->getMessage());
         }
-
-        return $driver->redirect();
     }
 
     public function callback(Request $request, string $provider): RedirectResponse
     {
-        try {
-            $socialUser = Socialite::driver('google')
-                ->redirectUrl(config("services.{$provider}.redirect"))
-                ->user();
-        } catch (Throwable $e) {
+        $provider = strtolower(trim($provider));
+        if (! in_array($provider, $this->allowedProviders(), true)) {
             return redirect()
                 ->route('login')
-                ->with('error', 'Gagal terhubung ke layanan '.$provider.'. Pastikan URI redirect di Google Cloud Console sudah sesuai.');
+                ->with('error', 'Layanan masuk pihak ketiga tidak dikenali.');
+        }
+
+        if ($request->filled('error')) {
+            $desc = (string) $request->query('error_description', $request->query('error'));
+
+            return redirect()
+                ->route('login')
+                ->with('error', 'Autentikasi '.$provider.' gagal: '.$desc);
+        }
+
+        try {
+            $socialUser = $this->buildProviderDriver($request, $provider)->user();
+        } catch (Throwable $e) {
+            report($e);
+
+            return redirect()
+                ->route('login')
+                ->with('error', 'Gagal terhubung ke layanan '.$provider.' ('.$e->getMessage().'). Periksa URI redirect: '.$this->resolveRedirectUrl($provider));
         }
 
         $email = strtolower(trim((string) $socialUser->getEmail()));
@@ -66,18 +140,16 @@ class SocialLoginController extends Controller
                 ->with('error', 'Akun tidak mengembalikan alamat email yang valid.');
         }
 
-        // Validasi khusus Belajar.id (opsional: pastikan domain berakhiran .belajar.id)
         if ($provider === 'belajarid' && ! str_ends_with($email, '.belajar.id') && ! str_ends_with($email, '@belajar.id')) {
             return redirect()
                 ->route('login')
                 ->with('error', 'Gunakan akun resmi berdomain belajar.id untuk masuk melalui tombol Belajar.id.');
         }
 
-        $peranSession = (string) $request->session()->pull('oauth_peran', 'siswa');
+        $peranSession = $this->normalizeRole((string) $request->session()->pull('oauth_peran', 'siswa'));
+        $request->session()->forget('oauth_provider');
 
-        // 1. Cek apakah email sudah ada di database
         $existingUser = User::where('email', $email)->first();
-
         if ($existingUser) {
             if (! $existingUser->aktif) {
                 return redirect()
@@ -91,7 +163,6 @@ class SocialLoginController extends Controller
             return redirect()->route('dashboard');
         }
 
-        // 2. Jika email belum terdaftar: blokir pendaftaran otomatis untuk peran admin
         if ($peranSession === 'admin') {
             return redirect()
                 ->route('login')
@@ -100,9 +171,11 @@ class SocialLoginController extends Controller
 
         $nama = trim((string) ($socialUser->getName() ?: Str::before($email, '@')));
         $baseUsername = Str::slug(Str::before($email, '@'), '_');
-        $username = $baseUsername !== '' ? $baseUsername : $peranSession.'_'.Str::lower(Str::random(6));
+        $prefix = $baseUsername !== '' ? $baseUsername : $peranSession.'_'.Str::lower(Str::random(5));
+        $username = $prefix;
+
         while (User::where('username', $username)->exists()) {
-            $username = $baseUsername.'_'.random_int(10, 999);
+            $username = $prefix.'_'.random_int(10, 999);
         }
 
         $newUser = DB::transaction(function () use ($nama, $username, $email, $peranSession): User {
