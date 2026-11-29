@@ -42,7 +42,6 @@ class DashboardController extends Controller
                         ->with([
                             'user:id,name',
                             'dudi:id,user_id,nama_dudi,alamat,kontak',
-                            'dudi.user:id,name',
                             'guru.user:id,name',
                             'penilaians',
                             'absensis' => fn ($attendanceQuery) => $attendanceQuery

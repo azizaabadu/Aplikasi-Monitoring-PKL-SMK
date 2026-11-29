@@ -30,14 +30,11 @@ class DashboardController extends Controller
             ->with(['dudi', 'guru.user', 'penempatans.dudi'])
             ->first();
 
-       feature/member-1-backend
-        if (!$siswa) {
-            session()->flash('warning', 'Akun Anda belum terhubung dengan data profil siswa. Silakan hubungi Administrator sekolah.');
-      
-        // Fallback jika belum terhubung agar tampilan tidak error
         if (! $siswa) {
+            session()->flash('warning', 'Akun Anda belum terhubung dengan data profil siswa. Silakan hubungi Administrator sekolah.');
+
+            // Fallback jika belum terhubung agar tampilan tidak error
             $siswa = Siswa::query()->with(['dudi', 'guru.user'])->first();
-       main
         }
 
         $today = now()->toDateString();
