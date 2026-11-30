@@ -39,7 +39,15 @@ class DashboardController extends Controller
             : 0;
         $feedbackCount = $dudi?->feedback()->where('status', 'baru')->count() ?? 0;
 
-        return view('dudi.dashboard', compact('dudi', 'siswas', 'logbooks', 'pendingCount', 'assessedCount', 'attendanceToday', 'feedbackCount'));
+        return view('dudi.dashboard', compact(
+            'dudi',
+            'siswas',
+            'logbooks',
+            'pendingCount',
+            'assessedCount',
+            'attendanceToday',
+            'feedbackCount'
+        ));
     }
 
     public function logbook(Request $request): View
@@ -127,55 +135,96 @@ class DashboardController extends Controller
     public function storePenilaian(Request $request, Siswa $siswa): RedirectResponse
     {
         $dudi = $this->dudiOrFail($request);
-        abort_unless((int) $siswa->dudi_id === (int) $dudi->id, 404);
+        if ((int) $siswa->dudi_id !== (int) $dudi->id) {
+            abort(403, 'Akses ditolak! Anda hanya dapat menilai siswa yang magang di mitra Anda.');
+        }
 
         $data = $request->validate([
-            'nilai_teknis' => ['required', 'integer', 'between:0,100'],
-            'nilai_non_teknis' => ['required', 'integer', 'between:0,100'],
+            'nilai_teknis' => ['required', 'numeric', 'between:0,100'],
+            'nilai_non_teknis' => ['required', 'numeric', 'between:0,100'],
             'catatan' => ['nullable', 'string', 'max:2000'],
+        ], [
+            'nilai_teknis.required' => 'Nilai kompetensi teknis wajib diisi.',
+            'nilai_non_teknis.required' => 'Nilai sikap/etika kerja wajib diisi.',
         ]);
 
-        $penilaian = Penilaian::query()->firstOrNew([
-            'siswa_id' => $siswa->id,
-            'penilai' => 'Industri',
-        ]);
-        $penilaian->siswa_id = $siswa->id;
-        $penilaian->penilai = 'Industri';
-        $penilaian->nilai_teknis = $data['nilai_teknis'];
-        $penilaian->nilai_non_teknis = $data['nilai_non_teknis'];
-        $penilaian->catatan = $data['catatan'] ?? null;
-        $penilaian->save();
+        Penilaian::updateOrCreate(
+            [
+                'siswa_id' => $siswa->id,
+                'penilai' => 'Industri',
+            ],
+            [
+                'nilai_teknis' => (int) round($data['nilai_teknis']),
+                'nilai_non_teknis' => (int) round($data['nilai_non_teknis']),
+                'catatan' => $data['catatan'] ?? null,
+            ]
+        );
 
-        return to_route('dudi.penilaian')->with('status', 'Penilaian lapangan berhasil disimpan.');
+        return back()->with('status', 'Penilaian lapangan untuk siswa ' . $siswa->nama . ' berhasil disimpan.');
     }
 
     public function approveLogbook(Request $request, Jurnal $jurnal): RedirectResponse
     {
         $dudi = $this->dudiOrFail($request);
-        abort_unless($jurnal->siswa()->where('dudi_id', $dudi->id)->exists(), 404);
+        $jurnal->loadMissing('siswa');
+
+        if (! $jurnal->siswa || (int) $jurnal->siswa->dudi_id !== (int) $dudi->id) {
+            abort(403, 'Akses ditolak! Anda hanya berhak mengesahkan logbook siswa magang di mitra perusahaan Anda.');
+        }
+
         abort_unless($jurnal->status === 'Pending' && ! $jurnal->is_draft, 409);
 
-        $jurnal->update(['status' => 'Disetujui', 'catatan_pembimbing' => null]);
+        $catatan = $request->filled('catatan')
+            ? $request->input('catatan')
+            : ($request->filled('catatan_pembimbing') ? $request->input('catatan_pembimbing') : null);
 
-        return back()->with('status', 'Logbook berhasil disahkan.');
+        $jurnal->update([
+            'status' => 'Disetujui',
+            'catatan_pembimbing' => $catatan,
+        ]);
+
+        return back()->with('status', 'Logbook atas nama ' . $jurnal->siswa->nama . ' berhasil disahkan.');
     }
 
     public function requestLogbookRevision(Request $request, Jurnal $jurnal): RedirectResponse
     {
         $dudi = $this->dudiOrFail($request);
-        abort_unless($jurnal->siswa()->where('dudi_id', $dudi->id)->exists(), 404);
+        $jurnal->loadMissing('siswa');
+
+        if (! $jurnal->siswa || (int) $jurnal->siswa->dudi_id !== (int) $dudi->id) {
+            abort(403, 'Akses ditolak! Anda hanya berhak memeriksa logbook siswa magang di mitra perusahaan Anda.');
+        }
+
         abort_unless($jurnal->status === 'Pending' && ! $jurnal->is_draft, 409);
+
         $data = $request->validate([
-            'catatan_pembimbing' => ['required', 'string', 'min:5', 'max:2000'],
+            'catatan' => ['required_without:catatan_pembimbing', 'nullable', 'string', 'min:5', 'max:2000'],
+            'catatan_pembimbing' => ['required_without:catatan', 'nullable', 'string', 'min:5', 'max:2000'],
+        ], [
+            'catatan.required_without' => 'Catatan revisi wajib diisi agar siswa mengetahui bagian yang perlu diperbaiki.',
+            'catatan_pembimbing.required_without' => 'Catatan revisi wajib diisi agar siswa mengetahui bagian yang perlu diperbaiki.',
+            'catatan.min' => 'Catatan revisi minimal 5 karakter.',
+            'catatan_pembimbing.min' => 'Catatan revisi minimal 5 karakter.',
         ]);
 
-        $jurnal->update(['status' => 'Ditolak', 'catatan_pembimbing' => $data['catatan_pembimbing']]);
+        $catatan = $data['catatan'] ?? $data['catatan_pembimbing'];
 
-        return back()->with('status', 'Catatan revisi berhasil dikirim kepada siswa.');
+        $jurnal->update([
+            'status' => 'Ditolak',
+            'catatan_pembimbing' => $catatan,
+        ]);
+
+        return back()->with('status', 'Catatan revisi logbook berhasil dikirim ke siswa.');
     }
 
     private function dudiOrFail(Request $request): Dudi
     {
-        return $request->user()->dudi()->firstOrFail();
+        $dudi = $request->user()->dudi()->first();
+
+        if (! $dudi) {
+            abort(403, 'Profil mitra DUDI tidak ditemukan atau belum terhubung dengan akun Anda.');
+        }
+
+        return $dudi;
     }
 }

@@ -53,6 +53,7 @@ Route::middleware(['auth', 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sek
             'guru' => redirect()->route('guru.dashboard'),
             'pembimbing_dudi' => redirect()->route('dudi.dashboard'),
             'orang_tua' => redirect()->route('orangtua.dashboard'),
+            'kepala_sekolah', 'kepsek' => redirect()->route('kepsek.dashboard'),
             default => response()->json([
                 'user' => $request->user()->only(['id', 'name', 'username', 'peran']),
                 'message' => 'Autentikasi berhasil.',
@@ -91,26 +92,34 @@ Route::middleware(['auth', 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sek
             ->name('penempatan.store');
     });
 
-    // RUTE DASHBOARD & MENU GURU PEMBIMBING
+    // RUTE LENGKAP DASHBOARD & MENU GURU PEMBIMBING (PRD L4, N3, N4)
     Route::prefix('guru')->name('guru.')->middleware('role:guru')->group(function (): void {
-        Route::get('/dashboard', GuruDashboardController::class)->name('dashboard');
+        Route::get('/dashboard', [GuruDashboardController::class, 'index'])->name('dashboard');
         Route::view('/presensi', 'guru.presensi')->name('presensi');
-        Route::view('/logbook', 'guru.logbook')->name('logbook');
+        Route::get('/logbook', [GuruDashboardController::class, 'logbook'])->name('logbook');
+        Route::post('/logbook/{jurnal}/komentar', [GuruDashboardController::class, 'komentarLogbook'])->name('logbook.komentar');
         Route::view('/siswa-dudi', 'guru.siswa-dudi')->name('siswa-dudi');
-        Route::view('/penilaian', 'guru.penilaian')->name('penilaian');
+        Route::get('/penilaian', [GuruDashboardController::class, 'penilaian'])->name('penilaian');
+        Route::post('/penilaian/{siswa}', [GuruDashboardController::class, 'storePenilaian'])->name('penilaian.store');
         Route::view('/laporan', 'guru.laporan')->name('laporan');
         Route::view('/pengaturan', 'guru.pengaturan')->name('pengaturan');
     });
 
-    // RUTE DASHBOARD PEMBIMBING DUDI
+    // RUTE DASHBOARD PEMBIMBING DUDI (PRD L3, N2)
     Route::prefix('dudi')->name('dudi.')->middleware('role:pembimbing_dudi')->group(function (): void {
         Route::get('/dashboard', [DudiDashboardController::class, 'dashboard'])->name('dashboard');
         Route::get('/logbook', [DudiDashboardController::class, 'logbook'])->name('logbook');
         Route::post('/logbook/{jurnal}/sahkan', [DudiDashboardController::class, 'approveLogbook'])->name('logbook.approve');
+        Route::post('/logbook/{jurnal}/approve', [DudiDashboardController::class, 'approveLogbook'])->name('logbook.approve.legacy');
         Route::post('/logbook/{jurnal}/revisi', [DudiDashboardController::class, 'requestLogbookRevision'])->name('logbook.revision');
+        Route::post('/logbook/{jurnal}/reject', [DudiDashboardController::class, 'rejectLogbook'])->name('logbook.reject');
         Route::get('/umpan-balik', [DudiDashboardController::class, 'feedback'])->name('feedback');
         Route::post('/umpan-balik', [DudiDashboardController::class, 'storeFeedback'])->name('feedback.store');
+        Route::get('/umpan-balik/create', function () {
+            return back()->with('status', 'Form umpan balik / pelanggaran DUDI sedang disiapkan.');
+        })->name('umpan-balik.create');
         Route::get('/penilaian', [DudiDashboardController::class, 'penilaian'])->name('penilaian');
+        Route::post('/penilaian/{siswa}', [DudiDashboardController::class, 'storePenilaian'])->name('penilaian.store');
         Route::put('/penilaian/{siswa}', [DudiDashboardController::class, 'storePenilaian'])->name('penilaian.update');
         Route::get('/pengaturan', [DudiDashboardController::class, 'pengaturan'])->name('pengaturan');
         Route::put('/pengaturan', [DudiDashboardController::class, 'updatePengaturan'])->name('pengaturan.update');
