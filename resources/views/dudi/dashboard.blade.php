@@ -3,7 +3,7 @@
 @section('title', 'Dashboard Pembimbing DUDI - PKL.ID')
 
 @section('content')
-    <div class="mx-auto max-w-7xl space-y-6">
+    <div class="mx-auto w-full max-w-[1600px] space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <p class="text-xs font-semibold text-slate-500">Beranda <span class="px-1">/</span> Dashboard</p>
@@ -17,7 +17,7 @@
         </div>
 
         <section class="overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F1E38] via-[#15345E] to-sky-800 p-6 text-white shadow-lg sm:p-8">
-            <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+            <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div class="max-w-2xl space-y-3">
                     <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-sky-100">
                         <i class="fa-solid fa-user-tie" aria-hidden="true"></i> Pembimbing Lapangan

@@ -21,7 +21,7 @@
                     <span>/</span>
                     <span class="text-slate-800">Presensi & Kehadiran</span>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                     Presensi & Kehadiran Ananda
                 </h1>
                 <p class="text-xs text-slate-500 mt-1">
@@ -47,8 +47,8 @@
                         <i class="fa-solid fa-check text-xs"></i>
                     </span>
                 </div>
-                <div class="text-3xl font-black text-slate-900">
-                    {{ $anak['present_count'] ?: 59 }} <span class="text-sm font-semibold text-slate-400">Hari</span>
+                <div class="text-2xl font-black text-slate-900">
+                    {{ $anak['present_count'] ?: 59 }} <span class="text-xs font-semibold text-slate-400">Hari</span>
                 </div>
                 <p class="text-[11px] text-emerald-700 font-bold">
                     Tingkat Kehadiran: {{ $anak['attendance_rate'] }}%
@@ -62,8 +62,8 @@
                         <i class="fa-solid fa-clock text-xs"></i>
                     </span>
                 </div>
-                <div class="text-3xl font-black text-slate-900">
-                    58 <span class="text-sm font-semibold text-slate-400">Hari</span>
+                <div class="text-2xl font-black text-slate-900">
+                    58 <span class="text-xs font-semibold text-slate-400">Hari</span>
                 </div>
                 <p class="text-[11px] text-slate-500 font-medium">
                     Rata-rata jam masuk: 07:42 WIB
@@ -77,7 +77,7 @@
                         <i class="fa-solid fa-clock-rotate-left text-xs"></i>
                     </span>
                 </div>
-                <div class="text-3xl font-black text-slate-900">
+                <div class="text-2xl font-black text-slate-900">
                     {{ $anak['late_count'] ?: 1 }}x
                 </div>
                 <p class="text-[11px] text-slate-500 font-medium">
@@ -92,8 +92,8 @@
                         <i class="fa-solid fa-notes-medical text-xs"></i>
                     </span>
                 </div>
-                <div class="text-3xl font-black text-slate-900">
-                    {{ $anak['permit_count'] ?: 1 }} <span class="text-sm font-semibold text-slate-400">Hari</span>
+                <div class="text-2xl font-black text-slate-900">
+                    {{ $anak['permit_count'] ?: 1 }} <span class="text-xs font-semibold text-slate-400">Hari</span>
                 </div>
                 <p class="text-[11px] text-slate-500 font-medium">
                     Disertai konfirmasi orang tua
@@ -106,12 +106,12 @@
         <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div class="flex items-center gap-4">
-                    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 text-2xl">
+                    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 text-xl">
                         <i class="fa-solid fa-user-check"></i>
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <h2 class="text-base font-black text-slate-900">Kehadiran Hari Ini: HADIR</h2>
+                            <h2 class="text-sm font-black text-slate-900">Kehadiran Hari Ini: HADIR</h2>
                             <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-800">Tepat Waktu</span>
                         </div>
                         <p class="text-xs text-slate-500 mt-0.5">
@@ -142,7 +142,7 @@
                 <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-4">
                         <div>
-                            <h2 class="text-base font-black text-slate-900">Riwayat Presensi Harian</h2>
+                            <h2 class="text-sm font-black text-slate-900">Riwayat Presensi Harian</h2>
                             <p class="text-xs text-slate-500">Catatan lengkap kehadiran siswa pada hari kerja efektif</p>
                         </div>
                         <span class="text-xs font-bold text-slate-400">{{ $anak['month_label'] }}</span>
@@ -214,7 +214,7 @@
                 
                 <!-- Kalender -->
                 <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-                    <h2 class="text-base font-black text-slate-900">Kalender Kehadiran</h2>
+                    <h2 class="text-sm font-black text-slate-900">Kalender Kehadiran</h2>
                     <p class="text-xs text-slate-500 mb-4">{{ $anak['month_label'] }}</p>
 
                     <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-bold text-slate-400 mb-2">
@@ -266,7 +266,7 @@
 
     @empty
         <div class="rounded-3xl border border-slate-200 bg-white p-12 text-center shadow-sm max-w-lg mx-auto">
-            <h2 class="text-lg font-black text-slate-900">Data Siswa Belum Tersedia</h2>
+            <h2 class="text-base font-black text-slate-900">Data Siswa Belum Tersedia</h2>
         </div>
     @endforelse
 

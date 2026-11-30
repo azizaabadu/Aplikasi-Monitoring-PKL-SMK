@@ -21,7 +21,7 @@
                     <span>/</span>
                     <span class="text-slate-800">Informasi Mitra & Pembimbing</span>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                     Informasi Mitra & Pembimbing
                 </h1>
                 <p class="text-xs text-slate-500 mt-1">
@@ -31,7 +31,7 @@
 
             <div class="flex items-center gap-2.5">
                 <a href="https://wa.me/" target="_blank" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700">
-                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                    <i class="fa-brands fa-whatsapp text-xs"></i>
                     <span>Kontak WhatsApp Sekolah</span>
                 </a>
             </div>
@@ -41,12 +41,12 @@
         <section class="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-sm space-y-6">
             <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-slate-100 pb-6">
                 <div class="flex items-start gap-4">
-                    <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#0F1E38] to-[#1E3A6D] text-white text-2xl shadow-md">
+                    <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#0F1E38] to-[#1E3A6D] text-white text-xl shadow-md">
                         <i class="fa-solid fa-building"></i>
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="text-xl sm:text-2xl font-black text-slate-900">
+                            <h2 class="text-lg sm:text-xl font-black text-slate-900">
                                 {{ $dudi?->nama_dudi ?? 'PT Solusi Teknologi Nusantara' }}
                             </h2>
                             <span class="rounded-full bg-emerald-50 px-3 py-0.5 text-[10px] font-extrabold uppercase text-emerald-700 border border-emerald-200">
@@ -107,12 +107,12 @@
             <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div class="flex items-center gap-3">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 text-lg">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 text-base">
                             <i class="fa-solid fa-chalkboard-user"></i>
                         </div>
                         <div>
                             <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Sekolah (SMKN 1 Batam)</span>
-                            <h3 class="text-sm font-black text-slate-900">{{ $guru?->name ?? 'Dra. Sri Wahyuni, M.Pd' }}</h3>
+                            <h3 class="text-xs font-black text-slate-900">{{ $guru?->name ?? 'Dra. Sri Wahyuni, M.Pd' }}</h3>
                         </div>
                     </div>
                     <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700">Guru Pembimbing</span>
@@ -143,12 +143,12 @@
             <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div class="flex items-center gap-3">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700 text-lg">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700 text-base">
                             <i class="fa-solid fa-user-tie"></i>
                         </div>
                         <div>
                             <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Mitra Industri</span>
-                            <h3 class="text-sm font-black text-slate-900">{{ $mentor?->name ?? 'Ahmad Fauzi, S.Kom' }}</h3>
+                            <h3 class="text-xs font-black text-slate-900">{{ $mentor?->name ?? 'Ahmad Fauzi, S.Kom' }}</h3>
                         </div>
                     </div>
                     <span class="rounded-full bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold text-sky-700">Mentor Lapangan</span>
@@ -181,8 +181,8 @@
         <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-shield-halved text-sky-600 text-lg"></i>
-                    <h2 class="text-base font-black text-slate-900">Perlindungan Keselamatan Kerja & Jaminan Siswa</h2>
+                    <i class="fa-solid fa-shield-halved text-sky-600 text-base"></i>
+                    <h2 class="text-sm font-black text-slate-900">Perlindungan Keselamatan Kerja & Jaminan Siswa</h2>
                 </div>
                 <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">BPJS Ketenagakerjaan Aktif</span>
             </div>
@@ -221,7 +221,7 @@
 
     @empty
         <div class="rounded-3xl border border-slate-200 bg-white p-12 text-center shadow-sm max-w-lg mx-auto">
-            <h2 class="text-lg font-black text-slate-900">Belum Ada Informasi Mitra</h2>
+            <h2 class="text-base font-black text-slate-900">Belum Ada Informasi Mitra</h2>
         </div>
     @endforelse
 

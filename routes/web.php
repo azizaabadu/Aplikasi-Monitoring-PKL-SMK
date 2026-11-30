@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DudiController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DudiKuotaController;
 use App\Http\Controllers\Admin\MitraDudiController;
 use App\Http\Controllers\Admin\PenempatanController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\Dudi\DashboardController as DudiDashboardController;
+use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
 use App\Http\Controllers\Kepsek\DashboardController as KepsekDashboardController;
 use App\Http\Controllers\OrangTua\DashboardController as OrangTuaDashboardController;
 use App\Http\Controllers\Siswa\CheckinController as SiswaCheckinController;
@@ -59,11 +61,11 @@ Route::middleware(['auth', 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sek
     })->name('dashboard');
 
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function (): void {
-        Route::view('/dashboard', 'admin.dashboard')->name('dashboard');
+        Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
         Route::get('/kemitraan-dudi', [MitraDudiController::class, 'index'])->name('dudi-mou');
         Route::post('/kemitraan-dudi', [MitraDudiController::class, 'store'])->name('dudi-mou.store');
         Route::view('/monitoring-pembimbing', 'admin.monitoring-pembimbing')->name('monitoring-pembimbing');
-        Route::view('/manajemen-siswa', 'admin.manajemen-siswa')->name('manajemen-siswa');
+        Route::get('/manajemen-siswa', [PenempatanController::class, 'manage'])->name('manajemen-siswa');
         Route::view('/rekapitulasi-nilai', 'admin.rekapitulasi-nilai')->name('rekapitulasi-nilai');
         Route::view('/pengaturan-akun', 'admin.pengaturan-akun')->name('pengaturan-akun');
 
@@ -91,7 +93,7 @@ Route::middleware(['auth', 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sek
 
     // RUTE DASHBOARD & MENU GURU PEMBIMBING
     Route::prefix('guru')->name('guru.')->middleware('role:guru')->group(function (): void {
-        Route::view('/dashboard', 'guru.dashboard')->name('dashboard');
+        Route::get('/dashboard', GuruDashboardController::class)->name('dashboard');
         Route::view('/presensi', 'guru.presensi')->name('presensi');
         Route::view('/logbook', 'guru.logbook')->name('logbook');
         Route::view('/siswa-dudi', 'guru.siswa-dudi')->name('siswa-dudi');
@@ -147,7 +149,7 @@ Route::middleware(['auth', 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sek
         })->name('dudis.index');
     });
 
-   // RUTE DASHBOARD ORANG TUA
+    // RUTE DASHBOARD ORANG TUA
     Route::prefix('orangtua')->name('orangtua.')->middleware('role:orang_tua')->group(function (): void {
         Route::get('/dashboard', [OrangTuaDashboardController::class, 'index'])->name('dashboard');
         Route::get('/kehadiran', [OrangTuaDashboardController::class, 'kehadiran'])->name('kehadiran');
@@ -169,8 +171,4 @@ Route::middleware(['auth', 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sek
         Route::get('/pengaturan', [KepsekDashboardController::class, 'pengaturan'])->name('pengaturan');
         Route::post('/pengaturan/password', [KepsekDashboardController::class, 'updatePassword'])->name('pengaturan.password');
     });
-<<<<<<< HEAD
 });
-=======
-});
->>>>>>> 04da697ae51f6e6c9311591e665ce390c8deb4f8

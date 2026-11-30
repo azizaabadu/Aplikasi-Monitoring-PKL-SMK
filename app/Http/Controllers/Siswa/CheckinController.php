@@ -17,8 +17,13 @@ class CheckinController extends Controller
         $user = $request->user();
         $siswa = Siswa::query()
             ->where('user_id', $user->id)
-            ->with(['dudi', 'guru.user'])
+            ->with(['dudi', 'guru.user', 'penempatans.periodePkl'])
             ->first();
+
+        $penempatanAktif = $siswa?->penempatans
+            ->first(fn ($penempatan): bool => $penempatan->status === 'disetujui' && $penempatan->periodePkl?->status === 'berjalan');
+        $hariKerja = $penempatanAktif?->hari_kerja ?? [1, 2, 3, 4, 5];
+        $isHariKerja = in_array(now()->dayOfWeekIso, $hariKerja, true);
 
         $today = now()->toDateString();
         $todayCheckin = $siswa ? Absensi::query()
@@ -59,7 +64,23 @@ class CheckinController extends Controller
         $presentCount = $attendance->where('status', 'Hadir')->count();
         $permitCount = $attendance->whereIn('status', ['Izin', 'Sakit'])->count();
         $totalDays = $attendance->count();
-        $attendanceRate = $totalDays > 0 ? round(($presentCount / $totalDays) * 100, 1) : 0;
+        $expectedWorkdays = 0;
+        $startDate = $penempatanAktif?->periodePkl?->tanggal_mulai;
+        $endDate = $penempatanAktif?->periodePkl?->tanggal_selesai;
+
+        if ($startDate && $startDate->lte(now()->startOfDay())) {
+            $lastExpectedDate = $endDate && $endDate->lt(now()->startOfDay())
+                ? $endDate
+                : now()->startOfDay();
+
+            for ($date = $startDate->copy(); $date->lte($lastExpectedDate); $date->addDay()) {
+                if (in_array($date->dayOfWeekIso, $hariKerja, true)) {
+                    $expectedWorkdays++;
+                }
+            }
+        }
+
+        $attendanceRate = $expectedWorkdays > 0 ? min(100, round(($presentCount / $expectedWorkdays) * 100, 1)) : 0;
 
         return view('siswa.checkin', compact(
             'siswa',
@@ -69,7 +90,9 @@ class CheckinController extends Controller
             'presentCount',
             'permitCount',
             'totalDays',
-            'attendanceRate'
+            'attendanceRate',
+            'hariKerja',
+            'isHariKerja'
         ));
     }
 
@@ -92,6 +115,16 @@ class CheckinController extends Controller
 
         if (! $siswa) {
             return back()->with('error', 'Profil siswa tidak ditemukan.');
+        }
+
+        $penempatanAktif = $siswa->penempatans()
+            ->with('periodePkl')
+            ->where('status', 'disetujui')
+            ->whereHas('periodePkl', fn ($query) => $query->where('status', 'berjalan'))
+            ->first();
+
+        if ($penempatanAktif && ! in_array(now()->dayOfWeekIso, $penempatanAktif->hari_kerja ?? [1, 2, 3, 4, 5], true)) {
+            return back()->with('error', 'Hari ini tidak termasuk jadwal masuk magang Anda.');
         }
 
         $today = now()->toDateString();

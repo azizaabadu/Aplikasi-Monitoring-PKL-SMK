@@ -3,135 +3,126 @@
 @section('title', 'Dashboard Siswa - Portal PKL.ID')
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-4">
 
-  <!-- 1. HERO SECTION: SELAMAT DATANG & STATUS HARI INI -->
-  <section class="bg-gradient-to-r from-[#0F1E38] via-[#172B4D] to-[#1E3A6D] rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
-    <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+  <!-- 1. STATUS RINGKAS & PRESENSI HARI INI -->
+  <section class="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
       
-      <!-- Kolom Kiri: Sapaan & Status Penempatan -->
-      <div class="lg:col-span-7 space-y-3">
-        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          Status PKL: Aktif Berjalan
+      <!-- Informasi ringkas tanpa card pembungkus -->
+      <div class="space-y-3 lg:col-span-8">
+        <p class="bg-gradient-to-r from-[#0F1E38] to-sky-500 bg-clip-text text-3xl font-bold leading-tight text-transparent">Selamat datang, {{ $siswa->nama ?? 'Siswa' }}.</p>
+        <span class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold {{ $penempatanAktif ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-800' }}">
+          <span class="h-2 w-2 rounded-full {{ $penempatanAktif ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
+          {{ $penempatanAktif ? 'PKL sedang berjalan' : 'Penempatan belum aktif' }}
         </span>
-        
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Selamat Datang, {{ $siswa->nama ?? 'Siswa' }}! 👋</h1>
-        
-        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
-          Siswa Kompetensi Keahlian <strong class="text-white">{{ $siswa->jurusan ?? 'PPLG' }}</strong> • Penempatan di <strong class="text-sky-300">{{ $siswa->dudi->nama_dudi ?? 'Mitra Industri' }}</strong>
-        </p>
 
-        <!-- Baris Info Kecil -->
-        <div class="flex flex-wrap items-center gap-3 pt-2 text-xs font-medium text-slate-300">
-          <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-xl border border-white/10">
-            <i class="fa-solid fa-calendar-days text-sky-400"></i>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-700">
+          <div class="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5">
+            <i class="fa-solid fa-calendar-days text-sky-600"></i>
             <span>{{ $periodeAktif->tahun_ajaran ?? 'Tahun Ajaran Aktif' }}</span>
           </div>
-          <div class="flex items-center gap-1.5 bg-emerald-500/20 px-3 py-1.5 rounded-xl border border-emerald-400/30 text-emerald-300">
-            <i class="fa-solid fa-circle-check"></i>
+          <div class="flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-emerald-700">
+            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
             <span>Tingkat Presensi: {{ $attendanceRate }}%</span>
           </div>
-          <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-xl border border-white/10">
-            <i class="fa-solid fa-book text-sky-400"></i>
+          <div class="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5">
+            <i class="fa-solid fa-book text-sky-600"></i>
             <span>Logbook: {{ $approvedLogbooks }} Disetujui</span>
           </div>
         </div>
 
         @if ($todayLogbook)
-          <div class="text-[11px] text-emerald-400 font-medium pt-1 flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 text-[11px] font-medium text-emerald-700">
             <i class="fa-solid fa-circle-check"></i>
             <span>Logbook hari ini: <strong>{{ $todayLogbook->is_draft ? 'Draf Disimpan' : ($todayLogbook->status === 'Disetujui' ? 'Disetujui Pembimbing' : 'Menunggu Pengesahan') }}</strong></span>
           </div>
         @else
-          <div class="text-[11px] text-amber-300 font-medium pt-1 flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 text-[11px] font-medium text-amber-700">
             <i class="fa-solid fa-clock"></i>
             <span>Anda belum mengisi logbook aktivitas untuk hari ini.</span>
           </div>
         @endif
+
+        <!-- Statistik ditempatkan di bawah ringkasan agar tidak menyisakan area kosong -->
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="space-y-1 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Tingkat Hadir</div>
+            <div class="text-xl font-black text-slate-900">{{ $attendanceRate }}%</div>
+            <div class="text-[10px] font-bold text-emerald-600">{{ $presentCount }} Hari Hadir</div>
+          </div>
+          <div class="space-y-1 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Total Presensi</div>
+            <div class="text-xl font-black text-slate-900">{{ $totalCheckins }}</div>
+            <div class="text-[10px] font-medium text-slate-500">Hari tercatat</div>
+          </div>
+          <div class="space-y-1 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Logbook Sah</div>
+            <div class="text-xl font-black text-emerald-700">{{ $approvedLogbooks }}</div>
+            <div class="text-[10px] font-medium text-slate-500">Disetujui DUDI</div>
+          </div>
+          <div class="space-y-1 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Pending Review</div>
+            <div class="text-xl font-black text-amber-700">{{ $pendingLogbooks }}</div>
+            <div class="text-[10px] font-medium text-slate-500">Menunggu respon</div>
+          </div>
+        </div>
       </div>
 
-      <!-- Kolom Kanan: Card Aksi Presensi & Logbook Hari Ini -->
-      <div class="lg:col-span-5 bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/15 space-y-4 shadow-lg">
+      <!-- Card Presensi Hari Ini tetap ditampilkan -->
+      <div class="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-4">
         <div class="flex items-center justify-between">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-300">Presensi Hari Ini</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Presensi Hari Ini</span>
           @if ($todayCheckin)
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black tracking-wide">
+            <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-black tracking-wide text-emerald-800">
               Hadir • {{ substr($todayCheckin->jam_masuk, 0, 5) }} WIB
             </span>
           @else
-            <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black tracking-wide">
+            <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-black tracking-wide text-amber-800">
               Belum Check-in
             </span>
           @endif
         </div>
 
         @if ($todayCheckin)
-          <div class="p-3 rounded-xl bg-white/10 border border-white/10 text-xs space-y-1">
+          <div class="space-y-1 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
             <div class="flex items-center justify-between">
-              <span class="text-slate-300">Kondisi:</span>
-              <span class="font-extrabold text-white">{{ ucfirst(str_replace('_', ' ', $todayCheckin->kondisi)) }}</span>
+              <span class="text-slate-600">Kondisi:</span>
+              <span class="font-extrabold text-slate-900">{{ ucfirst(str_replace('_', ' ', $todayCheckin->kondisi)) }}</span>
             </div>
             <div class="flex items-center justify-between">
-              <span class="text-slate-300">Status:</span>
-              <span class="font-bold text-emerald-300">{{ $todayCheckin->status }}</span>
+              <span class="text-slate-600">Status:</span>
+              <span class="font-bold text-emerald-700">{{ $todayCheckin->status }}</span>
             </div>
           </div>
-          <a href="{{ route('siswa.checkin') }}" class="w-full py-2.5 px-4 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs transition flex items-center justify-center gap-2">
+          <a href="{{ route('siswa.checkin') }}" class="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-900 transition hover:bg-slate-200">
             <i class="fa-solid fa-pen-to-square"></i>
             <span>Perbarui Status Presensi</span>
           </a>
         @else
-          <a href="{{ route('siswa.checkin') }}" class="w-full py-3.5 px-4 rounded-xl bg-sky-400 hover:bg-sky-300 text-[#0F172A] font-extrabold text-xs shadow-lg transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-user-check text-base"></i>
+          <a href="{{ route('siswa.checkin') }}" class="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-3.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-sky-700">
+            <i class="fa-solid fa-user-check text-sm"></i>
             <span>Check-in Mandiri Sekarang</span>
           </a>
         @endif
 
-        <div class="flex items-center justify-between text-[11px] text-slate-300 pt-1 border-t border-white/10">
-          <a href="{{ route('siswa.logbook') }}" class="text-sky-300 hover:underline font-bold flex items-center gap-1.5">
+        <div class="flex items-center justify-between border-t border-slate-200 pt-2 text-[11px] text-slate-600">
+          <a href="{{ route('siswa.logbook') }}" class="flex items-center gap-1.5 font-bold text-sky-700 hover:underline">
             <i class="fa-solid fa-book-journal-whills"></i>
             <span>{{ $todayLogbook ? 'Lihat Logbook Hari Ini' : 'Tulis Logbook Hari Ini' }}</span>
           </a>
-          <a href="{{ route('siswa.checkin') }}" class="text-slate-300 hover:underline">
+          <a href="{{ route('siswa.checkin') }}" class="text-slate-600 hover:underline">
             Riwayat Presensi &rsaquo;
           </a>
         </div>
       </div>
-
-    </div>
   </section>
 
   <!-- 2. GRID UTAMA: IKHTISAR KEHADIRAN (KIRI) & INFORMASI PEMBIMBING (KANAN) -->
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
     
     <!-- Bagian Kiri (8 Kolom): Ikhtisar Kehadiran & Jurnal Terbaru -->
-    <div class="lg:col-span-8 space-y-6">
+    <div class="lg:col-span-8 space-y-4">
       
-      <!-- 4 Kotak Statistik Ringkas -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
-          <div class="text-[10px] font-bold text-slate-400 uppercase">Tingkat Hadir</div>
-          <div class="text-xl font-black text-slate-900">{{ $attendanceRate }}%</div>
-          <div class="text-[10px] text-emerald-600 font-bold">{{ $presentCount }} Hari Hadir</div>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
-          <div class="text-[10px] font-bold text-slate-400 uppercase">Total Presensi</div>
-          <div class="text-xl font-black text-slate-900">{{ $totalCheckins }}</div>
-          <div class="text-[10px] text-slate-500 font-medium">Hari tercatat</div>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
-          <div class="text-[10px] font-bold text-slate-400 uppercase">Logbook Sah</div>
-          <div class="text-xl font-black text-emerald-700">{{ $approvedLogbooks }}</div>
-          <div class="text-[10px] text-slate-500 font-medium">Disetujui DUDI</div>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
-          <div class="text-[10px] font-bold text-slate-400 uppercase">Pending Review</div>
-          <div class="text-xl font-black text-amber-700">{{ $pendingLogbooks }}</div>
-          <div class="text-[10px] text-slate-500 font-medium">Menunggu respon</div>
-        </div>
-      </div>
-
       <!-- Tabel Jurnal Harian Terakhir -->
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-slate-100 flex items-center justify-between">
@@ -208,11 +199,11 @@
             <i class="fa-solid fa-school text-slate-400"></i>
           </div>
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-slate-700">SW</div>
+            <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-slate-700">{{ $siswa?->guru?->nama ? mb_strtoupper(mb_substr($siswa->guru->nama, 0, 2)) : '?' }}</div>
             <div>
-              <div class="text-xs font-bold text-slate-900">{{ $siswa->guru->nama ?? 'Dra. Sri Wahyuni, M.Pd' }}</div>
-              <div class="text-[11px] text-slate-500">Guru Pembimbing PKL, {{ $siswa->jurusan ?? 'PPLG' }}</div>
-              <div class="text-[10px] text-slate-400">NIP: {{ $siswa->guru->nip ?? '197804152005012003' }}</div>
+              <div class="text-xs font-bold text-slate-900">{{ $siswa->guru->nama ?? 'Belum ditetapkan' }}</div>
+              <div class="text-[11px] text-slate-500">Guru Pembimbing PKL, {{ $siswa->jurusan ?? 'kompetensi belum ditentukan' }}</div>
+              @if ($siswa?->guru?->nip)<div class="text-[10px] text-slate-400">NIP: {{ $siswa->guru->nip }}</div>@endif
             </div>
           </div>
           @if ($siswa->guru?->kontak)
@@ -230,11 +221,11 @@
             <i class="fa-solid fa-building text-slate-400"></i>
           </div>
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-sky-100 flex items-center justify-center font-bold text-sky-800">AF</div>
+            <div class="w-10 h-10 rounded-xl bg-sky-100 flex items-center justify-center font-bold text-sky-800">{{ $siswa?->dudi?->pimpinan ? mb_strtoupper(mb_substr($siswa->dudi->pimpinan, 0, 2)) : '?' }}</div>
             <div>
-              <div class="text-xs font-bold text-slate-900">{{ $siswa->dudi->pimpinan ?? 'Ahmad Fauzi, S.Kom' }}</div>
+              <div class="text-xs font-bold text-slate-900">{{ $siswa->dudi->pimpinan ?? 'Belum ditetapkan' }}</div>
               <div class="text-[11px] text-slate-500">Pembimbing Lapangan</div>
-              <div class="text-[10px] text-sky-600 font-semibold">{{ $siswa->dudi->nama_dudi ?? 'PT Solusi Teknologi Nusantara' }}</div>
+              <div class="text-[10px] text-sky-600 font-semibold">{{ $siswa->dudi->nama_dudi ?? 'Mitra belum ditetapkan' }}</div>
             </div>
           </div>
           @if ($siswa->dudi?->kontak)
@@ -250,7 +241,7 @@
     </div>
 
     <!-- Bagian Kanan (4 Kolom): Kalender Ringkas & Ketentuan PKL -->
-    <div class="lg:col-span-4 space-y-6">
+    <div class="lg:col-span-4 space-y-4">
       
       <!-- Kartu Ringkasan Penempatan -->
       <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
@@ -262,20 +253,48 @@
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/60 space-y-2 text-xs">
           <div>
             <span class="text-[10px] text-slate-400 uppercase font-bold block">Nama Lengkap Siswa</span>
-            <span class="font-extrabold text-slate-800">{{ $siswa->nama ?? 'Rizky Pratama' }}</span>
+            <span class="font-extrabold text-slate-800">{{ $siswa->nama ?? 'Belum terhubung' }}</span>
           </div>
           <div>
             <span class="text-[10px] text-slate-400 uppercase font-bold block">NIS / NISN</span>
-            <span class="font-medium text-slate-700">{{ $siswa->nis ?? '0058291823' }}</span>
+            <span class="font-medium text-slate-700">{{ $siswa->nis ?? '—' }}</span>
           </div>
           <div>
             <span class="text-[10px] text-slate-400 uppercase font-bold block">Kelas & Kompetensi</span>
-            <span class="font-medium text-slate-700">{{ $siswa->kelas ?? 'XII' }} — {{ $siswa->jurusan ?? 'PPLG' }}</span>
+            <span class="font-medium text-slate-700">{{ $siswa->kelas ?? '—' }} — {{ $siswa->jurusan ?? '—' }}</span>
           </div>
           <div>
             <span class="text-[10px] text-slate-400 uppercase font-bold block">Alamat Perusahaan</span>
-            <span class="font-medium text-slate-600 leading-relaxed">{{ $siswa->dudi->alamat ?? 'Nongsa Digital Park, Cyber Tower Lt. 3, Batam' }}</span>
+            <span class="font-medium text-slate-600 leading-relaxed">{{ $siswa->dudi->alamat ?? 'Belum tersedia' }}</span>
           </div>
+        </div>
+
+        <div class="rounded-xl border border-sky-200 bg-sky-50 p-4 space-y-3">
+          <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900">
+            <i class="fa-solid fa-route text-sky-600"></i> Jadwal magang
+          </div>
+          @if ($penempatanAktif?->periodePkl)
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-xs">
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-slate-500">Mulai</span>
+                <span class="font-bold text-slate-900">{{ $penempatanAktif->periodePkl->tanggal_mulai->translatedFormat('d M Y') }}</span>
+              </div>
+              <i class="fa-solid fa-arrow-right text-sky-500" aria-hidden="true"></i>
+              <div class="text-right">
+                <span class="block text-[10px] font-bold uppercase text-slate-500">Selesai</span>
+                <span class="font-bold text-slate-900">{{ $penempatanAktif->periodePkl->tanggal_selesai->translatedFormat('d M Y') }}</span>
+              </div>
+            </div>
+            @php
+              $namaHari = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'];
+            @endphp
+            <p class="text-xs leading-relaxed text-slate-700">
+              <strong>Hari masuk:</strong> {{ collect($hariKerja)->map(fn ($hari) => $namaHari[$hari] ?? '')->filter()->implode(', ') }}
+              <span class="text-slate-500">({{ count($hariKerja) }} hari per minggu)</span>
+            </p>
+          @else
+            <p class="text-xs text-slate-600">Jadwal mulai, selesai, dan hari masuk akan tampil setelah penempatan ditetapkan.</p>
+          @endif
         </div>
 
         <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-[11px] leading-relaxed">

@@ -20,7 +20,7 @@
                     <span>/</span>
                     <span class="text-slate-800">Jurnal & Logbook</span>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                     Jurnal & Aktivitas Magang Ananda
                 </h1>
                 <p class="text-xs text-slate-500 mt-1">
@@ -46,8 +46,8 @@
                         <i class="fa-solid fa-book text-xs"></i>
                     </span>
                 </div>
-                <div class="text-3xl font-black text-slate-900">
-                    {{ $anak['journal_count'] ?: 58 }} <span class="text-sm font-semibold text-slate-400">Hari</span>
+                <div class="text-2xl font-black text-slate-900">
+                    {{ $anak['journal_count'] ?: 58 }} <span class="text-xs font-semibold text-slate-400">Hari</span>
                 </div>
                 <p class="text-[11px] text-slate-500 font-medium">
                     Target: 60 hari kerja industri
@@ -61,8 +61,8 @@
                         <i class="fa-solid fa-circle-check text-xs"></i>
                     </span>
                 </div>
-                <div class="text-3xl font-black text-emerald-700">
-                    {{ $anak['approved_journal_count'] ?: 56 }} <span class="text-sm font-semibold text-slate-400">Entri</span>
+                <div class="text-2xl font-black text-emerald-700">
+                    {{ $anak['approved_journal_count'] ?: 56 }} <span class="text-xs font-semibold text-slate-400">Entri</span>
                 </div>
                 <p class="text-[11px] text-emerald-700 font-bold">
                     Tingkat Pengesahan: {{ $anak['approved_journal_rate'] ?? 96 }}%
@@ -76,8 +76,8 @@
                         <i class="fa-solid fa-hourglass-half text-xs"></i>
                     </span>
                 </div>
-                <div class="text-3xl font-black text-slate-900">
-                    {{ $anak['pending_journal_count'] ?: 2 }} <span class="text-sm font-semibold text-slate-400">Jurnal</span>
+                <div class="text-2xl font-black text-slate-900">
+                    {{ $anak['pending_journal_count'] ?: 2 }} <span class="text-xs font-semibold text-slate-400">Jurnal</span>
                 </div>
                 <p class="text-[11px] text-amber-700 font-medium">
                     Sedang diperiksa mentor lapangan
@@ -91,7 +91,7 @@
                         <i class="fa-solid fa-star text-xs"></i>
                     </span>
                 </div>
-                <div class="text-3xl font-black text-slate-900">
+                <div class="text-2xl font-black text-slate-900">
                     Sangat Baik
                 </div>
                 <p class="text-[11px] text-sky-700 font-bold">
@@ -108,7 +108,7 @@
             <div class="space-y-4 lg:col-span-8">
                 
                 <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-500">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
                         Daftar Jurnal Terverifikasi
                     </h2>
                     <span class="text-xs text-slate-400">Menampilkan jurnal yang disetujui DUDI</span>
@@ -129,7 +129,7 @@
                     </div>
 
                     <div>
-                        <h3 class="text-base font-black text-slate-900">
+                        <h3 class="text-sm font-black text-slate-900">
                             Implementasi REST API Autentikasi JWT pada Sistem Inventaris Internal
                         </h3>
                         <p class="text-xs text-sky-800 font-semibold mt-0.5">
@@ -180,7 +180,7 @@
                     </div>
 
                     <div>
-                        <h3 class="text-base font-black text-slate-900">
+                        <h3 class="text-sm font-black text-slate-900">
                             Slicing UI Dashboard Analitik Figma ke Tailwind CSS dengan Desain Responsif
                         </h3>
                         <p class="text-xs text-sky-800 font-semibold mt-0.5">
@@ -230,7 +230,7 @@
                     </div>
 
                     <div>
-                        <h3 class="text-base font-black text-slate-900">
+                        <h3 class="text-sm font-black text-slate-900">
                             Database Schema Design & Migration PostgreSQL untuk Modul Logistik
                         </h3>
                         <p class="text-xs text-sky-800 font-semibold mt-0.5">
@@ -272,7 +272,7 @@
                 
                 <!-- Target Capaian Kompetensi -->
                 <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
-                    <h2 class="text-base font-black text-slate-900">Target Capaian PKL</h2>
+                    <h2 class="text-sm font-black text-slate-900">Target Capaian PKL</h2>
                     <p class="text-xs text-slate-500">Standar capaian kompetensi keahlian PPLG di tempat kerja</p>
 
                     <div class="space-y-3.5">
@@ -329,7 +329,7 @@
 
     @empty
         <div class="rounded-3xl border border-slate-200 bg-white p-12 text-center shadow-sm max-w-lg mx-auto">
-            <h2 class="text-lg font-black text-slate-900">Belum Ada Data Jurnal</h2>
+            <h2 class="text-base font-black text-slate-900">Belum Ada Data Jurnal</h2>
         </div>
     @endforelse
 
