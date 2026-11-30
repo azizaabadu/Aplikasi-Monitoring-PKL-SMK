@@ -84,7 +84,7 @@
                         @php
                             $nilaiDudi = $siswa->penilaians->firstWhere('penilai', 'Industri');
                             $nilaiGuru = $siswa->penilaians->firstWhere('penilai', 'Guru');
-                            
+
                             $sikapDudi = $nilaiDudi ? $nilaiDudi->nilai_non_teknis : null;
                             $teknisDudi = $nilaiDudi ? $nilaiDudi->nilai_teknis : null;
                             $laporanGuru = $nilaiGuru ? $nilaiGuru->nilai_teknis : null;

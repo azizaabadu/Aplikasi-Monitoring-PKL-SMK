@@ -28,12 +28,12 @@
 
     <!-- Container Utama: Dikecilkan ukurannya & dirapatkan secara alami -->
     <div class="w-full max-w-[960px] bg-white rounded-xl shadow-lg overflow-hidden flex flex-col lg:flex-row">
-        
+
         <!-- PANEL KIRI: Branding & Informasi Vokasi -->
         <div class="lg:w-[37%] bg-gradient-to-b from-[#0B1E3F] via-[#0F294A] to-[#0A1833] text-white p-5 lg:p-6 flex flex-col justify-between relative overflow-hidden">
             <!-- Background Glow Effects -->
             <div class="absolute -top-20 -left-20 w-60 h-60 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
-            
+
             <!-- Top Badge -->
             <div>
                 <div class="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-md border border-white/15 px-2.5 py-0.5 rounded-full text-[9px] font-medium tracking-wide text-blue-100">
@@ -71,7 +71,7 @@
 
         <!-- PANEL KANAN: Form Pendaftaran -->
         <div class="lg:w-[63%] bg-white p-4 sm:p-5 flex flex-col justify-between">
-            
+
             <div>
                 <!-- Header Status & Judul -->
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b border-slate-100">
@@ -132,7 +132,7 @@
                 <!-- FORM INPUT GRID -->
                 <form action="{{ route('register.store') }}" method="POST" class="space-y-2">
                     @csrf
-                    
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <!-- Pilihan Peran (Tanpa Admin demi keamanan) -->
                         <div class="sm:col-span-2">
@@ -360,7 +360,7 @@
                     </div>
 
                     <button type="submit" class="w-full bg-[#0B1E3F] hover:bg-slate-900 text-white py-2 px-3 rounded-lg text-[11px] font-bold tracking-wide transition shadow-md flex items-center justify-center gap-1.5 cursor-pointer">
-                        Daftar Akun Sekarang 
+                        Daftar Akun Sekarang
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                     </button>
                 </form>

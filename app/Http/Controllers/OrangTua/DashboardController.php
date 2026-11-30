@@ -31,38 +31,62 @@ class DashboardController extends Controller
             ];
         }
 
-        $monthStart = now()->startOfMonth();
-        $monthEnd = now()->endOfMonth();
+        $periodeOptions = PeriodePkl::query()->orderByDesc('tanggal_mulai')->get();
+        $selectedPeriodeId = $request->query('periode_id', $request->session()->get('orangtua_periode_id'));
+        $periodeAktif = $periodeOptions->firstWhere('id', (int) $selectedPeriodeId)
+            ?? $periodeOptions->firstWhere('status', 'berjalan')
+            ?? $periodeOptions->first();
+
+        if ($request->query->has('periode_id') && $periodeAktif) {
+            $request->session()->put('orangtua_periode_id', $periodeAktif->id);
+        }
+        $referenceDate = $periodeAktif
+            ? ($periodeAktif->tanggal_mulai->gt(today())
+                ? $periodeAktif->tanggal_mulai->copy()
+                : ($periodeAktif->tanggal_selesai->lt(today())
+                    ? $periodeAktif->tanggal_selesai->copy()
+                    : today()))
+            : today();
+        $monthStart = $referenceDate->copy()->startOfMonth();
+        $monthEnd = $referenceDate->copy()->endOfMonth();
+        $activityStart = $periodeAktif?->tanggal_mulai ?? $monthStart;
+        $activityEnd = $periodeAktif?->tanggal_selesai ?? $monthEnd;
 
         $profiles = $user
             ->orangTua()
             ->with([
-                'siswa' => function (BelongsTo $relation) use ($monthStart, $monthEnd): void {
+                'siswa' => function (BelongsTo $relation) use ($activityStart, $activityEnd): void {
                     $relation->getQuery()
                         ->with([
                             'user:id,name',
                             'dudi:id,user_id,nama_dudi,alamat,kontak',
                             'guru.user:id,name',
+                            'penempatans.dudi.user:id,name',
+                            'penempatans.periodePkl',
                             'penilaians',
                             'absensis' => fn ($attendanceQuery) => $attendanceQuery
-                                ->whereBetween('tanggal', [$monthStart->toDateString(), $monthEnd->toDateString()])
+                                ->whereBetween('tanggal', [$activityStart->toDateString(), $activityEnd->toDateString()])
                                 ->orderByDesc('tanggal'),
                             'jurnals' => fn ($journalQuery) => $journalQuery
                                 ->where('status', 'Disetujui')
+                                ->whereBetween('tanggal', [$activityStart->toDateString(), $activityEnd->toDateString()])
                                 ->latest('tanggal'),
                         ])
                         ->withCount([
-                            'jurnals',
+                            'jurnals' => fn (Builder $journalQuery) => $journalQuery
+                                ->whereBetween('tanggal', [$activityStart->toDateString(), $activityEnd->toDateString()]),
                             'jurnals as jurnals_disetujui_count' => fn (Builder $journalQuery) => $journalQuery
-                                ->where('status', 'Disetujui'),
+                                ->where('status', 'Disetujui')
+                                ->whereBetween('tanggal', [$activityStart->toDateString(), $activityEnd->toDateString()]),
                             'jurnals as jurnals_menunggu_count' => fn (Builder $journalQuery) => $journalQuery
-                                ->where('status', 'Pending'),
+                                ->where('status', 'Pending')
+                                ->whereBetween('tanggal', [$activityStart->toDateString(), $activityEnd->toDateString()]),
                         ]);
                 },
             ])
             ->get()
             ->filter(fn (OrangTua $profile): bool => $profile->siswa !== null)
-            ->map(function (OrangTua $profile) use ($monthStart): array {
+            ->map(function (OrangTua $profile) use ($monthStart, $periodeAktif): array {
                 $student = $profile->siswa;
                 $attendance = $student->absensis;
                 $attendanceByDate = $attendance->keyBy(
@@ -98,7 +122,26 @@ class DashboardController extends Controller
                     'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
                     'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
                 ];
-                $todayCheckin = $attendance->firstWhere('tanggal', now()->toDateString());
+                $todayCheckin = $student->absensis()
+                    ->whereDate('tanggal', today())
+                    ->first();
+                $penempatanAktif = $student->penempatans
+                    ->first(fn ($penempatan): bool => $penempatan->status === 'disetujui' && $penempatan->periode_pkl_id === $periodeAktif?->id);
+                $hariKerja = $penempatanAktif?->hari_kerja ?? [1, 2, 3, 4, 5];
+                $workdaysElapsed = 0;
+
+                if ($penempatanAktif?->periodePkl?->tanggal_mulai?->lte(today())) {
+                    $startDate = $penempatanAktif->periodePkl->tanggal_mulai->copy();
+                    $endDate = $penempatanAktif->periodePkl->tanggal_selesai->lt(today())
+                        ? $penempatanAktif->periodePkl->tanggal_selesai->copy()
+                        : today();
+
+                    for ($date = $startDate; $date->lte($endDate); $date->addDay()) {
+                        if (in_array($date->dayOfWeekIso, $hariKerja, true)) {
+                            $workdaysElapsed++;
+                        }
+                    }
+                }
                 $activities = $attendance
                     ->map(fn (Absensi $record): array => [
                         'sort_at' => $record->tanggal.' '.($record->jam_masuk ?: '00:00:00'),
@@ -123,7 +166,7 @@ class DashboardController extends Controller
                 return [
                     'profile' => $profile,
                     'student' => $student,
-                    'dudi' => $student->dudi,
+                    'dudi' => $penempatanAktif?->dudi,
                     'teacher' => $student->guru?->user,
                     'attendance_days' => $attendanceDays,
                     'all_attendance' => $attendance,
@@ -132,29 +175,28 @@ class DashboardController extends Controller
                     'present_count' => $presentCount,
                     'late_count' => $lateCount,
                     'permit_count' => $permitCount,
-                    'attendance_rate' => $checkinCount > 0 ? round(($presentCount / $checkinCount) * 100, 1) : 98.5,
+                    'attendance_rate' => $workdaysElapsed > 0 ? min(100, round(($presentCount / $workdaysElapsed) * 100, 1)) : 0,
+                    'workdays_elapsed' => $workdaysElapsed,
+                    'penempatan_aktif' => $penempatanAktif,
+                    'hari_kerja' => $hariKerja,
                     'last_checkin' => $attendance->sortByDesc('tanggal')->first(),
                     'today_checkin' => $todayCheckin,
                     'journal_count' => $journalCount,
                     'approved_journal_count' => $approvedJournalCount,
                     'pending_journal_count' => $pendingJournalCount,
-                    'approved_journal_rate' => $journalCount > 0 ? round(($approvedJournalCount / $journalCount) * 100) : 96,
+                    'approved_journal_rate' => $journalCount > 0 ? round(($approvedJournalCount / $journalCount) * 100) : 0,
                     'recent_journals' => $student->jurnals,
                     'activities' => $activities,
-                    'mentor' => $student->dudi?->user,
+                    'mentor' => $penempatanAktif?->dudi?->user,
                 ];
             })
             ->values();
-
-        $periodeAktif = PeriodePkl::query()
-            ->where('status', 'berjalan')
-            ->orderByDesc('tanggal_mulai')
-            ->first();
 
         return [
             'anakAnak' => $profiles,
             'namaOrangTua' => $request->user()->name,
             'periodeAktif' => $periodeAktif,
+            'periodeOptions' => $periodeOptions,
         ];
     }
 

@@ -3,7 +3,7 @@
 @section('title', 'Informasi Siswa & Profil Mitra DUDI - Portal PKL.ID')
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-4">
 
   <!-- 1. HEADER & TOMBOL AKSI ATAS -->
   <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -16,11 +16,7 @@
       <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Informasi Siswa & Profil Mitra DUDI</h1>
       <p class="text-xs text-slate-500 mt-1">Sinkronisasi biodata resmi vokasi dengan basis data operasional tempat Praktik Kerja Lapangan (PKL).</p>
     </div>
-    <div class="flex items-center gap-2.5">
-      <button onclick="alert('Membuka modal pembaruan kontak darurat...')" class="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-2">
-        <i class="fa-solid fa-address-book text-slate-500"></i>
-        Perbarui Kontak Darurat
-      </button>
+    <div class="flex items-center justify-end">
       <button onclick="alert('Mencetak Surat Penempatan PKL resmi...')" class="px-4 py-2.5 bg-[#0F1E38] hover:bg-[#1E3A6D] text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-2">
         <i class="fa-solid fa-print text-sky-400"></i>
         Cetak Surat Penempatan PKL
@@ -53,10 +49,10 @@
   </div>
 
   <!-- 3. GRID UTAMA (KIRI: BIODATA, GURU, WALI | KANAN: MITRA DUDI, MENTOR, REKAN, FASILITAS) -->
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
     
     <!-- KOLOM KIRI (6 Kolom) -->
-    <div class="lg:col-span-6 space-y-6">
+    <div class="lg:col-span-6 space-y-4">
       
       <!-- KARTU BIODATA SISWA (Tabel: users, siswa, jurusan) -->
       <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-5">
@@ -180,10 +176,46 @@
         </div>
       </div>
 
+      <!-- KARTU FASILITAS & KETENTUAN DUDI -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-clipboard-list text-sky-600"></i>
+            Fasilitas & Ketentuan DUDI
+          </h3>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-sky-50/60 border border-sky-200/70 space-y-1.5">
+            <div class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
+              <i class="fa-solid fa-code-branch text-xs"></i>
+            </div>
+            <div class="font-extrabold text-slate-900">Akses GitLab & VPN</div>
+            <p class="text-[11px] text-slate-600 leading-snug">Akses repository aktif grup pkl-2026</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200/70 space-y-1.5">
+            <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <i class="fa-solid fa-id-card text-xs"></i>
+            </div>
+            <div class="font-extrabold text-slate-900">Kartu Akses Gedung</div>
+            <p class="text-[11px] text-slate-600 leading-snug">ID Card #STN-PKL-024 Lantai 2</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+            <div class="w-7 h-7 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center">
+              <i class="fa-solid fa-shield-halved text-xs"></i>
+            </div>
+            <div class="font-extrabold text-slate-900">Keselamatan Kerja (K3)</div>
+            <p class="text-[11px] text-slate-600 leading-snug">Standar SOP & perlindungan peserta PKL aktif</p>
+          </div>
+        </div>
+      </div>
+
     </div>
 
     <!-- KOLOM KANAN (6 Kolom) -->
-    <div class="lg:col-span-6 space-y-6">
+    <div class="lg:col-span-6 space-y-4">
       
       <!-- KARTU PROFIL MITRA INDUSTRI / DUDI (Tabel: mitra) -->
       <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-5">
@@ -343,42 +375,6 @@
               </div>
             </div>
             <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Check-in: Hadir</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- KARTU FASILITAS & KETENTUAN DUDI -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-4">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-clipboard-list text-sky-600"></i>
-            Fasilitas & Ketentuan DUDI
-          </h3>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div class="p-3.5 rounded-xl bg-sky-50/60 border border-sky-200/70 space-y-1.5">
-            <div class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
-              <i class="fa-solid fa-code-branch text-xs"></i>
-            </div>
-            <div class="font-extrabold text-slate-900">Akses GitLab & VPN</div>
-            <p class="text-[11px] text-slate-600 leading-snug">Akses repository aktif grup pkl-2026</p>
-          </div>
-
-          <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200/70 space-y-1.5">
-            <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-              <i class="fa-solid fa-id-card text-xs"></i>
-            </div>
-            <div class="font-extrabold text-slate-900">Kartu Akses Gedung</div>
-            <p class="text-[11px] text-slate-600 leading-snug">ID Card #STN-PKL-024 Lantai 2</p>
-          </div>
-
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-            <div class="w-7 h-7 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center">
-              <i class="fa-solid fa-shield-halved text-xs"></i>
-            </div>
-            <div class="font-extrabold text-slate-900">Keselamatan Kerja (K3)</div>
-            <p class="text-[11px] text-slate-600 leading-snug">Standar SOP & perlindungan peserta PKL aktif</p>
           </div>
         </div>
       </div>

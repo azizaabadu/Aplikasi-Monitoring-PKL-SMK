@@ -55,7 +55,7 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
       <!-- Tahap 1 -->
-      <div class="p-4 rounded-2xl bg-emerald-50/40 border border-emerald-200/80 flex flex-col justify-between space-y-4">
+      <div class="p-4 rounded-2xl bg-emerald-50/40 border border-emerald-200/80 flex flex-col justify-between space-y-4 transition-all duration-200 ease-out hover:-translate-y-1 hover:border-emerald-300 hover:shadow-md active:scale-[0.99] motion-reduce:transition-none">
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs">
@@ -81,7 +81,7 @@
       </div>
 
       <!-- Tahap 2 -->
-      <div class="p-4 rounded-2xl bg-emerald-50/40 border border-emerald-200/80 flex flex-col justify-between space-y-4">
+      <div class="p-4 rounded-2xl bg-emerald-50/40 border border-emerald-200/80 flex flex-col justify-between space-y-4 transition-all duration-200 ease-out hover:-translate-y-1 hover:border-emerald-300 hover:shadow-md active:scale-[0.99] motion-reduce:transition-none">
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs">
@@ -103,23 +103,23 @@
       </div>
 
       <!-- Tahap 3 (Berjalan) -->
-      <div class="p-4 rounded-2xl bg-indigo-50/50 border-2 border-indigo-400/70 flex flex-col justify-between space-y-4 shadow-2xs">
+      <div aria-current="step" class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-500 flex flex-col justify-between space-y-4 shadow-sm transition-all duration-200 ease-out hover:-translate-y-1 hover:border-sky-600 hover:shadow-md active:scale-[0.99] motion-reduce:transition-none">
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs">
+            <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-xs">
               <i class="fa-solid fa-file-signature"></i>
             </span>
-            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-extrabold">• Menunggu TTD</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-extrabold">• Menunggu TTD</span>
           </div>
           <div>
-            <div class="text-[9px] font-extrabold uppercase tracking-wider text-indigo-600">Tahap 3 • Berjalan</div>
+            <div class="text-[9px] font-extrabold uppercase tracking-wider text-sky-700">Tahap 3 • Sedang Berjalan</div>
             <h3 class="text-xs font-extrabold text-slate-900 mt-0.5">Pengesahan DUDI</h3>
             <p class="text-[11px] font-bold text-slate-800 mt-0.5">Hendrawan Saputra, S.Kom</p>
             <p class="text-[10px] text-slate-500">Lead Engineer • PT Solusi Teknologi Nusantara</p>
           </div>
         </div>
-        <div class="pt-2 border-t border-indigo-200/70 flex items-center justify-between gap-2 text-[10px]">
-          <button type="button" id="btnKirimPengingat" onclick="kirimPengingatDudi()" class="font-extrabold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+        <div class="pt-2 border-t border-sky-200 flex items-center justify-between gap-2 text-[10px]">
+          <button type="button" id="btnKirimPengingat" onclick="kirimPengingatDudi()" class="font-extrabold text-sky-700 hover:text-sky-900 flex items-center gap-1">
             <i class="fa-regular fa-paper-plane"></i>
             <span>Kirim Pengingat</span>
           </button>
@@ -128,7 +128,7 @@
       </div>
 
       <!-- Tahap 4 -->
-      <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 flex flex-col justify-between space-y-4">
+      <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 flex flex-col justify-between space-y-4 transition-all duration-200 ease-out hover:-translate-y-1 hover:border-slate-300 hover:shadow-md active:scale-[0.99] motion-reduce:transition-none">
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="w-7 h-7 rounded-lg bg-slate-200/70 text-slate-500 flex items-center justify-center text-xs">

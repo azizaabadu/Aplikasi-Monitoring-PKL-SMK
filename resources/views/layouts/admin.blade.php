@@ -146,7 +146,7 @@
       </header>
 
       <!-- KONTEN UTAMA -->
-      <main class="p-5 sm:p-6 space-y-5 max-w-[1440px] mx-auto">
+      <main class="w-full max-w-[1600px] mx-auto p-5 sm:p-6 space-y-5">
         @yield('content')
       </main>
     </div>
