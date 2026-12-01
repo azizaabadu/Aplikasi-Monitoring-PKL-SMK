@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dudi;
 
 use App\Http\Controllers\Controller;
+use App\Models\Absensi;
 use App\Models\Dudi;
 use App\Models\Jurnal;
 use App\Models\Penilaian;
@@ -11,9 +12,11 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DashboardController extends Controller
 {
@@ -25,7 +28,7 @@ class DashboardController extends Controller
         $user = $request->user();
         $dudi = Dudi::query()->where('user_id', $user->id)->first() ?? $user->dudi;
 
-        if (!$dudi) {
+        if (! $dudi) {
             abort(403, 'Profil mitra DUDI tidak ditemukan atau belum terhubung dengan akun Anda.');
         }
 
@@ -57,8 +60,8 @@ class DashboardController extends Controller
             ->whereHas('absensis', fn ($q) => $q->whereDate('tanggal', today())->where('status', 'Hadir'))
             ->count();
 
-        $feedbackCount = (Schema::hasTable('dudi_feedback') && method_exists($dudi, 'feedback')) 
-            ? $dudi->feedback()->where('status', 'baru')->count() 
+        $feedbackCount = (Schema::hasTable('dudi_feedback') && method_exists($dudi, 'feedback'))
+            ? $dudi->feedback()->where('status', 'baru')->count()
             : 0;
 
         return view('dudi.dashboard', compact(
@@ -80,6 +83,39 @@ class DashboardController extends Controller
         return $this->index($request);
     }
 
+    public function presensi(Request $request): View
+    {
+        $dudi = $this->dudiOrFail($request);
+        $absensis = Absensi::query()
+            ->whereHas('siswa', fn ($query) => $query->where('dudi_id', $dudi->id))
+            ->with('siswa:id,nama,nis')
+            ->latest('tanggal')
+            ->latest('jam_masuk')
+            ->paginate(20);
+
+        return view('dudi.presensi', compact('dudi', 'absensis'));
+    }
+
+    public function presensiPhoto(Request $request, Absensi $absensi, string $jenis): StreamedResponse
+    {
+        $dudi = $this->dudiOrFail($request);
+        $absensi->loadMissing('siswa');
+
+        if ((int) $absensi->siswa?->dudi_id !== (int) $dudi->id) {
+            abort(404);
+        }
+
+        $path = match ($jenis) {
+            'masuk' => $absensi->foto_selifie,
+            'pulang' => $absensi->foto_pulang,
+            default => null,
+        };
+
+        abort_if(! $path || ! Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path);
+    }
+
     /**
      * Sahkan Logbook Siswa oleh DUDI (PRD L3)
      */
@@ -89,7 +125,7 @@ class DashboardController extends Controller
         $dudi = Dudi::query()->where('user_id', $user->id)->first() ?? $user->dudi;
 
         // Batasan server: DUDI hanya boleh mengesahkan logbook siswa di mitranya
-        if (!$dudi || (int) $jurnal->siswa->dudi_id !== (int) $dudi->id) {
+        if (! $dudi || (int) $jurnal->siswa->dudi_id !== (int) $dudi->id) {
             abort(403, 'Akses ditolak! Anda hanya berhak mengesahkan logbook siswa magang di mitra perusahaan Anda.');
         }
 
@@ -99,7 +135,7 @@ class DashboardController extends Controller
         }
         $jurnal->save();
 
-        return back()->with('status', 'Logbook atas nama ' . $jurnal->siswa->nama . ' berhasil disahkan.');
+        return back()->with('status', 'Logbook atas nama '.$jurnal->siswa->nama.' berhasil disahkan.');
     }
 
     /**
@@ -121,7 +157,7 @@ class DashboardController extends Controller
         $dudi = Dudi::query()->where('user_id', $user->id)->first() ?? $user->dudi;
 
         // Batasan server: DUDI hanya boleh meminta revisi logbook siswa di mitranya
-        if (!$dudi || (int) $jurnal->siswa->dudi_id !== (int) $dudi->id) {
+        if (! $dudi || (int) $jurnal->siswa->dudi_id !== (int) $dudi->id) {
             abort(403, 'Akses ditolak! Anda hanya berhak memeriksa logbook siswa magang di mitra perusahaan Anda.');
         }
 
@@ -146,7 +182,7 @@ class DashboardController extends Controller
         $dudi = Dudi::query()->where('user_id', $user->id)->first() ?? $user->dudi;
 
         // Batasan server: DUDI hanya boleh menilai siswa di mitranya
-        if (!$dudi || (int) $siswa->dudi_id !== (int) $dudi->id) {
+        if (! $dudi || (int) $siswa->dudi_id !== (int) $dudi->id) {
             abort(403, 'Akses ditolak! Anda hanya dapat menilai siswa yang magang di mitra Anda.');
         }
 
@@ -171,7 +207,7 @@ class DashboardController extends Controller
             ]
         );
 
-        return back()->with('status', 'Nilai industri untuk siswa ' . $siswa->nama . ' berhasil disimpan.');
+        return back()->with('status', 'Nilai industri untuk siswa '.$siswa->nama.' berhasil disimpan.');
     }
 
     public function logbook(Request $request): View
@@ -190,7 +226,7 @@ class DashboardController extends Controller
     public function feedback(Request $request): View
     {
         $dudi = $this->dudiOrFail($request);
-        $feedbacks = method_exists($dudi, 'feedback') 
+        $feedbacks = method_exists($dudi, 'feedback')
             ? $dudi->feedback()->with('siswa.user')->latest()->paginate(10)
             : collect();
         $siswas = $dudi->siswas()->with('user')->orderBy('nama')->get();

@@ -5,15 +5,12 @@ namespace App\Http\Controllers\Kepsek;
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
 use App\Models\Dudi;
-use App\Models\Jurnal;
 use App\Models\Jurusan;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Models\Siswa;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -131,10 +128,15 @@ class DashboardController extends Controller
         $action = $request->input('action'); // 'single' atau 'all'
 
         if ($action === 'all') {
-            Penempatan::where('status', 'menunggu_persetujuan')->update([
-                'status' => 'disetujui',
-                'disetujui_pada' => now(),
-            ]);
+            $penempatans = Penempatan::query()->where('status', 'menunggu_persetujuan')->get();
+
+            foreach ($penempatans as $penempatan) {
+                $penempatan->update([
+                    'status' => 'disetujui',
+                    'disetujui_pada' => now(),
+                ]);
+                Siswa::query()->whereKey($penempatan->siswa_id)->update(['dudi_id' => $penempatan->dudi_id]);
+            }
 
             return back()->with('status', 'Seluruh daftar akhir penempatan siswa PKL berhasil disahkan oleh Kepala Sekolah.');
         }
@@ -145,6 +147,7 @@ class DashboardController extends Controller
                 'status' => 'disetujui',
                 'disetujui_pada' => now(),
             ]);
+            Siswa::query()->whereKey($penempatan->siswa_id)->update(['dudi_id' => $penempatan->dudi_id]);
 
             return back()->with('status', "Penempatan siswa {$penempatan->siswa?->nama} di {$penempatan->dudi?->nama_dudi} berhasil disahkan.");
         }
@@ -186,7 +189,12 @@ class DashboardController extends Controller
     {
         $jurusanFilter = $request->query('jurusan');
 
-        $query = Siswa::with(['dudi', 'guru']);
+        $query = Siswa::with([
+            'dudi',
+            'guru',
+            'penilaians',
+            'dudiFeedbacks' => fn ($feedbackQuery) => $feedbackQuery->with('dudi:id,nama_dudi')->latest(),
+        ]);
 
         if ($jurusanFilter) {
             $query->where('jurusan', $jurusanFilter);
@@ -223,6 +231,7 @@ class DashboardController extends Controller
     public function pengaturan(Request $request): View
     {
         $user = $request->user();
+
         return view('kepsek.pengaturan', compact('user'));
     }
 

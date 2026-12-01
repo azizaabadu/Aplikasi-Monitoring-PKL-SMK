@@ -19,6 +19,9 @@ class Dudi extends Model
         'kontak',
         'kuota',
         'aktif',
+        'latitude',
+        'longitude',
+        'radius_presensi',
     ];
 
     protected function casts(): array
@@ -26,6 +29,9 @@ class Dudi extends Model
         return [
             'kuota' => 'integer',
             'aktif' => 'boolean',
+            'latitude' => 'decimal:7',
+            'longitude' => 'decimal:7',
+            'radius_presensi' => 'integer',
         ];
     }
 

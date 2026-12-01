@@ -27,20 +27,16 @@ class DashboardController extends Controller
         // Ambil data siswa yang terhubung langsung dengan akun user yang login
         $siswa = Siswa::query()
             ->where('user_id', $user->id)
-            ->with(['dudi', 'guru.user', 'penempatans.dudi'])
+            ->with(['dudi', 'guru.user', 'penempatans.dudi', 'penempatans.periodePkl'])
             ->first();
 
-       feature/member-1-backend
-        if (!$siswa) {
-            session()->flash('warning', 'Akun Anda belum terhubung dengan data profil siswa. Silakan hubungi Administrator sekolah.');
-      
-        // Fallback jika belum terhubung agar tampilan tidak error
         if (! $siswa) {
-            $siswa = Siswa::query()->with(['dudi', 'guru.user'])->first();
-       main
+            return redirect()->route('siswa.checkin')
+                ->with('warning', 'Akun Anda belum terhubung dengan data profil siswa. Silakan hubungi administrator sekolah.');
         }
 
         $today = now()->toDateString();
+        $penempatanAktif = $siswa->penempatans->sortByDesc('created_at')->first();
 
         // Check-in hari ini (PRD K1)
         $todayCheckin = $siswa ? Absensi::query()
@@ -64,7 +60,7 @@ class DashboardController extends Controller
         // Statistik Kehadiran
         $totalCheckins = $siswa ? Absensi::query()->where('siswa_id', $siswa->id)->count() : 0;
         $presentCount = $siswa ? Absensi::query()->where('siswa_id', $siswa->id)->where('status', 'Hadir')->count() : 0;
-        $attendanceRate = $totalCheckins > 0 ? round(($presentCount / $totalCheckins) * 100, 1) : 98.5;
+        $attendanceRate = $totalCheckins > 0 ? round(($presentCount / $totalCheckins) * 100, 1) : 0;
 
         // Statistik Logbook
         $totalLogbooks = $siswa ? Jurnal::query()->where('siswa_id', $siswa->id)->count() : 0;
@@ -88,7 +84,8 @@ class DashboardController extends Controller
             'totalLogbooks',
             'approvedLogbooks',
             'pendingLogbooks',
-            'periodeAktif'
+            'periodeAktif',
+            'penempatanAktif',
         ));
     }
 }

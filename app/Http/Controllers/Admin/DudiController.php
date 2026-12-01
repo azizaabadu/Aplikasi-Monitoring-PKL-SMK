@@ -7,9 +7,22 @@ use App\Models\Dudi;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class DudiController extends Controller
 {
+    public function directory(Request $request): View
+    {
+        $dudis = Dudi::query()
+            ->withCount(['siswas', 'penempatans'])
+            ->when($request->filled('search'), fn ($query) => $query->where('nama_dudi', 'like', '%'.$request->string('search')->toString().'%'))
+            ->orderBy('nama_dudi')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.mitra-magang', compact('dudis'));
+    }
+
     public function index(Request $request): JsonResponse
     {
         $dudis = Dudi::query()
@@ -68,6 +81,9 @@ class DudiController extends Controller
             'alamat' => [$required, 'string', 'max:5000'],
             'pimpinan' => ['nullable', 'string', 'max:255'],
             'kontak' => ['nullable', 'string', 'max:50'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
+            'radius_presensi' => ['sometimes', 'integer', 'in:5,7'],
             'kuota' => [$required, 'integer', 'min:0'],
             'user_id' => [
                 'nullable',

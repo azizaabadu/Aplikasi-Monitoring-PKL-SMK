@@ -195,24 +195,32 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-        <a href="{{ route('admin.dudi-mou') }}" class="p-3.5 rounded-xl bg-slate-50 hover:bg-sky-50/70 border border-slate-200/80 transition flex items-center justify-between">
+        <a href="{{ route('admin.mitra-magang') }}" class="p-3.5 rounded-xl bg-slate-50 hover:bg-sky-50/70 border border-slate-200/80 transition flex items-center justify-between">
           <div class="flex items-center gap-3">
             <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center"><i class="fa-solid fa-building"></i></span>
             <div>
-              <div class="font-extrabold text-slate-900">Kelola Mitra &amp; Kuota</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">64 mitra &bull; Kuota per jurusan &amp; akun DUDI</div>
+              <div class="font-extrabold text-slate-900">Daftar Mitra Magang</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Data mitra, kuota, dan lokasi presensi</div>
             </div>
           </div>
           <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
         </a>
 
-        <a href="{{ route('admin.manajemen-siswa') }}" class="p-3.5 rounded-xl bg-slate-50 hover:bg-sky-50/70 border border-slate-200/80 transition flex items-center justify-between">
+        <a href="{{ route('admin.penempatan.manage') }}" class="p-3.5 rounded-xl bg-slate-50 hover:bg-sky-50/70 border border-slate-200/80 transition flex items-center justify-between">
           <div class="flex items-center gap-3">
             <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-sitemap"></i></span>
             <div>
-              <div class="font-extrabold text-slate-900">Periode &amp; Penempatan</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">Masa pengajuan, plot mitra &amp; guru</div>
+              <div class="font-extrabold text-slate-900">Tetapkan Mitra Siswa</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Penempatan oleh sekolah, lalu konfirmasi kepsek</div>
             </div>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+        </a>
+
+        <a href="{{ route('admin.musim-pkl') }}" class="p-3.5 rounded-xl bg-slate-50 hover:bg-sky-50/70 border border-slate-200/80 transition flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-calendar-days"></i></span>
+            <div><div class="font-extrabold text-slate-900">Musim / Periode PKL</div><div class="text-[10px] text-slate-500 mt-0.5">Tanggal, masa pengajuan, dan tahap PKL</div></div>
           </div>
           <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
         </a>

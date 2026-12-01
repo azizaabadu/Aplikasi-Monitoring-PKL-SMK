@@ -19,6 +19,7 @@
                         @foreach ([
                             ['dudi.dashboard', 'Beranda / Dashboard', 'fa-house'],
                             ['dudi.logbook', 'Pengesahan Logbook', 'fa-book-open'],
+                            ['dudi.presensi', 'Presensi Siswa', 'fa-camera'],
                             ['dudi.feedback', 'Umpan Balik & Masalah', 'fa-triangle-exclamation'],
                             ['dudi.penilaian', 'Penilaian Lapangan', 'fa-award'],
                             ['dudi.pengaturan', 'Pengaturan', 'fa-gear'],
@@ -69,6 +70,7 @@
                 @foreach ([
                     ['dudi.dashboard', 'Beranda'],
                     ['dudi.logbook', 'Logbook'],
+                    ['dudi.presensi', 'Presensi'],
                     ['dudi.feedback', 'Umpan Balik'],
                     ['dudi.penilaian', 'Penilaian'],
                     ['dudi.pengaturan', 'Pengaturan'],
