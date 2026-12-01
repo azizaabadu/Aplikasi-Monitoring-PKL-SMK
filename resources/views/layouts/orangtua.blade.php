@@ -17,8 +17,8 @@
     <div class="min-h-screen lg:flex lg:h-screen lg:overflow-hidden">
         
         <!-- SIDEBAR DESKTOP -->
-        <aside class="hidden h-screen w-72 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 lg:sticky lg:top-0 lg:flex">
-            <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6">
+        <aside class="hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 lg:sticky lg:top-0 lg:flex">
+            <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5">
                 <!-- Brand Header -->
                 @include('layouts.partials.brand', ['href' => route('orangtua.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
 
@@ -28,42 +28,42 @@
 
                     <!-- 1. Beranda / Ringkasan -->
                     <a href="{{ route('orangtua.dashboard') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all duration-150 {{ request()->routeIs('orangtua.dashboard') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                       class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.dashboard') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <i class="fa-solid fa-house w-4 text-center {{ request()->routeIs('orangtua.dashboard') ? 'text-white' : 'text-slate-400' }}"></i>
                         <span>Beranda & Ringkasan</span>
                     </a>
 
                     <!-- 2. Presensi & Kehadiran Ananda -->
                     <a href="{{ route('orangtua.kehadiran') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all duration-150 {{ request()->routeIs('orangtua.kehadiran') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                       class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.kehadiran') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <i class="fa-regular fa-calendar-check w-4 text-center {{ request()->routeIs('orangtua.kehadiran') ? 'text-white' : 'text-slate-400' }}"></i>
                         <span>Presensi & Kehadiran</span>
                     </a>
 
                     <!-- 3. Jurnal & Logbook Aktivitas -->
                     <a href="{{ route('orangtua.logbook') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all duration-150 {{ request()->routeIs('orangtua.logbook') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                       class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.logbook') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <i class="fa-solid fa-book-open w-4 text-center {{ request()->routeIs('orangtua.logbook') ? 'text-white' : 'text-slate-400' }}"></i>
                         <span>Jurnal & Logbook</span>
                     </a>
 
                     <!-- 4. Evaluasi Nilai & Sertifikasi -->
                     <a href="{{ route('orangtua.penilaian') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all duration-150 {{ request()->routeIs('orangtua.penilaian') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                       class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.penilaian') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <i class="fa-solid fa-award w-4 text-center {{ request()->routeIs('orangtua.penilaian') ? 'text-white' : 'text-slate-400' }}"></i>
                         <span>Evaluasi & Nilai</span>
                     </a>
 
                     <!-- 5. Informasi Mitra & Pembimbing -->
                     <a href="{{ route('orangtua.mitra') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all duration-150 {{ request()->routeIs('orangtua.mitra') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                       class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.mitra') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <i class="fa-solid fa-building-user w-4 text-center {{ request()->routeIs('orangtua.mitra') ? 'text-white' : 'text-slate-400' }}"></i>
                         <span>Informasi Mitra & Pembimbing</span>
                     </a>
 
                     <!-- 6. Pengaturan Akun Wali -->
                     <a href="{{ route('orangtua.pengaturan') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all duration-150 {{ request()->routeIs('orangtua.pengaturan') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                       class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.pengaturan') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <i class="fa-solid fa-gear w-4 text-center {{ request()->routeIs('orangtua.pengaturan') ? 'text-white' : 'text-slate-400' }}"></i>
                         <span>Pengaturan Akun Wali</span>
                     </a>
@@ -71,7 +71,7 @@
             </div>
 
             <!-- Footer Sidebar Instansi -->
-            <div class="shrink-0 space-y-4 border-t border-slate-800 bg-[#0B172E] p-5">
+            <div class="shrink-0 space-y-3 border-t border-slate-800 bg-[#0B172E] p-4">
                 <div class="flex items-center gap-3">
                     <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white">
                         <i class="fa-solid fa-school text-xs text-sky-400"></i>
@@ -84,7 +84,7 @@
 
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-300 transition hover:bg-rose-500/20">
+                    <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 py-2.5 text-xs font-bold text-rose-300 transition hover:bg-rose-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-300">
                         <i class="fa-solid fa-arrow-right-from-bracket"></i>
                         <span>Keluar Sistem</span>
                     </button>
@@ -102,20 +102,26 @@
                     <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-sm">
                         <i class="fa-solid fa-graduation-cap text-xs"></i>
                     </div>
-                    <span class="text-sm font-black text-[#0F1E38]">PKL.ID</span>
+                    <span class="text-xs font-black text-[#0F1E38]">PKL.ID</span>
                 </a>
 
                 <!-- Current Context Tag -->
-                <div class="hidden items-center gap-2.5 text-xs text-slate-500 sm:flex">
+                <div class="hidden min-w-0 items-center gap-2 text-[11px] text-slate-500 sm:flex">
                     <span class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 font-bold text-slate-700">
                         <i class="fa-solid fa-shield-halved text-sky-600"></i>
                         Portal Orang Tua / Wali
                     </span>
-                    @if (isset($periodeAktif) && $periodeAktif)
-                        <span class="inline-flex items-center gap-1.5 rounded-lg bg-sky-50 px-3 py-1.5 font-extrabold text-sky-800 border border-sky-150">
-                            <i class="fa-regular fa-calendar-days text-sky-600"></i>
-                            TA {{ $periodeAktif->tahun_ajaran }}
-                        </span>
+                    @if (isset($periodeOptions) && $periodeOptions->isNotEmpty())
+                        <form method="GET" action="{{ url()->current() }}" class="relative">
+                            <label for="periodeDesktop" class="sr-only">Pilih tahun ajaran</label>
+                            <select id="periodeDesktop" name="periode_id" onchange="this.form.submit()" class="max-w-56 appearance-none rounded-lg border border-sky-100 bg-sky-50 py-1.5 pl-8 pr-8 text-[11px] font-extrabold text-sky-900 focus-visible:outline-2 focus-visible:outline-sky-700">
+                                @foreach ($periodeOptions as $periodeOption)
+                                    <option value="{{ $periodeOption->id }}" {{ $periodeAktif?->id === $periodeOption->id ? 'selected' : '' }}>T.A. {{ $periodeOption->tahun_ajaran }}</option>
+                                @endforeach
+                            </select>
+                            <i class="fa-regular fa-calendar-days pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sky-600" aria-hidden="true"></i>
+                            <i class="fa-solid fa-chevron-down pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] text-sky-700" aria-hidden="true"></i>
+                        </form>
                     @endif
                 </div>
 
@@ -134,36 +140,50 @@
             <!-- MOBILE HORIZONTAL SCROLL NAV -->
             <nav class="flex gap-1.5 overflow-x-auto border-b border-slate-200 bg-white px-3 py-2 lg:hidden">
                 <a href="{{ route('orangtua.dashboard') }}"
-                   class="whitespace-nowrap rounded-lg px-3 py-1.5 text-[11px] font-bold transition {{ request()->routeIs('orangtua.dashboard') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
+                   class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sky-700 {{ request()->routeIs('orangtua.dashboard') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
                     Ringkasan
                 </a>
                 <a href="{{ route('orangtua.kehadiran') }}"
-                   class="whitespace-nowrap rounded-lg px-3 py-1.5 text-[11px] font-bold transition {{ request()->routeIs('orangtua.kehadiran') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
+                   class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sky-700 {{ request()->routeIs('orangtua.kehadiran') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
                     Presensi
                 </a>
                 <a href="{{ route('orangtua.logbook') }}"
-                   class="whitespace-nowrap rounded-lg px-3 py-1.5 text-[11px] font-bold transition {{ request()->routeIs('orangtua.logbook') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
+                   class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sky-700 {{ request()->routeIs('orangtua.logbook') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
                     Logbook
                 </a>
                 <a href="{{ route('orangtua.penilaian') }}"
-                   class="whitespace-nowrap rounded-lg px-3 py-1.5 text-[11px] font-bold transition {{ request()->routeIs('orangtua.penilaian') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
+                   class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sky-700 {{ request()->routeIs('orangtua.penilaian') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
                     Evaluasi & Nilai
                 </a>
                 <a href="{{ route('orangtua.mitra') }}"
-                   class="whitespace-nowrap rounded-lg px-3 py-1.5 text-[11px] font-bold transition {{ request()->routeIs('orangtua.mitra') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
+                   class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sky-700 {{ request()->routeIs('orangtua.mitra') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
                     Mitra & Pembimbing
                 </a>
                 <a href="{{ route('orangtua.pengaturan') }}"
-                   class="whitespace-nowrap rounded-lg px-3 py-1.5 text-[11px] font-bold transition {{ request()->routeIs('orangtua.pengaturan') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
+                   class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sky-700 {{ request()->routeIs('orangtua.pengaturan') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
                     Pengaturan
                 </a>
             </nav>
 
+            @if (isset($periodeOptions) && $periodeOptions->isNotEmpty())
+                <div class="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2 sm:hidden">
+                    <span class="text-xs font-semibold text-slate-600">Tahun ajaran</span>
+                    <form method="GET" action="{{ url()->current() }}">
+                        <label for="periodeMobile" class="sr-only">Pilih tahun ajaran</label>
+                        <select id="periodeMobile" name="periode_id" onchange="this.form.submit()" class="max-w-48 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 focus-visible:outline-2 focus-visible:outline-sky-700">
+                            @foreach ($periodeOptions as $periodeOption)
+                                <option value="{{ $periodeOption->id }}" {{ $periodeAktif?->id === $periodeOption->id ? 'selected' : '' }}>T.A. {{ $periodeOption->tahun_ajaran }}</option>
+                            @endforeach
+                        </select>
+                    </form>
+                </div>
+            @endif
+
             <!-- MAIN CONTENT AREA -->
-            <main class="flex-1 overflow-y-auto bg-slate-50 p-4 sm:p-6 lg:p-8">
+            <main class="flex-1 overflow-y-auto bg-slate-50 p-3 sm:p-4 lg:p-6">
                 @if (session('status'))
                     <div class="mb-6 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 shadow-sm">
-                        <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>
                         <span>{{ session('status') }}</span>
                     </div>
                 @endif

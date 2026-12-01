@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DudiController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DudiKuotaController;
 use App\Http\Controllers\Admin\MitraDudiController;
 use App\Http\Controllers\Admin\PenempatanController;
@@ -55,6 +56,7 @@ Route::middleware(['auth', 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sek
             'guru' => redirect()->route('guru.dashboard'),
             'pembimbing_dudi' => redirect()->route('dudi.dashboard'),
             'orang_tua' => redirect()->route('orangtua.dashboard'),
+            'kepala_sekolah', 'kepsek' => redirect()->route('kepsek.dashboard'),
             default => response()->json([
                 'user' => $request->user()->only(['id', 'name', 'username', 'peran']),
                 'message' => 'Autentikasi berhasil.',
@@ -72,6 +74,12 @@ Route::middleware(['auth', 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sek
         Route::view('/monitoring-pembimbing', 'admin.monitoring-pembimbing')->name('monitoring-pembimbing');
         Route::view('/manajemen-siswa', 'admin.manajemen-siswa')->name('manajemen-siswa');
         Route::get('/rekapitulasi-nilai', RekapitulasiNilaiController::class)->name('rekapitulasi-nilai');
+        Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
+        Route::get('/kemitraan-dudi', [MitraDudiController::class, 'index'])->name('dudi-mou');
+        Route::post('/kemitraan-dudi', [MitraDudiController::class, 'store'])->name('dudi-mou.store');
+        Route::view('/monitoring-pembimbing', 'admin.monitoring-pembimbing')->name('monitoring-pembimbing');
+        Route::get('/manajemen-siswa', [PenempatanController::class, 'manage'])->name('manajemen-siswa');
+        Route::view('/rekapitulasi-nilai', 'admin.rekapitulasi-nilai')->name('rekapitulasi-nilai');
         Route::view('/pengaturan-akun', 'admin.pengaturan-akun')->name('pengaturan-akun');
 
         Route::apiResource('dudis', DudiController::class);
@@ -125,10 +133,21 @@ Route::middleware(['auth', 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sek
         Route::post('/penilaian/{siswa}', [DudiDashboardController::class, 'storePenilaian'])->name('penilaian.store');
         Route::put('/penilaian/{siswa}', [DudiDashboardController::class, 'storePenilaian'])->name('penilaian.update');
         Route::get('/logbook', [DudiDashboardController::class, 'logbook'])->name('logbook');
+        Route::get('/dashboard', [DudiDashboardController::class, 'dashboard'])->name('dashboard');
+        Route::get('/logbook', [DudiDashboardController::class, 'logbook'])->name('logbook');
+        Route::post('/logbook/{jurnal}/sahkan', [DudiDashboardController::class, 'approveLogbook'])->name('logbook.approve');
+        Route::post('/logbook/{jurnal}/approve', [DudiDashboardController::class, 'approveLogbook'])->name('logbook.approve.legacy');
+        Route::post('/logbook/{jurnal}/revisi', [DudiDashboardController::class, 'requestLogbookRevision'])->name('logbook.revision');
+        Route::post('/logbook/{jurnal}/reject', [DudiDashboardController::class, 'rejectLogbook'])->name('logbook.reject');
         Route::get('/umpan-balik', [DudiDashboardController::class, 'feedback'])->name('feedback');
         Route::get('/umpan-balik/create', [DudiDashboardController::class, 'feedback'])->name('umpan-balik.create');
         Route::post('/umpan-balik', [DudiDashboardController::class, 'storeFeedback'])->name('feedback.store');
+        Route::get('/umpan-balik/create', function () {
+            return back()->with('status', 'Form umpan balik / pelanggaran DUDI sedang disiapkan.');
+        })->name('umpan-balik.create');
         Route::get('/penilaian', [DudiDashboardController::class, 'penilaian'])->name('penilaian');
+        Route::post('/penilaian/{siswa}', [DudiDashboardController::class, 'storePenilaian'])->name('penilaian.store');
+        Route::put('/penilaian/{siswa}', [DudiDashboardController::class, 'storePenilaian'])->name('penilaian.update');
         Route::get('/pengaturan', [DudiDashboardController::class, 'pengaturan'])->name('pengaturan');
         Route::put('/pengaturan', [DudiDashboardController::class, 'updatePengaturan'])->name('pengaturan.update');
         Route::put('/pengaturan/password', [DudiDashboardController::class, 'updatePassword'])->name('pengaturan.password');

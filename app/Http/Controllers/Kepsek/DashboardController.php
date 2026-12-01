@@ -11,6 +11,8 @@ use App\Models\PeriodePkl;
 use App\Models\Siswa;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -137,17 +139,37 @@ class DashboardController extends Controller
                 ]);
                 Siswa::query()->whereKey($penempatan->siswa_id)->update(['dudi_id' => $penempatan->dudi_id]);
             }
+            $penempatansMenunggu = Penempatan::where('status', 'menunggu_persetujuan')->get();
+
+            DB::transaction(function () use ($penempatansMenunggu): void {
+                foreach ($penempatansMenunggu as $penempatan) {
+                    $penempatan->update([
+                        'status' => 'disetujui',
+                        'disetujui_pada' => now(),
+                    ]);
+                    $penempatan->siswa?->update(['dudi_id' => $penempatan->dudi_id]);
+                }
+            });
 
             return back()->with('status', 'Seluruh daftar akhir penempatan siswa PKL berhasil disahkan oleh Kepala Sekolah.');
         }
 
         if ($penempatanId) {
             $penempatan = Penempatan::findOrFail($penempatanId);
+
             $penempatan->update([
                 'status' => 'disetujui',
                 'disetujui_pada' => now(),
             ]);
             Siswa::query()->whereKey($penempatan->siswa_id)->update(['dudi_id' => $penempatan->dudi_id]);
+
+            DB::transaction(function () use ($penempatan): void {
+                $penempatan->update([
+                    'status' => 'disetujui',
+                    'disetujui_pada' => now(),
+                ]);
+                $penempatan->siswa?->update(['dudi_id' => $penempatan->dudi_id]);
+            })
 
             return back()->with('status', "Penempatan siswa {$penempatan->siswa?->nama} di {$penempatan->dudi?->nama_dudi} berhasil disahkan.");
         }

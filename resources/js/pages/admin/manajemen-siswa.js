@@ -1,5 +1,18 @@
 let masaPengajuanBuka = true;
 
+const inputSiswaId = document.getElementById('inputSiswaId');
+const inputMitraSiswa = document.getElementById('inputMitraSiswa');
+
+inputSiswaId?.addEventListener('change', () => {
+  const selectedStudent = inputSiswaId.selectedOptions[0];
+  const allowedPartnerIds = (selectedStudent?.dataset.mitraIds || '').split(',').filter(Boolean);
+
+  inputMitraSiswa.value = '';
+  [...inputMitraSiswa.options].forEach((option, index) => {
+    option.hidden = index > 0 && !allowedPartnerIds.includes(option.value);
+  });
+});
+
   function toggleMasaPengajuan() {
     masaPengajuanBuka = !masaPengajuanBuka;
     const badge = document.getElementById('badgeMasaPengajuan');
@@ -47,12 +60,53 @@ let masaPengajuanBuka = true;
     showToast('Data penempatan PKL berhasil diekspor.');
   }
 
-  function handlePlottingMasal(e) {
+  async function handlePlottingMasal(e) {
     e.preventDefault();
-    const nama = document.getElementById('inputNamaSiswa').value.trim();
-    const mitra = document.getElementById('inputMitraSiswa').value;
+    const form = e.currentTarget;
+    const hariKerja = [...form.querySelectorAll('input[name="hari_kerja"]:checked')].map(input => Number(input.value));
+
+    if (!form.dataset.endpoint) {
+      showToast('Belum ada periode pengajuan yang dapat digunakan untuk penempatan.');
+      return;
+    }
+
+    if (hariKerja.length === 0) {
+      showToast('Pilih sekurangnya satu hari masuk dalam seminggu.');
+      return;
+    }
+
+    let response;
+    let result;
+
+    try {
+      response = await fetch(form.dataset.endpoint, {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': form.dataset.csrf,
+        },
+        body: JSON.stringify({
+          siswa_id: Number(document.getElementById('inputSiswaId').value),
+          dudi_id: Number(document.getElementById('inputMitraSiswa').value),
+          hari_kerja: hariKerja,
+        }),
+      });
+      result = await response.json();
+    } catch {
+      showToast('Koneksi bermasalah. Silakan coba simpan kembali.');
+      return;
+    }
+
+    if (!response.ok) {
+      const message = Object.values(result.errors || {}).flat()[0] || result.message || 'Penempatan belum dapat disimpan.';
+      showToast(message);
+      return;
+    }
+
     closeModal('modalPlottingMasal');
-    showToast(`${nama} dialokasikan ke ${mitra} (Status: Menunggu DUDI).`);
+    showToast('Penempatan dan jadwal hari masuk diajukan untuk persetujuan kepala sekolah.');
+    window.location.reload();
   }
 
   function handlePindahMitra(e) {
