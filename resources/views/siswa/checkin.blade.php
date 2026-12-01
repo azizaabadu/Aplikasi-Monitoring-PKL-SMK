@@ -111,12 +111,8 @@
       @endif
 
       <!-- Form Pengisian / Pembaruan Presensi -->
-      <form action="{{ route('siswa.checkin.store') }}" method="POST" enctype="multipart/form-data" data-geolocation-form class="space-y-4">
       <form action="{{ route('siswa.checkin.store') }}" method="POST" class="space-y-4 {{ !$isHariKerja ? 'opacity-50 pointer-events-none' : '' }}">
         @csrf
-        <input type="hidden" name="action" value="masuk">
-        <input type="hidden" name="latitude">
-        <input type="hidden" name="longitude">
 
         <div class="space-y-1.5">
           <label class="block text-xs font-bold text-slate-800">1. Status Kehadiran Hari Ini</label>
@@ -186,65 +182,11 @@
           @enderror
         </div>
 
-        <div class="space-y-1.5">
-          <label for="fotoCheckin" class="block text-xs font-bold text-slate-800">4. Foto bukti kehadiran</label>
-          <input id="fotoCheckin" type="file" name="foto" accept="image/jpeg,image/png,image/webp" capture="environment" @required(old('status', $todayCheckin?->status ?? 'Hadir') === 'Hadir') class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
-          <p class="text-[10px] text-slate-500">Untuk status hadir, lampirkan foto dan lakukan presensi dalam radius {{ $siswa->dudi?->radius_presensi ?? 7 }} meter dari lokasi mitra.</p>
-          @error('foto')<p class="text-[11px] text-rose-600">{{ $message }}</p>@enderror
-        </div>
-
         <button type="submit" class="w-full py-3 px-4 rounded-xl bg-[#0F1E38] hover:bg-[#1E3A6D] text-white text-xs font-bold shadow-md transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-paper-plane text-sky-400"></i>
           <span>{{ $todayCheckin ? 'Perbarui Status Presensi Hari Ini' : 'Simpan Presensi Hari Ini' }}</span>
         </button>
       </form>
-
-      @if ($todayCheckin?->status === 'Hadir' && ! $todayCheckin->jam_pulang)
-        <form action="{{ route('siswa.checkin.store') }}" method="POST" enctype="multipart/form-data" data-geolocation-form class="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-3">
-          @csrf
-          <input type="hidden" name="action" value="pulang">
-          <input type="hidden" name="latitude">
-          <input type="hidden" name="longitude">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">Check-out</h3>
-            <p class="text-xs text-slate-600">Lampirkan foto saat selesai bekerja. Lokasi tetap harus berada di radius mitra.</p>
-          </div>
-          <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" capture="environment" required class="w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs">
-          <button type="submit" class="w-full rounded-xl bg-amber-600 px-4 py-3 text-xs font-bold text-white hover:bg-amber-700">Simpan Check-out</button>
-        </form>
-      @elseif ($todayCheckin?->jam_pulang)
-        <p class="rounded-xl bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">Check-out tercatat pukul {{ substr($todayCheckin->jam_pulang, 0, 5) }}.</p>
-      @endif
-
-      <script>
-        document.querySelectorAll('[data-geolocation-form]').forEach((form) => {
-          form.addEventListener('submit', (event) => {
-            const isCheckin = form.querySelector('[name="action"]').value === 'masuk';
-            const isPresent = form.querySelector('[name="status"]:checked')?.value === 'Hadir';
-            if (isCheckin && !isPresent) return;
-            if (form.dataset.locationReady === 'true') return;
-            event.preventDefault();
-            if (!navigator.geolocation) {
-              alert('Perangkat ini tidak mendukung GPS.');
-              return;
-            }
-            navigator.geolocation.getCurrentPosition((position) => {
-              form.querySelector('[name="latitude"]').value = position.coords.latitude;
-              form.querySelector('[name="longitude"]').value = position.coords.longitude;
-              form.dataset.locationReady = 'true';
-              form.requestSubmit();
-            }, () => alert('Lokasi tidak terbaca. Aktifkan GPS dan izinkan akses lokasi.'), {
-              enableHighAccuracy: true,
-              timeout: 15000,
-              maximumAge: 0,
-            });
-          });
-        });
-        document.querySelectorAll('[name="status"]').forEach((input) => input.addEventListener('change', () => {
-          const photo = document.querySelector('#fotoCheckin');
-          if (photo) photo.required = document.querySelector('[name="status"]:checked')?.value === 'Hadir';
-        }));
-      </script>
     </div>
 
     <!-- Kartu Kanan: Informasi Penempatan & Pembimbing PKL (5 Kolom) -->

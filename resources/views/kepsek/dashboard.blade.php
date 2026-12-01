@@ -13,11 +13,11 @@
                     <i class="fa-solid fa-shield-halved"></i>
                     Panel Pimpinan Satuan Pendidikan
                 </span>
-                <h1 class="text-lg font-bold tracking-tight sm:text-xl">
+                <h1 class="text-2xl font-black tracking-tight sm:text-3xl">
                     Selamat Datang, {{ auth()->user()->name ?? 'Bapak Kepala Sekolah' }}
                 </h1>
                 <p class="max-w-2xl text-xs text-slate-300 sm:text-sm leading-relaxed">
-                    Ringkasan pemantauan Praktik Kerja Lapangan (PKL) periode <strong class="text-white">{{ $periodeAktif->tahun_ajaran ?? 'Belum ada periode aktif' }}</strong>.
+                    Ringkasan eksekutif pemantauan Praktik Kerja Lapangan (PKL) seluruh kompetensi keahlian SMKN 1 Batam periode <strong class="text-white">{{ $periodeAktif->tahun_ajaran ?? '2024/2025 Genap' }}</strong>.
                 </p>
             </div>
 
@@ -100,8 +100,6 @@
         </div>
     </div>
 
-    <details class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <summary class="cursor-pointer text-xs font-bold text-slate-700">Lihat rincian monitoring dan penempatan</summary>
     <!-- 4. REKAPITULASI PENEMPATAN PER JURUSAN & KEHADIRAN HARI INI -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
@@ -232,7 +230,6 @@
             </table>
         </div>
     </div>
-    </details>
 
 </div>
 @endsection
