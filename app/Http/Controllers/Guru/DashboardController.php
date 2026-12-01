@@ -22,7 +22,7 @@ class DashboardController extends Controller
         $user = $request->user();
         $guru = Guru::query()->where('user_id', $user->id)->first();
 
-        if (!$guru) {
+        if (! $guru) {
             abort(403, 'Profil guru pembimbing tidak ditemukan atau belum terhubung dengan akun Anda.');
         }
 
@@ -81,6 +81,24 @@ class DashboardController extends Controller
         ]);
     }
 
+    public function laporan(Request $request): View
+    {
+        $guru = Guru::query()->where('user_id', $request->user()->id)->firstOrFail();
+        $siswas = Siswa::query()
+            ->where('guru_id', $guru->id)
+            ->with(['dudi', 'penilaians' => fn ($query) => $query->where('penilai', 'Guru')])
+            ->withCount([
+                'absensis',
+                'absensis as hadir_count' => fn ($query) => $query->where('status', 'Hadir'),
+                'jurnals',
+                'jurnals as logbook_disetujui_count' => fn ($query) => $query->where('status', 'Disetujui'),
+            ])
+            ->orderBy('nama')
+            ->paginate(20);
+
+        return view('guru.laporan', compact('guru', 'siswas'));
+    }
+
     /**
      * Tinjau Logbook Siswa Bimbingan (PRD L4)
      */
@@ -89,7 +107,7 @@ class DashboardController extends Controller
         $user = $request->user();
         $guru = Guru::query()->where('user_id', $user->id)->first();
 
-        if (!$guru) {
+        if (! $guru) {
             abort(403, 'Profil guru pembimbing tidak ditemukan.');
         }
 
@@ -117,7 +135,7 @@ class DashboardController extends Controller
         $guru = Guru::query()->where('user_id', $user->id)->first();
 
         // Batasan server: guru hanya boleh mengomentari logbook siswa bimbingannya
-        if (!$guru || $jurnal->siswa->guru_id !== $guru->id) {
+        if (! $guru || $jurnal->siswa->guru_id !== $guru->id) {
             abort(403, 'Akses ditolak! Anda hanya berhak memberikan catatan pembinaan pada siswa bimbingan Anda.');
         }
 
@@ -131,7 +149,7 @@ class DashboardController extends Controller
         $jurnal->catatan_guru = $validated['komentar_guru'];
         $jurnal->save();
 
-        return back()->with('status', 'Komentar pembinaan untuk logbook ' . $jurnal->siswa->nama . ' berhasil disimpan.');
+        return back()->with('status', 'Komentar pembinaan untuk logbook '.$jurnal->siswa->nama.' berhasil disimpan.');
     }
 
     /**
@@ -142,7 +160,7 @@ class DashboardController extends Controller
         $user = $request->user();
         $guru = Guru::query()->where('user_id', $user->id)->first();
 
-        if (!$guru) {
+        if (! $guru) {
             abort(403, 'Profil guru pembimbing tidak ditemukan.');
         }
 
@@ -164,7 +182,7 @@ class DashboardController extends Controller
         $guru = Guru::query()->where('user_id', $user->id)->first();
 
         // Batasan server: guru hanya boleh menilai siswa bimbingannya
-        if (!$guru || $siswa->guru_id !== $guru->id) {
+        if (! $guru || $siswa->guru_id !== $guru->id) {
             abort(403, 'Akses ditolak! Anda hanya berhak memberikan penilaian pada siswa bimbingan Anda.');
         }
 
@@ -189,6 +207,6 @@ class DashboardController extends Controller
             ]
         );
 
-        return back()->with('status', 'Penilaian untuk siswa ' . $siswa->nama . ' berhasil disimpan.');
+        return back()->with('status', 'Penilaian untuk siswa '.$siswa->nama.' berhasil disimpan.');
     }
 }

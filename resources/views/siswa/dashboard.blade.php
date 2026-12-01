@@ -7,7 +7,25 @@
 
   <!-- 1. STATUS RINGKAS & PRESENSI HARI INI -->
   <section class="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-      
+     
+      <!-- Kolom Kiri: Sapaan & Status Penempatan -->
+      <div class="lg:col-span-7 space-y-3">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          {{ $penempatanAktif?->status === 'disetujui' ? 'Penempatan dikonfirmasi sekolah' : ($penempatanAktif ? 'Menunggu konfirmasi sekolah' : 'Menunggu penempatan sekolah') }}
+        </span>
+        
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Selamat Datang, {{ $siswa->nama ?? 'Siswa' }}! 👋</h1>
+        
+        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+          Siswa Kompetensi Keahlian <strong class="text-white">{{ $siswa->jurusan ?? 'Jurusan belum diisi' }}</strong> • Penempatan di <strong class="text-sky-300">{{ $penempatanAktif?->status === 'disetujui' ? $penempatanAktif->dudi?->nama_dudi : 'Menunggu penempatan' }}</strong>
+        </p>
+
+        <!-- Baris Info Kecil -->
+        <div class="flex flex-wrap items-center gap-3 pt-2 text-xs font-medium text-slate-300">
+          <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-xl border border-white/10">
+            <i class="fa-solid fa-calendar-days text-sky-400"></i>
+            <span>{{ $periodeAktif->tahun_ajaran ?? 'Belum ada periode aktif' }}</span>
       <!-- Informasi ringkas tanpa card pembungkus -->
       <div class="space-y-3 lg:col-span-8">
         <p class="bg-gradient-to-r from-[#0F1E38] to-sky-500 bg-clip-text text-3xl font-bold leading-tight text-transparent">Selamat datang, {{ $siswa->nama ?? 'Siswa' }}.</p>
@@ -115,6 +133,23 @@
           </a>
         </div>
       </div>
+  </section>
+
+  <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div><h2 class="text-sm font-extrabold text-slate-900">Status PKL Anda</h2><p class="mt-1 text-xs text-slate-500">Perkembangan penempatan dan kegiatan hari ini.</p></div>
+      <span class="rounded-full px-3 py-1 text-[10px] font-bold {{ $penempatanAktif?->status === 'disetujui' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">{{ $penempatanAktif ? str_replace('_', ' ', ucfirst($penempatanAktif->status)) : 'Menunggu penempatan' }}</span>
+    </div>
+    <div class="mt-4 grid gap-3 sm:grid-cols-3">
+      <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase text-slate-500">Mitra</p><p class="mt-1 text-xs font-bold text-slate-900">{{ $penempatanAktif?->status === 'disetujui' ? $penempatanAktif->dudi?->nama_dudi : ($penempatanAktif ? 'Menunggu konfirmasi sekolah' : 'Belum ditetapkan') }}</p></div>
+      <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase text-slate-500">Presensi hari ini</p><p class="mt-1 text-xs font-bold text-slate-900">{{ $todayCheckin ? $todayCheckin->status.' · '.substr($todayCheckin->jam_masuk ?? '', 0, 5) : 'Belum check-in' }}{{ $todayCheckin?->jam_pulang ? ' · Pulang '.substr($todayCheckin->jam_pulang, 0, 5) : '' }}</p></div>
+      <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase text-slate-500">Logbook hari ini</p><p class="mt-1 text-xs font-bold text-slate-900">{{ $todayLogbook ? ($todayLogbook->is_draft ? 'Draf' : $todayLogbook->status) : 'Belum diisi' }}</p></div>
+    </div>
+    <ol class="grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-3">
+      <li class="flex items-start gap-2"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full {{ $penempatanAktif ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400' }}"><i class="fa-solid fa-building text-[10px]"></i></span><div><p class="text-xs font-bold text-slate-800">Mitra ditetapkan sekolah</p><p class="text-[10px] text-slate-500">{{ $penempatanAktif?->created_at?->translatedFormat('d M Y') ?? 'Menunggu penempatan' }}</p></div></li>
+      <li class="flex items-start gap-2"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full {{ $penempatanAktif?->status === 'disetujui' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400' }}"><i class="fa-solid fa-check text-[10px]"></i></span><div><p class="text-xs font-bold text-slate-800">Konfirmasi kepala sekolah</p><p class="text-[10px] text-slate-500">{{ $penempatanAktif?->status === 'disetujui' ? ($penempatanAktif->disetujui_pada?->translatedFormat('d M Y') ?? 'Disetujui') : 'Menunggu konfirmasi' }}</p></div></li>
+      <li class="flex items-start gap-2"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full {{ $penempatanAktif?->periodePkl?->status === 'berjalan' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400' }}"><i class="fa-solid fa-flag-checkered text-[10px]"></i></span><div><p class="text-xs font-bold text-slate-800">Masa PKL</p><p class="text-[10px] text-slate-500">{{ $penempatanAktif?->periodePkl?->status === 'berjalan' ? 'Sedang berlangsung' : ucfirst($penempatanAktif?->periodePkl?->status ?? 'Belum dimulai') }}</p></div></li>
+    </ol>
   </section>
 
   <!-- 2. GRID UTAMA: IKHTISAR KEHADIRAN (KIRI) & INFORMASI PEMBIMBING (KANAN) -->

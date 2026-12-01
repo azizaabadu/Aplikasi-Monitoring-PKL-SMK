@@ -7,10 +7,21 @@ use App\Models\PeriodePkl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class PeriodePklController extends Controller
 {
     private const STATUSES = ['persiapan', 'pengajuan', 'berjalan', 'penilaian', 'selesai'];
+
+    public function management(): View
+    {
+        $periods = PeriodePkl::query()
+            ->withCount(['penempatans', 'pilihanMitras'])
+            ->orderByDesc('tanggal_mulai')
+            ->paginate(15);
+
+        return view('admin.musim-pkl', compact('periods'));
+    }
 
     public function index(): JsonResponse
     {
