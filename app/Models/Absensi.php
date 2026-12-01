@@ -14,10 +14,6 @@ class Absensi extends Model
 
     protected $casts = [
         'tanggal' => 'date',
-        'latitude_masuk' => 'decimal:7',
-        'longitude_masuk' => 'decimal:7',
-        'latitude_pulang' => 'decimal:7',
-        'longitude_pulang' => 'decimal:7',
     ];
 
     public function siswa(): BelongsTo

@@ -32,17 +32,12 @@ class DashboardController extends Controller
             ->first();
 
         if (! $siswa) {
-
-            return redirect()->route('siswa.checkin')
-                ->with('warning', 'Akun Anda belum terhubung dengan data profil siswa. Silakan hubungi administrator sekolah.');
-
             session()->flash('warning', 'Akun Anda belum terhubung dengan data profil siswa. Silakan hubungi Administrator sekolah.');
 
             $siswa = null;
         }
 
         $today = now()->toDateString();
-        $penempatanAktif = $siswa->penempatans->sortByDesc('created_at')->first();
 
         // Check-in hari ini (PRD K1)
         $todayCheckin = $siswa ? Absensi::query()
@@ -64,11 +59,6 @@ class DashboardController extends Controller
             ->get() : collect();
 
         // Statistik Kehadiran
-
-        $totalCheckins = $siswa ? Absensi::query()->where('siswa_id', $siswa->id)->count() : 0;
-        $presentCount = $siswa ? Absensi::query()->where('siswa_id', $siswa->id)->where('status', 'Hadir')->count() : 0;
-        $attendanceRate = $totalCheckins > 0 ? round(($presentCount / $totalCheckins) * 100, 1) : 0;
-
         $penempatanAktif = $siswa?->penempatans
             ->first(fn (Penempatan $penempatan): bool => $penempatan->status === 'disetujui' && $penempatan->periodePkl?->status === 'berjalan');
         $hariKerja = $penempatanAktif?->hari_kerja ?? [1, 2, 3, 4, 5];
