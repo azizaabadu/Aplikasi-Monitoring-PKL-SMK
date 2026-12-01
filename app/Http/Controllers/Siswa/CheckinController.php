@@ -115,6 +115,6 @@ class CheckinController extends Controller
             ]
         );
 
-        return back()->with('status', 'Check-in kehadiran dan kondisi hari ini berhasil dicatat.');
+        return redirect()->route('siswa.checkin')->with('status', 'Check-in kehadiran berhasil disimpan.');
     }
 }
