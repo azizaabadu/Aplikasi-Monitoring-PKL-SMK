@@ -181,3 +181,8 @@ Route::middleware(['auth', 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sek
         Route::post('/pengaturan/password', [KepsekDashboardController::class, 'updatePassword'])->name('pengaturan.password');
     });
 });
+<<<<<<< HEAD
+=======
+
+ 
+>>>>>>> 6bfab27 (update)

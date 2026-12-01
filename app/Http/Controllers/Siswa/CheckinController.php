@@ -19,13 +19,15 @@ class CheckinController extends Controller
             ->where('user_id', $user->id)
             ->with(['dudi', 'guru.user', 'penempatans.periodePkl'])
             ->first();
-    feature/member-1-backend
 
         if (!$siswa) {
             session()->flash('warning', 'Akun Anda belum terhubung dengan data profil siswa. Silakan hubungi Administrator sekolah.');
         }
+<<<<<<< HEAD
 
      main
+=======
+>>>>>>> 6bfab27 (update)
 
         $penempatanAktif = $siswa?->penempatans
             ->first(fn ($penempatan): bool => $penempatan->status === 'disetujui' && $penempatan->periodePkl?->status === 'berjalan');
@@ -120,13 +122,15 @@ class CheckinController extends Controller
         $user = $request->user();
         $siswa = Siswa::query()->where('user_id', $user->id)->first();
 
-     feature/member-1-backend
         if (!$siswa) {
             return back()->with('error', 'Profil siswa tidak ditemukan atau belum terhubung dengan akun Anda.');
+<<<<<<< HEAD
 
         if (! $siswa) {
             return back()->with('error', 'Profil siswa tidak ditemukan.');
      main
+=======
+>>>>>>> 6bfab27 (update)
         }
 
         $penempatanAktif = $siswa->penempatans()
