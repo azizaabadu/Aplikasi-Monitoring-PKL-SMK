@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Absensi;
+use App\Models\Jurnal;
 use App\Models\Pemberitahuan;
+use App\Models\Penempatan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
@@ -33,6 +36,7 @@ class AppServiceProvider extends ServiceProvider
         ], function (ViewInstance $view): void {
             $user = Auth::user();
             $unreadCount = 0;
+            $dudiNavigationCounts = [];
 
             if ($user !== null) {
                 $targetRole = $user->peran === 'kepsek' ? 'kepala_sekolah' : $user->peran;
@@ -43,9 +47,62 @@ class AppServiceProvider extends ServiceProvider
                         ->where('user_id', $user->id)
                         ->select('pemberitahuan_id'))
                     ->count();
+
+                if ($user->peran === 'pembimbing_dudi') {
+                    $dudi = $user->dudiProfiles()->where('dudis.aktif', true)->first();
+
+                    if ($dudi !== null) {
+                        $pendingPlacements = $dudi->penempatans()
+                            ->where('status', 'menunggu_dudi')
+                            ->count();
+                        $pendingLogbooks = Jurnal::query()
+                            ->where('is_draft', false)
+                            ->where('status', 'Pending')
+                            ->whereHas('siswa.penempatans', fn ($query) => $query
+                                ->where('dudi_id', $dudi->id)
+                                ->where('status', 'disetujui'))
+                            ->count();
+                        $unreadAttendanceIds = DB::table('dudi_menu_dibaca')
+                            ->where('user_id', $user->id)
+                            ->where('menu', 'kehadiran')
+                            ->select('item_id');
+                        $unreadAttendance = Absensi::query()
+                            ->whereHas('siswa.penempatans', fn ($query) => $query
+                                ->where('dudi_id', $dudi->id)
+                                ->where('status', 'disetujui'))
+                            ->whereNotIn('absensis.id', $unreadAttendanceIds)
+                            ->count();
+                        $unresolvedFeedback = $dudi->feedback()->where('status', 'baru')->count();
+                        $readAssessmentIds = DB::table('dudi_menu_dibaca')
+                            ->where('user_id', $user->id)
+                            ->where('menu', 'penilaian')
+                            ->select('item_id');
+                        $unreadAssessments = Penempatan::query()
+                            ->where('dudi_id', $dudi->id)
+                            ->where('status', 'disetujui')
+                            ->whereNotExists(fn ($query) => $query
+                                ->selectRaw('1')
+                                ->from('penilaians')
+                                ->whereColumn('penilaians.siswa_id', 'penempatans.siswa_id')
+                                ->whereColumn('penilaians.periode_pkl_id', 'penempatans.periode_pkl_id')
+                                ->where('penilaians.penilai', 'Industri'))
+                            ->whereNotIn('penempatans.id', $readAssessmentIds)
+                            ->count();
+
+                        $dudiNavigationCounts = [
+                            'penempatan' => $pendingPlacements,
+                            'logbook' => $pendingLogbooks,
+                            'kehadiran' => $unreadAttendance,
+                            'feedback' => $unresolvedFeedback,
+                            'penilaian' => $unreadAssessments,
+                        ];
+                        $unreadCount += $pendingPlacements + $pendingLogbooks;
+                    }
+                }
             }
 
             $view->with('jumlahPemberitahuanBelumDibaca', $unreadCount);
+            $view->with('dudiNavigationCounts', $dudiNavigationCounts);
         });
     }
 }

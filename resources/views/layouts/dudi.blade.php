@@ -18,18 +18,25 @@
                     <p class="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Menu Pembimbing DUDI</p>
                     <nav class="space-y-1.5 text-xs font-semibold">
                         @foreach ([
-                            ['dudi.dashboard', 'Beranda / Dashboard', 'fa-house'],
-                            ['dudi.penempatan', 'Konfirmasi Penempatan', 'fa-clipboard-check'],
-                            ['dudi.logbook', 'Pengesahan Logbook', 'fa-book-open'],
-                            ['dudi.kehadiran', 'Riwayat Check-in', 'fa-fingerprint'],
-                            ['dudi.feedback', 'Umpan Balik & Masalah', 'fa-triangle-exclamation'],
-                            ['dudi.penilaian', 'Penilaian Lapangan', 'fa-award'],
-                            ['dudi.sertifikat', 'Sertifikat Siswa', 'fa-certificate'],
-                            ['dudi.pengaturan', 'Pengaturan', 'fa-gear'],
-                        ] as [$routeName, $label, $icon])
-                            <a href="{{ route($routeName) }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition {{ request()->routeIs($routeName) ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
-                                <i class="fa-solid {{ $icon }} w-4 text-center" aria-hidden="true"></i>
-                                <span>{{ $label }}</span>
+                            ['dudi.dashboard', 'Beranda / Dashboard', 'fa-house', null],
+                            ['dudi.penempatan', 'Konfirmasi Penempatan', 'fa-clipboard-check', 'penempatan'],
+                            ['dudi.logbook', 'Pengesahan Logbook', 'fa-book-open', 'logbook'],
+                            ['dudi.kehadiran', 'Riwayat Check-in', 'fa-fingerprint', 'kehadiran'],
+                            ['dudi.feedback', 'Umpan Balik & Masalah', 'fa-triangle-exclamation', 'feedback'],
+                            ['dudi.penilaian', 'Penilaian Lapangan', 'fa-award', 'penilaian'],
+                            ['dudi.sertifikat', 'Sertifikat Siswa', 'fa-certificate', null],
+                            ['dudi.pengaturan', 'Pengaturan', 'fa-gear', null],
+                        ] as [$routeName, $label, $icon, $countKey])
+                            <a href="{{ route($routeName) }}" class="flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 transition {{ request()->routeIs($routeName) ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                                <span class="flex min-w-0 items-center gap-3">
+                                    <i class="fa-solid {{ $icon }} w-4 shrink-0 text-center" aria-hidden="true"></i>
+                                    <span>{{ $label }}</span>
+                                </span>
+                                @if ($countKey !== null && ($dudiNavigationCounts[$countKey] ?? 0) > 0)
+                                    <span data-dudi-menu-count="{{ $countKey }}" aria-label="{{ $dudiNavigationCounts[$countKey] }} item" class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-extrabold leading-none text-white">
+                                        {{ $dudiNavigationCounts[$countKey] > 99 ? '99+' : $dudiNavigationCounts[$countKey] }}
+                                    </span>
+                                @endif
                             </a>
                         @endforeach
                     </nav>
@@ -64,7 +71,7 @@
                 </form>
                 <div class="flex items-center gap-2.5">
                     <span class="hidden rounded-full border border-sky-100 bg-sky-50 px-3 py-1 text-[10px] font-bold text-sky-800 sm:inline-flex">TA {{ config('app.academic_year') }}</span>
-                    <a href="{{ route('notifications') }}" aria-label="Buka notifikasi, {{ $jumlahPemberitahuanBelumDibaca ?? 0 }} pemberitahuan belum dibaca" class="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200"><i class="fa-regular fa-bell"></i>@include('shared.partials.notification-count')</a>
+                    <a href="{{ route('notifications') }}" aria-label="Buka notifikasi, {{ $jumlahPemberitahuanBelumDibaca ?? 0 }} notifikasi masuk" class="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200"><i class="fa-regular fa-bell"></i>@include('shared.partials.notification-count')</a>
                     <div class="text-right">
                         <p class="text-xs font-extrabold text-slate-900">{{ auth()->user()->name }}</p>
                         <p class="text-[10px] text-slate-500">Pembimbing DUDI</p>
@@ -77,16 +84,23 @@
 
             <nav class="flex gap-1 overflow-x-auto border-b border-slate-200 bg-white px-3 py-2 md:hidden" aria-label="Navigasi Pembimbing DUDI">
                 @foreach ([
-                    ['dudi.dashboard', 'Beranda'],
-                    ['dudi.penempatan', 'Penempatan'],
-                    ['dudi.logbook', 'Logbook'],
-                    ['dudi.kehadiran', 'Check-in'],
-                    ['dudi.feedback', 'Umpan Balik'],
-                    ['dudi.penilaian', 'Penilaian'],
-                    ['dudi.sertifikat', 'Sertifikat'],
-                    ['dudi.pengaturan', 'Pengaturan'],
-                ] as [$routeName, $label])
-                    <a href="{{ route($routeName) }}" class="shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold {{ request()->routeIs($routeName) ? 'bg-sky-700 text-white' : 'text-slate-600 hover:bg-slate-100' }}">{{ $label }}</a>
+                    ['dudi.dashboard', 'Beranda', null],
+                    ['dudi.penempatan', 'Penempatan', 'penempatan'],
+                    ['dudi.logbook', 'Logbook', 'logbook'],
+                    ['dudi.kehadiran', 'Check-in', 'kehadiran'],
+                    ['dudi.feedback', 'Umpan Balik', 'feedback'],
+                    ['dudi.penilaian', 'Penilaian', 'penilaian'],
+                    ['dudi.sertifikat', 'Sertifikat', null],
+                    ['dudi.pengaturan', 'Pengaturan', null],
+                ] as [$routeName, $label, $countKey])
+                    <a href="{{ route($routeName) }}" class="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[11px] font-bold {{ request()->routeIs($routeName) ? 'bg-sky-700 text-white' : 'text-slate-600 hover:bg-slate-100' }}">
+                        {{ $label }}
+                        @if ($countKey !== null && ($dudiNavigationCounts[$countKey] ?? 0) > 0)
+                            <span data-dudi-menu-count="{{ $countKey }}" aria-label="{{ $dudiNavigationCounts[$countKey] }} item" class="flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[8px] font-extrabold leading-none text-white">
+                                {{ $dudiNavigationCounts[$countKey] > 99 ? '99+' : $dudiNavigationCounts[$countKey] }}
+                            </span>
+                        @endif
+                    </a>
                 @endforeach
             </nav>
 
