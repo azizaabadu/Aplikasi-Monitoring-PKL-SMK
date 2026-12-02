@@ -1,0 +1,363 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Absensi;
+use App\Models\Dudi;
+use App\Models\DudiKuota;
+use App\Models\DudiProfileHistory;
+use App\Models\Jurnal;
+use App\Models\Penempatan;
+use App\Models\PeriodePkl;
+use App\Models\PilihanMitra;
+use App\Models\Siswa;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class DudiWorkflowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_dudi_can_accept_its_own_pending_placement(): void
+    {
+        $dudi = Dudi::factory()->create();
+        $user = $this->createDudiUser($dudi);
+        $placement = Penempatan::factory()->create([
+            'dudi_id' => $dudi->id,
+            'status' => 'menunggu_dudi',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->from(route('dudi.penempatan'))
+            ->post(route('dudi.penempatan.accept', $placement));
+
+        $response->assertRedirect(route('dudi.penempatan'));
+        $this->assertDatabaseHas('penempatans', [
+            'id' => $placement->id,
+            'status' => 'menunggu_persetujuan',
+            'catatan_penolakan' => null,
+        ]);
+        $this->assertNotNull($placement->fresh()->dudi_dikonfirmasi_pada);
+    }
+
+    public function test_dudi_cannot_decide_another_partners_placement(): void
+    {
+        $user = $this->createDudiUser(Dudi::factory()->create());
+        $placement = Penempatan::factory()->create(['status' => 'menunggu_dudi']);
+
+        $response = $this->actingAs($user)
+            ->post(route('dudi.penempatan.accept', $placement));
+
+        $response->assertForbidden();
+        $this->assertDatabaseHas('penempatans', [
+            'id' => $placement->id,
+            'status' => 'menunggu_dudi',
+        ]);
+    }
+
+    public function test_dudi_rejection_requires_a_reason_and_marks_the_placement_unassigned(): void
+    {
+        $dudi = Dudi::factory()->create();
+        $user = $this->createDudiUser($dudi);
+        $placement = Penempatan::factory()->create([
+            'dudi_id' => $dudi->id,
+            'status' => 'menunggu_dudi',
+        ]);
+
+        $this->actingAs($user)
+            ->from(route('dudi.penempatan'))
+            ->post(route('dudi.penempatan.reject', $placement))
+            ->assertSessionHasErrors([
+                'catatan_penolakan' => 'Alasan penolakan wajib diisi.',
+            ]);
+
+        $this->assertDatabaseHas('penempatans', [
+            'id' => $placement->id,
+            'status' => 'menunggu_dudi',
+        ]);
+
+        $this->actingAs($user)
+            ->from(route('dudi.penempatan'))
+            ->post(route('dudi.penempatan.reject', $placement), [
+                'catatan_penolakan' => 'Kuota penempatan telah terpenuhi.',
+            ])
+            ->assertRedirect(route('dudi.penempatan'));
+
+        $this->assertDatabaseHas('penempatans', [
+            'id' => $placement->id,
+            'status' => 'ditolak',
+            'catatan_penolakan' => 'Kuota penempatan telah terpenuhi.',
+        ]);
+    }
+
+    public function test_admin_can_reassign_a_student_after_dudi_rejection(): void
+    {
+        $admin = User::factory()->create(['peran' => 'admin']);
+        $dudi = Dudi::factory()->create();
+        $periode = PeriodePkl::factory()->create(['status' => 'pengajuan']);
+        $siswa = Siswa::factory()->create();
+        DudiKuota::factory()->create([
+            'dudi_id' => $dudi->id,
+            'periode_pkl_id' => $periode->id,
+            'kuota' => 1,
+        ]);
+        PilihanMitra::query()->create([
+            'siswa_id' => $siswa->id,
+            'periode_pkl_id' => $periode->id,
+            'dudi_id' => $dudi->id,
+            'prioritas' => 1,
+        ]);
+        Penempatan::factory()->create([
+            'siswa_id' => $siswa->id,
+            'periode_pkl_id' => $periode->id,
+            'dudi_id' => $dudi->id,
+            'status' => 'ditolak',
+        ]);
+
+        $response = $this->actingAs($admin)->postJson(
+            route('admin.penempatan.store', $periode),
+            ['siswa_id' => $siswa->id, 'dudi_id' => $dudi->id]
+        );
+
+        $response->assertCreated()->assertJsonPath('status', 'menunggu_dudi');
+        $this->assertDatabaseCount('penempatans', 2);
+    }
+
+    public function test_head_cannot_approve_before_dudi_confirms_placement(): void
+    {
+        $head = User::factory()->create(['peran' => 'kepala_sekolah']);
+        $placement = Penempatan::factory()->create(['status' => 'menunggu_dudi']);
+
+        $this->actingAs($head)
+            ->post(route('kepsek.penempatan.setujui'), [
+                'action' => 'single',
+                'penempatan_id' => $placement->id,
+            ])
+            ->assertStatus(409);
+
+        $this->assertDatabaseHas('penempatans', [
+            'id' => $placement->id,
+            'status' => 'menunggu_dudi',
+        ]);
+    }
+
+    public function test_feedback_for_a_school_does_not_require_a_student(): void
+    {
+        $dudi = Dudi::factory()->create();
+        $user = $this->createDudiUser($dudi);
+
+        $response = $this->actingAs($user)
+            ->from(route('dudi.feedback'))
+            ->post(route('dudi.feedback.store'), [
+                'kategori' => 'Masukan untuk sekolah',
+                'judul' => 'Saran pembekalan siswa',
+                'deskripsi' => 'Tambahkan pembekalan keselamatan kerja sebelum periode PKL dimulai.',
+            ]);
+
+        $response->assertRedirect(route('dudi.feedback'));
+        $this->assertDatabaseHas('dudi_feedback', [
+            'dudi_id' => $dudi->id,
+            'siswa_id' => null,
+            'kategori' => 'Masukan untuk sekolah',
+            'status' => 'baru',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dudi.feedback'))
+            ->assertOk()
+            ->assertSee('Masukan untuk sekolah')
+            ->assertSee('Status tindak lanjut');
+    }
+
+    public function test_feedback_for_an_assigned_student_records_placement_and_violation_severity(): void
+    {
+        $dudi = Dudi::factory()->create();
+        $user = $this->createDudiUser($dudi);
+        $placement = Penempatan::factory()->create([
+            'dudi_id' => $dudi->id,
+            'status' => 'disetujui',
+        ]);
+        $placement->siswa()->update(['dudi_id' => $dudi->id]);
+
+        $response = $this->actingAs($user)
+            ->from(route('dudi.feedback'))
+            ->post(route('dudi.feedback.store'), [
+                'siswa_id' => $placement->siswa_id,
+                'kategori' => 'Pelanggaran',
+                'tingkat' => 'berat',
+                'judul' => 'Pelanggaran keselamatan kerja',
+                'deskripsi' => 'Siswa tidak menggunakan perlengkapan keselamatan yang diwajibkan.',
+            ]);
+
+        $response->assertRedirect(route('dudi.feedback'));
+        $this->assertDatabaseHas('dudi_feedback', [
+            'dudi_id' => $dudi->id,
+            'penempatan_id' => $placement->id,
+            'siswa_id' => $placement->siswa_id,
+            'kategori' => 'Pelanggaran',
+            'tingkat' => 'berat',
+            'status' => 'baru',
+        ]);
+    }
+
+    public function test_dudi_cannot_submit_feedback_about_another_partners_student(): void
+    {
+        $user = $this->createDudiUser(Dudi::factory()->create());
+        $placement = Penempatan::factory()->create(['status' => 'disetujui']);
+
+        $this->actingAs($user)
+            ->from(route('dudi.feedback'))
+            ->post(route('dudi.feedback.store'), [
+                'siswa_id' => $placement->siswa_id,
+                'kategori' => 'Apresiasi',
+                'judul' => 'Kinerja baik',
+                'deskripsi' => 'Siswa menyelesaikan tugas dengan teliti dan tepat waktu.',
+            ])
+            ->assertSessionHasErrors('siswa_id');
+
+        $this->assertDatabaseCount('dudi_feedback', 0);
+    }
+
+    public function test_dudi_can_view_pending_placement_decisions(): void
+    {
+        $dudi = Dudi::factory()->create();
+        $user = $this->createDudiUser($dudi);
+        $placement = Penempatan::factory()->create([
+            'dudi_id' => $dudi->id,
+            'status' => 'menunggu_dudi',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dudi.penempatan'))
+            ->assertOk()
+            ->assertSee($placement->siswa->nama)
+            ->assertSee('Menunggu konfirmasi DUDI')
+            ->assertSee('Alasan penolakan wajib diisi');
+    }
+
+    public function test_dudi_feedback_pelanggaran_requires_a_severity(): void
+    {
+        $dudi = Dudi::factory()->create();
+        $user = $this->createDudiUser($dudi);
+        $placement = Penempatan::factory()->create([
+            'dudi_id' => $dudi->id,
+            'status' => 'disetujui',
+        ]);
+        $placement->siswa()->update(['dudi_id' => $dudi->id]);
+
+        $response = $this->actingAs($user)
+            ->from(route('dudi.feedback'))
+            ->post(route('dudi.feedback.store'), [
+                'penempatan_id' => $placement->id,
+                'kategori' => 'Pelanggaran',
+                'judul' => 'Pelanggaran tata tertib',
+                'deskripsi' => 'Siswa meninggalkan area kerja tanpa izin pembimbing.',
+            ]);
+
+        $response->assertSessionHasErrors([
+            'tingkat' => 'Tingkat pelanggaran wajib dipilih.',
+        ]);
+        $this->assertDatabaseCount('dudi_feedback', 0);
+    }
+
+    public function test_dudi_can_view_checkins_for_its_assigned_students(): void
+    {
+        $dudi = Dudi::factory()->create();
+        $user = $this->createDudiUser($dudi);
+        $period = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => today()->subDays(10)->toDateString(),
+            'tanggal_selesai' => today()->addDays(10)->toDateString(),
+        ]);
+        $placement = Penempatan::factory()->create([
+            'dudi_id' => $dudi->id,
+            'periode_pkl_id' => $period->id,
+            'status' => 'disetujui',
+        ]);
+        $placement->siswa()->update(['dudi_id' => $dudi->id]);
+        Absensi::query()->create([
+            'siswa_id' => $placement->siswa_id,
+            'tanggal' => today()->toDateString(),
+            'jam_masuk' => '08:15:00',
+            'status' => 'Hadir',
+            'lokasi' => 'Gerbang utama',
+        ]);
+
+        $response = $this->actingAs($user)->get(route('dudi.dashboard'));
+
+        $response->assertOk();
+        $response->assertSee('Check-in Siswa Hari Ini');
+        $response->assertSee('Gerbang utama');
+    }
+
+    public function test_legacy_logbook_reject_route_requests_a_revision_note(): void
+    {
+        $dudi = Dudi::factory()->create();
+        $user = $this->createDudiUser($dudi);
+        $placement = Penempatan::factory()->create([
+            'dudi_id' => $dudi->id,
+            'status' => 'disetujui',
+        ]);
+        $placement->siswa()->update(['dudi_id' => $dudi->id]);
+        $journal = Jurnal::query()->create([
+            'siswa_id' => $placement->siswa_id,
+            'tanggal' => today()->toDateString(),
+            'kegiatan' => 'Membantu pemeriksaan stok barang.',
+            'status' => 'Pending',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->from(route('dudi.logbook'))
+            ->post(route('dudi.logbook.reject', $journal));
+
+        $response->assertSessionHasErrors([
+            'catatan_pembimbing' => 'Catatan revisi wajib diisi agar siswa mengetahui bagian yang perlu diperbaiki.',
+        ]);
+
+        $this->assertDatabaseHas('jurnals', [
+            'id' => $journal->id,
+            'status' => 'Pending',
+        ]);
+    }
+
+    public function test_dudi_profile_updates_record_the_actor_and_changed_values(): void
+    {
+        $dudi = Dudi::factory()->create();
+        $user = $this->createDudiUser($dudi);
+
+        $this->actingAs($user)
+            ->put(route('dudi.pengaturan.update'), [
+                'name' => 'Pembimbing Baru',
+                'nama_dudi' => 'Mitra Industri Baru',
+                'alamat' => 'Jalan Industri Nomor 10',
+                'pimpinan' => 'Pimpinan Baru',
+                'kontak' => '08123456789',
+            ])
+            ->assertRedirect(route('dudi.pengaturan'));
+
+        $this->assertDatabaseHas('dudi_profile_histories', [
+            'dudi_id' => $dudi->id,
+            'user_id' => $user->id,
+        ]);
+
+        $history = DudiProfileHistory::query()->firstOrFail();
+        $this->assertSame('Pembimbing Baru', $history->changes['nama_pembimbing']['after']);
+        $this->assertSame('Mitra Industri Baru', $history->changes['nama_dudi']['after']);
+        $this->assertSame('Pembimbing Baru', $user->fresh()->name);
+
+        $this->actingAs($user)
+            ->get(route('dudi.pengaturan'))
+            ->assertOk()
+            ->assertSee('Riwayat perubahan profil')
+            ->assertSee('Pembimbing Baru');
+    }
+
+    private function createDudiUser(Dudi $dudi): User
+    {
+        $user = User::factory()->create(['peran' => 'pembimbing_dudi']);
+        $dudi->users()->attach($user);
+
+        return $user;
+    }
+}

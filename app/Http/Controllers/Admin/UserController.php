@@ -113,6 +113,22 @@ class UserController extends Controller
             /** @var Model $profile */
             $profile = $profileClass::query()->lockForUpdate()->findOrFail($profileId);
 
+            if ($profile instanceof Dudi) {
+                if ($user->dudiProfiles()->where('dudis.id', '<>', $profile->id)->exists()) {
+                    throw ValidationException::withMessages([
+                        'profile_id' => 'Akun pembimbing DUDI sudah terhubung ke mitra lain.',
+                    ]);
+                }
+
+                $profile->users()->syncWithoutDetaching([$user->id]);
+
+                if ($profile->user_id === null) {
+                    $profile->update(['user_id' => $user->id]);
+                }
+
+                return;
+            }
+
             if ($profile->getAttribute('user_id') !== null && (int) $profile->getAttribute('user_id') !== $user->id) {
                 throw ValidationException::withMessages([
                     'profile_id' => 'Profil tersebut sudah terhubung ke akun lain.',
@@ -122,7 +138,6 @@ class UserController extends Controller
             $alreadyLinked = match (true) {
                 $profile instanceof Siswa => Siswa::query()->where('user_id', $user->id)->where('id', '<>', $profile->id)->exists(),
                 $profile instanceof Guru => Guru::query()->where('user_id', $user->id)->where('id', '<>', $profile->id)->exists(),
-                $profile instanceof Dudi => Dudi::query()->where('user_id', $user->id)->where('id', '<>', $profile->id)->exists(),
                 $profile instanceof OrangTua => OrangTua::query()->where('user_id', $user->id)->where('id', '<>', $profile->id)->exists(),
                 default => false,
             };

@@ -28,7 +28,9 @@ class PenempatanController extends Controller
             ->first();
         $siswasBelumDitempatkan = $periodePkl
             ? Siswa::query()
-                ->whereDoesntHave('penempatans', fn ($query) => $query->where('periode_pkl_id', $periodePkl->id))
+                ->whereDoesntHave('penempatans', fn ($query) => $query
+                    ->where('periode_pkl_id', $periodePkl->id)
+                    ->where('status', '<>', 'ditolak'))
                 ->with(['pilihanMitras' => fn ($query) => $query->where('periode_pkl_id', $periodePkl->id)->with('dudi')])
                 ->orderBy('nama')
                 ->get(['id', 'nis', 'nama', 'kelas', 'jurusan'])
@@ -42,9 +44,11 @@ class PenempatanController extends Controller
                 ->get()
             : collect();
         $totalBelumDitempatkan = $periodePkl
-            ? Siswa::query()->whereDoesntHave('penempatans', fn ($query) => $query->where('periode_pkl_id', $periodePkl->id))->count()
+            ? Siswa::query()->whereDoesntHave('penempatans', fn ($query) => $query
+                ->where('periode_pkl_id', $periodePkl->id)
+                ->where('status', '<>', 'ditolak'))->count()
             : Siswa::query()->count();
-        $penempatanMenunggu = $penempatans->where('status', 'menunggu_persetujuan')->count();
+        $penempatanMenunggu = $penempatans->whereIn('status', ['menunggu_dudi', 'menunggu_persetujuan'])->count();
         $penempatanDisetujui = $penempatans->where('status', 'disetujui')->count();
         $dudis = Dudi::query()->where('aktif', true)->orderBy('nama_dudi')->get(['id', 'nama_dudi']);
         $gurus = Guru::query()->orderBy('nama')->get(['id', 'nama', 'nip']);
@@ -99,6 +103,7 @@ class PenempatanController extends Controller
             if (Penempatan::query()
                 ->where('siswa_id', $siswa->id)
                 ->where('periode_pkl_id', $periodePkl->id)
+                ->where('status', '<>', 'ditolak')
                 ->exists()) {
                 throw ValidationException::withMessages([
                     'siswa_id' => 'Siswa sudah memiliki penempatan pada periode ini.',
@@ -145,6 +150,7 @@ class PenempatanController extends Controller
             $jumlahDitempatkan = Penempatan::query()
                 ->where('dudi_id', $dudi->id)
                 ->where('periode_pkl_id', $periodePkl->id)
+                ->where('status', '<>', 'ditolak')
                 ->count();
 
             if ($jumlahDitempatkan >= $kuota->kuota) {
@@ -159,7 +165,7 @@ class PenempatanController extends Controller
                 'dudi_id' => $dudi->id,
                 'hari_kerja' => $hariKerja,
                 'ditetapkan_oleh' => $request->user()->id,
-                'status' => 'menunggu_persetujuan',
+                'status' => 'menunggu_dudi',
             ]);
 
             return $penempatan;

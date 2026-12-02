@@ -12,7 +12,19 @@ class DudiFeedback extends Model
     /** @use HasFactory<DudiFeedbackFactory> */
     use HasFactory;
 
-    protected $fillable = ['dudi_id', 'siswa_id', 'kategori', 'judul', 'deskripsi', 'status'];
+    protected $fillable = [
+        'dudi_id',
+        'penempatan_id',
+        'siswa_id',
+        'ditulis_oleh',
+        'kategori',
+        'tingkat',
+        'judul',
+        'deskripsi',
+        'status',
+        'catatan_tindak_lanjut',
+        'ditindaklanjuti_oleh',
+    ];
 
     public function siswa(): BelongsTo
     {
@@ -22,5 +34,20 @@ class DudiFeedback extends Model
     public function dudi(): BelongsTo
     {
         return $this->belongsTo(Dudi::class);
+    }
+
+    public function penempatan(): BelongsTo
+    {
+        return $this->belongsTo(Penempatan::class);
+    }
+
+    public function penulis(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'ditulis_oleh');
+    }
+
+    public function penindaklanjut(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'ditindaklanjuti_oleh');
     }
 }

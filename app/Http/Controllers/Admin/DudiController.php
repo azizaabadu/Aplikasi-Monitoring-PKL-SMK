@@ -4,9 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Dudi;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class DudiController extends Controller
 {
@@ -14,6 +18,7 @@ class DudiController extends Controller
     {
         $dudis = Dudi::query()
             ->with('user:id,name,username,peran,aktif')
+            ->with('users:id,name,username,peran,aktif')
             ->withCount('penempatans')
             ->when($request->filled('search'), function ($query) use ($request): void {
                 $query->where('nama_dudi', 'like', '%'.$request->string('search')->toString().'%');
@@ -26,27 +31,38 @@ class DudiController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $dudi = Dudi::create($this->validatedData($request));
+        $data = $this->validatedData($request);
+        $dudi = DB::transaction(function () use ($data): Dudi {
+            $dudi = Dudi::create(Arr::except($data, ['user_ids']));
+            $this->syncAccounts($dudi, $data);
 
-        return response()->json($dudi->load('user:id,name,username,peran,aktif'), 201);
+            return $dudi;
+        });
+
+        return response()->json($dudi->load(['user:id,name,username,peran,aktif', 'users:id,name,username,peran,aktif']), 201);
     }
 
     public function show(Dudi $dudi): JsonResponse
     {
-        return response()->json($dudi->load('user:id,name,username,peran,aktif'));
+        return response()->json($dudi->load(['user:id,name,username,peran,aktif', 'users:id,name,username,peran,aktif']));
     }
 
     public function update(Request $request, Dudi $dudi): JsonResponse
     {
-        $dudi->update($this->validatedData($request, $dudi));
+        $data = $this->validatedData($request, $dudi);
+        DB::transaction(function () use ($data, $dudi): void {
+            $dudi->update(Arr::except($data, ['user_ids']));
+            $this->syncAccounts($dudi, $data);
+        });
 
-        return response()->json($dudi->refresh()->load('user:id,name,username,peran,aktif'));
+        return response()->json($dudi->refresh()->load(['user:id,name,username,peran,aktif', 'users:id,name,username,peran,aktif']));
     }
 
     public function destroy(Dudi $dudi): JsonResponse
     {
         $dudi->update(['aktif' => false]);
         $dudi->user?->update(['aktif' => false]);
+        $dudi->users()->update(['aktif' => false]);
 
         return response()->json(['message' => 'DUDI dinonaktifkan.']);
     }
@@ -63,7 +79,7 @@ class DudiController extends Controller
             $uniqueAccount->ignore($dudi->id);
         }
 
-        return $request->validate([
+        $data = $request->validate([
             'nama_dudi' => [$required, 'string', 'max:255'],
             'alamat' => [$required, 'string', 'max:5000'],
             'pimpinan' => ['nullable', 'string', 'max:255'],
@@ -74,7 +90,58 @@ class DudiController extends Controller
                 Rule::exists('users', 'id')->where('peran', 'pembimbing_dudi')->where('aktif', true),
                 $uniqueAccount,
             ],
+            'user_ids' => ['sometimes', 'array'],
+            'user_ids.*' => [
+                'integer',
+                'distinct',
+                Rule::exists('users', 'id')->where('peran', 'pembimbing_dudi')->where('aktif', true),
+            ],
             'aktif' => ['sometimes', 'boolean'],
         ]);
+
+        $userIds = collect($data['user_ids'] ?? [])
+            ->when(! empty($data['user_id']), fn ($ids) => $ids->push((int) $data['user_id']))
+            ->unique()
+            ->values();
+
+        if ($userIds->isNotEmpty()) {
+            $accountQuery = User::query()
+                ->whereIn('id', $userIds)
+                ->whereHas('dudiProfiles', function ($query) use ($dudi): void {
+                    if ($dudi !== null) {
+                        $query->where('dudis.id', '<>', $dudi->id);
+                    }
+                });
+
+            if ($accountQuery->exists()) {
+                throw ValidationException::withMessages([
+                    'user_ids' => 'Setiap akun pembimbing hanya dapat terhubung ke satu mitra DUDI.',
+                ]);
+            }
+        }
+
+        return $data;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function syncAccounts(Dudi $dudi, array $data): void
+    {
+        if (array_key_exists('user_ids', $data)) {
+            $userIds = collect($data['user_ids'])
+                ->when(! empty($data['user_id']), fn ($ids) => $ids->push((int) $data['user_id']))
+                ->unique()
+                ->values()
+                ->all();
+
+            $dudi->users()->sync($userIds);
+
+            return;
+        }
+
+        if (! empty($data['user_id'])) {
+            $dudi->users()->syncWithoutDetaching([(int) $data['user_id']]);
+        }
     }
 }

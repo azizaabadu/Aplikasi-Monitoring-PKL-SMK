@@ -19,10 +19,7 @@ class CheckinController extends Controller
             ->where('user_id', $user->id)
             ->with(['dudi', 'guru.user', 'penempatans.periodePkl'])
             ->first();
- fitur-ui-siswa
 
-
- main
         if (! $siswa) {
             session()->flash('warning', 'Akun Anda belum terhubung dengan data profil siswa. Silakan hubungi Administrator sekolah.');
         }
