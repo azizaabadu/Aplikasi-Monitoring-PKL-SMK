@@ -22,15 +22,22 @@ class DudiNotificationTest extends TestCase
         $dudi = Dudi::factory()->create(['aktif' => true]);
         $user = User::factory()->create(['peran' => 'pembimbing_dudi']);
         $dudi->users()->attach($user);
+        $period = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => today()->subDays(10)->toDateString(),
+            'tanggal_selesai' => today()->addDays(10)->toDateString(),
+        ]);
 
         $pendingPlacement = Penempatan::factory()->create([
             'dudi_id' => $dudi->id,
+            'periode_pkl_id' => $period->id,
             'status' => 'menunggu_dudi',
         ]);
         $pendingPlacement->siswa()->update(['nama' => 'Siswa Menunggu Penempatan']);
 
         $approvedPlacement = Penempatan::factory()->create([
             'dudi_id' => $dudi->id,
+            'periode_pkl_id' => $period->id,
             'status' => 'disetujui',
         ]);
         $approvedPlacement->siswa()->update(['nama' => 'Siswa Menunggu Logbook']);
@@ -65,11 +72,12 @@ class DudiNotificationTest extends TestCase
         ]);
         $otherPlacement->siswa()->update(['nama' => 'Siswa Mitra Lain']);
 
-        $this->actingAs($user)
-            ->get(route('notifications'))
+        $response = $this->actingAs($user)
+            ->get(route('notifications'));
+
+        $response
             ->assertOk()
             ->assertSee('Buka notifikasi, 2 notifikasi masuk')
-            ->assertSee('>2</span>', false)
             ->assertSee('data-dudi-menu-count="penempatan"', false)
             ->assertSee('data-dudi-menu-count="logbook"', false)
             ->assertSee('data-dudi-menu-count="kehadiran"', false)
@@ -80,6 +88,10 @@ class DudiNotificationTest extends TestCase
             ->assertSee('Siswa Menunggu Penempatan')
             ->assertSee('Siswa Menunggu Logbook')
             ->assertDontSee('Siswa Mitra Lain');
+        $this->assertMatchesRegularExpression(
+            '/<span[^>]*bg-rose-600[^>]*aria-hidden="true">\s*2\s*<\/span>/',
+            $response->getContent()
+        );
 
         $feedback->update(['status' => 'sedang ditindaklanjuti']);
 
