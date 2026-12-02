@@ -17,7 +17,7 @@
                     Selamat Datang, {{ auth()->user()->name ?? 'Bapak Kepala Sekolah' }}
                 </h1>
                 <p class="max-w-2xl text-xs text-slate-300 sm:text-sm leading-relaxed">
-                    Ringkasan eksekutif pemantauan Praktik Kerja Lapangan (PKL) seluruh kompetensi keahlian SMKN 1 Batam periode <strong class="text-white">{{ $periodeAktif->tahun_ajaran ?? '2024/2025 Genap' }}</strong>.
+                    Ringkasan eksekutif pemantauan Praktik Kerja Lapangan (PKL) seluruh kompetensi keahlian SMKN 1 Batam periode <strong class="text-white">{{ $periodeAktif->tahun_ajaran ?? config('app.academic_year') }}</strong>.
                 </p>
             </div>
 

@@ -3,6 +3,9 @@
 @section('title', 'Dashboard Sekolah - Portal PKL.ID')
 
 @section('content')
+  @if (session('status'))
+    <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800" role="status">{{ session('status') }}</div>
+  @endif
   <!-- Breadcrumb & Periode Aktif -->
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-2 text-[11px] text-slate-500 font-medium">
@@ -15,10 +18,41 @@
         <i class="fa-solid fa-circle text-[7px] text-emerald-500"></i>
         PERIODE {{ $periodeAktif?->status ? strtoupper($periodeAktif->status) : 'BELUM DIATUR' }}: {{ $periodeAktif?->tahun_ajaran ?? 'Belum ada periode' }}
       </span>
-      <button type="button" onclick="syncDashboardData()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[10px] font-extrabold transition">
+      <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[10px] font-extrabold transition">
         <i class="fa-solid fa-rotate text-[10px] text-sky-600"></i>
         <span>Segarkan Data</span>
-      </button>
+      </a>
+      <details class="group relative z-20">
+      <summary aria-label="Buka pemberitahuan terkirim" class="relative flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-xs transition hover:bg-slate-50 hover:text-sky-700 [&::-webkit-details-marker]:hidden">
+        <i class="fa-regular fa-message text-sm"></i>
+        @if ($pemberitahuan->isNotEmpty())
+          <span class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-sky-600 px-1 text-[9px] font-bold text-white">{{ $pemberitahuan->count() }}</span>
+        @endif
+      </summary>
+      <div class="absolute right-0 top-full mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+          <div>
+            <h2 class="text-sm font-black text-slate-900">Pemberitahuan Terkirim</h2>
+            <p class="mt-0.5 text-[11px] text-slate-500">Terbaru dari admin</p>
+          </div>
+          <a href="{{ route('notifications') }}" class="text-[11px] font-bold text-sky-700 hover:underline">Lihat semua</a>
+        </div>
+        <div class="max-h-80 space-y-2 overflow-y-auto p-3">
+          @forelse ($pemberitahuan as $item)
+            <div class="rounded-xl border border-slate-100 bg-slate-50 p-3">
+              <div class="flex items-start justify-between gap-3">
+                <p class="text-xs font-bold text-slate-900">{{ $item->judul }}</p>
+                <form method="POST" action="{{ route('admin.pemberitahuan.destroy', $item) }}" onsubmit="return confirm('Hapus pemberitahuan ini dari dashboard penerima?')">@csrf @method('DELETE')<button class="text-[10px] font-bold text-rose-600 hover:underline">Hapus</button></form>
+              </div>
+              <p class="mt-1 line-clamp-2 text-[11px] text-slate-600">{{ $item->isi }}</p>
+              <p class="mt-2 text-[10px] text-slate-500">{{ $item->tanggal_kegiatan?->translatedFormat('d F Y') ?? 'Tanpa tanggal' }} · {{ $item->lokasi ?? 'Lokasi belum dicantumkan' }}</p>
+            </div>
+          @empty
+            <p class="rounded-xl bg-slate-50 p-4 text-xs text-slate-500">Belum ada pemberitahuan yang dikirim.</p>
+          @endforelse
+        </div>
+      </div>
+      </details>
     </div>
   </div>
 
@@ -43,15 +77,16 @@
         <span>Kirim Pemberitahuan</span>
       </button>
 
-      <button type="button" onclick="exportDashboardReport()" class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 flex items-center justify-center gap-2 transition">
+      <a href="{{ route('admin.laporan.dashboard') }}" class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 flex items-center justify-center gap-2 transition">
         <i class="fa-solid fa-file-arrow-down text-slate-500"></i>
         <span>Unduh Ringkasan PKL</span>
-      </button>
-
-      <a href="{{ route('admin.manajemen-siswa') }}" class="px-4 py-2.5 bg-[#13294B] hover:bg-[#1E3F73] text-white rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-2 shadow-xs transition">
-        <i class="fa-solid fa-arrow-right text-xs text-sky-300"></i>
-        <span>Kelola Periode &amp; Penempatan</span>
       </a>
+
+      <a href="{{ route('admin.periode-pkl.page') }}" class="px-4 py-2.5 bg-[#13294B] hover:bg-[#1E3F73] text-white rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-2 shadow-xs transition">
+        <i class="fa-solid fa-arrow-right text-xs text-sky-300"></i>
+        <span>Atur Tahun Ajaran PKL</span>
+      </a>
+      <a href="{{ route('admin.manajemen-siswa') }}" class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 flex items-center justify-center gap-2 transition"><i class="fa-solid fa-user-group"></i> Kelola Penempatan Siswa</a>
     </div>
   </div>
 
@@ -265,7 +300,7 @@
         @forelse ($needsAttention as $absensi)
           <li class="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
             <div class="font-extrabold text-slate-900">{{ $absensi->siswa?->nama ?? 'Siswa' }} ({{ $absensi->siswa?->kelas ?? 'Kelas belum diatur' }} {{ $absensi->siswa?->jurusan ?? '' }}) · {{ $absensi->status }}</div>
-            <div class="mt-1 text-[11px] leading-relaxed text-amber-900">{{ $absensi->catatan ?: ucfirst(str_replace('_', ' ', $absensi->kondisi ?? 'Tidak ada keterangan tambahan')) }} · {{ $absensi->siswa?->dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }}</div>
+            <div class="mt-1 text-[11px] leading-relaxed text-amber-900">{{ $absensi->lokasi ?: 'Tidak ada keterangan tambahan' }} · {{ $absensi->siswa?->dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }}</div>
           </li>
         @empty
           <li class="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">Belum ada laporan izin, sakit, alfa, atau kendala hari ini.</li>
@@ -281,24 +316,34 @@
         <h3 class="text-sm font-black text-slate-900">Kirim Pemberitahuan Dalam Aplikasi</h3>
         <button type="button" onclick="closeModal('modalNotifikasiSekolah')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <form onsubmit="handleKirimNotifikasi(event)" class="space-y-3 text-xs">
+      <form method="POST" action="{{ route('admin.pemberitahuan.store') }}" class="space-y-3 text-xs">
+        @csrf
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Peran Penerima</label>
-          <select class="w-full px-3 py-2 border border-slate-200 rounded-xl">
-            <option>Semua Pengguna Aktif</option>
-            <option>Siswa PKL</option>
-            <option>Guru Pembimbing</option>
-            <option>Pembimbing DUDI</option>
-            <option>Orang Tua / Wali Siswa</option>
+          <label for="announcementAudience" class="mb-1 block font-bold text-slate-700">Penerima</label>
+          <select id="announcementAudience" name="target_peran" class="w-full rounded-xl border border-slate-200 px-3 py-2">
+            <option value="">Semua dashboard</option>
+            <option value="siswa">Siswa</option>
+            <option value="guru">Guru pembimbing</option>
+            <option value="pembimbing_dudi">Pembimbing DUDI</option>
+            <option value="orang_tua">Orang tua / wali</option>
+            <option value="kepala_sekolah">Kepala sekolah</option>
           </select>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Isi Pemberitahuan</label>
-          <textarea rows="3" required placeholder="Tulis pemberitahuan penting terkait pelaksanaan atau penilaian PKL..." class="w-full px-3 py-2 border border-slate-200 rounded-xl"></textarea>
+          <label for="announcementTitle" class="mb-1 block font-bold text-slate-700">Judul pemberitahuan</label>
+          <input id="announcementTitle" name="judul" maxlength="160" required placeholder="Contoh: Kunjungan Kanwil NTT" class="w-full rounded-xl border border-slate-200 px-3 py-2">
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div><label for="announcementDate" class="mb-1 block font-bold text-slate-700">Tanggal kegiatan</label><input id="announcementDate" type="date" name="tanggal_kegiatan" class="w-full rounded-xl border border-slate-200 px-3 py-2"></div>
+          <div><label for="announcementPlace" class="mb-1 block font-bold text-slate-700">Lokasi</label><input id="announcementPlace" name="lokasi" maxlength="255" placeholder="Kota / sekolah / lokasi" class="w-full rounded-xl border border-slate-200 px-3 py-2"></div>
+        </div>
+        <div>
+          <label for="announcementBody" class="mb-1 block font-bold text-slate-700">Isi / arahan</label>
+          <textarea id="announcementBody" name="isi" rows="3" maxlength="5000" required placeholder="Tulis informasi dan hal yang perlu disiapkan..." class="w-full rounded-xl border border-slate-200 px-3 py-2"></textarea>
         </div>
         <div class="flex justify-end gap-2">
           <button type="button" onclick="closeModal('modalNotifikasiSekolah')" class="px-3.5 py-2 rounded-xl border border-slate-200 font-bold">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#13294B] text-white font-extrabold">Kirim</button>
+          <button type="submit" class="rounded-xl bg-[#13294B] px-4 py-2 font-extrabold text-white">Kirim pemberitahuan</button>
         </div>
       </form>
     </div>

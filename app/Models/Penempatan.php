@@ -10,7 +10,16 @@ class Penempatan extends Model
 {
     protected $table = 'penempatans';
 
+ fitur-ui-siswa
+    protected $fillable = ['siswa_id', 'periode_pkl_id', 'dudi_id', 'hari_kerja', 'ditetapkan_oleh', 'status', 'disetujui_pada', 'alasan_perubahan'];
+
+    protected $casts = [
+        'disetujui_pada' => 'datetime',
+        'hari_kerja' => 'array',
+    ];
+
     protected $guarded = [];
+main
 
     public function siswa(): BelongsTo
     {

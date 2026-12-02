@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Guru;
 
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
+use App\Models\DudiFeedback;
 use App\Models\Guru;
 use App\Models\Jurnal;
 use App\Models\Penilaian;
@@ -22,7 +23,7 @@ class DashboardController extends Controller
         $user = $request->user();
         $guru = Guru::query()->where('user_id', $user->id)->first();
 
-        if (!$guru) {
+        if (! $guru) {
             abort(403, 'Profil guru pembimbing tidak ditemukan atau belum terhubung dengan akun Anda.');
         }
 
@@ -69,6 +70,14 @@ class DashboardController extends Controller
             ->latest('updated_at')
             ->take(5)
             ->get();
+        $dudiFeedbackQuery = DudiFeedback::query()
+            ->whereHas('siswa', fn ($query) => $query->where('guru_id', $guru->id));
+        $newDudiFeedbackCount = (clone $dudiFeedbackQuery)->where('status', 'baru')->count();
+        $dudiFeedbacks = (clone $dudiFeedbackQuery)
+            ->with(['siswa:id,nama,kelas,jurusan,dudi_id', 'dudi:id,nama_dudi'])
+            ->latest()
+            ->take(5)
+            ->get();
 
         return view('guru.dashboard', [
             'siswas' => $siswas,
@@ -78,7 +87,48 @@ class DashboardController extends Controller
             'belumAbsen' => max(0, $expectedToday->count() - $hadirToday),
             'pendingJournals' => $pendingJournals,
             'needsAttention' => $needsAttention,
+            'newDudiFeedbackCount' => $newDudiFeedbackCount,
+            'dudiFeedbacks' => $dudiFeedbacks,
         ]);
+    }
+
+    public function siswaDudi(Request $request): View
+    {
+        $guru = Guru::query()->where('user_id', $request->user()->id)->first();
+
+        if (! $guru) {
+            abort(403, 'Profil guru pembimbing tidak ditemukan.');
+        }
+
+        $siswas = Siswa::query()
+            ->where('guru_id', $guru->id)
+            ->with('dudi:id,nama_dudi,alamat,kontak')
+            ->orderBy('nama')
+            ->get();
+        $feedbackQuery = DudiFeedback::query()
+            ->whereHas('siswa', fn ($query) => $query->where('guru_id', $guru->id));
+        $newFeedbackCount = (clone $feedbackQuery)->where('status', 'baru')->count();
+        $feedbacks = (clone $feedbackQuery)
+            ->with(['siswa:id,nama,kelas,jurusan,dudi_id', 'dudi:id,nama_dudi'])
+            ->latest()
+            ->paginate(10);
+
+        return view('guru.siswa-dudi', compact('guru', 'siswas', 'feedbacks', 'newFeedbackCount'));
+    }
+
+    public function markDudiFeedbackRead(Request $request, DudiFeedback $feedback): RedirectResponse
+    {
+        $guru = Guru::query()->where('user_id', $request->user()->id)->first();
+
+        if (! $guru || (int) $feedback->siswa?->guru_id !== (int) $guru->id) {
+            abort(403, 'Umpan balik ini bukan untuk siswa bimbingan Anda.');
+        }
+
+        if ($feedback->status === 'baru') {
+            $feedback->update(['status' => 'dibaca']);
+        }
+
+        return to_route('guru.siswa-dudi')->with('status', 'Umpan balik DUDI ditandai sudah dibaca.');
     }
 
     /**
@@ -89,7 +139,7 @@ class DashboardController extends Controller
         $user = $request->user();
         $guru = Guru::query()->where('user_id', $user->id)->first();
 
-        if (!$guru) {
+        if (! $guru) {
             abort(403, 'Profil guru pembimbing tidak ditemukan.');
         }
 
@@ -117,7 +167,7 @@ class DashboardController extends Controller
         $guru = Guru::query()->where('user_id', $user->id)->first();
 
         // Batasan server: guru hanya boleh mengomentari logbook siswa bimbingannya
-        if (!$guru || $jurnal->siswa->guru_id !== $guru->id) {
+        if (! $guru || $jurnal->siswa->guru_id !== $guru->id) {
             abort(403, 'Akses ditolak! Anda hanya berhak memberikan catatan pembinaan pada siswa bimbingan Anda.');
         }
 
@@ -131,7 +181,7 @@ class DashboardController extends Controller
         $jurnal->catatan_guru = $validated['komentar_guru'];
         $jurnal->save();
 
-        return back()->with('status', 'Komentar pembinaan untuk logbook ' . $jurnal->siswa->nama . ' berhasil disimpan.');
+        return back()->with('status', 'Komentar pembinaan untuk logbook '.$jurnal->siswa->nama.' berhasil disimpan.');
     }
 
     /**
@@ -142,7 +192,7 @@ class DashboardController extends Controller
         $user = $request->user();
         $guru = Guru::query()->where('user_id', $user->id)->first();
 
-        if (!$guru) {
+        if (! $guru) {
             abort(403, 'Profil guru pembimbing tidak ditemukan.');
         }
 
@@ -164,7 +214,7 @@ class DashboardController extends Controller
         $guru = Guru::query()->where('user_id', $user->id)->first();
 
         // Batasan server: guru hanya boleh menilai siswa bimbingannya
-        if (!$guru || $siswa->guru_id !== $guru->id) {
+        if (! $guru || $siswa->guru_id !== $guru->id) {
             abort(403, 'Akses ditolak! Anda hanya berhak memberikan penilaian pada siswa bimbingan Anda.');
         }
 
@@ -189,6 +239,6 @@ class DashboardController extends Controller
             ]
         );
 
-        return back()->with('status', 'Penilaian untuk siswa ' . $siswa->nama . ' berhasil disimpan.');
+        return back()->with('status', 'Penilaian untuk siswa '.$siswa->nama.' berhasil disimpan.');
     }
 }

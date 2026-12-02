@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Dudi;
 use App\Models\DudiKuota;
+use App\Models\Guru;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Models\PilihanMitra;
 use App\Models\Siswa;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -20,7 +22,8 @@ class PenempatanController extends Controller
     public function manage(): View
     {
         $periodePkl = PeriodePkl::query()
-            ->where('status', 'pengajuan')
+            ->whereIn('status', ['berjalan', 'pengajuan'])
+            ->orderByRaw("CASE WHEN status = 'berjalan' THEN 0 ELSE 1 END")
             ->latest('tanggal_mulai')
             ->first();
         $siswasBelumDitempatkan = $periodePkl
@@ -30,7 +33,7 @@ class PenempatanController extends Controller
                 ->orderBy('nama')
                 ->get(['id', 'nis', 'nama', 'kelas', 'jurusan'])
             : collect();
-        $siswas = $siswasBelumDitempatkan->filter(fn (Siswa $siswa): bool => $siswa->pilihanMitras->isNotEmpty())->values();
+        $siswas = $siswasBelumDitempatkan;
         $penempatans = $periodePkl
             ? Penempatan::query()
                 ->where('periode_pkl_id', $periodePkl->id)
@@ -44,6 +47,7 @@ class PenempatanController extends Controller
         $penempatanMenunggu = $penempatans->where('status', 'menunggu_persetujuan')->count();
         $penempatanDisetujui = $penempatans->where('status', 'disetujui')->count();
         $dudis = Dudi::query()->where('aktif', true)->orderBy('nama_dudi')->get(['id', 'nama_dudi']);
+        $gurus = Guru::query()->orderBy('nama')->get(['id', 'nama', 'nip']);
 
         return view('admin.manajemen-siswa', compact(
             'periodePkl',
@@ -53,7 +57,8 @@ class PenempatanController extends Controller
             'totalBelumDitempatkan',
             'penempatanMenunggu',
             'penempatanDisetujui',
-            'dudis'
+            'dudis',
+            'gurus'
         ));
     }
 
@@ -74,7 +79,7 @@ class PenempatanController extends Controller
 
     public function store(Request $request, PeriodePkl $periodePkl): JsonResponse
     {
-        if ($periodePkl->status !== 'pengajuan') {
+        if (! in_array($periodePkl->status, ['pengajuan', 'berjalan'], true)) {
             throw ValidationException::withMessages([
                 'periode' => 'Penempatan hanya dapat dibuat saat periode berstatus pengajuan.',
             ]);
@@ -100,7 +105,12 @@ class PenempatanController extends Controller
                 ]);
             }
 
-            $pilihanTersedia = PilihanMitra::query()
+            $siswaMemilikiPilihan = PilihanMitra::query()
+                ->where('siswa_id', $siswa->id)
+                ->where('periode_pkl_id', $periodePkl->id)
+                ->exists();
+
+            $pilihanTersedia = ! $siswaMemilikiPilihan || PilihanMitra::query()
                 ->where('siswa_id', $siswa->id)
                 ->where('periode_pkl_id', $periodePkl->id)
                 ->where('dudi_id', $data['dudi_id'])
@@ -108,7 +118,7 @@ class PenempatanController extends Controller
 
             if (! $pilihanTersedia) {
                 throw ValidationException::withMessages([
-                    'dudi_id' => 'Siswa hanya dapat ditempatkan pada mitra yang dipilihnya.',
+                    'dudi_id' => 'Siswa sudah memiliki pilihan mitra. Pilih salah satu mitra tersebut.',
                 ]);
             }
 
@@ -156,5 +166,54 @@ class PenempatanController extends Controller
         });
 
         return response()->json($penempatan->load(['siswa:id,nis,nama', 'dudi:id,nama_dudi', 'periodePkl:id,tahun_ajaran']), 201);
+    }
+
+    public function assignGuru(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'siswa_ids' => ['required', 'array', 'min:1', 'max:1000'],
+            'siswa_ids.*' => ['required', 'integer', 'distinct', 'exists:siswas,id'],
+            'guru_id' => ['required', 'integer', 'exists:gurus,id'],
+        ]);
+        $updated = Siswa::query()->whereIn('id', $data['siswa_ids'])->update(['guru_id' => $data['guru_id']]);
+
+        return to_route('admin.manajemen-siswa')->with('status', "Guru pembimbing diperbarui untuk {$updated} siswa.");
+    }
+
+    public function moveDudi(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'siswa_ids' => ['required', 'array', 'min:1', 'max:1000'],
+            'siswa_ids.*' => ['required', 'integer', 'distinct', 'exists:siswas,id'],
+            'dudi_id' => ['required', 'integer', 'exists:dudis,id'],
+            'alasan' => ['required', 'string', 'min:5', 'max:1000'],
+        ]);
+        $dudi = Dudi::query()->whereKey($data['dudi_id'])->where('aktif', true)->first();
+        if ($dudi === null) {
+            throw ValidationException::withMessages(['dudi_id' => 'Pilih DUDI yang aktif.']);
+        }
+        $periode = PeriodePkl::query()->whereIn('status', ['berjalan', 'pengajuan'])->orderByRaw("CASE WHEN status = 'berjalan' THEN 0 ELSE 1 END")->latest('tanggal_mulai')->first();
+        if ($periode === null) {
+            throw ValidationException::withMessages(['periode' => 'Buat atau aktifkan periode PKL terlebih dahulu.']);
+        }
+
+        DB::transaction(function () use ($data, $dudi, $periode, $request): void {
+            $siswas = Siswa::query()->whereIn('id', $data['siswa_ids'])->lockForUpdate()->get();
+            foreach ($siswas as $siswa) {
+                $siswa->update(['dudi_id' => $dudi->id]);
+                Penempatan::query()->updateOrCreate(
+                    ['siswa_id' => $siswa->id, 'periode_pkl_id' => $periode->id],
+                    [
+                        'dudi_id' => $dudi->id,
+                        'ditetapkan_oleh' => $request->user()->id,
+                        'status' => 'menunggu_persetujuan',
+                        'disetujui_pada' => null,
+                        'alasan_perubahan' => $data['alasan'],
+                    ],
+                );
+            }
+        });
+
+        return to_route('admin.manajemen-siswa')->with('status', 'Perubahan DUDI diajukan untuk persetujuan kepala sekolah. Alasan perubahan tersimpan pada catatan penempatan.');
     }
 }

@@ -58,4 +58,9 @@ class Dudi extends Model
     {
         return $this->hasMany(DudiFeedback::class);
     }
+
+    public function sertifikatDudi(): HasMany
+    {
+        return $this->hasMany(SertifikatDudi::class);
+    }
 }

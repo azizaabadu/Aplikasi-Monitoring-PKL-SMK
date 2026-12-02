@@ -103,14 +103,18 @@
           </div>
         </div>
 
+        <form method="GET" action="{{ route('search') }}" class="hidden md:block relative flex-1 max-w-xs">
+          <input type="search" name="q" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, atau tugas..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-4 pr-3 text-xs focus:border-sky-500 focus:bg-white focus:outline-none">
+        </form>
         <!-- Sisi Kanan: Periode Aktif & User Avatar -->
         <div class="flex items-center gap-3 shrink-0">
           <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-extrabold">
             <i class="fa-regular fa-calendar-days text-sky-600"></i>
-            <span>TA 2024/2025 Genap</span>
+            <span>TA {{ config('app.academic_year') }}</span>
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse ml-0.5" title="Periode Aktif"></span>
           </div>
 
+          <a href="{{ route('notifications') }}" aria-label="Buka notifikasi, {{ $jumlahPemberitahuanBelumDibaca ?? 0 }} pemberitahuan belum dibaca" class="relative flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50 text-slate-600 hover:bg-slate-100"><i class="fa-regular fa-bell"></i>@include('shared.partials.notification-count')</a>
           <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
             <div class="w-8 h-8 rounded-xl bg-[#0F1E38] text-white flex items-center justify-center font-bold text-xs shadow-sm">
               KS

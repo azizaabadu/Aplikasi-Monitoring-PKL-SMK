@@ -204,6 +204,16 @@
                 <p class="text-slate-600 italic pl-8">{{ $logbook->catatan_pembimbing }}</p>
               </div>
             @endif
+
+            @if ($logbook->catatan_guru)
+              <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1 text-xs mt-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-[9px]">G</span>
+                  <span class="font-bold text-indigo-900">Komentar Guru Pembimbing:</span>
+                </div>
+                <p class="text-indigo-800 italic pl-8 whitespace-pre-line">{{ $logbook->catatan_guru }}</p>
+              </div>
+            @endif
           </div>
 
           <!-- Kolom Foto Dokumentasi -->

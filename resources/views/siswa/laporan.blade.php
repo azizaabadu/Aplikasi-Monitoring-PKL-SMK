@@ -16,7 +16,7 @@
 
       <div class="flex flex-wrap items-center gap-2.5">
         <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Laporan Akhir & Rekapitulasi PKL</h1>
-        <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-[11px] font-extrabold">TA 2024/2025</span>
+        <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-[11px] font-extrabold">TA {{ config('app.academic_year') }}</span>
       </div>
 
       <p class="text-xs text-slate-500 max-w-2xl">
