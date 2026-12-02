@@ -5,16 +5,14 @@ namespace App\Http\Controllers\Kepsek;
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
 use App\Models\Dudi;
-use App\Models\Jurnal;
+use App\Models\DudiFeedback;
 use App\Models\Jurusan;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Models\Siswa;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -106,7 +104,7 @@ class DashboardController extends Controller
             $query->whereHas('siswa', fn ($q) => $q->where('jurusan', $jurusanFilter));
         }
 
-        if ($statusFilter && in_array($statusFilter, ['disetujui', 'menunggu_persetujuan'])) {
+        if ($statusFilter && in_array($statusFilter, ['disetujui', 'menunggu_persetujuan', 'menunggu_dudi'], true)) {
             $query->where('status', $statusFilter);
         }
 
@@ -149,6 +147,9 @@ class DashboardController extends Controller
 
         if ($penempatanId) {
             $penempatan = Penempatan::findOrFail($penempatanId);
+
+            abort_unless($penempatan->status === 'menunggu_persetujuan', 409);
+
             DB::transaction(function () use ($penempatan): void {
                 $penempatan->update([
                     'status' => 'disetujui',
@@ -188,6 +189,35 @@ class DashboardController extends Controller
         ];
 
         return view('kepsek.monitoring', compact('absensis', 'kendalaList', 'stats'));
+    }
+
+    public function feedback(): View
+    {
+        $feedbacks = DudiFeedback::query()
+            ->with(['siswa.user', 'dudi', 'penulis', 'penindaklanjut'])
+            ->latest()
+            ->paginate(20);
+
+        return view('kepsek.feedback', compact('feedbacks'));
+    }
+
+    public function markSchoolFeedbackRead(Request $request, DudiFeedback $dudiFeedback): RedirectResponse
+    {
+        abort_unless($dudiFeedback->kategori === 'Masukan untuk sekolah' && $dudiFeedback->siswa_id === null, 403);
+        abort_unless($dudiFeedback->status === 'baru', 409);
+
+        DB::transaction(function () use ($dudiFeedback, $request): void {
+            $feedback = DudiFeedback::query()->lockForUpdate()->findOrFail($dudiFeedback->id);
+            abort_unless($feedback->kategori === 'Masukan untuk sekolah' && $feedback->siswa_id === null, 403);
+            abort_unless($feedback->status === 'baru', 409);
+
+            $feedback->update([
+                'status' => 'dibaca',
+                'ditindaklanjuti_oleh' => $request->user()->id,
+            ]);
+        });
+
+        return back()->with('status', 'Masukan umum DUDI ditandai sudah dibaca.');
     }
 
     /**
@@ -234,6 +264,7 @@ class DashboardController extends Controller
     public function pengaturan(Request $request): View
     {
         $user = $request->user();
+
         return view('kepsek.pengaturan', compact('user'));
     }
 

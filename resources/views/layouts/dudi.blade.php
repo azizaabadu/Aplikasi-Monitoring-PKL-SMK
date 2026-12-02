@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body class="min-h-screen bg-slate-100 font-sans text-slate-900 antialiased">
+    @php($dudiProfile = auth()->user()->dudiProfiles->firstWhere('aktif', true))
     <div class="flex min-h-screen">
         <aside class="hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 md:flex">
             <div class="flex min-h-0 flex-1 flex-col p-5">
@@ -18,7 +19,9 @@
                     <nav class="space-y-1.5 text-xs font-semibold">
                         @foreach ([
                             ['dudi.dashboard', 'Beranda / Dashboard', 'fa-house'],
+                            ['dudi.penempatan', 'Konfirmasi Penempatan', 'fa-clipboard-check'],
                             ['dudi.logbook', 'Pengesahan Logbook', 'fa-book-open'],
+                            ['dudi.kehadiran', 'Riwayat Check-in', 'fa-fingerprint'],
                             ['dudi.feedback', 'Umpan Balik & Masalah', 'fa-triangle-exclamation'],
                             ['dudi.penilaian', 'Penilaian Lapangan', 'fa-award'],
                             ['dudi.sertifikat', 'Sertifikat Siswa', 'fa-certificate'],
@@ -34,7 +37,7 @@
             </div>
             <div class="shrink-0 space-y-3 border-t border-slate-800 p-4">
                 <div class="px-2 text-xs">
-                    <p class="truncate font-bold text-white">{{ auth()->user()->dudi?->nama_dudi ?? 'Mitra DUDI' }}</p>
+                    <p class="truncate font-bold text-white">{{ $dudiProfile?->nama_dudi ?? 'Mitra DUDI' }}</p>
                     <p class="text-[10px] text-slate-400">Pembimbing Lapangan</p>
                 </div>
                 <form action="{{ route('logout') }}" method="POST">
@@ -52,7 +55,7 @@
                     <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-700 md:hidden"><i class="fa-solid fa-graduation-cap"></i></div>
                     <div>
                         <p class="text-xs font-bold text-slate-800">Portal Penilaian &amp; Monitoring PKL</p>
-                        <p class="text-[10px] text-slate-500">{{ auth()->user()->dudi?->nama_dudi ?? 'Pembimbing DUDI' }}</p>
+                        <p class="text-[10px] text-slate-500">{{ $dudiProfile?->nama_dudi ?? 'Pembimbing DUDI' }}</p>
                     </div>
                 </div>
                 <form method="GET" action="{{ route('search') }}" class="hidden min-w-0 max-w-md flex-1 md:block">
@@ -75,7 +78,9 @@
             <nav class="flex gap-1 overflow-x-auto border-b border-slate-200 bg-white px-3 py-2 md:hidden" aria-label="Navigasi Pembimbing DUDI">
                 @foreach ([
                     ['dudi.dashboard', 'Beranda'],
+                    ['dudi.penempatan', 'Penempatan'],
                     ['dudi.logbook', 'Logbook'],
+                    ['dudi.kehadiran', 'Check-in'],
                     ['dudi.feedback', 'Umpan Balik'],
                     ['dudi.penilaian', 'Penilaian'],
                     ['dudi.sertifikat', 'Sertifikat'],

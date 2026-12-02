@@ -20,6 +20,40 @@
         </section>
 
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="mb-5">
+                <h2 class="text-sm font-black text-slate-900">Riwayat perubahan profil</h2>
+                <p class="mt-1 text-xs text-slate-500">Catatan perubahan menyimpan siapa yang mengubah profil mitra dan kapan.</p>
+            </div>
+            <div class="divide-y divide-slate-100">
+                @forelse ($profileHistories as $history)
+                    @php
+                        $fieldLabels = [
+                            'nama_pembimbing' => 'Nama pembimbing',
+                            'nama_dudi' => 'Nama mitra',
+                            'alamat' => 'Alamat',
+                            'pimpinan' => 'Pimpinan',
+                            'kontak' => 'Kontak',
+                        ];
+                    @endphp
+                    <article class="py-3 first:pt-0 last:pb-0">
+                        <div class="flex flex-wrap justify-between gap-2 text-xs">
+                            <p class="font-bold text-slate-800">{{ $history->user?->name ?? 'Akun dihapus' }}</p>
+                            <time class="text-slate-500">{{ $history->created_at->translatedFormat('d M Y, H:i') }}</time>
+                        </div>
+                        <ul class="mt-2 space-y-1 text-[11px] text-slate-600">
+                            @foreach ($history->changes as $field => $change)
+                                <li><strong>{{ $fieldLabels[$field] ?? $field }}:</strong> {{ $change['before'] ?? '—' }} <span class="px-1">→</span> {{ $change['after'] ?? '—' }}</li>
+                            @endforeach
+                        </ul>
+                    </article>
+                @empty
+                    <p class="py-3 text-xs text-slate-500">Belum ada perubahan profil yang tercatat.</p>
+                @endforelse
+            </div>
+            <div class="mt-4">{{ $profileHistories->links() }}</div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="mb-5 flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span><div><h2 class="text-sm font-black text-slate-900">Keamanan akun</h2><p class="text-xs text-slate-500">Gunakan kata sandi yang kuat dan tidak dibagikan.</p></div></div>
             <form method="POST" action="{{ route('dudi.pengaturan.password') }}" data-disable-on-submit class="grid gap-4 sm:grid-cols-2">
                 @csrf @method('PUT')

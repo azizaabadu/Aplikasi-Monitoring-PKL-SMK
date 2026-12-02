@@ -51,6 +51,11 @@
             <span>Monitoring Kehadiran</span>
           </a>
 
+          <a href="{{ route('kepsek.feedback') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('kepsek.feedback*') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
+            <i class="fa-solid fa-message w-4 text-center"></i>
+            <span>Umpan Balik DUDI</span>
+          </a>
+
           <!-- 4. Rekapitulasi Nilai & Kelulusan (PRD N6) -->
           <a href="{{ route('kepsek.penilaian') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('kepsek.penilaian') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
             <i class="fa-solid fa-award w-4 text-center"></i>
@@ -132,6 +137,7 @@
         <a href="{{ route('kepsek.dashboard') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Beranda / Dashboard</a>
         <a href="{{ route('kepsek.penempatan') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Persetujuan Penempatan (T6)</a>
         <a href="{{ route('kepsek.monitoring') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Monitoring Kehadiran</a>
+        <a href="{{ route('kepsek.feedback') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Umpan Balik DUDI</a>
         <a href="{{ route('kepsek.penilaian') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Rekapitulasi Nilai</a>
         <a href="{{ route('kepsek.mitra') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Data Mitra & DUDI</a>
         <a href="{{ route('kepsek.pengaturan') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Pengaturan</a>

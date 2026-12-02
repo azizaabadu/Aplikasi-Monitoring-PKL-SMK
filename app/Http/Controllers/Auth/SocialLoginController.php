@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\Dudi;
 use App\Models\Guru;
 use App\Models\OrangTua;
 use App\Models\Siswa;
@@ -92,6 +91,13 @@ class SocialLoginController extends Controller
         }
 
         $peran = $this->normalizeRole($request->query('peran', 'siswa'));
+
+        if ($peran === 'pembimbing_dudi') {
+            return redirect()
+                ->route('login')
+                ->with('error', 'Akun Pembimbing DUDI dibuat oleh admin. Hubungi admin sekolah untuk mendapatkan akses.');
+        }
+
         $request->session()->put('oauth_peran', $peran);
         $request->session()->put('oauth_provider', $provider);
 
@@ -169,6 +175,12 @@ class SocialLoginController extends Controller
                 ->with('error', 'Akun Admin tidak dapat dibuat melalui login Google/Belajar.id.');
         }
 
+        if ($peranSession === 'pembimbing_dudi') {
+            return redirect()
+                ->route('login')
+                ->with('error', 'Akun Pembimbing DUDI dibuat oleh admin. Hubungi admin sekolah untuk mendapatkan akses.');
+        }
+
         $nama = trim((string) ($socialUser->getName() ?: Str::before($email, '@')));
         $baseUsername = Str::slug(Str::before($email, '@'), '_');
         $prefix = $baseUsername !== '' ? $baseUsername : $peranSession.'_'.Str::lower(Str::random(5));
@@ -206,14 +218,6 @@ class SocialLoginController extends Controller
                     'user_id' => $createdUser->id,
                     'nip' => 'OAUTH-'.$createdUser->id,
                     'nama' => $nama,
-                ]);
-            } elseif ($peranSession === 'pembimbing_dudi') {
-                Dudi::create([
-                    'user_id' => $createdUser->id,
-                    'nama_dudi' => 'Instansi '.$nama,
-                    'alamat' => '-',
-                    'pimpinan' => $nama,
-                    'aktif' => true,
                 ]);
             }
 

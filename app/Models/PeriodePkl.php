@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PeriodePkl extends Model
 {
+    use HasFactory;
+
     protected $table = 'periode_pkl';
 
     protected $fillable = [
@@ -30,6 +33,11 @@ class PeriodePkl extends Model
 
     public function penempatan(): HasMany
     {
-        return $this->hasMany(Penempatan::class, 'periode_id');
+        return $this->penempatans();
+    }
+
+    public function penempatans(): HasMany
+    {
+        return $this->hasMany(Penempatan::class, 'periode_pkl_id');
     }
 }
