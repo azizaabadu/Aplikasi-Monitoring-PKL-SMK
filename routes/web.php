@@ -82,6 +82,7 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::get('/kemitraan-dudi', [MitraDudiController::class, 'index'])->name('dudi-mou');
         Route::post('/kemitraan-dudi', [MitraDudiController::class, 'store'])->name('dudi-mou.store');
         Route::get('/akun-pembimbing-dudi', [DudiAccountController::class, 'index'])->name('dudi-accounts');
+        Route::post('/akun-pembimbing-dudi', [DudiAccountController::class, 'store'])->name('dudi-accounts.store');
         Route::post('/akun-pembimbing-dudi/{dudi}/users', [DudiAccountController::class, 'attach'])->name('dudi-accounts.attach');
         Route::delete('/akun-pembimbing-dudi/{dudi}/users/{user}', [DudiAccountController::class, 'detach'])->name('dudi-accounts.detach');
         Route::get('/umpan-balik-dudi', [DudiFeedbackController::class, 'index'])->name('feedback');

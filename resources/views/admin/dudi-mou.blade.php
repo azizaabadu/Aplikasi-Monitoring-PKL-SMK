@@ -47,11 +47,6 @@
     </div>
 
     <div class="flex flex-wrap lg:flex-col items-stretch sm:items-center lg:items-stretch gap-2 shrink-0 min-w-[215px]">
-      <button type="button" onclick="openModal('modalTambahPembimbingDudi')" class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 flex items-center justify-center gap-2 transition">
-        <i class="fa-solid fa-user-tie text-sky-600"></i>
-        <span>Buat Akun Pembimbing DUDI</span>
-      </button>
-
       <button type="button" onclick="exportDudiRekap()" class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 flex items-center justify-center gap-2 transition">
         <i class="fa-solid fa-file-export text-slate-500"></i>
         <span>Ekspor Data Mitra &amp; Kuota</span>
@@ -232,44 +227,6 @@
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('modalTambahMitra')" class="px-3.5 py-2 rounded-xl border border-slate-200 font-bold">Batal</button>
           <button type="submit" class="px-4 py-2 rounded-xl bg-[#13294B] text-white font-extrabold">Simpan Mitra</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal Buat Akun Pembimbing DUDI (PRD D2) -->
-  <div id="modalTambahPembimbingDudi" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-black text-slate-900">Buat Akun Pembimbing Lapangan (DUDI)</h3>
-        <button type="button" onclick="closeModal('modalTambahPembimbingDudi')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <form onsubmit="handleTambahPembimbingDudi(event)" class="space-y-3 text-xs">
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Mitra DUDI Terhubung</label>
-          <select class="w-full px-3 py-2 border border-slate-200 rounded-xl">
-            <option>PT Solusi Teknologi Nusantara</option>
-            <option>PT Cyber Media Utama</option>
-            <option>PT Citra Tubindo Tbk</option>
-          </select>
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Nama Pembimbing DUDI</label>
-          <input type="text" required placeholder="Contoh: Budi Santoso, S.T." class="w-full px-3 py-2 border border-slate-200 rounded-xl">
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Jabatan</label>
-            <input type="text" required placeholder="Supervisor IT" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Username Login</label>
-            <input type="text" required placeholder="dudi_budi" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
-          </div>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modalTambahPembimbingDudi')" class="px-3.5 py-2 rounded-xl border border-slate-200 font-bold">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#13294B] text-white font-extrabold">Buat Akun DUDI</button>
         </div>
       </form>
     </div>

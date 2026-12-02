@@ -35,12 +35,5 @@ function exportDudiRekap() {
     showToast('Filter mitra DUDI direset.');
   }
 
-  function handleTambahPembimbingDudi(e) {
-    e.preventDefault();
-    e.target.reset();
-    closeModal('modalTambahPembimbingDudi');
-    showToast('Akun Pembimbing Lapangan DUDI berhasil dibuat.');
-  }
-
-Object.assign(window, { exportDudiRekap, applyDudiFilter, resetDudiFilter, handleTambahPembimbingDudi });
+Object.assign(window, { exportDudiRekap, applyDudiFilter, resetDudiFilter });
 

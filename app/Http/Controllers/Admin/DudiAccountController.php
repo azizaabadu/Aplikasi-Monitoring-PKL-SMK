@@ -20,14 +20,43 @@ class DudiAccountController extends Controller
             ->with('users')
             ->orderBy('nama_dudi')
             ->paginate(12);
-        $availableUsers = User::query()
-            ->where('peran', 'pembimbing_dudi')
+        $availableDudis = Dudi::query()
             ->where('aktif', true)
-            ->whereDoesntHave('dudiProfiles')
-            ->orderBy('name')
-            ->get(['id', 'name', 'email']);
+            ->orderBy('nama_dudi')
+            ->get(['id', 'nama_dudi']);
 
-        return view('admin.dudi-accounts', compact('dudis', 'availableUsers'));
+        return view('admin.dudi-accounts', compact('dudis', 'availableDudis'));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'dudi_id' => ['required', 'integer', Rule::exists('dudis', 'id')->where('aktif', true)],
+            'name' => ['required', 'string', 'max:255'],
+            'username' => ['required', 'string', 'max:255', 'unique:users,username'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        DB::transaction(function () use ($data): void {
+            $dudi = Dudi::query()->lockForUpdate()->findOrFail($data['dudi_id']);
+            $user = User::query()->create([
+                'name' => $data['name'],
+                'username' => $data['username'],
+                'email' => $data['email'],
+                'password' => $data['password'],
+                'peran' => 'pembimbing_dudi',
+                'aktif' => true,
+            ]);
+
+            $dudi->users()->syncWithoutDetaching([$user->id]);
+
+            if ($dudi->user_id === null) {
+                $dudi->update(['user_id' => $user->id]);
+            }
+        });
+
+        return to_route('admin.dudi-accounts')->with('status', 'Akun Pembimbing DUDI berhasil dibuat dan dihubungkan ke mitra.');
     }
 
     public function attach(Request $request, Dudi $dudi): RedirectResponse
