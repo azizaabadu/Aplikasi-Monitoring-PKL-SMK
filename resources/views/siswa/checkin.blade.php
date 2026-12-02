@@ -66,7 +66,9 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
         <div>
           <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Presensi & Kondisi Harian</div>
-          <div class="text-xs font-bold text-slate-800 mt-0.5">{{ $siswa->dudi->nama_dudi ?? 'Mitra belum ditetapkan' }}</div>
+          <div class="text-xs font-bold text-slate-800 mt-0.5">
+            {{ $penempatanAktif?->dudi?->nama_dudi ?? $siswa->dudi->nama_dudi ?? 'Mitra belum ditetapkan' }}
+          </div>
         </div>
         <div class="text-right">
           <div class="text-lg font-black text-slate-900 tracking-tight">{{ now()->translatedFormat('l, d F Y') }}</div>
@@ -197,28 +199,40 @@
             <i class="fa-solid fa-building-user text-sky-600"></i>
             Informasi Penempatan PKL
           </div>
-          <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
-            Status: Aktif
-          </span>
+          @if ($penempatanAktif)
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+              Status: {{ ucfirst(str_replace('_', ' ', $penempatanAktif->status)) }}
+            </span>
+          @else
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">
+              Belum Aktif
+            </span>
+          @endif
         </div>
 
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3 text-xs">
           <div>
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Mitra DUDI / Industri</span>
-            <span class="font-extrabold text-slate-900 text-sm">{{ $siswa->dudi->nama_dudi ?? 'Mitra belum ditetapkan' }}</span>
+            <span class="font-extrabold text-slate-900 text-sm">
+              {{ $penempatanAktif?->dudi?->nama_dudi ?? $siswa->dudi->nama_dudi ?? 'Mitra belum ditetapkan' }}
+            </span>
           </div>
           <div>
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Alamat Kantor / Pabrik</span>
-            <span class="font-medium text-slate-700 leading-relaxed">{{ $siswa->dudi->alamat ?? 'Nongsa Digital Park, Cyber Tower Lt. 3, Batam' }}</span>
+            <span class="font-medium text-slate-700 leading-relaxed">
+              {{ $penempatanAktif?->dudi?->alamat ?? $siswa->dudi->alamat ?? 'Alamat belum tersedia' }}
+            </span>
           </div>
           <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200/60">
             <div>
-              <span class="text-[10px] font-bold text-slate-400 uppercase block">Jam Mulai Kerja</span>
-              <span class="font-extrabold text-slate-800">08:00 WIB</span>
+              <span class="text-[10px] font-bold text-slate-400 uppercase block">Periode PKL</span>
+              <span class="font-extrabold text-slate-800">
+                {{ $penempatanAktif?->periodePkl?->nama ?? $penempatanAktif?->periodePkl?->tahun_ajaran ?? 'Periode aktif' }}
+              </span>
             </div>
             <div>
-              <span class="text-[10px] font-bold text-slate-400 uppercase block">Jam Pulang Kerja</span>
-              <span class="font-extrabold text-slate-800">17:00 WIB</span>
+              <span class="text-[10px] font-bold text-slate-400 uppercase block">Hari Kerja / Minggu</span>
+              <span class="font-extrabold text-slate-800">{{ count($hariKerja) }} Hari / Minggu</span>
             </div>
           </div>
         </div>
@@ -228,7 +242,9 @@
           <div class="p-3 rounded-xl border border-slate-200/70 flex items-center justify-between">
             <div>
               <span class="text-[10px] text-slate-400 font-bold uppercase block">Pembimbing Lapangan (DUDI)</span>
-              <span class="font-bold text-slate-800">{{ $siswa->dudi->pimpinan ?? 'Belum ditetapkan' }}</span>
+              <span class="font-bold text-slate-800">
+                {{ $penempatanAktif?->dudi?->pimpinan ?? $siswa->dudi->pimpinan ?? 'Belum ditetapkan' }}
+              </span>
             </div>
             <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center font-bold">
               <i class="fa-solid fa-user-tie"></i>
@@ -238,7 +254,9 @@
           <div class="p-3 rounded-xl border border-slate-200/70 flex items-center justify-between">
             <div>
               <span class="text-[10px] text-slate-400 font-bold uppercase block">Guru Pembimbing Sekolah</span>
-              <span class="font-bold text-slate-800">{{ $siswa->guru->nama ?? 'Belum ditetapkan' }}</span>
+              <span class="font-bold text-slate-800">
+                {{ $penempatanAktif?->guru?->user?->name ?? $penempatanAktif?->guru?->nama ?? $siswa->guru?->nama ?? 'Belum ditetapkan' }}
+              </span>
             </div>
             <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
               <i class="fa-solid fa-chalkboard-user"></i>

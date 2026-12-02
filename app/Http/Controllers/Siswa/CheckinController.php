@@ -19,6 +19,10 @@ class CheckinController extends Controller
             ->where('user_id', $user->id)
             ->with(['dudi', 'guru.user', 'penempatans.periodePkl'])
             ->first();
+ fitur-ui-siswa
+
+
+ main
         if (! $siswa) {
             session()->flash('warning', 'Akun Anda belum terhubung dengan data profil siswa. Silakan hubungi Administrator sekolah.');
         }
@@ -87,6 +91,7 @@ class CheckinController extends Controller
 
         return view('siswa.checkin', compact(
             'siswa',
+            'penempatanAktif',
             'todayCheckin',
             'attendance',
             'attendanceDays',
@@ -143,7 +148,7 @@ class CheckinController extends Controller
                 'status' => $validated['status'],
                 'kondisi' => $validated['kondisi'],
                 'catatan' => $validated['catatan'],
-                'lokasi' => $siswa->dudi?->nama_dudi ?? 'Lokasi PKL',
+                'lokasi' => $penempatanAktif?->dudi?->nama_dudi ?? $siswa->dudi?->nama_dudi ?? 'Lokasi PKL',
             ]
         );
 
