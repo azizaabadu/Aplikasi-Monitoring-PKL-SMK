@@ -13,6 +13,7 @@ use App\Models\RubrikPenilaian;
 use App\Models\Siswa;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -221,6 +222,14 @@ class DashboardController extends Controller
             ->paginate(20)
             ->withQueryString();
 
+        $this->markDudiMenuItemsAsRead(
+            $request->user()->id,
+            'kehadiran',
+            Absensi::query()->whereHas('siswa.penempatans', fn ($query) => $query
+                ->where('dudi_id', $dudi->id)
+                ->where('status', 'disetujui'))
+        );
+
         return view('dudi.kehadiran', compact('dudi', 'periods', 'selectedPeriod', 'siswas', 'attendanceRecords', 'filters'));
     }
 
@@ -341,6 +350,19 @@ class DashboardController extends Controller
                 ->where('penilai', 'Industri')
                 ->where('periode_pkl_id', $periodId)])
             ->orderBy('nama')->paginate(15);
+        $this->markDudiMenuItemsAsRead(
+            $request->user()->id,
+            'penilaian',
+            Penempatan::query()
+                ->where('dudi_id', $dudi->id)
+                ->where('status', 'disetujui')
+                ->whereNotExists(fn ($query) => $query
+                    ->selectRaw('1')
+                    ->from('penilaians')
+                    ->whereColumn('penilaians.siswa_id', 'penempatans.siswa_id')
+                    ->whereColumn('penilaians.periode_pkl_id', 'penempatans.periode_pkl_id')
+                    ->where('penilaians.penilai', 'Industri'))
+        );
         $rubrikPenilaian = RubrikPenilaian::query()
             ->orderBy('nilai_min')
             ->get()
@@ -554,6 +576,31 @@ class DashboardController extends Controller
                 ->where('dudi_id', $dudi->id)
                 ->where('status', 'disetujui')
                 ->when($periodId, fn ($placementQuery) => $placementQuery->where('periode_pkl_id', $periodId)));
+    }
+
+    private function markDudiMenuItemsAsRead(int $userId, string $menu, Builder $items): void
+    {
+        $readItemIds = DB::table('dudi_menu_dibaca')
+            ->where('user_id', $userId)
+            ->where('menu', $menu)
+            ->select('item_id');
+        $readAt = now();
+
+        $items
+            ->whereNotIn('id', $readItemIds)
+            ->select('id')
+            ->chunkById(500, function (EloquentCollection $records) use ($userId, $menu, $readAt): void {
+                DB::table('dudi_menu_dibaca')->upsert(
+                    $records->map(fn (Model $record): array => [
+                        'user_id' => $userId,
+                        'menu' => $menu,
+                        'item_id' => $record->id,
+                        'dibaca_pada' => $readAt,
+                    ])->all(),
+                    ['user_id', 'menu', 'item_id'],
+                    ['dibaca_pada']
+                );
+            });
     }
 
     private function studentHasApprovedPlacement(Dudi $dudi, int $siswaId, ?int $periodId = null): bool
