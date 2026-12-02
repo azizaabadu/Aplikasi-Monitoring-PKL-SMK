@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Dudi;
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
 use App\Models\Dudi;
+use App\Models\DudiCancellationRequest;
+use App\Models\DudiPartnershipRequest;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
 use App\Models\Penilaian;
@@ -15,6 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -26,8 +29,23 @@ class DashboardController extends Controller
 {
     public function dashboard(Request $request): View
     {
-        $dudi = $request->user()->dudiProfiles()->where('dudis.aktif', true)->first();
+        $dudi = $request->user()->dudiProfiles()
+            ->where(function ($query): void {
+                $query->where('dudis.aktif', true)
+                    ->orWhereHas('partnershipRequests', fn ($partnershipQuery) => $partnershipQuery->where('status', 'menunggu'));
+            })
+            ->first();
         abort_unless($dudi, 403, 'Profil mitra DUDI tidak ditemukan atau belum terhubung dengan akun Anda.');
+        $pendingPartnershipRequest = $dudi->partnershipRequests()
+            ->where('status', 'menunggu')
+            ->with('requester:id,name')
+            ->latest('requested_at')
+            ->first();
+        $pendingCancellationRequest = $dudi->cancellationRequests()
+            ->where('status', 'menunggu')
+            ->with('requester:id,name')
+            ->latest('requested_at')
+            ->first();
         ['periods' => $periods, 'selectedPeriod' => $selectedPeriod] = $this->periodContext($request, $dudi);
         $periodId = $selectedPeriod?->id;
         $siswas = $this->assignedStudents($dudi, $periodId)->with('user')->orderBy('nama')->get();
@@ -103,8 +121,117 @@ class DashboardController extends Controller
             'attendanceToday',
             'attendanceRecords',
             'feedbackCount',
-            'pendingPlacements'
+            'pendingPlacements',
+            'pendingCancellationRequest',
+            'pendingPartnershipRequest'
         ));
+    }
+
+    public function respondToPartnership(Request $request, DudiPartnershipRequest $dudiPartnershipRequest): RedirectResponse
+    {
+        $dudi = $request->user()->dudiProfiles()
+            ->whereKey($dudiPartnershipRequest->dudi_id)
+            ->whereHas('partnershipRequests', fn ($query) => $query
+                ->whereKey($dudiPartnershipRequest->id)
+                ->where('status', 'menunggu'))
+            ->first();
+        abort_unless($dudi, 403);
+
+        $data = $request->validate([
+            'response' => ['required', Rule::in(['dikonfirmasi', 'ditolak'])],
+        ]);
+
+        DB::transaction(function () use ($data, $dudiPartnershipRequest, $request, $dudi): void {
+            $lockedRequest = DudiPartnershipRequest::query()
+                ->lockForUpdate()
+                ->findOrFail($dudiPartnershipRequest->id);
+            abort_unless((int) $lockedRequest->dudi_id === (int) $dudi->id, 403);
+            abort_unless($lockedRequest->status === 'menunggu', 409);
+
+            $lockedDudi = Dudi::query()->lockForUpdate()->findOrFail($lockedRequest->dudi_id);
+            $isLinkedAccount = (bool) $request->user()->aktif
+                && ($lockedDudi->users()->whereKey($request->user()->id)->exists()
+                    || (int) $lockedDudi->user_id === (int) $request->user()->id);
+            abort_unless($isLinkedAccount, 403);
+
+            if ($data['response'] === 'dikonfirmasi') {
+                $lockedDudi->update(['aktif' => true]);
+            }
+
+            $lockedRequest->update([
+                'status' => $data['response'],
+                'responded_by' => $request->user()->id,
+                'responded_at' => now(),
+            ]);
+        });
+
+        if ($data['response'] === 'ditolak') {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return to_route('login')->with('status', 'Pengajuan kerja sama ditolak. Mitra tidak diaktifkan.');
+        }
+
+        return to_route('dudi.dashboard')->with('status', 'Pengajuan kerja sama diterima. Mitra sekarang aktif.');
+    }
+
+    public function respondToCancellation(Request $request, DudiCancellationRequest $dudiCancellationRequest): RedirectResponse
+    {
+        $dudi = $this->dudiOrFail($request);
+        abort_unless((int) $dudiCancellationRequest->dudi_id === (int) $dudi->id, 403);
+
+        $data = $request->validate([
+            'response' => ['required', Rule::in(['dikonfirmasi', 'ditolak'])],
+        ]);
+
+        DB::transaction(function () use ($data, $dudiCancellationRequest, $request, $dudi): void {
+            $lockedRequest = DudiCancellationRequest::query()
+                ->lockForUpdate()
+                ->findOrFail($dudiCancellationRequest->id);
+            abort_unless((int) $lockedRequest->dudi_id === (int) $dudi->id, 403);
+            abort_unless($lockedRequest->status === 'menunggu', 409);
+
+            if ($data['response'] === 'dikonfirmasi') {
+                $lockedDudi = Dudi::query()->lockForUpdate()->findOrFail($lockedRequest->dudi_id);
+
+                $activePeriod = PeriodePkl::query()
+                    ->whereIn('status', ['berjalan', 'pengajuan'])
+                    ->orderByRaw("CASE WHEN status = 'berjalan' THEN 0 ELSE 1 END")
+                    ->latest('tanggal_mulai')
+                    ->first();
+
+                if ($activePeriod !== null && $lockedDudi->penempatans()
+                    ->where('periode_pkl_id', $activePeriod->id)
+                    ->whereIn('status', ['menunggu_dudi', 'menunggu_persetujuan', 'disetujui'])
+                    ->exists()) {
+                    throw ValidationException::withMessages([
+                        'cancellation' => 'Pembatalan belum dapat dikonfirmasi karena masih ada penempatan siswa aktif. Hubungi admin/tata usaha untuk menyelesaikannya terlebih dahulu.',
+                    ]);
+                }
+
+                $lockedDudi->update(['aktif' => false]);
+                $lockedDudi->user?->update(['aktif' => false]);
+                $lockedDudi->users()->update(['aktif' => false]);
+            }
+
+            $lockedRequest->update([
+                'status' => $data['response'],
+                'responded_by' => $request->user()->id,
+                'responded_at' => now(),
+            ]);
+
+        });
+
+        if ($data['response'] === 'dikonfirmasi') {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return to_route('login')->with('status', 'Pembatalan kerja sama dikonfirmasi. Akun mitra telah dinonaktifkan.');
+        }
+
+        return to_route('dudi.dashboard')->with('status', 'Permintaan pembatalan ditolak. Mitra tetap aktif.');
     }
 
     public function penempatan(Request $request): View

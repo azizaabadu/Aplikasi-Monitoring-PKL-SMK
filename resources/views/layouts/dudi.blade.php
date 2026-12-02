@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body class="min-h-screen bg-slate-100 font-sans text-slate-900 antialiased">
-    @php($dudiProfile = auth()->user()->dudiProfiles->firstWhere('aktif', true))
+    @php($dudiProfile = auth()->user()->dudiProfiles->firstWhere('aktif', true) ?? auth()->user()->dudiProfiles->first())
     <div class="flex min-h-screen">
         <aside class="hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 md:flex">
             <div class="flex min-h-0 flex-1 flex-col p-5">
@@ -27,10 +27,12 @@
                             ['dudi.sertifikat', 'Sertifikat Siswa', 'fa-certificate'],
                             ['dudi.pengaturan', 'Pengaturan', 'fa-gear'],
                         ] as [$routeName, $label, $icon])
+                            @if ($dudiProfile?->aktif || $routeName === 'dudi.dashboard')
                             <a href="{{ route($routeName) }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition {{ request()->routeIs($routeName) ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                                 <i class="fa-solid {{ $icon }} w-4 text-center" aria-hidden="true"></i>
                                 <span>{{ $label }}</span>
                             </a>
+                            @endif
                         @endforeach
                     </nav>
                 </div>
@@ -86,7 +88,9 @@
                     ['dudi.sertifikat', 'Sertifikat'],
                     ['dudi.pengaturan', 'Pengaturan'],
                 ] as [$routeName, $label])
+                    @if ($dudiProfile?->aktif || $routeName === 'dudi.dashboard')
                     <a href="{{ route($routeName) }}" class="shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold {{ request()->routeIs($routeName) ? 'bg-sky-700 text-white' : 'text-slate-600 hover:bg-slate-100' }}">{{ $label }}</a>
+                    @endif
                 @endforeach
             </nav>
 

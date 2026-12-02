@@ -17,7 +17,11 @@ class DudiAccountController extends Controller
     public function index(): View
     {
         $dudis = Dudi::query()
-            ->with('users')
+            ->where(function ($query): void {
+                $query->where('aktif', true)
+                    ->orWhereHas('partnershipRequests', fn ($requestQuery) => $requestQuery->where('status', 'menunggu'));
+            })
+            ->with(['users', 'latestPartnershipRequest'])
             ->orderBy('nama_dudi')
             ->paginate(12);
         $availableUsers = User::query()
@@ -46,9 +50,11 @@ class DudiAccountController extends Controller
             $lockedDudi = Dudi::query()->lockForUpdate()->findOrFail($dudi->id);
             $user = User::query()->lockForUpdate()->findOrFail($data['user_id']);
 
-            if ($user->peran !== 'pembimbing_dudi' || ! $user->aktif) {
+            $hasPendingPartnership = $lockedDudi->partnershipRequests()->where('status', 'menunggu')->exists();
+
+            if ((! $lockedDudi->aktif && ! $hasPendingPartnership) || $user->peran !== 'pembimbing_dudi' || ! $user->aktif) {
                 throw ValidationException::withMessages([
-                    'user_id' => 'Pilih akun Pembimbing DUDI yang masih aktif.',
+                    'user_id' => 'Pilih akun Pembimbing DUDI aktif dan mitra aktif atau menunggu konfirmasi kerja sama.',
                 ]);
             }
 
@@ -65,7 +71,7 @@ class DudiAccountController extends Controller
             }
         });
 
-        return to_route('admin.dudi-accounts')->with('status', 'Akun pembimbing berhasil dihubungkan ke mitra.');
+        return to_route('admin.dudi-accounts')->with('status', 'Akun pembimbing yang sudah terdaftar berhasil dihubungkan ke mitra.');
     }
 
     public function detach(Dudi $dudi, User $user): RedirectResponse

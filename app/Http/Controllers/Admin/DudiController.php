@@ -17,6 +17,7 @@ class DudiController extends Controller
     public function index(Request $request): JsonResponse
     {
         $dudis = Dudi::query()
+            ->whereDoesntHave('cancellationRequests', fn ($query) => $query->where('status', 'dikonfirmasi'))
             ->with('user:id,name,username,peran,aktif')
             ->with('users:id,name,username,peran,aktif')
             ->withCount('penempatans')
@@ -32,14 +33,19 @@ class DudiController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $this->validatedData($request);
-        $dudi = DB::transaction(function () use ($data): Dudi {
-            $dudi = Dudi::create(Arr::except($data, ['user_ids']));
+        $dudi = DB::transaction(function () use ($data, $request): Dudi {
+            $dudi = Dudi::create(array_merge(Arr::except($data, ['user_ids']), ['aktif' => false]));
             $this->syncAccounts($dudi, $data);
+            $dudi->partnershipRequests()->create([
+                'requested_by' => $request->user()->id,
+                'status' => 'menunggu',
+                'requested_at' => now(),
+            ]);
 
             return $dudi;
         });
 
-        return response()->json($dudi->load(['user:id,name,username,peran,aktif', 'users:id,name,username,peran,aktif']), 201);
+        return response()->json($dudi->load(['user:id,name,username,peran,aktif', 'users:id,name,username,peran,aktif', 'latestPartnershipRequest']), 201);
     }
 
     public function show(Dudi $dudi): JsonResponse
@@ -56,15 +62,6 @@ class DudiController extends Controller
         });
 
         return response()->json($dudi->refresh()->load(['user:id,name,username,peran,aktif', 'users:id,name,username,peran,aktif']));
-    }
-
-    public function destroy(Dudi $dudi): JsonResponse
-    {
-        $dudi->update(['aktif' => false]);
-        $dudi->user?->update(['aktif' => false]);
-        $dudi->users()->update(['aktif' => false]);
-
-        return response()->json(['message' => 'DUDI dinonaktifkan.']);
     }
 
     /**
@@ -98,7 +95,6 @@ class DudiController extends Controller
                 'distinct',
                 Rule::exists('users', 'id')->where('peran', 'pembimbing_dudi')->where('aktif', true),
             ],
-            'aktif' => ['sometimes', 'boolean'],
         ]);
 
         $userIds = collect($data['user_ids'] ?? [])
