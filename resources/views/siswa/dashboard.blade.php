@@ -13,7 +13,7 @@
         <p class="bg-gradient-to-r from-[#0F1E38] to-sky-500 bg-clip-text text-3xl font-bold leading-tight text-transparent">Selamat datang, {{ $siswa->nama ?? 'Siswa' }}.</p>
         <span class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold {{ $penempatanAktif ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-800' }}">
           <span class="h-2 w-2 rounded-full {{ $penempatanAktif ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
-          {{ $penempatanAktif ? 'PKL sedang berjalan' : 'Penempatan belum aktif' }}
+          {{ $penempatanAktif?->periodePkl?->status === 'berjalan' ? 'PKL sedang berjalan' : ($penempatanAktif ? 'Penempatan disetujui' : 'Penempatan belum aktif') }}
         </span>
 
         <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-700">
@@ -86,8 +86,8 @@
         @if ($todayCheckin)
           <div class="space-y-1 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
             <div class="flex items-center justify-between">
-              <span class="text-slate-600">Kondisi:</span>
-              <span class="font-extrabold text-slate-900">{{ ucfirst(str_replace('_', ' ', $todayCheckin->kondisi)) }}</span>
+              <span class="text-slate-600">Status kehadiran:</span>
+              <span class="font-extrabold text-slate-900">{{ $todayCheckin->status }}</span>
             </div>
             <div class="flex items-center justify-between">
               <span class="text-slate-600">Status:</span>

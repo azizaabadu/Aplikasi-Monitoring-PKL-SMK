@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
@@ -38,7 +39,14 @@ class RegisteredUserController extends Controller
             'alamat' => ['nullable', 'string', 'max:255'],
 
             // Khusus siswa
-            'nisn' => ['required_if:peran,siswa', 'nullable', 'string', 'min:6', 'max:20', 'unique:siswas,nis'],
+            'nisn' => [
+                'required_if:peran,siswa',
+                'nullable',
+                'string',
+                'min:6',
+                'max:20',
+                Rule::unique('siswas', 'nis')->whereNotNull('user_id'),
+            ],
             'jurusan' => ['required_if:peran,siswa', 'nullable', 'string', 'max:100'],
             'kelas' => ['required_if:peran,siswa', 'nullable', 'string', 'max:100'],
 
@@ -74,14 +82,36 @@ class RegisteredUserController extends Controller
             ]);
 
             if ($peran === 'siswa') {
-                Siswa::create([
-                    'user_id' => $newUser->id,
-                    'nis' => $validated['nisn'],
-                    'nama' => $validated['nama'],
-                    'kelas' => $validated['kelas'],
-                    'jurusan' => $validated['jurusan'],
-                    'kontak' => $kontak,
-                ]);
+                $importedStudent = Siswa::query()
+                    ->where('nis', $validated['nisn'])
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($importedStudent !== null) {
+                    $identityMatches = Str::lower(trim($importedStudent->nama)) === Str::lower(trim($validated['nama']))
+                        && Str::lower(trim($importedStudent->kelas)) === Str::lower(trim($validated['kelas']))
+                        && Str::lower(trim($importedStudent->jurusan)) === Str::lower(trim($validated['jurusan']));
+
+                    if ($importedStudent->user_id !== null || ! $identityMatches) {
+                        throw ValidationException::withMessages([
+                            'nisn' => 'Data NIS tidak cocok dengan data siswa yang diimpor. Periksa NIS, nama, kelas, dan jurusan kepada sekolah.',
+                        ]);
+                    }
+
+                    $importedStudent->update([
+                        'user_id' => $newUser->id,
+                        'kontak' => $kontak ?? $importedStudent->kontak,
+                    ]);
+                } else {
+                    Siswa::create([
+                        'user_id' => $newUser->id,
+                        'nis' => $validated['nisn'],
+                        'nama' => $validated['nama'],
+                        'kelas' => $validated['kelas'],
+                        'jurusan' => $validated['jurusan'],
+                        'kontak' => $kontak,
+                    ]);
+                }
             } elseif ($peran === 'orang_tua') {
                 $siswaAnak = ! empty($validated['nisn_anak'])
                     ? Siswa::where('nis', $validated['nisn_anak'])->first()

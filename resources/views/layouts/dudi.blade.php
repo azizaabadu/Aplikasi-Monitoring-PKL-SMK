@@ -21,6 +21,7 @@
                             ['dudi.logbook', 'Pengesahan Logbook', 'fa-book-open'],
                             ['dudi.feedback', 'Umpan Balik & Masalah', 'fa-triangle-exclamation'],
                             ['dudi.penilaian', 'Penilaian Lapangan', 'fa-award'],
+                            ['dudi.sertifikat', 'Sertifikat Siswa', 'fa-certificate'],
                             ['dudi.pengaturan', 'Pengaturan', 'fa-gear'],
                         ] as [$routeName, $label, $icon])
                             <a href="{{ route($routeName) }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition {{ request()->routeIs($routeName) ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
@@ -54,7 +55,13 @@
                         <p class="text-[10px] text-slate-500">{{ auth()->user()->dudi?->nama_dudi ?? 'Pembimbing DUDI' }}</p>
                     </div>
                 </div>
+                <form method="GET" action="{{ route('search') }}" class="hidden min-w-0 max-w-md flex-1 md:block">
+                    <label for="globalSearchInput" class="sr-only">Cari data</label>
+                    <input id="globalSearchInput" name="q" type="search" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, atau logbook..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs focus:border-sky-500 focus:bg-white focus:outline-none">
+                </form>
                 <div class="flex items-center gap-2.5">
+                    <span class="hidden rounded-full border border-sky-100 bg-sky-50 px-3 py-1 text-[10px] font-bold text-sky-800 sm:inline-flex">TA {{ config('app.academic_year') }}</span>
+                    <a href="{{ route('notifications') }}" aria-label="Buka notifikasi, {{ $jumlahPemberitahuanBelumDibaca ?? 0 }} pemberitahuan belum dibaca" class="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200"><i class="fa-regular fa-bell"></i>@include('shared.partials.notification-count')</a>
                     <div class="text-right">
                         <p class="text-xs font-extrabold text-slate-900">{{ auth()->user()->name }}</p>
                         <p class="text-[10px] text-slate-500">Pembimbing DUDI</p>
@@ -71,6 +78,7 @@
                     ['dudi.logbook', 'Logbook'],
                     ['dudi.feedback', 'Umpan Balik'],
                     ['dudi.penilaian', 'Penilaian'],
+                    ['dudi.sertifikat', 'Sertifikat'],
                     ['dudi.pengaturan', 'Pengaturan'],
                 ] as [$routeName, $label])
                     <a href="{{ route($routeName) }}" class="shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold {{ request()->routeIs($routeName) ? 'bg-sky-700 text-white' : 'text-slate-600 hover:bg-slate-100' }}">{{ $label }}</a>

@@ -1,23 +1,32 @@
 <?php
 
-use App\Http\Controllers\Admin\DudiController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DudiController;
 use App\Http\Controllers\Admin\DudiKuotaController;
+use App\Http\Controllers\Admin\ExportController as AdminExportController;
 use App\Http\Controllers\Admin\MitraDudiController;
+use App\Http\Controllers\Admin\PemberitahuanController;
 use App\Http\Controllers\Admin\PenempatanController;
 use App\Http\Controllers\Admin\PeriodePklController;
+use App\Http\Controllers\Admin\PeriodeWebController;
+use App\Http\Controllers\Admin\SiswaImportController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\SocialLoginController;
+use App\Http\Controllers\DashboardToolsController;
 use App\Http\Controllers\Dudi\DashboardController as DudiDashboardController;
 use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
+use App\Http\Controllers\Guru\LaporanController as GuruLaporanController;
+use App\Http\Controllers\Guru\PresensiController as GuruPresensiController;
 use App\Http\Controllers\Kepsek\DashboardController as KepsekDashboardController;
 use App\Http\Controllers\OrangTua\DashboardController as OrangTuaDashboardController;
+use App\Http\Controllers\SertifikatDudiController;
 use App\Http\Controllers\Siswa\CheckinController as SiswaCheckinController;
 use App\Http\Controllers\Siswa\DashboardController as SiswaDashboardController;
 use App\Http\Controllers\Siswa\LogbookController as SiswaLogbookController;
 use App\Http\Controllers\Siswa\PilihanMitraController;
+use App\Http\Middleware\SetCurrentAcademicYear;
 use App\Models\Dudi;
 use App\Models\PeriodePkl;
 use Illuminate\Http\Request;
@@ -43,8 +52,10 @@ Route::middleware('guest')->group(function (): void {
         ->name('oauth.callback');
 });
 
-Route::middleware(['auth', 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sekolah,admin'])->group(function (): void {
+Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sekolah,kepsek,admin'])->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+    Route::get('/cari', [DashboardToolsController::class, 'search'])->name('search');
+    Route::get('/notifikasi', [DashboardToolsController::class, 'notifications'])->name('notifications');
 
     Route::get('/dashboard', function (Request $request) {
         return match ($request->user()->peran) {
@@ -63,10 +74,22 @@ Route::middleware(['auth', 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sek
 
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function (): void {
         Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
+        Route::get('/laporan/ringkasan.csv', [AdminExportController::class, 'dashboard'])->name('laporan.dashboard');
+        Route::get('/laporan/penempatan.csv', [AdminExportController::class, 'placements'])->name('laporan.penempatan');
         Route::get('/kemitraan-dudi', [MitraDudiController::class, 'index'])->name('dudi-mou');
         Route::post('/kemitraan-dudi', [MitraDudiController::class, 'store'])->name('dudi-mou.store');
         Route::view('/monitoring-pembimbing', 'admin.monitoring-pembimbing')->name('monitoring-pembimbing');
         Route::get('/manajemen-siswa', [PenempatanController::class, 'manage'])->name('manajemen-siswa');
+        Route::post('/manajemen-siswa/guru', [PenempatanController::class, 'assignGuru'])->name('penempatan.assign-guru');
+        Route::post('/manajemen-siswa/pindah-dudi', [PenempatanController::class, 'moveDudi'])->name('penempatan.pindah-dudi');
+        Route::get('/impor-siswa', [SiswaImportController::class, 'index'])->name('impor-siswa');
+        Route::get('/impor-siswa/template', [SiswaImportController::class, 'template'])->name('impor-siswa.template');
+        Route::post('/impor-siswa', [SiswaImportController::class, 'store'])->name('impor-siswa.store');
+        Route::get('/periode-pkl/kelola', [PeriodeWebController::class, 'index'])->name('periode-pkl.page');
+        Route::post('/periode-pkl/kelola', [PeriodeWebController::class, 'store'])->name('periode-pkl.page.store');
+        Route::patch('/periode-pkl/kelola/{periodePkl}', [PeriodeWebController::class, 'update'])->name('periode-pkl.page.update');
+        Route::post('/pemberitahuan', [PemberitahuanController::class, 'store'])->name('pemberitahuan.store');
+        Route::delete('/pemberitahuan/{pemberitahuan}', [PemberitahuanController::class, 'destroy'])->name('pemberitahuan.destroy');
         Route::view('/rekapitulasi-nilai', 'admin.rekapitulasi-nilai')->name('rekapitulasi-nilai');
         Route::view('/pengaturan-akun', 'admin.pengaturan-akun')->name('pengaturan-akun');
 
@@ -92,21 +115,33 @@ Route::middleware(['auth', 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sek
             ->name('penempatan.store');
     });
 
+    Route::get('/sertifikat', [SertifikatDudiController::class, 'index'])->name('sertifikat.index');
+    Route::get('/sertifikat/{sertifikatDudi}/{side}', [SertifikatDudiController::class, 'file'])
+        ->whereIn('side', ['depan', 'belakang'])->name('sertifikat.file');
+
     // RUTE LENGKAP DASHBOARD & MENU GURU PEMBIMBING (PRD L4, N3, N4)
     Route::prefix('guru')->name('guru.')->middleware('role:guru')->group(function (): void {
         Route::get('/dashboard', [GuruDashboardController::class, 'index'])->name('dashboard');
-        Route::view('/presensi', 'guru.presensi')->name('presensi');
+        Route::get('/presensi', [GuruPresensiController::class, 'index'])->name('presensi');
+        Route::post('/presensi', [GuruPresensiController::class, 'store'])->name('presensi.store');
         Route::get('/logbook', [GuruDashboardController::class, 'logbook'])->name('logbook');
         Route::post('/logbook/{jurnal}/komentar', [GuruDashboardController::class, 'komentarLogbook'])->name('logbook.komentar');
-        Route::view('/siswa-dudi', 'guru.siswa-dudi')->name('siswa-dudi');
+        Route::get('/siswa-dudi', [GuruDashboardController::class, 'siswaDudi'])->name('siswa-dudi');
+        Route::patch('/umpan-balik-dudi/{feedback}/dibaca', [GuruDashboardController::class, 'markDudiFeedbackRead'])->name('feedback-dudi.read');
         Route::get('/penilaian', [GuruDashboardController::class, 'penilaian'])->name('penilaian');
         Route::post('/penilaian/{siswa}', [GuruDashboardController::class, 'storePenilaian'])->name('penilaian.store');
         Route::view('/laporan', 'guru.laporan')->name('laporan');
+        Route::get('/laporan/arsip-logbook.pdf', [GuruLaporanController::class, 'approvedLogbooks'])->name('laporan.logbook');
+        Route::get('/laporan/nilai.csv', [GuruLaporanController::class, 'grades'])->name('laporan.nilai');
+        Route::get('/laporan/kunjungan.pdf', [GuruLaporanController::class, 'visits'])->name('laporan.kunjungan');
+        Route::get('/laporan/kehadiran.csv', [GuruLaporanController::class, 'attendance'])->name('laporan.kehadiran');
         Route::view('/pengaturan', 'guru.pengaturan')->name('pengaturan');
     });
 
     // RUTE DASHBOARD PEMBIMBING DUDI (PRD L3, N2)
     Route::prefix('dudi')->name('dudi.')->middleware('role:pembimbing_dudi')->group(function (): void {
+        Route::get('/sertifikat', [SertifikatDudiController::class, 'dudiIndex'])->name('sertifikat');
+        Route::post('/sertifikat', [SertifikatDudiController::class, 'store'])->name('sertifikat.store');
         Route::get('/dashboard', [DudiDashboardController::class, 'dashboard'])->name('dashboard');
         Route::get('/logbook', [DudiDashboardController::class, 'logbook'])->name('logbook');
         Route::post('/logbook/{jurnal}/sahkan', [DudiDashboardController::class, 'approveLogbook'])->name('logbook.approve');
@@ -134,7 +169,7 @@ Route::middleware(['auth', 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sek
         Route::get('/logbook', [SiswaLogbookController::class, 'index'])->name('logbook');
         Route::post('/logbook', [SiswaLogbookController::class, 'store'])->name('logbook.store');
         Route::put('/logbook/{jurnal}', [SiswaLogbookController::class, 'update'])->name('logbook.update');
-        Route::view('/penempatan', 'siswa.penempatan')->name('penempatan');
+        Route::get('/penempatan', [SiswaDashboardController::class, 'penempatan'])->name('penempatan');
         Route::get('/penilaian', [SiswaDashboardController::class, 'penilaian'])->name('penilaian');
         Route::view('/laporan', 'siswa.laporan')->name('laporan');
         Route::view('/pengaturan', 'siswa.pengaturan')->name('pengaturan');

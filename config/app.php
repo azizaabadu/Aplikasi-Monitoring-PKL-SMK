@@ -15,6 +15,8 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'academic_year' => env('ACADEMIC_YEAR', '2026/2027'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

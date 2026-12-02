@@ -13,6 +13,23 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    public function penempatan(Request $request): View
+    {
+        $siswa = $request->user()->siswa()->with(['guru.user', 'dudi', 'penempatans.periodePkl', 'penempatans.dudi'])->first();
+        $penempatan = $siswa?->penempatans
+            ->where('status', 'disetujui')
+            ->sortBy(fn (Penempatan $item): int => match ($item->periodePkl?->status) {
+                'berjalan' => 0,
+                'pengajuan' => 1,
+                'persiapan' => 2,
+                'penilaian' => 3,
+                default => 4,
+            })
+            ->first();
+
+        return view('siswa.penempatan-data', compact('siswa', 'penempatan'));
+    }
+
     public function penilaian(Request $request): View
     {
         $siswa = $request->user()->siswa()->with(['penilaians', 'dudi'])->first();
@@ -60,7 +77,15 @@ class DashboardController extends Controller
 
         // Statistik Kehadiran
         $penempatanAktif = $siswa?->penempatans
-            ->first(fn (Penempatan $penempatan): bool => $penempatan->status === 'disetujui' && $penempatan->periodePkl?->status === 'berjalan');
+            ->where('status', 'disetujui')
+            ->sortBy(fn (Penempatan $penempatan): int => match ($penempatan->periodePkl?->status) {
+                'berjalan' => 0,
+                'pengajuan' => 1,
+                'persiapan' => 2,
+                'penilaian' => 3,
+                default => 4,
+            })
+            ->first();
         $hariKerja = $penempatanAktif?->hari_kerja ?? [1, 2, 3, 4, 5];
         $tanggalMulai = $penempatanAktif?->periodePkl?->tanggal_mulai;
         $tanggalSelesai = $penempatanAktif?->periodePkl?->tanggal_selesai;

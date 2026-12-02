@@ -17,11 +17,11 @@
                     <i class="fa-solid fa-file-pdf"></i>
                 </div>
                 <h3 class="font-black text-sm text-slate-900">Arsip Logbook Disahkan (PDF)</h3>
-                <p class="text-xs text-slate-500">Mencetak seluruh logbook harian siswa bimbingan yang sudah disahkan oleh pembimbing DUDI[cite: 21].</p>
+                <p class="text-xs text-slate-500">Mencetak logbook harian siswa bimbingan yang sudah disahkan oleh pembimbing DUDI.</p>
             </div>
-            <button class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shrink-0 transition">
+            <a href="{{ route('guru.laporan.logbook') }}" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shrink-0 transition">
                 Unduh PDF
-            </button>
+            </a>
         </div>
 
         <!-- Card 2: Rekap Nilai Excel -->
@@ -31,11 +31,9 @@
                     <i class="fa-solid fa-file-excel"></i>
                 </div>
                 <h3 class="font-black text-sm text-slate-900">Rekap Nilai Akhir Per Jurusan (Excel)</h3>
-                <p class="text-xs text-slate-500">Berisi rincian komponen nilai DUDI dan sekolah serta nilai akhir untuk keperluan rapor[cite: 24].</p>
+                <p class="text-xs text-slate-500">Berisi rincian komponen nilai DUDI dan sekolah dalam format CSV yang dapat dibuka di Excel.</p>
             </div>
-            <button class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shrink-0 transition">
-                Ekspor Excel
-            </button>
+            <a href="{{ route('guru.laporan.nilai') }}" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shrink-0 transition">Unduh CSV Excel</a>
         </div>
 
         <!-- Card 3: Berita Acara Kunjungan -->
@@ -45,11 +43,11 @@
                     <i class="fa-solid fa-clipboard-check"></i>
                 </div>
                 <h3 class="font-black text-sm text-slate-900">Catatan Kunjungan Monitoring</h3>
-                <p class="text-xs text-slate-500">Rekapitulasi bukti fisik pembinaan dan hasil kunjungan guru pembimbing ke lokasi industri[cite: 22].</p>
+                <p class="text-xs text-slate-500">Rekapitulasi catatan pembinaan dan hasil kunjungan guru ke lokasi industri.</p>
             </div>
-            <button class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold shrink-0 transition">
+            <a href="{{ route('guru.laporan.kunjungan') }}" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold shrink-0 transition">
                 Cetak Rekap
-            </button>
+            </a>
         </div>
 
         <!-- Card 4: Rekap Kehadiran -->
@@ -61,9 +59,9 @@
                 <h3 class="font-black text-sm text-slate-900">Rekapitulasi Kehadiran &amp; Check-in</h3>
                 <p class="text-xs text-slate-500">Akumulasi total kehadiran, sakit, izin, dan catatan kedisiplinan siswa bimbingan.</p>
             </div>
-            <button class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shrink-0 transition">
+            <a href="{{ route('guru.laporan.kehadiran') }}" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shrink-0 transition">
                 Unduh Rekap
-            </button>
+            </a>
         </div>
     </div>
 </div>

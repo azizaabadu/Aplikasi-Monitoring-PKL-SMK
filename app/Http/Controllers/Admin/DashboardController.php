@@ -8,6 +8,7 @@ use App\Models\Dudi;
 use App\Models\DudiKuota;
 use App\Models\Jurnal;
 use App\Models\Jurusan;
+use App\Models\Pemberitahuan;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Models\Siswa;
@@ -48,16 +49,14 @@ class DashboardController extends Controller
                 ->where('status', 'disetujui'));
         }
         $logbookToday = $logbookQuery->count();
-        $kendalaToday = (clone $todayAbsensis)->whereIn('kondisi', ['kurang_sehat', 'ada_kendala'])->count();
         $needsAttention = (clone $todayAbsensis)
-            ->where(function ($query): void {
-                $query->whereIn('status', ['Izin', 'Sakit', 'Alfa'])
-                    ->orWhereIn('kondisi', ['kurang_sehat', 'ada_kendala']);
-            })
+            ->whereIn('status', ['Izin', 'Sakit', 'Alfa'])
             ->with(['siswa:id,nama,kelas,jurusan,dudi_id', 'siswa.dudi:id,nama_dudi'])
             ->latest('updated_at')
             ->take(5)
             ->get();
+        $kendalaToday = $needsAttention->count();
+        $pemberitahuan = Pemberitahuan::query()->latest('published_at')->take(5)->get();
         $rekapJurusan = Jurusan::query()->orderBy('nama_jurusan')->get()->map(function (Jurusan $jurusan) use ($periodeAktif): array {
             $total = Siswa::query()->where('jurusan', $jurusan->nama_jurusan)->count();
             $penempatanJurusan = Penempatan::query()
@@ -86,6 +85,7 @@ class DashboardController extends Controller
             'logbookToday',
             'kendalaToday',
             'needsAttention',
+            'pemberitahuan',
             'rekapJurusan'
         ));
     }

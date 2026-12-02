@@ -57,4 +57,9 @@ class Siswa extends Model
     {
         return $this->hasMany(Penempatan::class);
     }
+
+    public function sertifikatDudi(): HasMany
+    {
+        return $this->hasMany(SertifikatDudi::class);
+    }
 }
