@@ -5,8 +5,6 @@
 @section('content')
     <div class="mx-auto max-w-7xl space-y-5">
         <div><p class="text-xs font-semibold text-slate-500">DUDI <span class="px-1">/</span> Penilaian Lapangan</p><h1 class="mt-1 text-2xl font-black text-slate-900">Penilaian Lapangan</h1><p class="mt-1 text-sm text-slate-500">Isi nilai kompetensi teknis dan nonteknis siswa. Rentang nilai setiap komponen adalah 0–100.</p></div>
-        @include('dudi.partials.period-filter', ['periods' => $periods, 'selectedPeriod' => $selectedPeriod])
-
         <div class="grid gap-4 sm:grid-cols-2">
             <div class="rounded-2xl border border-slate-200 bg-white p-4"><p class="text-xs font-bold text-slate-500">Siswa dalam daftar</p><p class="mt-2 text-2xl font-black text-slate-900">{{ $siswas->total() }}</p></div>
             <div class="rounded-2xl border border-slate-200 bg-white p-4"><p class="text-xs font-bold text-slate-500">Sudah dinilai pihak industri</p><p class="mt-2 text-2xl font-black text-sky-700">{{ $siswas->getCollection()->filter(fn ($siswa) => $siswa->penilaians->isNotEmpty())->count() }}<span class="ml-1 text-sm font-semibold text-slate-400">di halaman ini</span></p></div>
@@ -22,7 +20,6 @@
                     </div>
                     <form method="POST" action="{{ route('dudi.penilaian.update', $siswa) }}" data-disable-on-submit class="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                         @csrf @method('PUT')
-                        @if ($selectedPeriod)<input type="hidden" name="periode_pkl_id" value="{{ $selectedPeriod->id }}">@endif
                         <div><label for="teknis-{{ $siswa->id }}" class="mb-1.5 block text-[11px] font-bold text-slate-700">Nilai teknis</label><input id="teknis-{{ $siswa->id }}" name="nilai_teknis" type="number" min="0" max="100" step="1" required value="{{ old('nilai_teknis', $assessment?->nilai_teknis) }}" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"></div>
                         <div><label for="nonteknis-{{ $siswa->id }}" class="mb-1.5 block text-[11px] font-bold text-slate-700">Nilai nonteknis</label><input id="nonteknis-{{ $siswa->id }}" name="nilai_non_teknis" type="number" min="0" max="100" step="1" required value="{{ old('nilai_non_teknis', $assessment?->nilai_non_teknis) }}" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"></div>
                         <div class="grid gap-3 md:col-span-2 xl:col-span-4 md:grid-cols-2">

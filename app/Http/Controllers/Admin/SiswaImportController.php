@@ -25,7 +25,7 @@ class SiswaImportController extends Controller
         return response()->streamDownload(static function (): void {
             $file = fopen('php://output', 'wb');
             fwrite($file, "\xEF\xBB\xBF");
-            fputcsv($file, ['nis', 'nama', 'kelas', 'jurusan', 'alamat', 'kontak'], ';', '"', '');
+            fputcsv($file, ['nis', 'nama', 'kelas', 'jurusan', 'asal_sekolah', 'alamat', 'kontak'], ';', '"', '');
             fclose($file);
         }, 'template-impor-siswa.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
@@ -55,6 +55,7 @@ class SiswaImportController extends Controller
                 'nama' => $this->value($row, ['nama', 'nama_siswa']),
                 'kelas' => $this->value($row, ['kelas']),
                 'jurusan' => $this->value($row, ['jurusan', 'konsentrasi_keahlian']),
+                'asal_sekolah' => $this->value($row, ['asal_sekolah', 'sekolah_asal', 'sekolah']),
                 'alamat' => $this->value($row, ['alamat']),
                 'kontak' => $this->value($row, ['kontak', 'no_wa']),
                 'line' => $line,
@@ -64,7 +65,7 @@ class SiswaImportController extends Controller
                     $errors["baris_{$line}"][] = "Baris {$line}: kolom {$field} wajib diisi.";
                 }
             }
-            foreach (['nis' => 20, 'nama' => 255, 'kelas' => 100, 'jurusan' => 100, 'kontak' => 255] as $field => $maximum) {
+            foreach (['nis' => 20, 'nama' => 255, 'kelas' => 100, 'jurusan' => 100, 'asal_sekolah' => 255, 'kontak' => 255] as $field => $maximum) {
                 if (mb_strlen($student[$field]) > $maximum) {
                     $errors["baris_{$line}"][] = "Baris {$line}: kolom {$field} maksimal {$maximum} karakter.";
                 }
@@ -100,6 +101,7 @@ class SiswaImportController extends Controller
                     'nama' => $student['nama'],
                     'kelas' => $student['kelas'],
                     'jurusan' => $student['jurusan'],
+                    'asal_sekolah' => $student['asal_sekolah'] ?: null,
                     'alamat' => $student['alamat'] ?: null,
                     'kontak' => $student['kontak'] ?: null,
                 ];

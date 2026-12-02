@@ -185,9 +185,26 @@ class DashboardToolsController extends Controller
                     'time' => null,
                 ]);
             }
-        } elseif ($user->peran === 'pembimbing_dudi' && $dudi = $user->dudi) {
+        } elseif ($user->peran === 'pembimbing_dudi' && ($dudi = $user->dudiProfiles()->where('dudis.aktif', true)->first())) {
+            $pendingPlacements = $dudi->penempatans()
+                ->where('status', 'menunggu_dudi')
+                ->with(['siswa:id,nama', 'periodePkl:id,tahun_ajaran'])
+                ->latest()
+                ->take(10)
+                ->get();
+            foreach ($pendingPlacements as $placement) {
+                $notifications->push([
+                    'title' => 'Penempatan menunggu konfirmasi',
+                    'detail' => ($placement->siswa?->nama ?? 'Siswa').' · '.($placement->periodePkl?->tahun_ajaran ?? 'Periode PKL'),
+                    'url' => route('dudi.penempatan'),
+                    'time' => $placement->created_at,
+                ]);
+            }
+
             $pendingLogbooks = Jurnal::query()
-                ->whereIn('siswa_id', $dudi->siswas()->select('id'))
+                ->whereHas('siswa.penempatans', fn ($query) => $query
+                    ->where('dudi_id', $dudi->id)
+                    ->where('status', 'disetujui'))
                 ->where('is_draft', false)
                 ->where('status', 'Pending')
                 ->with('siswa:id,nama')
