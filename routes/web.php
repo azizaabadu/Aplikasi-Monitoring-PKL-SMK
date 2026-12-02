@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\PemberitahuanController;
 use App\Http\Controllers\Admin\PenempatanController;
 use App\Http\Controllers\Admin\PeriodePklController;
 use App\Http\Controllers\Admin\PeriodeWebController;
+use App\Http\Controllers\Admin\RubrikPenilaianController;
 use App\Http\Controllers\Admin\SiswaImportController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -96,6 +97,8 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::patch('/periode-pkl/kelola/{periodePkl}', [PeriodeWebController::class, 'update'])->name('periode-pkl.page.update');
         Route::post('/pemberitahuan', [PemberitahuanController::class, 'store'])->name('pemberitahuan.store');
         Route::delete('/pemberitahuan/{pemberitahuan}', [PemberitahuanController::class, 'destroy'])->name('pemberitahuan.destroy');
+        Route::get('/rubrik-penilaian', [RubrikPenilaianController::class, 'index'])->name('rubrik-penilaian');
+        Route::put('/rubrik-penilaian', [RubrikPenilaianController::class, 'update'])->name('rubrik-penilaian.update');
         Route::view('/rekapitulasi-nilai', 'admin.rekapitulasi-nilai')->name('rekapitulasi-nilai');
         Route::view('/pengaturan-akun', 'admin.pengaturan-akun')->name('pengaturan-akun');
 

@@ -9,6 +9,7 @@ use App\Models\Jurnal;
 use App\Models\Penempatan;
 use App\Models\Penilaian;
 use App\Models\PeriodePkl;
+use App\Models\RubrikPenilaian;
 use App\Models\Siswa;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -340,8 +341,19 @@ class DashboardController extends Controller
                 ->where('penilai', 'Industri')
                 ->where('periode_pkl_id', $periodId)])
             ->orderBy('nama')->paginate(15);
+        $rubrikPenilaian = RubrikPenilaian::query()
+            ->orderBy('nilai_min')
+            ->get()
+            ->groupBy('komponen');
 
-        return view('dudi.penilaian', compact('dudi', 'siswas', 'periods', 'selectedPeriod'));
+        return view('dudi.penilaian', [
+            'dudi' => $dudi,
+            'siswas' => $siswas,
+            'periods' => $periods,
+            'selectedPeriod' => $selectedPeriod,
+            'komponenRubrik' => RubrikPenilaian::COMPONENTS,
+            'rubrikPenilaian' => $rubrikPenilaian,
+        ]);
     }
 
     public function pengaturan(Request $request): View

@@ -25,6 +25,20 @@
                         @if ($selectedPeriod)<input type="hidden" name="periode_pkl_id" value="{{ $selectedPeriod->id }}">@endif
                         <div><label for="teknis-{{ $siswa->id }}" class="mb-1.5 block text-[11px] font-bold text-slate-700">Nilai teknis</label><input id="teknis-{{ $siswa->id }}" name="nilai_teknis" type="number" min="0" max="100" step="1" required value="{{ old('nilai_teknis', $assessment?->nilai_teknis) }}" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"></div>
                         <div><label for="nonteknis-{{ $siswa->id }}" class="mb-1.5 block text-[11px] font-bold text-slate-700">Nilai nonteknis</label><input id="nonteknis-{{ $siswa->id }}" name="nilai_non_teknis" type="number" min="0" max="100" step="1" required value="{{ old('nilai_non_teknis', $assessment?->nilai_non_teknis) }}" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"></div>
+                        <div class="grid gap-3 md:col-span-2 xl:col-span-4 md:grid-cols-2">
+                            @foreach ($komponenRubrik as $component => $label)
+                                <section class="rounded-xl border border-sky-100 bg-sky-50/60 p-3" aria-label="Rubrik {{ strtolower($label) }}">
+                                    <h3 class="text-[11px] font-extrabold text-slate-800">Panduan {{ strtolower($label) }}</h3>
+                                    <ul class="mt-2 space-y-1.5 text-[10px] leading-relaxed text-slate-700">
+                                        @forelse ($rubrikPenilaian->get($component, collect()) as $range)
+                                            <li><strong>{{ $range->nilai_min }}–{{ $range->nilai_max }}:</strong> {{ $range->deskripsi }}</li>
+                                        @empty
+                                            <li>Rubrik belum diatur. Hubungi administrator sekolah.</li>
+                                        @endforelse
+                                    </ul>
+                                </section>
+                            @endforeach
+                        </div>
                         <div class="md:col-span-2"><label for="catatan-{{ $siswa->id }}" class="mb-1.5 block text-[11px] font-bold text-slate-700">Catatan pembimbing <span class="font-normal text-slate-400">(opsional)</span></label><input id="catatan-{{ $siswa->id }}" name="catatan" maxlength="2000" value="{{ old('catatan', $assessment?->catatan) }}" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" placeholder="Catatan perkembangan dan saran untuk siswa"></div>
                         <div class="md:col-span-2 xl:col-span-4"><button type="submit" class="rounded-xl bg-[#0F1E38] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-sky-800"><i class="fa-solid fa-floppy-disk mr-1.5" aria-hidden="true"></i>{{ $assessment ? 'Perbarui penilaian' : 'Simpan penilaian' }}</button></div>
                     </form>
