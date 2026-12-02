@@ -17,12 +17,9 @@ class CheckinController extends Controller
         $user = $request->user();
         $siswa = Siswa::query()
             ->where('user_id', $user->id)
-            ->with(['dudi', 'guru.user', 'penempatans.periodePkl'])
+            ->with(['dudi', 'guru.user', 'penempatans.dudi', 'penempatans.guru.user', 'penempatans.periodePkl'])
             ->first();
- fitur-ui-siswa
 
-
- main
         if (! $siswa) {
             session()->flash('warning', 'Akun Anda belum terhubung dengan data profil siswa. Silakan hubungi Administrator sekolah.');
         }
@@ -126,7 +123,7 @@ class CheckinController extends Controller
         }
 
         $penempatanAktif = $siswa->penempatans()
-            ->with('periodePkl')
+            ->with(['dudi', 'periodePkl'])
             ->where('status', 'disetujui')
             ->whereHas('periodePkl', fn ($query) => $query->where('status', 'berjalan'))
             ->first();

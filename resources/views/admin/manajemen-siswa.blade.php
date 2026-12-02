@@ -200,10 +200,11 @@
       <form onsubmit="handlePlottingMasal(event)" data-endpoint="{{ $periodePkl ? route('admin.penempatan.store', $periodePkl) : '' }}" data-csrf="{{ csrf_token() }}" class="space-y-3 text-xs">
         <div>
           <label for="inputSiswaId" class="block font-bold text-slate-700 mb-1">Pilih Siswa (Belum Ditempatkan)</label>
+          <input id="searchSiswaPenempatan" type="search" autocomplete="off" placeholder="Cari nama atau NIS/NISN siswa..." class="mb-2 w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-sky-500 focus:outline-none" {{ !$periodePkl || $siswas->isEmpty() ? 'disabled' : '' }}>
           <select id="inputSiswaId" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" {{ !$periodePkl || $siswas->isEmpty() ? 'disabled' : '' }}>
             <option value="">{{ !$periodePkl ? 'Belum ada periode PKL aktif' : ($siswas->isEmpty() ? 'Semua siswa sudah ditempatkan' : 'Pilih siswa') }}</option>
             @foreach ($siswas as $siswaItem)
-              <option value="{{ $siswaItem->id }}" data-mitra-ids="{{ $siswaItem->pilihanMitras->pluck('dudi_id')->implode(',') }}">{{ $siswaItem->nama }} — {{ $siswaItem->nis }} ({{ $siswaItem->kelas }} {{ $siswaItem->jurusan }})</option>
+              <option value="{{ $siswaItem->id }}" data-search="{{ strtolower($siswaItem->nama.' '.$siswaItem->nis.' '.$siswaItem->kelas.' '.$siswaItem->jurusan) }}" data-mitra-ids="{{ $siswaItem->pilihanMitras->pluck('dudi_id')->implode(',') }}">{{ $siswaItem->nama }} — {{ $siswaItem->nis }} ({{ $siswaItem->kelas }} {{ $siswaItem->jurusan }})</option>
             @endforeach
           </select>
         </div>

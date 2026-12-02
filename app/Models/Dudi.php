@@ -14,9 +14,11 @@ class Dudi extends Model
     protected $fillable = [
         'user_id',
         'nama_dudi',
+        'bidang_usaha',
         'alamat',
         'pimpinan',
         'kontak',
+        'jurusan',
         'kuota',
         'aktif',
     ];

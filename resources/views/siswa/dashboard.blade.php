@@ -240,11 +240,11 @@
 
     </div>
 
-    <!-- Bagian Kanan (4 Kolom): Kalender Ringkas & Ketentuan PKL -->
-    <div class="lg:col-span-4 space-y-4">
+    <!-- Bagian Kanan (4 Kolom): Profil Penempatan -->
+    <div class="lg:col-span-4 space-y-4 lg:-mt-[57px]">
       
       <!-- Kartu Ringkasan Penempatan -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3">
         <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
           <i class="fa-solid fa-briefcase text-sky-600"></i>
           Profil Penempatan
@@ -295,11 +295,6 @@
           @else
             <p class="text-xs text-slate-600">Jadwal mulai, selesai, dan hari masuk akan tampil setelah penempatan ditetapkan.</p>
           @endif
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-[11px] leading-relaxed">
-          <strong class="font-bold block mb-0.5"><i class="fa-solid fa-circle-info mr-1"></i> Ketentuan PRD Bagian 5:</strong>
-          Siswa wajib melakukan check-in kondisi harian dan mengisi logbook aktivitas setiap hari kerja agar status PKL tetap aktif dan tercatat pada sistem monitoring sekolah.
         </div>
       </div>
 
