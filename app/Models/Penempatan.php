@@ -32,8 +32,7 @@ class Penempatan extends Model
         'hari_kerja' => 'array',
     ];
 
-    protected $guarded = [];
-
+    // Relasi Eloquent
     public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class);
