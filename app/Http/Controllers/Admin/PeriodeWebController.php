@@ -16,7 +16,10 @@ class PeriodeWebController extends Controller
 
     public function index(): View
     {
-        return view('admin.periode-pkl', ['periodes' => PeriodePkl::query()->latest('tanggal_mulai')->get()]);
+        $periodes = PeriodePkl::query()->latest('tanggal_mulai')->get();
+        $periodeAktif = $periodes->firstWhere('status', 'berjalan');
+
+        return view('admin.periode-pkl', compact('periodes', 'periodeAktif'));
     }
 
     public function store(Request $request): RedirectResponse

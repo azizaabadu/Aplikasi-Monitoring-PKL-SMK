@@ -1,5 +1,28 @@
 const inputSiswaId = document.getElementById('inputSiswaId');
 const inputMitraSiswa = document.getElementById('inputMitraSiswa');
+const searchSiswaPenempatan = document.getElementById('searchSiswaPenempatan');
+
+searchSiswaPenempatan?.addEventListener('input', () => {
+  const query = searchSiswaPenempatan.value.trim().toLowerCase();
+  const options = [...(inputSiswaId?.options || [])].slice(1);
+  let visibleOptions = 0;
+
+  options.forEach((option) => {
+    const matches = (option.dataset.search || '').includes(query);
+    option.hidden = !matches;
+    if (matches) {
+      visibleOptions += 1;
+    }
+  });
+
+  if (inputSiswaId?.selectedOptions[0]?.hidden) {
+    inputSiswaId.value = '';
+  }
+
+  if (inputSiswaId?.options[0]) {
+    inputSiswaId.options[0].textContent = query && visibleOptions === 0 ? 'Siswa tidak ditemukan' : 'Pilih siswa';
+  }
+});
 
 inputSiswaId?.addEventListener('change', () => {
   const selectedStudent = inputSiswaId.selectedOptions[0];

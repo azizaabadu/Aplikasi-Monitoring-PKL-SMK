@@ -81,9 +81,11 @@ class DudiController extends Controller
 
         $data = $request->validate([
             'nama_dudi' => [$required, 'string', 'max:255'],
+            'bidang_usaha' => ['nullable', 'string', 'max:255'],
             'alamat' => [$required, 'string', 'max:5000'],
             'pimpinan' => ['nullable', 'string', 'max:255'],
             'kontak' => ['nullable', 'string', 'max:50'],
+            'jurusan' => ['nullable', 'string', 'max:100'],
             'kuota' => [$required, 'integer', 'min:0'],
             'user_id' => [
                 'nullable',

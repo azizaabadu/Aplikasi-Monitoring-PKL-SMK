@@ -37,18 +37,18 @@
       </p>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-      <button type="button" onclick="showToast('Sinkronisasi data rekap nilai berhasil disiapkan.')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-extrabold flex items-center gap-1.5 shadow-2xs transition">
+    <div class="flex w-full shrink-0 flex-col gap-2 lg:w-72">
+      <button type="button" onclick="showToast('Sinkronisasi data rekap nilai berhasil disiapkan.')" class="flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-[11px] font-extrabold text-white shadow-2xs transition hover:bg-emerald-700">
         <i class="fa-solid fa-cloud-arrow-up text-xs"></i>
         <span>Sinkronisasi Data Rekap</span>
       </button>
 
-      <button type="button" onclick="exportLedgerNilai()" class="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 flex items-center gap-1.5 transition">
+      <button type="button" onclick="exportLedgerNilai()" class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[11px] font-bold text-slate-700 transition hover:bg-slate-50">
         <i class="fa-solid fa-file-excel text-emerald-600 text-xs"></i>
         <span>Ekspor Ledger Nilai (Excel)</span>
       </button>
 
-      <button type="button" onclick="terbitkanSertifikatTerpilih()" class="px-4 py-2.5 bg-[#13294B] hover:bg-[#1E3F73] text-white rounded-xl text-[11px] font-extrabold flex items-center gap-1.5 shadow-xs transition">
+      <button type="button" onclick="terbitkanSertifikatTerpilih()" class="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#13294B] px-4 py-2.5 text-[11px] font-extrabold text-white shadow-xs transition hover:bg-[#1E3F73]">
         <i class="fa-solid fa-certificate text-xs text-sky-300"></i>
         <span>Terbitkan Sertifikat Masal</span>
       </button>
