@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Dudi extends Model
 {
@@ -30,6 +32,13 @@ class Dudi extends Model
             'kuota' => 'integer',
             'aktif' => 'boolean',
         ];
+    }
+
+    public function scopeAvailableForPlacement(Builder $query): Builder
+    {
+        return $query
+            ->where('aktif', true)
+            ->whereDoesntHave('cancellationRequests', fn (Builder $requestQuery) => $requestQuery->where('status', 'menunggu'));
     }
 
     public function user(): BelongsTo
@@ -75,5 +84,25 @@ class Dudi extends Model
     public function profileHistories(): HasMany
     {
         return $this->hasMany(DudiProfileHistory::class);
+    }
+
+    public function cancellationRequests(): HasMany
+    {
+        return $this->hasMany(DudiCancellationRequest::class);
+    }
+
+    public function partnershipRequests(): HasMany
+    {
+        return $this->hasMany(DudiPartnershipRequest::class);
+    }
+
+    public function latestCancellationRequest(): HasOne
+    {
+        return $this->hasOne(DudiCancellationRequest::class)->latestOfMany();
+    }
+
+    public function latestPartnershipRequest(): HasOne
+    {
+        return $this->hasOne(DudiPartnershipRequest::class)->latestOfMany();
     }
 }

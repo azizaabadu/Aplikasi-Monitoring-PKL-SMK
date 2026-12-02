@@ -62,7 +62,7 @@ class PilihanMitraController extends Controller
 
             $activeDudiCount = Dudi::query()
                 ->whereIn('id', $data['dudi_ids'])
-                ->where('aktif', true)
+                ->availableForPlacement()
                 ->whereHas('kuotas', fn ($query) => $query
                     ->where('periode_pkl_id', $periodePkl->id)
                     ->where('kuota', '>', 0))

@@ -50,7 +50,7 @@ class PenempatanController extends Controller
             : Siswa::query()->count();
         $penempatanMenunggu = $penempatans->whereIn('status', ['menunggu_dudi', 'menunggu_persetujuan'])->count();
         $penempatanDisetujui = $penempatans->where('status', 'disetujui')->count();
-        $dudis = Dudi::query()->where('aktif', true)->orderBy('nama_dudi')->get(['id', 'nama_dudi']);
+        $dudis = Dudi::query()->availableForPlacement()->orderBy('nama_dudi')->get(['id', 'nama_dudi']);
         $gurus = Guru::query()->orderBy('nama')->get(['id', 'nama', 'nip']);
 
         return view('admin.manajemen-siswa', compact(
@@ -127,7 +127,7 @@ class PenempatanController extends Controller
                 ]);
             }
 
-            $dudi = Dudi::query()->whereKey($data['dudi_id'])->where('aktif', true)->first();
+            $dudi = Dudi::query()->availableForPlacement()->whereKey($data['dudi_id'])->first();
 
             if ($dudi === null) {
                 throw ValidationException::withMessages([
@@ -194,7 +194,7 @@ class PenempatanController extends Controller
             'dudi_id' => ['required', 'integer', 'exists:dudis,id'],
             'alasan' => ['required', 'string', 'min:5', 'max:1000'],
         ]);
-        $dudi = Dudi::query()->whereKey($data['dudi_id'])->where('aktif', true)->first();
+        $dudi = Dudi::query()->availableForPlacement()->whereKey($data['dudi_id'])->first();
         if ($dudi === null) {
             throw ValidationException::withMessages(['dudi_id' => 'Pilih DUDI yang aktif.']);
         }

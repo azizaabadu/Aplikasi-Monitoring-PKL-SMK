@@ -81,6 +81,7 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::get('/laporan/penempatan.csv', [AdminExportController::class, 'placements'])->name('laporan.penempatan');
         Route::get('/kemitraan-dudi', [MitraDudiController::class, 'index'])->name('dudi-mou');
         Route::post('/kemitraan-dudi', [MitraDudiController::class, 'store'])->name('dudi-mou.store');
+        Route::post('/kemitraan-dudi/{dudi}/pembatalan', [MitraDudiController::class, 'requestCancellation'])->name('dudi-mou.cancellation');
         Route::get('/akun-pembimbing-dudi', [DudiAccountController::class, 'index'])->name('dudi-accounts');
         Route::post('/akun-pembimbing-dudi/{dudi}/users', [DudiAccountController::class, 'attach'])->name('dudi-accounts.attach');
         Route::delete('/akun-pembimbing-dudi/{dudi}/users/{user}', [DudiAccountController::class, 'detach'])->name('dudi-accounts.detach');
@@ -102,7 +103,7 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::view('/rekapitulasi-nilai', 'admin.rekapitulasi-nilai')->name('rekapitulasi-nilai');
         Route::view('/pengaturan-akun', 'admin.pengaturan-akun')->name('pengaturan-akun');
 
-        Route::apiResource('dudis', DudiController::class);
+        Route::apiResource('dudis', DudiController::class)->except('destroy');
 
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
@@ -151,6 +152,8 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
 
     // RUTE DASHBOARD PEMBIMBING DUDI (PRD L3, N2)
     Route::prefix('dudi')->name('dudi.')->middleware('role:pembimbing_dudi')->group(function (): void {
+        Route::post('/kerja-sama/{dudiPartnershipRequest}/respons', [DudiDashboardController::class, 'respondToPartnership'])->name('partnership.respond');
+        Route::post('/pembatalan/{dudiCancellationRequest}/respons', [DudiDashboardController::class, 'respondToCancellation'])->name('cancellation.respond');
         Route::get('/sertifikat', [SertifikatDudiController::class, 'dudiIndex'])->name('sertifikat');
         Route::post('/sertifikat', [SertifikatDudiController::class, 'store'])->name('sertifikat.store');
         Route::get('/dashboard', [DudiDashboardController::class, 'dashboard'])->name('dashboard');
@@ -194,7 +197,7 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
 
         Route::get('/periode/{periodePkl}/dudis', function (PeriodePkl $periodePkl) {
             $dudis = Dudi::query()
-                ->where('aktif', true)
+                ->availableForPlacement()
                 ->whereHas('kuotas', fn ($query) => $query
                     ->where('periode_pkl_id', $periodePkl->id)
                     ->where('kuota', '>', 0))

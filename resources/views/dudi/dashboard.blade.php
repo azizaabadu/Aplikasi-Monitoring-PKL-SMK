@@ -15,6 +15,49 @@
                 </span>
             @endif
         </div>
+        @include('dudi.partials.period-filter', ['periods' => $periods, 'selectedPeriod' => $selectedPeriod])
+
+        @if (session('status'))
+            <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">{{ session('status') }}</div>
+        @endif
+
+        @if ($pendingPartnershipRequest)
+            <section aria-labelledby="partnership-request-title" class="space-y-3 rounded-2xl border border-sky-200 bg-sky-50 p-5 shadow-sm">
+                <div>
+                    <h2 id="partnership-request-title" class="text-sm font-black text-sky-950">Pengajuan Kerja Sama PKL</h2>
+                    <p class="mt-1 text-xs text-sky-900">Admin/tata usaha mengajukan kerja sama dengan {{ $dudi->nama_dudi }}. Tinjau informasi mitra berikut sebelum memilih tindakan.</p>
+                </div>
+                <div class="grid gap-2 rounded-xl border border-sky-100 bg-white/80 p-3 text-xs text-slate-700 sm:grid-cols-2">
+                    <p><span class="font-bold">Bidang usaha:</span> {{ $dudi->bidang_usaha ?? 'Belum diisi' }}</p>
+                    <p><span class="font-bold">Kontak:</span> {{ $dudi->kontak ?? 'Belum diisi' }}</p>
+                    <p class="sm:col-span-2"><span class="font-bold">Alamat:</span> {{ $dudi->alamat }}</p>
+                    <p><span class="font-bold">Jurusan dan kuota awal:</span> {{ $dudi->jurusan }} · {{ $dudi->kuota }} siswa</p>
+                    <p><span class="font-bold">Diajukan oleh:</span> {{ $pendingPartnershipRequest->requester?->name ?? 'Admin/tata usaha' }}</p>
+                </div>
+                <p class="text-[11px] text-sky-800">Diajukan {{ $pendingPartnershipRequest->requested_at->translatedFormat('d M Y, H:i') }}. Mitra baru aktif setelah pengajuan diterima.</p>
+                <form method="POST" action="{{ route('dudi.partnership.respond', $pendingPartnershipRequest) }}" class="flex flex-wrap justify-end gap-2">
+                    @csrf
+                    <button type="submit" name="response" value="ditolak" onclick="return confirm('Tolak pengajuan kerja sama ini? Mitra tidak akan diaktifkan.')" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50">Tolak kerja sama</button>
+                    <button type="submit" name="response" value="dikonfirmasi" onclick="return confirm('Terima pengajuan kerja sama ini? Mitra akan diaktifkan.')" class="rounded-xl bg-sky-800 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-sky-900">Terima kerja sama</button>
+                </form>
+            </section>
+        @endif
+
+        @if ($pendingCancellationRequest)
+            <section aria-labelledby="cancellation-request-title" class="space-y-3 rounded-2xl border border-rose-200 bg-rose-50 p-5 shadow-sm">
+                <div>
+                    <h2 id="cancellation-request-title" class="text-sm font-black text-rose-900">Permintaan Pembatalan Kerja Sama</h2>
+                    <p class="mt-1 text-xs text-rose-800">Admin/tata usaha mengajukan pembatalan kerja sama untuk {{ $dudi->nama_dudi }}. Tinjau alasan berikut sebelum memilih tindakan.</p>
+                </div>
+                <div class="rounded-xl border border-rose-100 bg-white/80 p-3 text-xs leading-relaxed text-slate-700">{{ $pendingCancellationRequest->reason }}</div>
+                <p class="text-[11px] text-rose-700">Diajukan oleh {{ $pendingCancellationRequest->requester?->name ?? 'Admin/tata usaha' }} · {{ $pendingCancellationRequest->requested_at->translatedFormat('d M Y, H:i') }}</p>
+                <form method="POST" action="{{ route('dudi.cancellation.respond', $pendingCancellationRequest) }}" class="flex flex-wrap justify-end gap-2">
+                    @csrf
+                    <button type="submit" name="response" value="ditolak" onclick="return confirm('Tolak permintaan pembatalan ini? Mitra tetap aktif.')" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50">Tolak permintaan</button>
+                    <button type="submit" name="response" value="dikonfirmasi" onclick="return confirm('Konfirmasi pembatalan? Mitra dan akun pembimbingnya akan dinonaktifkan.')" class="rounded-xl bg-rose-700 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-rose-800">Konfirmasi pembatalan</button>
+                </form>
+            </section>
+        @endif
         <section class="overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F1E38] via-[#15345E] to-sky-800 p-6 text-white shadow-lg sm:p-8">
             <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div class="max-w-2xl space-y-3">
