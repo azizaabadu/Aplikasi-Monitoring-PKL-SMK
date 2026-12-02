@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\Admin\DudiController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DudiController;
 use App\Http\Controllers\Admin\DudiKuotaController;
 use App\Http\Controllers\Admin\MitraDudiController;
 use App\Http\Controllers\Admin\PenempatanController;
@@ -181,8 +181,3 @@ Route::middleware(['auth', 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sek
         Route::post('/pengaturan/password', [KepsekDashboardController::class, 'updatePassword'])->name('pengaturan.password');
     });
 });
-<<<<<<< HEAD
-=======
-
- 
->>>>>>> 6bfab27 (update)

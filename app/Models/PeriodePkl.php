@@ -2,14 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PeriodePkl extends Model
 {
-    use HasFactory;
-
     protected $table = 'periode_pkl';
 
     protected $fillable = [
@@ -17,9 +14,9 @@ class PeriodePkl extends Model
         'tanggal_mulai',
         'tanggal_selesai',
         'status',
+        'buka_pengajuan',
         'maks_pilihan_mitra',
-        'batas_hari_tidak_isi',
-        'batas_hari_isi_mundur',
+        'batas_hari_logbook_terlambat',
     ];
 
     protected function casts(): array
@@ -27,24 +24,12 @@ class PeriodePkl extends Model
         return [
             'tanggal_mulai' => 'date',
             'tanggal_selesai' => 'date',
-            'maks_pilihan_mitra' => 'integer',
-            'batas_hari_tidak_isi' => 'integer',
-            'batas_hari_isi_mundur' => 'integer',
+            'buka_pengajuan' => 'boolean',
         ];
     }
 
-    public function kuotas(): HasMany
+    public function penempatan(): HasMany
     {
-        return $this->hasMany(DudiKuota::class);
-    }
-
-    public function pilihanMitras(): HasMany
-    {
-        return $this->hasMany(PilihanMitra::class);
-    }
-
-    public function penempatans(): HasMany
-    {
-        return $this->hasMany(Penempatan::class);
+        return $this->hasMany(Penempatan::class, 'periode_id');
     }
 }

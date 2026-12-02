@@ -20,14 +20,9 @@ class CheckinController extends Controller
             ->with(['dudi', 'guru.user', 'penempatans.periodePkl'])
             ->first();
 
-        if (!$siswa) {
+        if (! $siswa) {
             session()->flash('warning', 'Akun Anda belum terhubung dengan data profil siswa. Silakan hubungi Administrator sekolah.');
         }
-<<<<<<< HEAD
-
-     main
-=======
->>>>>>> 6bfab27 (update)
 
         $penempatanAktif = $siswa?->penempatans
             ->first(fn ($penempatan): bool => $penempatan->status === 'disetujui' && $penempatan->periodePkl?->status === 'berjalan');
@@ -93,6 +88,7 @@ class CheckinController extends Controller
 
         return view('siswa.checkin', compact(
             'siswa',
+            'penempatanAktif',
             'todayCheckin',
             'attendance',
             'attendanceDays',
@@ -122,15 +118,8 @@ class CheckinController extends Controller
         $user = $request->user();
         $siswa = Siswa::query()->where('user_id', $user->id)->first();
 
-        if (!$siswa) {
-            return back()->with('error', 'Profil siswa tidak ditemukan atau belum terhubung dengan akun Anda.');
-<<<<<<< HEAD
-
         if (! $siswa) {
-            return back()->with('error', 'Profil siswa tidak ditemukan.');
-     main
-=======
->>>>>>> 6bfab27 (update)
+            return back()->with('error', 'Profil siswa tidak ditemukan atau belum terhubung dengan akun Anda.');
         }
 
         $penempatanAktif = $siswa->penempatans()
@@ -156,7 +145,7 @@ class CheckinController extends Controller
                 'status' => $validated['status'],
                 'kondisi' => $validated['kondisi'],
                 'catatan' => $validated['catatan'],
-                'lokasi' => $siswa->dudi?->nama_dudi ?? 'Lokasi PKL',
+                'lokasi' => $penempatanAktif?->dudi?->nama_dudi ?? $siswa->dudi?->nama_dudi ?? 'Lokasi PKL',
             ]
         );
 

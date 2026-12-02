@@ -2,29 +2,19 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Penempatan extends Model
 {
-    use HasFactory;
+    protected $table = 'penempatans';
 
-    protected $fillable = ['siswa_id', 'periode_pkl_id', 'dudi_id', 'hari_kerja', 'ditetapkan_oleh', 'status', 'disetujui_pada'];
-
-    protected $casts = [
-        'disetujui_pada' => 'datetime',
-        'hari_kerja' => 'array',
-    ];
+    protected $guarded = [];
 
     public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class);
-    }
-
-    public function periodePkl(): BelongsTo
-    {
-        return $this->belongsTo(PeriodePkl::class);
     }
 
     public function dudi(): BelongsTo
@@ -32,8 +22,23 @@ class Penempatan extends Model
         return $this->belongsTo(Dudi::class);
     }
 
-    public function penetap(): BelongsTo
+    public function guru(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'ditetapkan_oleh');
+        return $this->belongsTo(Guru::class);
+    }
+
+    public function periode(): BelongsTo
+    {
+        return $this->belongsTo(PeriodePkl::class, 'periode_id');
+    }
+
+    public function absensi(): HasMany
+    {
+        return $this->hasMany(Absensi::class);
+    }
+
+    public function jurnal(): HasMany
+    {
+        return $this->hasMany(Jurnal::class);
     }
 }
