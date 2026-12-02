@@ -1,0 +1,69 @@
+@extends('layouts.dudi')
+
+@section('title', 'Konfirmasi Penempatan - PKL.ID')
+
+@section('content')
+    <div class="mx-auto max-w-7xl space-y-5">
+        <div>
+            <p class="text-xs font-semibold text-slate-500">DUDI <span class="px-1">/</span> Konfirmasi Penempatan</p>
+            <h1 class="mt-1 text-2xl font-black text-slate-900">Konfirmasi Penempatan Siswa</h1>
+            <p class="mt-1 text-sm text-slate-500">Tinjau pengajuan penempatan. Penolakan harus disertai alasan.</p>
+        </div>
+        @include('dudi.partials.period-filter', ['periods' => $periods, 'selectedPeriod' => $selectedPeriod])
+
+        <section class="space-y-4">
+            @forelse ($penempatans as $placement)
+                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <h2 class="text-sm font-extrabold text-slate-900">{{ $placement->siswa?->nama ?? $placement->siswa?->user?->name ?? 'Siswa' }}</h2>
+                            <p class="mt-1 text-xs text-slate-500">NIS {{ $placement->siswa?->nis ?? '—' }} · {{ $placement->siswa?->kelas ?? '—' }} · {{ $placement->periodePkl?->tahun_ajaran ?? 'Periode PKL' }}</p>
+                        </div>
+                        @php
+                            $statusClasses = match ($placement->status) {
+                                'menunggu_dudi' => 'bg-amber-100 text-amber-800',
+                                'menunggu_persetujuan' => 'bg-sky-100 text-sky-800',
+                                'disetujui' => 'bg-emerald-100 text-emerald-800',
+                                default => 'bg-rose-100 text-rose-800',
+                            };
+                            $statusLabel = match ($placement->status) {
+                                'menunggu_dudi' => 'Menunggu konfirmasi DUDI',
+                                'menunggu_persetujuan' => 'Menunggu persetujuan Kepala Sekolah',
+                                'disetujui' => 'Disetujui',
+                                default => 'Ditolak',
+                            };
+                        @endphp
+                        <span class="rounded-full px-3 py-1 text-[10px] font-bold {{ $statusClasses }}">{{ $statusLabel }}</span>
+                    </div>
+
+                    @if ($placement->status === 'ditolak' && $placement->catatan_penolakan)
+                        <p class="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800"><strong>Alasan penolakan:</strong> {{ $placement->catatan_penolakan }}</p>
+                    @endif
+
+                    @if ($placement->status === 'menunggu_dudi')
+                        <div class="mt-4 flex flex-wrap items-end gap-2">
+                            <form method="POST" action="{{ route('dudi.penempatan.accept', $placement) }}" data-disable-on-submit>
+                                @csrf
+                                <button type="submit" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-800">Terima penempatan</button>
+                            </form>
+                            <form method="POST" action="{{ route('dudi.penempatan.reject', $placement) }}" data-disable-on-submit class="flex min-w-0 flex-1 gap-2">
+                                @csrf
+                                <label class="sr-only" for="alasan-{{ $placement->id }}">Alasan penolakan</label>
+                                <input id="alasan-{{ $placement->id }}" name="catatan_penolakan" required minlength="5" maxlength="2000" class="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-xs" placeholder="Alasan penolakan wajib diisi">
+                                <button type="submit" class="shrink-0 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-rose-700">Tolak</button>
+                            </form>
+                        </div>
+                    @endif
+                </article>
+            @empty
+                <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center">
+                    <i class="fa-regular fa-folder-open text-3xl text-slate-400" aria-hidden="true"></i>
+                    <p class="mt-3 text-sm font-bold text-slate-700">Belum ada riwayat penempatan</p>
+                    <p class="mt-1 text-xs text-slate-500">Pengajuan untuk mitra Anda akan tampil di sini.</p>
+                </div>
+            @endforelse
+        </section>
+
+        <div>{{ $penempatans->links() }}</div>
+    </div>
+@endsection

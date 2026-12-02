@@ -31,6 +31,10 @@
                         <i class="fa-solid fa-book-open w-4 text-center"></i>
                         <span>Jurnal &amp; Logbook</span>
                     </a>
+                    <a href="{{ route('guru.feedback') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('guru.feedback*') ? 'bg-sky-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' }}">
+                        <i class="fa-solid fa-message w-4 text-center"></i>
+                        <span>Tindak Lanjut Umpan Balik</span>
+                    </a>
                     <a href="{{ route('guru.siswa-dudi') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('guru.siswa-dudi') ? 'bg-sky-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' }}">
                         <i class="fa-solid fa-users-rectangle w-4 text-center"></i>
                         <span>Data Siswa &amp; DUDI</span>

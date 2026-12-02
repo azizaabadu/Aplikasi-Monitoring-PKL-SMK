@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Dudi;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+class DudiAccountController extends Controller
+{
+    public function index(): View
+    {
+        $dudis = Dudi::query()
+            ->with('users')
+            ->orderBy('nama_dudi')
+            ->paginate(12);
+        $availableUsers = User::query()
+            ->where('peran', 'pembimbing_dudi')
+            ->where('aktif', true)
+            ->whereDoesntHave('dudiProfiles')
+            ->orderBy('name')
+            ->get(['id', 'name', 'email']);
+
+        return view('admin.dudi-accounts', compact('dudis', 'availableUsers'));
+    }
+
+    public function attach(Request $request, Dudi $dudi): RedirectResponse
+    {
+        $data = $request->validate([
+            'user_id' => [
+                'required',
+                'integer',
+                Rule::exists('users', 'id')->where(fn ($query) => $query
+                    ->where('peran', 'pembimbing_dudi')
+                    ->where('aktif', true)),
+            ],
+        ]);
+
+        DB::transaction(function () use ($data, $dudi): void {
+            $lockedDudi = Dudi::query()->lockForUpdate()->findOrFail($dudi->id);
+            $user = User::query()->lockForUpdate()->findOrFail($data['user_id']);
+
+            if ($user->peran !== 'pembimbing_dudi' || ! $user->aktif) {
+                throw ValidationException::withMessages([
+                    'user_id' => 'Pilih akun Pembimbing DUDI yang masih aktif.',
+                ]);
+            }
+
+            if ($user->dudiProfiles()->where('dudis.id', '<>', $lockedDudi->id)->exists()) {
+                throw ValidationException::withMessages([
+                    'user_id' => 'Akun pembimbing DUDI sudah terhubung ke mitra lain.',
+                ]);
+            }
+
+            $lockedDudi->users()->syncWithoutDetaching([$user->id]);
+
+            if ($lockedDudi->user_id === null) {
+                $lockedDudi->update(['user_id' => $user->id]);
+            }
+        });
+
+        return to_route('admin.dudi-accounts')->with('status', 'Akun pembimbing berhasil dihubungkan ke mitra.');
+    }
+
+    public function detach(Dudi $dudi, User $user): RedirectResponse
+    {
+        abort_unless($dudi->users()->whereKey($user->id)->exists(), 404);
+
+        DB::transaction(function () use ($dudi, $user): void {
+            $lockedDudi = Dudi::query()->lockForUpdate()->findOrFail($dudi->id);
+            abort_unless($lockedDudi->users()->whereKey($user->id)->exists(), 404);
+
+            $lockedDudi->users()->detach($user->id);
+
+            if ((int) $lockedDudi->user_id === (int) $user->id) {
+                $lockedDudi->update([
+                    'user_id' => $lockedDudi->users()->orderBy('users.id')->value('users.id'),
+                ]);
+            }
+        });
+
+        return to_route('admin.dudi-accounts')->with('status', 'Akun pembimbing berhasil dilepas dari mitra.');
+    }
+}

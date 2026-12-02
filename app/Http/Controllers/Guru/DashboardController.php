@@ -11,6 +11,9 @@ use App\Models\Penilaian;
 use App\Models\Siswa;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -199,8 +202,19 @@ class DashboardController extends Controller
         // Ambil siswa bimbingan beserta riwayat penilaian DUDI dan Guru
         $siswas = Siswa::query()
             ->where('guru_id', $guru->id)
-            ->with(['dudi', 'penilaians'])
+            ->with([
+                'dudi',
+                'penilaians',
+                'penempatans' => fn ($query) => $query->where('status', 'disetujui')->orderByDesc('id'),
+            ])
             ->get();
+        $siswas->each(function (Siswa $siswa): void {
+            $periodId = $siswa->penempatans->first()?->periode_pkl_id;
+            $siswa->setRelation(
+                'penilaians',
+                $siswa->penilaians->where('periode_pkl_id', $periodId)->values()
+            );
+        });
 
         return view('guru.penilaian', compact('guru', 'siswas'));
     }
@@ -219,6 +233,13 @@ class DashboardController extends Controller
         }
 
         $validated = $request->validate([
+            'periode_pkl_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('penempatans', 'periode_pkl_id')
+                    ->where('siswa_id', $siswa->id)
+                    ->where('status', 'disetujui'),
+            ],
             'nilai_teknis' => ['required', 'numeric', 'min:0', 'max:100'],
             'nilai_non_teknis' => ['required', 'numeric', 'min:0', 'max:100'],
             'catatan' => ['nullable', 'string', 'max:1000'],
@@ -226,11 +247,15 @@ class DashboardController extends Controller
             'nilai_teknis.required' => 'Nilai aspek laporan/teknis wajib diisi.',
             'nilai_non_teknis.required' => 'Nilai aspek bimbingan wajib diisi.',
         ]);
+        $periodId = isset($validated['periode_pkl_id'])
+            ? (int) $validated['periode_pkl_id']
+            : $siswa->penempatans()->where('status', 'disetujui')->latest('id')->value('periode_pkl_id');
 
         Penilaian::updateOrCreate(
             [
                 'siswa_id' => $siswa->id,
                 'penilai' => 'Guru',
+                'periode_pkl_id' => $periodId,
             ],
             [
                 'nilai_teknis' => round($validated['nilai_teknis']),
@@ -240,5 +265,84 @@ class DashboardController extends Controller
         );
 
         return back()->with('status', 'Penilaian untuk siswa '.$siswa->nama.' berhasil disimpan.');
+    }
+
+    public function feedback(Request $request): View
+    {
+        $guru = Guru::query()->where('user_id', $request->user()->id)->first();
+
+        if (! $guru) {
+            abort(403, 'Profil guru pembimbing tidak ditemukan.');
+        }
+
+        $feedbacks = DudiFeedback::query()
+            ->where(function ($query) use ($guru): void {
+                $query->whereHas('siswa', fn ($studentQuery) => $studentQuery->where('guru_id', $guru->id))
+                    ->orWhere(fn ($generalFeedbackQuery) => $generalFeedbackQuery
+                        ->where('kategori', 'Masukan untuk sekolah')
+                        ->whereNull('siswa_id'));
+            })
+            ->with(['siswa.user', 'dudi', 'penulis'])
+            ->latest()
+            ->paginate(15);
+
+        return view('guru.feedback', compact('guru', 'feedbacks'));
+    }
+
+    public function updateFeedback(Request $request, DudiFeedback $dudiFeedback): RedirectResponse
+    {
+        $guru = Guru::query()->where('user_id', $request->user()->id)->first();
+
+        if (! $guru) {
+            abort(403, 'Profil guru pembimbing tidak ditemukan.');
+        }
+
+        $data = $request->validate([
+            'status' => ['required', Rule::in(['dibaca', 'sedang ditindaklanjuti', 'selesai'])],
+            'catatan_tindak_lanjut' => ['required_if:status,selesai', 'nullable', 'string', 'min:5', 'max:3000'],
+        ], [
+            'catatan_tindak_lanjut.required_if' => 'Catatan wajib diisi saat umpan balik ditandai selesai.',
+            'catatan_tindak_lanjut.min' => 'Catatan tindak lanjut minimal 5 karakter.',
+        ]);
+
+        DB::transaction(function () use ($data, $dudiFeedback, $guru, $request): void {
+            $feedback = DudiFeedback::query()->lockForUpdate()->findOrFail($dudiFeedback->id);
+            $feedback->loadMissing('siswa');
+            $isGeneralSchoolFeedback = $feedback->kategori === 'Masukan untuk sekolah'
+                && $feedback->siswa_id === null;
+
+            abort_unless($isGeneralSchoolFeedback || $feedback->siswa?->guru_id === $guru->id, 403);
+
+            if ($feedback->kategori === 'Apresiasi') {
+                abort_unless($feedback->status === 'baru' && $data['status'] === 'dibaca', 409);
+            } elseif (in_array($feedback->kategori, ['Saran perbaikan', 'Pelanggaran'], true)) {
+                $validTransition = ($feedback->status === 'baru' && $data['status'] === 'sedang ditindaklanjuti')
+                    || ($feedback->status === 'sedang ditindaklanjuti' && $data['status'] === 'selesai');
+                abort_unless($validTransition, 409);
+            } elseif ($feedback->kategori === 'Masukan untuk sekolah') {
+                abort_unless(
+                    $feedback->siswa_id === null
+                        && $feedback->status === 'baru'
+                        && $data['status'] === 'dibaca',
+                    409
+                );
+            } else {
+                abort(403);
+            }
+
+            if ($data['status'] === 'selesai' && blank($data['catatan_tindak_lanjut'] ?? null)) {
+                throw ValidationException::withMessages([
+                    'catatan_tindak_lanjut' => 'Catatan wajib diisi saat umpan balik ditandai selesai.',
+                ]);
+            }
+
+            $feedback->update([
+                'status' => $data['status'],
+                'catatan_tindak_lanjut' => $data['catatan_tindak_lanjut'] ?? $feedback->catatan_tindak_lanjut,
+                'ditindaklanjuti_oleh' => $request->user()->id,
+            ]);
+        });
+
+        return back()->with('status', 'Status tindak lanjut umpan balik berhasil diperbarui.');
     }
 }

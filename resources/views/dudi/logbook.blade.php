@@ -8,10 +8,11 @@
             <div><p class="text-xs font-semibold text-slate-500">DUDI <span class="px-1">/</span> Pengesahan Logbook</p><h1 class="mt-1 text-2xl font-black text-slate-900">Pengesahan Logbook</h1><p class="mt-1 text-sm text-slate-500">Tinjau jurnal kegiatan dan beri persetujuan atau catatan revisi.</p></div>
             <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800">{{ $dudi->nama_dudi }}</span>
         </div>
+        @include('dudi.partials.period-filter', ['periods' => $periods, 'selectedPeriod' => $selectedPeriod])
 
         <nav class="flex flex-wrap gap-2" aria-label="Filter status logbook">
             @foreach (['Pending' => 'Menunggu', 'Disetujui' => 'Disetujui', 'Ditolak' => 'Perlu Revisi', 'all' => 'Semua'] as $value => $label)
-                <a href="{{ route('dudi.logbook', ['status' => $value]) }}" class="rounded-full border px-3.5 py-2 text-xs font-bold {{ $status === $value ? 'border-sky-700 bg-sky-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">{{ $label }}</a>
+                <a href="{{ route('dudi.logbook', ['status' => $value, 'periode_pkl_id' => $selectedPeriod?->id]) }}" class="rounded-full border px-3.5 py-2 text-xs font-bold {{ $status === $value ? 'border-sky-700 bg-sky-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">{{ $label }}</a>
             @endforeach
         </nav>
 
@@ -38,12 +39,14 @@
                         <div class="mt-4 grid gap-3 lg:grid-cols-2">
                             <form method="POST" action="{{ route('dudi.logbook.revision', $logbook) }}" data-disable-on-submit class="flex flex-col gap-2 rounded-xl border border-rose-100 bg-rose-50/60 p-3 sm:flex-row">
                                 @csrf
+                                @if ($selectedPeriod)<input type="hidden" name="periode_pkl_id" value="{{ $selectedPeriod->id }}">@endif
                                 <label class="sr-only" for="catatan-{{ $logbook->id }}">Catatan revisi</label>
                                 <textarea id="catatan-{{ $logbook->id }}" name="catatan_pembimbing" required minlength="5" maxlength="2000" rows="2" placeholder="Tuliskan catatan revisi yang jelas..." class="min-w-0 flex-1 rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs focus:border-rose-400 focus:outline-none"></textarea>
                                 <button type="submit" class="shrink-0 rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white hover:bg-rose-700">Minta revisi</button>
                             </form>
                             <form method="POST" action="{{ route('dudi.logbook.approve', $logbook) }}" data-disable-on-submit class="flex items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50/60 p-3">
                                 @csrf
+                                @if ($selectedPeriod)<input type="hidden" name="periode_pkl_id" value="{{ $selectedPeriod->id }}">@endif
                                 <p class="text-xs text-emerald-900">Pastikan kegiatan sudah sesuai sebelum disahkan.</p>
                                 <button type="submit" class="shrink-0 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-800"><i class="fa-solid fa-check mr-1" aria-hidden="true"></i>Sahkan</button>
                             </form>

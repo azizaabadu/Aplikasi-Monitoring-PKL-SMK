@@ -79,6 +79,7 @@
 
                 <select name="status" onchange="this.form.submit()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-amber-500">
                     <option value="">Semua Status Pengesahan</option>
+                    <option value="menunggu_dudi" {{ $statusFilter === 'menunggu_dudi' ? 'selected' : '' }}>Menunggu Konfirmasi DUDI</option>
                     <option value="menunggu_persetujuan" {{ $statusFilter === 'menunggu_persetujuan' ? 'selected' : '' }}>Menunggu Persetujuan</option>
                     <option value="disetujui" {{ $statusFilter === 'disetujui' ? 'selected' : '' }}>Disahkan</option>
                 </select>
@@ -139,6 +140,10 @@
                                             {{ \Illuminate\Support\Carbon::parse($pen->disetujui_pada)->translatedFormat('d M Y') }}
                                         </span>
                                     @endif
+                                @elseif ($pen->status === 'menunggu_dudi')
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold bg-sky-50 text-sky-800 border border-sky-200">
+                                        <i class="fa-solid fa-hourglass-half text-[9px]"></i> Menunggu Konfirmasi DUDI
+                                    </span>
                                 @else
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200">
                                         <i class="fa-solid fa-clock text-[9px]"></i> Menunggu Persetujuan
@@ -146,7 +151,7 @@
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 text-center">
-                                @if ($pen->status !== 'disetujui')
+                                @if ($pen->status === 'menunggu_persetujuan')
                                     <form action="{{ route('kepsek.penempatan.setujui') }}" method="POST" onsubmit="return confirm('Sahkan penempatan siswa ini?')">
                                         @csrf
                                         <input type="hidden" name="action" value="single">
@@ -155,8 +160,10 @@
                                             <i class="fa-solid fa-check text-sky-400"></i> Sahkan
                                         </button>
                                     </form>
-                                @else
+                                @elseif ($pen->status === 'disetujui')
                                     <span class="text-emerald-600 font-bold text-xs"><i class="fa-solid fa-circle-check"></i> Sah</span>
+                                @else
+                                    <span class="text-slate-400 font-semibold text-[10px]">Menunggu keputusan DUDI</span>
                                 @endif
                             </td>
                         </tr>

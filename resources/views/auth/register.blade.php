@@ -141,7 +141,6 @@
                                 <option value="siswa" {{ $selectedPeran == 'siswa' ? 'selected' : '' }}>Siswa SMK (Praktik Kerja Lapangan)</option>
                                 <option value="orang_tua" {{ $selectedPeran == 'orang_tua' ? 'selected' : '' }}>Orang Tua / Wali Siswa</option>
                                 <option value="guru" {{ $selectedPeran == 'guru' ? 'selected' : '' }}>Guru Pembimbing Sekolah</option>
-                                <option value="pembimbing_dudi" {{ $selectedPeran == 'pembimbing_dudi' ? 'selected' : '' }}>Pembimbing Lapangan (DUDI)</option>
                                 <option value="kepala_sekolah" {{ $selectedPeran == 'kepala_sekolah' ? 'selected' : '' }}>Kepala Sekolah</option>
                             </select>
                         </div>
@@ -250,19 +249,8 @@
                             </div>
                         </div>
 
-                        <!-- Nama Instansi / DUDI (Khusus Pembimbing DUDI) -->
-                        <div class="role-field hidden" data-roles="pembimbing_dudi">
-                            <label class="block text-[10px] font-semibold text-slate-700 mb-0.5">Nama Perusahaan / Instansi (DUDI)</label>
-                            <div class="relative flex items-center">
-                                <span class="absolute left-2.5 text-slate-400">
-                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                                </span>
-                                <input type="text" name="nama_dudi" value="{{ old('nama_dudi') }}" placeholder="Contoh: PT Solusi Teknologi" class="w-full pl-7 pr-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-600">
-                            </div>
-                        </div>
-
-                        <!-- Alamat (Orang Tua & Pembimbing DUDI) -->
-                        <div class="role-field hidden" data-roles="orang_tua,pembimbing_dudi">
+                        <!-- Alamat (Orang Tua) -->
+                        <div class="role-field hidden" data-roles="orang_tua">
                             <label class="block text-[10px] font-semibold text-slate-700 mb-0.5">Alamat</label>
                             <input type="text" name="alamat" value="{{ old('alamat') }}" placeholder="Masukkan alamat lengkap" class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-600">
                         </div>
@@ -533,9 +521,6 @@
             if (peran === 'orang_tua') {
                 labelNama.textContent = 'Nama Lengkap Orang Tua / Wali';
                 inputNama.placeholder = 'Masukkan nama orang tua / wali';
-            } else if (peran === 'pembimbing_dudi') {
-                labelNama.textContent = 'Nama Pembimbing Lapangan';
-                inputNama.placeholder = 'Masukkan nama pembimbing DUDI';
             } else {
                 labelNama.textContent = 'Nama Lengkap';
                 inputNama.placeholder = 'Masukkan nama lengkap';

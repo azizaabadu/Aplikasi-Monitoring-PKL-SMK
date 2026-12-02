@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\Dudi;
 use App\Models\Guru;
 use App\Models\OrangTua;
 use App\Models\Siswa;
@@ -30,7 +29,7 @@ class RegisteredUserController extends Controller
     {
         // Admin sengaja tidak diizinkan mendaftar lewat halaman registrasi publik
         $validated = $request->validate([
-            'peran' => ['required', 'string', Rule::in(['siswa', 'orang_tua', 'guru', 'pembimbing_dudi', 'kepala_sekolah'])],
+            'peran' => ['required', 'string', Rule::in(['siswa', 'orang_tua', 'guru', 'kepala_sekolah'])],
             'username' => ['required', 'string', 'min:4', 'max:100', 'alpha_dash', 'unique:users,username'],
             'nama' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
@@ -56,8 +55,6 @@ class RegisteredUserController extends Controller
             // Khusus guru & kepala sekolah
             'nip' => ['required_if:peran,guru,kepala_sekolah', 'nullable', 'string', 'max:30'],
 
-            // Khusus pembimbing DUDI
-            'nama_dudi' => ['required_if:peran,pembimbing_dudi', 'nullable', 'string', 'max:255'],
         ]);
 
         $peran = $validated['peran'];
@@ -130,15 +127,6 @@ class RegisteredUserController extends Controller
                     'nip' => $validated['nip'],
                     'nama' => $validated['nama'],
                     'kontak' => $kontak,
-                ]);
-            } elseif ($peran === 'pembimbing_dudi') {
-                Dudi::create([
-                    'user_id' => $newUser->id,
-                    'nama_dudi' => $validated['nama_dudi'],
-                    'alamat' => $validated['alamat'] ?? '-',
-                    'pimpinan' => $validated['nama'],
-                    'kontak' => $kontak,
-                    'aktif' => true,
                 ]);
             }
 
