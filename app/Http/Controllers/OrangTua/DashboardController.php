@@ -157,6 +157,9 @@ class DashboardController extends Controller
             ->map(function (OrangTua $profile) use ($monthStart, $selectedMonth, $selectedDate, $firstAvailableDate, $lastAvailableDate, $periodeAktif, $nilaiDirilis, $feedbackByStudentId): array {
                 $student = $profile->siswa;
                 $attendance = $student->absensis;
+                $penempatanAktif = $student->penempatans
+                    ->first(fn ($penempatan): bool => $penempatan->status === 'disetujui' && $penempatan->periode_pkl_id === $periodeAktif?->id);
+                $hariKerja = $penempatanAktif?->hari_kerja ?? [1, 2, 3, 4, 5];
                 $attendanceByDate = $attendance->keyBy(
                     fn (Absensi $record): string => Carbon::parse($record->tanggal)->toDateString(),
                 );
@@ -165,13 +168,27 @@ class DashboardController extends Controller
                 for ($day = 1; $day <= $monthStart->daysInMonth; $day++) {
                     $date = $monthStart->copy()->day($day);
                     $record = $attendanceByDate->get($date->toDateString());
+                    $isAvailable = ! $date->lt($firstAvailableDate) && ! $date->gt($lastAvailableDate);
+                    $isWorkday = $penempatanAktif !== null && in_array($date->dayOfWeekIso, $hariKerja, true);
+                    $statusLabel = $record?->status
+                        ?? (! $isAvailable
+                            ? 'Di luar periode PKL'
+                            : ($penempatanAktif === null
+                                ? 'Belum ada penempatan disetujui'
+                                : ($isWorkday
+                                    ? ($date->lt(today())
+                                        ? 'Belum check-in'
+                                        : ($date->isToday() ? 'Menunggu check-in hari ini' : 'Jadwal kerja mendatang'))
+                                    : 'Bukan hari kerja')));
 
                     $attendanceDays[] = [
                         'day' => $day,
                         'date' => $date->toDateString(),
                         'status' => $record?->status,
+                        'status_label' => $statusLabel,
                         'jam_masuk' => $record?->jam_masuk,
-                        'is_available' => ! $date->lt($firstAvailableDate) && ! $date->gt($lastAvailableDate),
+                        'is_workday' => $isWorkday,
+                        'is_available' => $isAvailable,
                         'is_selected' => $selectedDate?->isSameDay($date) ?? false,
                         'is_today' => $date->isToday(),
                     ];
@@ -195,9 +212,6 @@ class DashboardController extends Controller
                 $todayCheckin = $attendance->first(
                     fn (Absensi $record): bool => $record->tanggal->isToday(),
                 );
-                $penempatanAktif = $student->penempatans
-                    ->first(fn ($penempatan): bool => $penempatan->status === 'disetujui' && $penempatan->periode_pkl_id === $periodeAktif?->id);
-                $hariKerja = $penempatanAktif?->hari_kerja ?? [1, 2, 3, 4, 5];
                 $workdaysElapsed = 0;
 
                 if ($penempatanAktif?->periodePkl?->tanggal_mulai?->lte(today())) {
@@ -245,6 +259,10 @@ class DashboardController extends Controller
                     'selected_day_attendance' => $selectedDate
                         ? $attendanceByDate->get($selectedDate->toDateString())
                         : null,
+                    'selected_date_is_workday' => $selectedDate !== null
+                        && $penempatanAktif !== null
+                        && in_array($selectedDate->dayOfWeekIso, $hariKerja, true),
+                    'selected_date_is_today' => $selectedDate?->isToday() ?? false,
                     'attendance_month_records' => $attendance
                         ->filter(fn (Absensi $record): bool => $record->tanggal->format('Y-m') === $selectedMonth)
                         ->values(),

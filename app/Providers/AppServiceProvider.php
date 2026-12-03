@@ -7,6 +7,7 @@ use App\Models\Jurnal;
 use App\Models\Pemberitahuan;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
+use App\Support\ParentNotificationFeed;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
@@ -48,6 +49,10 @@ class AppServiceProvider extends ServiceProvider
                         ->where('user_id', $user->id)
                         ->select('pemberitahuan_id'))
                     ->count();
+
+                if ($user->peran === 'orang_tua') {
+                    $unreadCount += app(ParentNotificationFeed::class)->unreadCount($user);
+                }
 
                 if ($user->peran === 'pembimbing_dudi') {
                     $dudi = $user->dudiProfiles()->where('dudis.aktif', true)->first();

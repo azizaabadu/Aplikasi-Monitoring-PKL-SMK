@@ -3,7 +3,7 @@
 @section('title', 'Ringkasan Magang Ananda - Portal Orang Tua')
 
 @section('content')
-<div class="mx-auto w-full max-w-[1600px] space-y-4 text-xs">
+<div class="mx-auto w-full max-w-7xl space-y-4 text-xs">
     @forelse ($anakAnak as $anak)
         @php
             $siswa = $anak['student'];
@@ -25,6 +25,19 @@
             <p class="mt-2 text-xs text-slate-600">
                 {{ $siswa->kelas }} {{ $siswa->jurusan }} · Mitra: {{ $dudi?->nama_dudi ?? 'Belum ditetapkan' }}
             </p>
+            @if ($penempatan?->periodePkl)
+                <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 border-t border-slate-100 pt-3 text-xs text-slate-700">
+                    <p>
+                        <span class="font-semibold text-slate-500">Masa magang:</span>
+                        {{ $penempatan->periodePkl->tanggal_mulai->translatedFormat('d M Y') }} – {{ $penempatan->periodePkl->tanggal_selesai->translatedFormat('d M Y') }}
+                    </p>
+                    <p>
+                        <span class="font-semibold text-slate-500">Hari kerja:</span>
+                        {{ collect($anak['hari_kerja'])->map(fn ($hari) => $namaHariMagang[$hari] ?? '')->filter()->implode(', ') }}
+                        ({{ count($anak['hari_kerja']) }} hari)
+                    </p>
+                </div>
+            @endif
         </section>
 
         <section aria-labelledby="status-hari-ini" class="rounded-2xl border p-5 sm:p-6 {{ $todayCheckin ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50' }}">
@@ -51,27 +64,6 @@
                 </a>
             </div>
         </section>
-
-        @if ($penempatan?->periodePkl)
-            <section aria-labelledby="jadwal-magang" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                <h2 id="jadwal-magang" class="text-base font-extrabold text-slate-950">Jadwal magang</h2>
-                <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                    <div class="rounded-xl bg-slate-50 p-4">
-                        <p class="text-xs font-semibold text-slate-600">Masa magang</p>
-                        <p class="mt-1 text-xs font-bold text-slate-950">
-                            {{ $penempatan->periodePkl->tanggal_mulai->translatedFormat('d M Y') }} – {{ $penempatan->periodePkl->tanggal_selesai->translatedFormat('d M Y') }}
-                        </p>
-                    </div>
-                    <div class="rounded-xl bg-slate-50 p-4">
-                        <p class="text-xs font-semibold text-slate-600">Hari masuk per minggu</p>
-                        <p class="mt-1 text-xs font-bold leading-relaxed text-slate-950">
-                            {{ collect($anak['hari_kerja'])->map(fn ($hari) => $namaHariMagang[$hari] ?? '')->filter()->implode(', ') }}
-                            <span class="font-normal text-slate-700">({{ count($anak['hari_kerja']) }} hari)</span>
-                        </p>
-                    </div>
-                </div>
-            </section>
-        @endif
 
         <section aria-label="Ringkasan capaian" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

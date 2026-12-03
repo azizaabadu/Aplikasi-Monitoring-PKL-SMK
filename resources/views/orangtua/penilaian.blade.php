@@ -3,7 +3,7 @@
 @section('title', 'Penilaian PKL Ananda - Portal Orang Tua')
 
 @section('content')
-<div class="mx-auto max-w-6xl space-y-6">
+<div class="mx-auto max-w-6xl space-y-4">
     <section class="flex flex-wrap items-end justify-between gap-3">
         <div>
             <p class="text-xs font-semibold text-slate-500">Beranda <span class="px-1">/</span> Evaluasi & Nilai</p>
