@@ -138,7 +138,6 @@ class UserController extends Controller
             $alreadyLinked = match (true) {
                 $profile instanceof Siswa => Siswa::query()->where('user_id', $user->id)->where('id', '<>', $profile->id)->exists(),
                 $profile instanceof Guru => Guru::query()->where('user_id', $user->id)->where('id', '<>', $profile->id)->exists(),
-                $profile instanceof OrangTua => OrangTua::query()->where('user_id', $user->id)->where('id', '<>', $profile->id)->exists(),
                 default => false,
             };
 

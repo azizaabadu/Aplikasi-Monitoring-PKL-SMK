@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\Guru;
-use App\Models\OrangTua;
 use App\Models\Siswa;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
@@ -48,9 +47,6 @@ class RegisteredUserController extends Controller
             ],
             'jurusan' => ['required_if:peran,siswa', 'nullable', 'string', 'max:100'],
             'kelas' => ['required_if:peran,siswa', 'nullable', 'string', 'max:100'],
-
-            // Khusus orang tua
-            'nisn_anak' => ['nullable', 'string', 'max:20'],
 
             // Khusus guru & kepala sekolah
             'nip' => ['required_if:peran,guru,kepala_sekolah', 'nullable', 'string', 'max:30'],
@@ -109,18 +105,6 @@ class RegisteredUserController extends Controller
                         'kontak' => $kontak,
                     ]);
                 }
-            } elseif ($peran === 'orang_tua') {
-                $siswaAnak = ! empty($validated['nisn_anak'])
-                    ? Siswa::where('nis', $validated['nisn_anak'])->first()
-                    : null;
-
-                OrangTua::create([
-                    'user_id' => $newUser->id,
-                    'siswa_id' => $siswaAnak?->id,
-                    'nama_wali' => $validated['nama'],
-                    'kontak' => $kontak,
-                    'alamat' => $validated['alamat'] ?? null,
-                ]);
             } elseif ($peran === 'guru') {
                 Guru::create([
                     'user_id' => $newUser->id,
@@ -134,10 +118,13 @@ class RegisteredUserController extends Controller
         });
 
         event(new Registered($user));
+        $statusMessage = $peran === 'orang_tua'
+            ? "Akun {$user->username} berhasil dibuat. Silakan hubungi admin sekolah untuk memverifikasi dan menghubungkan profil ananda."
+            : "Akun {$user->username} berhasil dibuat. Silakan login untuk melanjutkan.";
 
         return redirect()
             ->route('login')
             ->withInput(['username' => $user->username, 'peran' => $user->peran])
-            ->with('status', "Akun {$user->username} berhasil dibuat. Silakan login untuk melanjutkan.");
+            ->with('status', $statusMessage);
     }
 }

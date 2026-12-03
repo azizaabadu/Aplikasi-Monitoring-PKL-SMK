@@ -47,12 +47,6 @@ class DashboardController extends Controller
             ->with('requester:id,name')
             ->latest('requested_at')
             ->first();
-        ['periods' => $periods, 'selectedPeriod' => $selectedPeriod] = $this->periodContext($request, $dudi);
-        $periodId = $selectedPeriod?->id;
-        $siswas = $this->assignedStudents($dudi, $periodId)->with('user')->orderBy('nama')->get();
-        $logbooks = $dudi
-            ? Jurnal::query()->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery
-        $dudi = $this->dudiOrFail($request);
         $siswas = $this->assignedStudents($dudi)->with('user')->orderBy('nama')->get();
         $pendingLogbooksQuery = Jurnal::query()
             ->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery
