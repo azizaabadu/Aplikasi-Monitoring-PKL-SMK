@@ -112,18 +112,6 @@
                         <i class="fa-solid fa-shield-halved text-sky-600"></i>
                         Portal Orang Tua / Wali
                     </span>
-                    @if (isset($periodeOptions) && $periodeOptions->isNotEmpty())
-                        <form method="GET" action="{{ url()->current() }}" class="relative">
-                            <label for="periodeDesktop" class="sr-only">Pilih tahun ajaran</label>
-                            <select id="periodeDesktop" name="periode_id" onchange="this.form.submit()" class="max-w-56 appearance-none rounded-lg border border-sky-100 bg-sky-50 py-1.5 pl-8 pr-8 text-[11px] font-extrabold text-sky-900 focus-visible:outline-2 focus-visible:outline-sky-700">
-                                @foreach ($periodeOptions as $periodeOption)
-                                    <option value="{{ $periodeOption->id }}" {{ $periodeAktif?->id === $periodeOption->id ? 'selected' : '' }}>T.A. {{ $periodeOption->tahun_ajaran }}</option>
-                                @endforeach
-                            </select>
-                            <i class="fa-regular fa-calendar-days pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sky-600" aria-hidden="true"></i>
-                            <i class="fa-solid fa-chevron-down pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] text-sky-700" aria-hidden="true"></i>
-                        </form>
-                    @endif
                 </div>
 
                 <!-- Right Profile / User -->
@@ -171,20 +159,6 @@
                     Pengaturan
                 </a>
             </nav>
-
-            @if (isset($periodeOptions) && $periodeOptions->isNotEmpty())
-                <div class="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2 sm:hidden">
-                    <span class="text-xs font-semibold text-slate-600">Tahun ajaran</span>
-                    <form method="GET" action="{{ url()->current() }}">
-                        <label for="periodeMobile" class="sr-only">Pilih tahun ajaran</label>
-                        <select id="periodeMobile" name="periode_id" onchange="this.form.submit()" class="max-w-48 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 focus-visible:outline-2 focus-visible:outline-sky-700">
-                            @foreach ($periodeOptions as $periodeOption)
-                                <option value="{{ $periodeOption->id }}" {{ $periodeAktif?->id === $periodeOption->id ? 'selected' : '' }}>T.A. {{ $periodeOption->tahun_ajaran }}</option>
-                            @endforeach
-                        </select>
-                    </form>
-                </div>
-            @endif
 
             <!-- MAIN CONTENT AREA -->
             <main class="flex-1 overflow-y-auto bg-slate-50 p-3 sm:p-4 lg:p-6">

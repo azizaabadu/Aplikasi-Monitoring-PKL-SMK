@@ -87,7 +87,9 @@ class ParentPortalTest extends TestCase
             $this->get(route($routeName))
                 ->assertOk()
                 ->assertSee('Anak Terhubung')
-                ->assertDontSee('Anak Tidak Terhubung');
+                ->assertDontSee('Anak Tidak Terhubung')
+                ->assertDontSee('periodeDesktop')
+                ->assertDontSee('periodeMobile');
         }
 
         $this->get(route('orangtua.dashboard'))
