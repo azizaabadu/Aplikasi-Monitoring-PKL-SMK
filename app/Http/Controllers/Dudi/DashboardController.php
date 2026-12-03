@@ -722,6 +722,32 @@ class DashboardController extends Controller
         return $periods->firstWhere('status', 'berjalan') ?? $periods->first();
     }
 
+    /**
+     * @return array{periods: EloquentCollection<int, PeriodePkl>, selectedPeriod: PeriodePkl|null}
+     */
+    private function periodContext(Request $request, Dudi $dudi): array
+    {
+        $periods = PeriodePkl::query()
+            ->whereHas('penempatans', fn ($query) => $query->where('dudi_id', $dudi->id))
+            ->orderByDesc('tanggal_mulai')
+            ->get();
+        $requestedPeriodId = $request->input('periode_pkl_id');
+
+        if ($requestedPeriodId !== null && $requestedPeriodId !== '') {
+            abort_unless(
+                filter_var($requestedPeriodId, FILTER_VALIDATE_INT) !== false
+                    && $periods->contains('id', (int) $requestedPeriodId),
+                404
+            );
+
+            $selectedPeriod = $periods->firstWhere('id', (int) $requestedPeriodId);
+        } else {
+            $selectedPeriod = $periods->firstWhere('status', 'berjalan') ?? $periods->first();
+        }
+
+        return compact('periods', 'selectedPeriod');
+    }
+
     private function journalBelongsToDudi(Dudi $dudi, Jurnal $jurnal): bool
     {
         return Penempatan::query()
