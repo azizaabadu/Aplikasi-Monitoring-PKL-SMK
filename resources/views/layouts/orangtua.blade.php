@@ -13,11 +13,11 @@
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-900 antialiased selection:bg-sky-500 selection:text-white">
+<body class="bg-[#f4f7fb] text-slate-900 antialiased selection:bg-sky-500 selection:text-white">
     <div class="min-h-screen lg:flex lg:h-screen lg:overflow-hidden">
         
         <!-- SIDEBAR DESKTOP -->
-        <aside class="hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 lg:sticky lg:top-0 lg:flex">
+        <aside class="hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-gradient-to-b from-[#0B172E] via-[#0F1E38] to-[#13294B] text-slate-300 shadow-xl lg:sticky lg:top-0 lg:flex">
             <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5">
                 <!-- Brand Header -->
                 @include('layouts.partials.brand', ['href' => route('orangtua.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
@@ -97,7 +97,7 @@
         <div class="flex min-h-screen min-w-0 flex-1 flex-col lg:h-screen lg:min-h-0">
             
             <!-- TOP NAVBAR -->
-            <header class="sticky top-0 z-30 flex min-h-[70px] items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 py-3 shadow-sm sm:px-6 lg:px-8">
+            <header class="sticky top-0 z-30 flex min-h-[70px] items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur sm:px-6 lg:px-8">
                 <!-- Mobile Brand -->
                 <a href="{{ route('orangtua.dashboard') }}" class="flex items-center gap-2.5 lg:hidden">
                     <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-sm">
@@ -161,7 +161,7 @@
             </nav>
 
             <!-- MAIN CONTENT AREA -->
-            <main class="flex-1 overflow-y-auto bg-slate-50 p-3 sm:p-4 lg:p-6">
+            <main class="flex-1 overflow-y-auto bg-gradient-to-br from-slate-50 via-slate-50 to-sky-50/60 p-4 sm:p-6 lg:p-8">
                 @if (session('status'))
                     <div class="mb-6 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 shadow-sm">
                         <i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>

@@ -11,6 +11,7 @@ use App\Models\Pemberitahuan;
 use App\Models\SertifikatDudi;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Support\ParentNotificationFeed;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -113,7 +114,7 @@ class DashboardToolsController extends Controller
         ]);
     }
 
-    public function notifications(Request $request): View
+    public function notifications(Request $request, ParentNotificationFeed $parentNotificationFeed): View
     {
         $user = $request->user();
         $notifications = collect();
@@ -154,7 +155,7 @@ class DashboardToolsController extends Controller
             ]);
         }
 
-        if (in_array($user->peran, ['admin', 'kepala_sekolah', 'kepsek', 'guru', 'siswa', 'orang_tua'], true)) {
+        if (in_array($user->peran, ['admin', 'kepala_sekolah', 'kepsek', 'guru', 'siswa'], true)) {
             $certificateQuery = SertifikatDudi::query()
                 ->with(['siswa:id,nama,guru_id', 'dudi:id,nama_dudi'])
                 ->latest()
@@ -266,23 +267,9 @@ class DashboardToolsController extends Controller
                 ]);
             }
         } elseif ($user->peran === 'orang_tua') {
-            $studentIds = OrangTua::query()->where('user_id', $user->id)->select('siswa_id');
-            $alerts = Absensi::query()
-                ->whereIn('siswa_id', $studentIds)
-                ->whereDate('tanggal', today())
-                ->whereIn('status', ['Izin', 'Sakit', 'Alfa'])
-                ->with('siswa:id,nama')
-                ->latest()
-                ->take(5)
-                ->get();
-            foreach ($alerts as $alert) {
-                $notifications->push([
-                    'title' => 'Perlu perhatian: '.$alert->status,
-                    'detail' => ($alert->siswa?->nama ?? 'Siswa').' · '.($alert->lokasi ?: 'Laporan kehadiran hari ini.'),
-                    'url' => route('orangtua.kehadiran'),
-                    'time' => $alert->updated_at,
-                ]);
-            }
+            $parentNotifications = $parentNotificationFeed->forParent($user);
+            $parentNotificationFeed->markAsRead($user, $parentNotifications);
+            $notifications = $notifications->concat($parentNotifications);
         } elseif (in_array($user->peran, ['kepala_sekolah', 'kepsek'], true)) {
             $alerts = Absensi::query()
                 ->whereDate('tanggal', today())
@@ -322,7 +309,9 @@ class DashboardToolsController extends Controller
 
         return view('shared.notifications', [
             'layout' => $this->layoutFor($user->peran),
-            'notifications' => $notifications,
+            'notifications' => $notifications
+                ->sortByDesc(fn (array $notification): int => $notification['time']?->getTimestamp() ?? 0)
+                ->values(),
         ]);
     }
 

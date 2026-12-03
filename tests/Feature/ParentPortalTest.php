@@ -239,6 +239,65 @@ class ParentPortalTest extends TestCase
             ->assertSee('Check-in hari ini belum tercatat. Status hari ini belum otomatis ditetapkan sebagai Alfa.');
     }
 
+    public function test_parent_notification_badge_counts_new_updates_and_clears_after_opening_notifications(): void
+    {
+        $this->freezeTime();
+        ['parent' => $parent, 'student' => $student] = $this->createParentWithStudent();
+        $unlinkedStudent = Siswa::factory()->create(['nama' => 'Siswa Tidak Tertaut Notifikasi']);
+
+        Absensi::query()->create([
+            'siswa_id' => $student->id,
+            'tanggal' => today()->toDateString(),
+            'status' => 'Hadir',
+        ]);
+        Absensi::query()->create([
+            'siswa_id' => $unlinkedStudent->id,
+            'tanggal' => today()->toDateString(),
+            'status' => 'Alfa',
+        ]);
+
+        $badgeResponse = $this->actingAs($parent)
+            ->get(route('orangtua.dashboard'));
+
+        $badgeResponse
+            ->assertOk()
+            ->assertSee('Buka notifikasi, 1 pemberitahuan belum dibaca');
+        $this->assertMatchesRegularExpression(
+            '/<span[^>]*bg-rose-600[^>]*aria-hidden="true">\s*1\s*<\/span>/',
+            $badgeResponse->getContent()
+        );
+
+        Jurnal::query()->create([
+            'siswa_id' => $student->id,
+            'tanggal' => today()->toDateString(),
+            'kegiatan' => 'Kegiatan logbook yang disetujui',
+            'status' => 'Disetujui',
+            'is_draft' => false,
+        ]);
+        Jurnal::query()->create([
+            'siswa_id' => $unlinkedStudent->id,
+            'tanggal' => today()->toDateString(),
+            'kegiatan' => 'Logbook milik siswa lain yang tidak boleh tampil',
+            'status' => 'Disetujui',
+            'is_draft' => false,
+        ]);
+
+        $this->get(route('orangtua.dashboard'))
+            ->assertSee('Buka notifikasi, 2 pemberitahuan belum dibaca');
+
+        $this->get(route('notifications'))
+            ->assertOk()
+            ->assertSee('Presensi tercatat: Hadir')
+            ->assertSee('Logbook disetujui')
+            ->assertSee('Kegiatan logbook yang disetujui')
+            ->assertDontSee('Siswa Tidak Tertaut Notifikasi')
+            ->assertDontSee('Logbook milik siswa lain yang tidak boleh tampil')
+            ->assertSee('Buka notifikasi, 0 pemberitahuan belum dibaca');
+
+        $this->get(route('orangtua.dashboard'))
+            ->assertSee('Buka notifikasi, 0 pemberitahuan belum dibaca');
+    }
+
     public function test_parent_sees_only_feedback_allowed_by_category_and_follow_up_status(): void
     {
         ['parent' => $parent, 'student' => $student] = $this->createParentWithStudent();
