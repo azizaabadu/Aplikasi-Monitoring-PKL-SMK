@@ -165,7 +165,12 @@
                                     'Hadir' => 'border border-emerald-200 bg-emerald-50 text-emerald-800',
                                     'Izin', 'Sakit' => 'border border-amber-200 bg-amber-50 text-amber-800',
                                     'Alfa' => 'border border-rose-200 bg-rose-50 text-rose-800',
-                                    default => 'bg-slate-50 text-slate-600',
+                                    default => match ($dayInfo['status_label']) {
+                                        'Belum check-in' => 'border border-orange-200 bg-orange-50 text-orange-800',
+                                        'Menunggu check-in hari ini' => 'border border-amber-200 bg-amber-50 text-amber-800',
+                                        'Jadwal kerja mendatang' => 'border border-sky-100 bg-sky-50 text-sky-700',
+                                        default => 'bg-slate-50 text-slate-600',
+                                    },
                                 };
                                 $selectedDayClass = $dayInfo['is_selected'] ? 'ring-2 ring-sky-500' : '';
                                 $todayDayClass = $dayInfo['is_today'] ? 'ring-2 ring-sky-500' : '';
@@ -173,9 +178,9 @@
                             @if ($dayInfo['is_available'])
                                 <a
                                     href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $selectedMonth, 'tanggal' => $dayInfo['date'], 'periode_id' => request()->query('periode_id')])) }}"
-                                    aria-label="{{ $dayInfo['date'] }}: {{ $dayInfo['status'] ?? 'Belum ada catatan presensi' }}"
+                                    aria-label="{{ $dayInfo['date'] }}: {{ $dayInfo['status_label'] }}"
                                     @if ($dayInfo['is_selected']) aria-current="date" @endif
-                                    title="{{ $dayInfo['status'] ?? 'Klik untuk melihat catatan tanggal ini' }}"
+                                    title="{{ $dayInfo['status_label'] }}"
                                     class="flex h-8 items-center justify-center rounded-lg text-[11px] font-semibold transition hover:ring-2 hover:ring-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 {{ $dayClass }} {{ $selectedDayClass ?: $todayDayClass }}"
                                 >{{ $dayInfo['day'] }}</a>
                             @else
@@ -188,7 +193,7 @@
                     <span><i class="fa-solid fa-circle text-emerald-600" aria-hidden="true"></i> Hadir</span>
                     <span><i class="fa-solid fa-circle text-amber-600" aria-hidden="true"></i> Izin/sakit</span>
                     <span><i class="fa-solid fa-circle text-rose-600" aria-hidden="true"></i> Alfa</span>
-                    <span><i class="fa-solid fa-circle text-slate-300" aria-hidden="true"></i> Belum ada catatan</span>
+                    <span><i class="fa-solid fa-circle text-orange-600" aria-hidden="true"></i> Belum check-in (hari kerja)</span>
                 </div>
                 @if ($anak['selected_date'])
                     <section aria-live="polite" class="mt-4 rounded-xl border border-sky-200 bg-sky-50 p-4">
@@ -200,7 +205,19 @@
                                 · Kondisi: {{ $anak['selected_day_attendance']->kondisi ? ucfirst(str_replace('_', ' ', $anak['selected_day_attendance']->kondisi)) : 'Tidak dilaporkan' }}
                             </p>
                         @else
-                            <p class="mt-2 text-xs leading-relaxed text-slate-700">Belum ada catatan presensi pada tanggal ini. Tidak adanya catatan belum tentu berarti status Alfa.</p>
+                            @if ($anak['selected_date_is_workday'])
+                                @if ($anak['selected_date_is_today'])
+                                    <p class="mt-2 text-xs leading-relaxed text-slate-700">Check-in hari ini belum tercatat. Status hari ini belum otomatis ditetapkan sebagai Alfa.</p>
+                                @elseif ($anak['selected_date']->isFuture())
+                                    <p class="mt-2 text-xs leading-relaxed text-slate-700">Jadwal kerja untuk tanggal ini belum tiba.</p>
+                                @else
+                                    <p class="mt-2 text-xs leading-relaxed text-slate-700">Belum ada check-in tercatat pada jadwal hari kerja ini. Status ini belum otomatis ditetapkan sebagai Alfa.</p>
+                                @endif
+                            @elseif ($anak['penempatan_aktif'])
+                                <p class="mt-2 text-xs leading-relaxed text-slate-700">Tanggal ini bukan jadwal masuk PKL ananda.</p>
+                            @else
+                                <p class="mt-2 text-xs leading-relaxed text-slate-700">Belum ada catatan presensi atau penempatan PKL yang disetujui untuk tanggal ini.</p>
+                            @endif
                         @endif
                     </section>
                 @else

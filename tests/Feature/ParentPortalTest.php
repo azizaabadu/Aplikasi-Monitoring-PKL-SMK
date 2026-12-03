@@ -109,10 +109,18 @@ class ParentPortalTest extends TestCase
         ['parent' => $parent, 'student' => $student] = $this->createParentWithStudent();
         $today = today();
         $previousMonth = $today->copy()->subMonth()->startOfMonth();
-        PeriodePkl::factory()->create([
+        $period = PeriodePkl::factory()->create([
             'status' => 'berjalan',
             'tanggal_mulai' => $previousMonth->toDateString(),
             'tanggal_selesai' => $today->copy()->endOfMonth()->toDateString(),
+        ]);
+        $dudi = Dudi::factory()->create();
+        Penempatan::factory()->create([
+            'siswa_id' => $student->id,
+            'periode_pkl_id' => $period->id,
+            'dudi_id' => $dudi->id,
+            'status' => 'disetujui',
+            'hari_kerja' => [1, 2, 3, 4, 5],
         ]);
         Absensi::query()->create([
             'siswa_id' => $student->id,
@@ -127,6 +135,17 @@ class ParentPortalTest extends TestCase
             'status' => 'Alfa',
         ]);
         $previousMonthAttendanceDate = $previousMonth->copy()->day(15);
+        $missingWorkday = $previousMonth->copy()->startOfMonth();
+
+        while ($missingWorkday->dayOfWeekIso > 5 || $missingWorkday->day === 15) {
+            $missingWorkday->addDay();
+        }
+
+        $nonWorkday = $previousMonth->copy()->startOfMonth();
+
+        while ($nonWorkday->dayOfWeekIso < 6) {
+            $nonWorkday->addDay();
+        }
 
         $this->actingAs($parent)
             ->get(route('orangtua.kehadiran', ['bulan' => $previousMonth->format('Y-m')]))
@@ -148,6 +167,23 @@ class ParentPortalTest extends TestCase
             ->assertSee('aria-current="date"', false)
             ->assertSee('Status: Hadir')
             ->assertSee('08:15');
+
+        $this->get(route('orangtua.kehadiran', [
+            'bulan' => $previousMonth->format('Y-m'),
+            'tanggal' => $missingWorkday->toDateString(),
+        ]))
+            ->assertOk()
+            ->assertSee('Belum check-in')
+            ->assertSee('Belum ada check-in tercatat pada jadwal hari kerja ini.')
+            ->assertDontSee('Status: Alfa');
+
+        $this->get(route('orangtua.kehadiran', [
+            'bulan' => $previousMonth->format('Y-m'),
+            'tanggal' => $nonWorkday->toDateString(),
+        ]))
+            ->assertOk()
+            ->assertSee('Bukan hari kerja')
+            ->assertSee('Tanggal ini bukan jadwal masuk PKL ananda.');
 
         $this->get(route('orangtua.kehadiran', ['bulan' => $today->format('Y-m')]))
             ->assertOk()
@@ -171,6 +207,32 @@ class ParentPortalTest extends TestCase
             ->get(route('orangtua.kehadiran', ['bulan' => today()->copy()->subMonths(3)->format('Y-m')]))
             ->assertRedirect(route('orangtua.kehadiran'))
             ->assertSessionHasErrors('bulan');
+    }
+
+    public function test_parent_sees_today_as_pending_until_checkin_is_recorded(): void
+    {
+        ['parent' => $parent, 'student' => $student] = $this->createParentWithStudent();
+        $period = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => today()->toDateString(),
+            'tanggal_selesai' => today()->copy()->addMonth()->toDateString(),
+        ]);
+        Penempatan::factory()->create([
+            'siswa_id' => $student->id,
+            'periode_pkl_id' => $period->id,
+            'dudi_id' => Dudi::factory()->create()->id,
+            'status' => 'disetujui',
+            'hari_kerja' => [1, 2, 3, 4, 5, 6, 7],
+        ]);
+
+        $this->actingAs($parent)
+            ->get(route('orangtua.kehadiran', [
+                'bulan' => today()->format('Y-m'),
+                'tanggal' => today()->toDateString(),
+            ]))
+            ->assertOk()
+            ->assertSee('Menunggu check-in hari ini')
+            ->assertSee('Check-in hari ini belum tercatat. Status hari ini belum otomatis ditetapkan sebagai Alfa.');
     }
 
     public function test_parent_sees_only_feedback_allowed_by_category_and_follow_up_status(): void
