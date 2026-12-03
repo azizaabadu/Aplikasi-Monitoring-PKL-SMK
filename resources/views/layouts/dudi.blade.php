@@ -18,19 +18,6 @@
                     <p class="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Menu Pembimbing DUDI</p>
                     <nav class="space-y-1.5 text-xs font-semibold">
                         @foreach ([
-                            ['dudi.dashboard', 'Beranda / Dashboard', 'fa-house'],
-                            ['dudi.penempatan', 'Konfirmasi Penempatan', 'fa-clipboard-check'],
-                            ['dudi.logbook', 'Pengesahan Logbook', 'fa-book-open'],
-                            ['dudi.kehadiran', 'Riwayat Check-in', 'fa-fingerprint'],
-                            ['dudi.feedback', 'Umpan Balik & Masalah', 'fa-triangle-exclamation'],
-                            ['dudi.penilaian', 'Penilaian Lapangan', 'fa-award'],
-                            ['dudi.sertifikat', 'Sertifikat Siswa', 'fa-certificate'],
-                            ['dudi.pengaturan', 'Pengaturan', 'fa-gear'],
-                        ] as [$routeName, $label, $icon])
-                            @if ($dudiProfile?->aktif || $routeName === 'dudi.dashboard')
-                            <a href="{{ route($routeName) }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition {{ request()->routeIs($routeName) ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
-                                <i class="fa-solid {{ $icon }} w-4 text-center" aria-hidden="true"></i>
-                                <span>{{ $label }}</span>
                             ['dudi.dashboard', 'Beranda / Dashboard', 'fa-house', null],
                             ['dudi.penempatan', 'Konfirmasi Penempatan', 'fa-clipboard-check', 'penempatan'],
                             ['dudi.logbook', 'Pengesahan Logbook', 'fa-book-open', 'logbook'],
@@ -40,6 +27,7 @@
                             ['dudi.sertifikat', 'Sertifikat Siswa', 'fa-certificate', null],
                             ['dudi.pengaturan', 'Pengaturan', 'fa-gear', null],
                         ] as [$routeName, $label, $icon, $countKey])
+                            @if ($dudiProfile?->aktif || $routeName === 'dudi.dashboard')
                             <a href="{{ route($routeName) }}" class="flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 transition {{ request()->routeIs($routeName) ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                                 <span class="flex min-w-0 items-center gap-3">
                                     <i class="fa-solid {{ $icon }} w-4 shrink-0 text-center" aria-hidden="true"></i>
