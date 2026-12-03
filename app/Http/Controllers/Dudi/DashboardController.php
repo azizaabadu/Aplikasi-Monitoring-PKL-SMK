@@ -50,60 +50,60 @@ class DashboardController extends Controller
         ['periods' => $periods, 'selectedPeriod' => $selectedPeriod] = $this->periodContext($request, $dudi);
         $periodId = $selectedPeriod?->id;
         $siswas = $this->assignedStudents($dudi, $periodId)->with('user')->orderBy('nama')->get();
-        $logbooks = $dudi
-            ? Jurnal::query()->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery
-        $dudi = $this->dudiOrFail($request);
-        $siswas = $this->assignedStudents($dudi)->with('user')->orderBy('nama')->get();
         $pendingLogbooksQuery = Jurnal::query()
             ->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery
                 ->where('dudi_id', $dudi->id)
                 ->where('status', 'disetujui')
-                ->whereHas('periodePkl', fn ($periodQuery) => $periodQuery
-                    ->whereColumn('jurnals.tanggal', '>=', 'periode_pkl.tanggal_mulai')
-                    ->whereColumn('jurnals.tanggal', '<=', 'periode_pkl.tanggal_selesai')))
+                ->when($periodId, fn ($query) => $query->where('periode_pkl_id', $periodId)))
             ->where('is_draft', false)
-            ->where('status', 'Pending');
+            ->where('status', 'Pending')
+            ->when($selectedPeriod, fn ($query) => $query
+                ->whereDate('tanggal', '>=', $selectedPeriod->tanggal_mulai)
+                ->whereDate('tanggal', '<=', $selectedPeriod->tanggal_selesai));
         $logbooks = (clone $pendingLogbooksQuery)
             ->with('siswa.user')
             ->latest('created_at')
             ->take(5)
             ->get();
         $pendingCount = $pendingLogbooksQuery->count();
-        $assessedCount = Penempatan::query()
-            ->where('dudi_id', $dudi->id)
-            ->where('status', 'disetujui')
-            ->whereExists(fn ($query) => $query
-                ->selectRaw('1')
-                ->from('penilaians')
-                ->whereColumn('penilaians.siswa_id', 'penempatans.siswa_id')
-                ->whereColumn('penilaians.periode_pkl_id', 'penempatans.periode_pkl_id')
-                ->where('penilaians.penilai', 'Industri'))
-            ->distinct()
-            ->count('siswa_id');
+        $assessedCount = $this->assignedStudents($dudi, $periodId)
+            ->whereHas('penilaians', fn ($query) => $query
+                ->where('penilai', 'Industri')
+                ->where('periode_pkl_id', $periodId))
+            ->count();
         $attendanceRecords = Absensi::query()
             ->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery
                 ->where('dudi_id', $dudi->id)
                 ->where('status', 'disetujui')
-                ->whereHas('periodePkl', fn ($periodQuery) => $periodQuery
-                    ->whereColumn('absensis.tanggal', '>=', 'periode_pkl.tanggal_mulai')
-                    ->whereColumn('absensis.tanggal', '<=', 'periode_pkl.tanggal_selesai')))
+                ->when($periodId, fn ($query) => $query->where('periode_pkl_id', $periodId)))
             ->whereDate('tanggal', today())
+            ->when($selectedPeriod, fn ($query) => $query
+                ->whereDate('tanggal', '>=', $selectedPeriod->tanggal_mulai)
+                ->whereDate('tanggal', '<=', $selectedPeriod->tanggal_selesai))
             ->with('siswa:id,nama,kelas,jurusan')
             ->latest('jam_masuk')
             ->get();
         $attendanceToday = $attendanceRecords->where('status', 'Hadir')->count();
         $feedbackCount = $dudi->feedback()
             ->where('status', 'baru')
+            ->where(function ($query) use ($periodId): void {
+                $query->whereHas('penempatan', fn ($placementQuery) => $placementQuery
+                    ->where('periode_pkl_id', $periodId))
+                    ->orWhereNull('penempatan_id');
+            })
             ->count();
         $pendingPlacements = $dudi->penempatans()
             ->where('status', 'menunggu_dudi')
-            ->with('siswa:id,nama,nis,kelas,asal_sekolah')
+            ->when($periodId, fn ($query) => $query->where('periode_pkl_id', $periodId))
+            ->with(['siswa:id,nama,nis,kelas', 'periodePkl:id,tahun_ajaran'])
             ->latest()
             ->take(5)
             ->get();
 
         return view('dudi.dashboard', compact(
             'dudi',
+            'periods',
+            'selectedPeriod',
             'siswas',
             'logbooks',
             'pendingCount',
