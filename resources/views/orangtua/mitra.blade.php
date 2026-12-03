@@ -1,229 +1,127 @@
 @extends('layouts.orangtua')
 
-@section('title', 'Informasi Mitra & Pembimbing Ananda - Portal Orang Tua PKL.ID')
+@section('title', 'Mitra & Pembimbing Ananda - Portal Orang Tua')
 
 @section('content')
 <div class="space-y-6">
-
     @forelse ($anakAnak as $anak)
         @php
             $siswa = $anak['student'];
             $dudi = $anak['dudi'];
-            $guru = $anak['teacher'];
-            $mentor = $anak['mentor'];
+            $guru = $anak['teacher_profile'];
         @endphp
 
-        <!-- 1. BREADCRUMB & HEADER -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
-                    <a href="{{ route('orangtua.dashboard') }}" class="hover:text-sky-600 transition">Beranda</a>
-                    <span>/</span>
-                    <span class="text-slate-800">Informasi Mitra & Pembimbing</span>
-                </div>
-                <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                    Informasi Mitra & Pembimbing
-                </h1>
-                <p class="text-xs text-slate-500 mt-1">
-                    Profil lengkap instansi penempatan dan saluran komunikasi resmi pembimbing PKL ananda {{ $siswa->nama ?? 'Siswa' }}.
-                </p>
-            </div>
+        <section>
+            <p class="text-xs font-semibold text-slate-500">
+                <a href="{{ route('orangtua.dashboard') }}" class="hover:text-sky-700">Beranda</a>
+                <span class="px-1">/</span> Mitra & Pembimbing
+            </p>
+            <h1 class="mt-1 text-xl font-black text-slate-950 sm:text-2xl">Mitra & Pembimbing {{ $siswa->nama }}</h1>
+            <p class="mt-1 text-xs text-slate-600">Periode {{ $periodeAktif?->tahun_ajaran ?? 'belum tersedia' }}</p>
+        </section>
 
-            <div class="flex items-center gap-2.5">
-                <a href="https://wa.me/" target="_blank" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700">
-                    <i class="fa-brands fa-whatsapp text-xs"></i>
-                    <span>Kontak WhatsApp Sekolah</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- 2. HERO BENTO CARD: PROFIL MITRA INDUSTRI (DUDI) -->
-        <section class="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-sm space-y-6">
-            <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-slate-100 pb-6">
-                <div class="flex items-start gap-4">
-                    <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#0F1E38] to-[#1E3A6D] text-white text-xl shadow-md">
+        @if ($dudi)
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <div class="flex items-start gap-4 border-b border-slate-100 pb-4">
+                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-800" aria-hidden="true">
                         <i class="fa-solid fa-building"></i>
+                    </span>
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-wide text-emerald-700">Penempatan disetujui</p>
+                        <h2 class="mt-1 text-base font-extrabold text-slate-950">{{ $dudi->nama_dudi }}</h2>
+                        <p class="mt-1 text-xs text-slate-600">{{ $dudi->bidang_usaha ?: 'Bidang usaha belum tercatat' }}</p>
+                    </div>
+                </div>
+                <dl class="mt-4 grid gap-4 text-xs sm:grid-cols-2">
+                    <div>
+                        <dt class="font-semibold text-slate-500">Alamat</dt>
+                        <dd class="mt-1 leading-relaxed text-slate-900">{{ $dudi->alamat ?: 'Belum tercatat' }}</dd>
                     </div>
                     <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="text-lg sm:text-xl font-black text-slate-900">
-                                {{ $dudi?->nama_dudi ?? 'PT Solusi Teknologi Nusantara' }}
-                            </h2>
-                            <span class="rounded-full bg-emerald-50 px-3 py-0.5 text-[10px] font-extrabold uppercase text-emerald-700 border border-emerald-200">
-                                Mitra Resmi MoU
-                            </span>
-                        </div>
-                        <p class="text-xs text-slate-500 mt-1">
-                            Bidang Industri: <strong class="text-slate-700">Informasi bidang usaha belum tersedia.</strong>
-                        </p>
+                        <dt class="font-semibold text-slate-500">Kontak DUDI</dt>
+                        <dd class="mt-1 text-slate-900">{{ $dudi->kontak ?: 'Belum tercatat' }}</dd>
                     </div>
-                </div>
-
-                <div class="rounded-xl bg-slate-50 border border-slate-100 px-4 py-2 text-right">
-                    <span class="text-[10px] font-extrabold uppercase text-slate-400">Kerja Sama Sekolah</span>
-                    <p class="text-xs font-black text-slate-800 mt-0.5">MoU Berlaku s.d 2026</p>
-                </div>
-            </div>
-
-            <!-- Detail Kontak & Lokasi Magang -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
-                
-                <div class="space-y-1.5">
-                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                        <i class="fa-solid fa-location-dot text-sky-600"></i> Alamat Kantor / Penempatan
-                    </p>
-                    <p class="font-bold text-slate-800 leading-relaxed">
-                        {{ $dudi?->alamat ?? 'Nongsa Digital Park, Gedung Cyber Tower Lt. 3, Jl. Hang Lekiu KM 2, Sambau, Batam, Kepulauan Riau' }}
-                    </p>
-                </div>
-
-                <div class="space-y-1.5">
-                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                        <i class="fa-solid fa-phone text-sky-600"></i> Narahubung & Telepon Kantor
-                    </p>
-                    <p class="font-bold text-slate-800">
-                        {{ $dudi?->kontak ?? '0778-462310 / 0811-7700-101' }}
-                    </p>
-                    <p class="text-[11px] text-slate-500">Email: hr-vokasi@solusiteknologi.co.id</p>
-                </div>
-
-                <div class="space-y-1.5">
-                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                        <i class="fa-regular fa-clock text-sky-600"></i> Jam Operasional Magang
-                    </p>
-                    <p class="font-bold text-slate-800">
-                        Senin – Jumat (08:00 – 17:00 WIB)
-                    </p>
-                    <p class="text-[11px] text-slate-500">Istirahat: 12:00 – 13:00 WIB (Sabtu-Minggu Libur)</p>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- 3. KARTU PENDAMPING RESMI (2 KOLOM: GURU & MENTOR INDUSTRI) -->
-        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            <!-- Card 1: Guru Pembimbing Sekolah -->
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div class="flex items-center gap-3">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 text-base">
-                            <i class="fa-solid fa-chalkboard-user"></i>
-                        </div>
+                    <div>
+                        <dt class="font-semibold text-slate-500">Pimpinan / penanggung jawab</dt>
+                        <dd class="mt-1 text-slate-900">{{ $dudi->pimpinan ?: 'Belum tercatat' }}</dd>
+                    </div>
+                    @if ($anak['penempatan_aktif']?->periodePkl)
                         <div>
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Sekolah (SMKN 1 Batam)</span>
-                            <h3 class="text-xs font-black text-slate-900">{{ $guru?->name ?? 'Dra. Sri Wahyuni, M.Pd' }}</h3>
+                            <dt class="font-semibold text-slate-500">Masa penempatan</dt>
+                            <dd class="mt-1 text-slate-900">
+                                {{ $anak['penempatan_aktif']->periodePkl->tanggal_mulai->translatedFormat('d M Y') }}
+                                – {{ $anak['penempatan_aktif']->periodePkl->tanggal_selesai->translatedFormat('d M Y') }}
+                            </dd>
                         </div>
+                    @endif
+                </dl>
+            </section>
+        @else
+            <section class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-xs text-amber-950">
+                Belum ada penempatan yang disetujui untuk ananda pada periode ini. Informasi mitra akan tampil setelah penempatan disetujui sekolah.
+            </section>
+        @endif
+
+        <section class="grid gap-4 md:grid-cols-2">
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700" aria-hidden="true">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </span>
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Sekolah</p>
+                        <h2 class="text-sm font-extrabold text-slate-950">Guru pembimbing</h2>
                     </div>
-                    <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700">Guru Pembimbing</span>
                 </div>
-
-                <div class="space-y-2 text-xs text-slate-600">
-                    <div class="flex items-center justify-between py-1 border-b border-slate-50">
-                        <span class="text-slate-400">NIP</span>
-                        <span class="font-bold text-slate-800">19780415 200501 2 003</span>
+                <dl class="mt-4 space-y-3 text-xs">
+                    <div>
+                        <dt class="text-slate-500">Nama</dt>
+                        <dd class="mt-1 font-semibold text-slate-900">{{ $guru?->user?->name ?? $guru?->nama ?? 'Belum ditetapkan' }}</dd>
                     </div>
-                    <div class="flex items-center justify-between py-1 border-b border-slate-50">
-                        <span class="text-slate-400">Kompetensi Keahlian</span>
-                        <span class="font-bold text-slate-800">Pengembangan Perangkat Lunak (PPLG)</span>
-                    </div>
-                    <div class="flex items-center justify-between py-1 border-b border-slate-50">
-                        <span class="text-slate-400">Jadwal Visitasi Monitoring</span>
-                        <span class="font-bold text-slate-800">Setiap 2 Minggu Sekali</span>
-                    </div>
-                </div>
-
-                <a href="https://wa.me/" target="_blank" class="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800">
-                    <i class="fa-brands fa-whatsapp text-emerald-400"></i>
-                    <span>Konsultasi Daring Guru Pembimbing</span>
-                </a>
-            </div>
-
-            <!-- Card 2: Mentor Lapangan DUDI -->
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div class="flex items-center gap-3">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700 text-base">
-                            <i class="fa-solid fa-user-tie"></i>
-                        </div>
+                    @if ($guru?->nip)
                         <div>
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Mitra Industri</span>
-                            <h3 class="text-xs font-black text-slate-900">{{ $mentor?->name ?? 'Ahmad Fauzi, S.Kom' }}</h3>
+                            <dt class="text-slate-500">NIP</dt>
+                            <dd class="mt-1 font-semibold text-slate-900">{{ $guru->nip }}</dd>
                         </div>
+                    @endif
+                    <div>
+                        <dt class="text-slate-500">Kontak</dt>
+                        <dd class="mt-1 font-semibold text-slate-900">{{ $guru?->kontak ?: 'Belum tercatat' }}</dd>
                     </div>
-                    <span class="rounded-full bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold text-sky-700">Mentor Lapangan</span>
+                </dl>
+            </article>
+
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700" aria-hidden="true">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </span>
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Mitra</p>
+                        <h2 class="text-sm font-extrabold text-slate-950">Pembimbing DUDI</h2>
+                    </div>
                 </div>
-
-                <div class="space-y-2 text-xs text-slate-600">
-                    <div class="flex items-center justify-between py-1 border-b border-slate-50">
-                        <span class="text-slate-400">Jabatan di Perusahaan</span>
-                        <span class="font-bold text-slate-800">Senior Lead Software Engineer</span>
+                <dl class="mt-4 space-y-3 text-xs">
+                    <div>
+                        <dt class="text-slate-500">Nama akun pembimbing</dt>
+                        <dd class="mt-1 font-semibold text-slate-900">{{ $anak['mentor']?->name ?? 'Belum tercatat' }}</dd>
                     </div>
-                    <div class="flex items-center justify-between py-1 border-b border-slate-50">
-                        <span class="text-slate-400">Divisi Penugasan</span>
-                        <span class="font-bold text-slate-800">Engineering & Cloud Architecture</span>
+                    <div>
+                        <dt class="text-slate-500">Penanggung jawab mitra</dt>
+                        <dd class="mt-1 font-semibold text-slate-900">{{ $dudi?->pimpinan ?: 'Belum tercatat' }}</dd>
                     </div>
-                    <div class="flex items-center justify-between py-1 border-b border-slate-50">
-                        <span class="text-slate-400">Kapasitas Pembimbingan</span>
-                        <span class="font-bold text-slate-800">6 Siswa Magang</span>
+                    <div>
+                        <dt class="text-slate-500">Kontak mitra</dt>
+                        <dd class="mt-1 font-semibold text-slate-900">{{ $dudi?->kontak ?: 'Belum tercatat' }}</dd>
                     </div>
-                </div>
-
-                <a href="tel:{{ $dudi?->kontak ?? '0778462310' }}" class="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50">
-                    <i class="fa-solid fa-phone text-sky-600"></i>
-                    <span>Hubungi Saluran Telepon Kantor</span>
-                </a>
-            </div>
-
+                </dl>
+            </article>
         </section>
-
-        <!-- 4. JAMINAN KESELAMATAN & PROTOKOL TANGGAP DARURAT -->
-        <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-shield-halved text-sky-600 text-base"></i>
-                    <h2 class="text-sm font-black text-slate-900">Perlindungan Keselamatan Kerja & Jaminan Siswa</h2>
-                </div>
-                <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">BPJS Ketenagakerjaan Aktif</span>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
-                
-                <div class="rounded-xl border border-slate-100 bg-slate-50 p-4 space-y-2">
-                    <p class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                        <i class="fa-solid fa-heart-pulse text-rose-500"></i> Jaminan Kecelakaan Kerja (JKK)
-                    </p>
-                    <p class="text-[11px] text-slate-600 leading-relaxed">
-                        Menjamin penanganan medis penuh selama perjalanan berangkat, beraktivitas di lokasi kerja industri, hingga perjalanan pulang.
-                    </p>
-                </div>
-
-                <div class="rounded-xl border border-slate-100 bg-slate-50 p-4 space-y-2">
-                    <p class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                        <i class="fa-solid fa-helmet-safety text-amber-500"></i> Kepatuhan SOP K3 Industri
-                    </p>
-                    <p class="text-[11px] text-slate-600 leading-relaxed">
-                        Siswa telah dibekali induksi Keselamatan & Kesehatan Kerja (K3) serta wajib menggunakan perlengkapan kerja sesuai standar mitra.
-                    </p>
-                </div>
-
-                <div class="rounded-xl border border-slate-100 bg-slate-50 p-4 space-y-2">
-                    <p class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                        <i class="fa-solid fa-truck-medical text-sky-600"></i> SOP Tanggap Darurat 24 Jam
-                    </p>
-                    <p class="text-[11px] text-slate-600 leading-relaxed">
-                        Jika terjadi insiden darurat di tempat kerja, pihak DUDI langsung mengabarkan ke tim Hubin Sekolah dan orang tua dalam waktu &le; 30 menit.
-                    </p>
-                </div>
-
-            </div>
-        </section>
-
     @empty
-        <div class="rounded-3xl border border-slate-200 bg-white p-12 text-center shadow-sm max-w-lg mx-auto">
-            <h2 class="text-base font-black text-slate-900">Belum Ada Informasi Mitra</h2>
-        </div>
+        <section class="rounded-2xl border border-amber-200 bg-amber-50 p-8 text-center">
+            <h1 class="text-base font-extrabold text-slate-950">Data ananda belum terhubung</h1>
+            <p class="mt-2 text-xs text-slate-700">Hubungi administrator sekolah agar akun orang tua dihubungkan dengan profil siswa.</p>
+        </section>
     @endforelse
-
 </div>
 @endsection
