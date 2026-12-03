@@ -8,7 +8,7 @@
         @php
             $siswa = $anak['student'];
             $todayCheckin = $anak['today_checkin'];
-            $allAttendance = $anak['all_attendance'];
+            $monthAttendance = $anak['attendance_month_records'];
             $calendarWeekdays = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
         @endphp
 
@@ -57,20 +57,22 @@
             </article>
         </section>
 
-        <section aria-labelledby="status-presensi-hari-ini" class="rounded-2xl border p-5 sm:p-6 {{ $todayCheckin ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-white' }}">
-            <p class="text-xs font-semibold uppercase tracking-wide text-slate-600">{{ now()->translatedFormat('l, d F Y') }}</p>
-            <h2 id="status-presensi-hari-ini" class="mt-1 text-base font-extrabold text-slate-950">
-                {{ $todayCheckin ? 'Presensi hari ini: '.$todayCheckin->status : 'Belum ada presensi hari ini pada periode terpilih' }}
-            </h2>
-            @if ($todayCheckin)
-                <p class="mt-1 text-xs text-slate-700">
-                    {{ $todayCheckin->jam_masuk ? 'Dicatat pukul '.substr($todayCheckin->jam_masuk, 0, 5) : 'Waktu masuk tidak tercatat' }}
-                    · Kondisi: {{ $todayCheckin->kondisi ? ucfirst(str_replace('_', ' ', $todayCheckin->kondisi)) : 'Tidak dilaporkan' }}
-                </p>
-            @else
-                <p class="mt-1 text-xs text-slate-600">Tidak ada catatan presensi hari ini dalam periode yang dipilih.</p>
-            @endif
-        </section>
+        @if ($selectedMonth === today()->format('Y-m'))
+            <section aria-labelledby="status-presensi-hari-ini" class="rounded-2xl border p-5 sm:p-6 {{ $todayCheckin ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-white' }}">
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-600">{{ now()->translatedFormat('l, d F Y') }}</p>
+                <h2 id="status-presensi-hari-ini" class="mt-1 text-base font-extrabold text-slate-950">
+                    {{ $todayCheckin ? 'Presensi hari ini: '.$todayCheckin->status : 'Belum ada presensi hari ini pada periode terpilih' }}
+                </h2>
+                @if ($todayCheckin)
+                    <p class="mt-1 text-xs text-slate-700">
+                        {{ $todayCheckin->jam_masuk ? 'Dicatat pukul '.substr($todayCheckin->jam_masuk, 0, 5) : 'Waktu masuk tidak tercatat' }}
+                        · Kondisi: {{ $todayCheckin->kondisi ? ucfirst(str_replace('_', ' ', $todayCheckin->kondisi)) : 'Tidak dilaporkan' }}
+                    </p>
+                @else
+                    <p class="mt-1 text-xs text-slate-600">Tidak ada catatan presensi hari ini dalam periode yang dipilih.</p>
+                @endif
+            </section>
+        @endif
 
         <div class="grid gap-6 lg:grid-cols-3">
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
@@ -92,7 +94,7 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
-                            @forelse ($allAttendance as $attendance)
+                            @forelse ($monthAttendance as $attendance)
                                 @php
                                     $statusClass = match ($attendance->status) {
                                         'Hadir' => 'bg-emerald-50 text-emerald-800',
@@ -109,7 +111,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="px-3 py-8 text-center text-slate-500">Belum ada catatan presensi pada periode ini.</td>
+                                    <td colspan="4" class="px-3 py-8 text-center text-slate-500">Belum ada catatan presensi untuk bulan ini.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -118,8 +120,36 @@
             </section>
 
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                <h2 class="text-sm font-extrabold text-slate-950">Kalender kehadiran</h2>
-                <p class="mt-1 text-xs text-slate-500">{{ $anak['month_label'] }}</p>
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-slate-950">Kalender kehadiran</h2>
+                        <p class="mt-1 text-xs text-slate-500">{{ $anak['month_label'] }}</p>
+                    </div>
+                    <nav aria-label="Navigasi bulan kehadiran" class="flex gap-2">
+                        @if ($previousMonth)
+                            <a aria-label="Bulan sebelumnya" href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $previousMonth, 'periode_id' => request()->query('periode_id')])) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-50">
+                                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                            </a>
+                        @endif
+                        @if ($nextMonth)
+                            <a aria-label="Bulan berikutnya" href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $nextMonth, 'periode_id' => request()->query('periode_id')])) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-50">
+                                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                            </a>
+                        @endif
+                    </nav>
+                </div>
+                <form action="{{ route('orangtua.kehadiran') }}" method="GET" class="mt-3 flex items-end gap-2">
+                    @if (request()->query->has('periode_id'))
+                        <input type="hidden" name="periode_id" value="{{ request()->query('periode_id') }}">
+                    @endif
+                    <div>
+                        <label for="attendance-month-{{ $siswa->id }}" class="mb-1 block text-[11px] font-semibold text-slate-600">Pilih bulan dan tahun</label>
+                        <input id="attendance-month-{{ $siswa->id }}" type="month" name="bulan" value="{{ $selectedMonth }}" min="{{ $firstAvailableMonth }}" max="{{ $lastAvailableMonth }}" required class="min-h-10 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20">
+                    </div>
+                    <button type="submit" aria-label="Tampilkan bulan yang dipilih" class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#0F1E38] text-white transition hover:bg-[#1E3A6D]">
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+                </form>
                 <div class="mt-4 grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-slate-500">
                     @foreach ($calendarWeekdays as $weekday)
                         <span>{{ $weekday }}</span>
@@ -137,8 +167,20 @@
                                     'Alfa' => 'border border-rose-200 bg-rose-50 text-rose-800',
                                     default => 'bg-slate-50 text-slate-600',
                                 };
+                                $selectedDayClass = $dayInfo['is_selected'] ? 'ring-2 ring-sky-500' : '';
+                                $todayDayClass = $dayInfo['is_today'] ? 'ring-2 ring-sky-500' : '';
                             @endphp
-                            <span title="{{ $dayInfo['status'] ?? 'Belum ada catatan' }}" class="flex h-8 items-center justify-center rounded-lg text-[11px] font-semibold {{ $dayClass }} {{ $dayInfo['is_today'] ? 'ring-2 ring-sky-500' : '' }}">{{ $dayInfo['day'] }}</span>
+                            @if ($dayInfo['is_available'])
+                                <a
+                                    href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $selectedMonth, 'tanggal' => $dayInfo['date'], 'periode_id' => request()->query('periode_id')])) }}"
+                                    aria-label="{{ $dayInfo['date'] }}: {{ $dayInfo['status'] ?? 'Belum ada catatan presensi' }}"
+                                    @if ($dayInfo['is_selected']) aria-current="date" @endif
+                                    title="{{ $dayInfo['status'] ?? 'Klik untuk melihat catatan tanggal ini' }}"
+                                    class="flex h-8 items-center justify-center rounded-lg text-[11px] font-semibold transition hover:ring-2 hover:ring-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 {{ $dayClass }} {{ $selectedDayClass ?: $todayDayClass }}"
+                                >{{ $dayInfo['day'] }}</a>
+                            @else
+                                <span aria-disabled="true" class="flex h-8 items-center justify-center rounded-lg bg-slate-50 text-[11px] text-slate-400">{{ $dayInfo['day'] }}</span>
+                            @endif
                         @endif
                     @endforeach
                 </div>
@@ -146,7 +188,24 @@
                     <span><i class="fa-solid fa-circle text-emerald-600" aria-hidden="true"></i> Hadir</span>
                     <span><i class="fa-solid fa-circle text-amber-600" aria-hidden="true"></i> Izin/sakit</span>
                     <span><i class="fa-solid fa-circle text-rose-600" aria-hidden="true"></i> Alfa</span>
+                    <span><i class="fa-solid fa-circle text-slate-300" aria-hidden="true"></i> Belum ada catatan</span>
                 </div>
+                @if ($anak['selected_date'])
+                    <section aria-live="polite" class="mt-4 rounded-xl border border-sky-200 bg-sky-50 p-4">
+                        <h3 class="text-xs font-extrabold text-sky-950">Presensi {{ $anak['selected_date']->translatedFormat('l, d F Y') }}</h3>
+                        @if ($anak['selected_day_attendance'])
+                            <p class="mt-2 text-xs font-bold text-slate-900">Status: {{ $anak['selected_day_attendance']->status }}</p>
+                            <p class="mt-1 text-xs text-slate-700">
+                                Jam masuk: {{ $anak['selected_day_attendance']->jam_masuk ? substr($anak['selected_day_attendance']->jam_masuk, 0, 5) : 'Tidak tercatat' }}
+                                · Kondisi: {{ $anak['selected_day_attendance']->kondisi ? ucfirst(str_replace('_', ' ', $anak['selected_day_attendance']->kondisi)) : 'Tidak dilaporkan' }}
+                            </p>
+                        @else
+                            <p class="mt-2 text-xs leading-relaxed text-slate-700">Belum ada catatan presensi pada tanggal ini. Tidak adanya catatan belum tentu berarti status Alfa.</p>
+                        @endif
+                    </section>
+                @else
+                    <p class="mt-4 text-[11px] text-slate-500">Pilih tanggal pada kalender untuk melihat status presensi hari tersebut.</p>
+                @endif
             </section>
         </div>
     @empty
