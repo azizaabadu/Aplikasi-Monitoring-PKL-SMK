@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -22,7 +23,7 @@ class DashboardController extends Controller
     /**
      * Helper to load student data associated with this parent.
      */
-    protected function getParentChildrenData(Request $request): array
+    protected function getParentChildrenData(Request $request, ?string $attendanceMonth = null, ?string $attendanceDate = null): array
     {
         $user = $request->user();
         if (! $user) {
@@ -30,6 +31,11 @@ class DashboardController extends Controller
                 'anakAnak' => collect(),
                 'namaOrangTua' => 'Wali Murid',
                 'periodeAktif' => null,
+                'selectedMonth' => today()->format('Y-m'),
+                'firstAvailableMonth' => today()->format('Y-m'),
+                'lastAvailableMonth' => today()->format('Y-m'),
+                'previousMonth' => null,
+                'nextMonth' => null,
             ];
         }
 
@@ -49,11 +55,46 @@ class DashboardController extends Controller
                     ? $periodeAktif->tanggal_selesai->copy()
                     : today()))
             : today();
-        $monthStart = $referenceDate->copy()->startOfMonth();
-        $monthEnd = $referenceDate->copy()->endOfMonth();
+        $firstAvailableMonth = ($periodeAktif?->tanggal_mulai ?? $referenceDate)->copy()->startOfMonth();
+        $lastAvailableMonth = $referenceDate->copy()->startOfMonth();
+        $firstAvailableDate = $periodeAktif?->tanggal_mulai ?? $referenceDate;
+        $lastAvailableDate = $referenceDate;
+        $selectedMonthDate = $attendanceMonth
+            ? Carbon::createFromFormat('!Y-m', $attendanceMonth)
+            : $lastAvailableMonth->copy();
+
+        if ($selectedMonthDate->lt($firstAvailableMonth) || $selectedMonthDate->gt($lastAvailableMonth)) {
+            throw ValidationException::withMessages([
+                'bulan' => 'Bulan yang dipilih berada di luar periode PKL yang tersedia.',
+            ]);
+        }
+
+        $selectedMonth = $selectedMonthDate->format('Y-m');
+        $selectedDate = $attendanceDate
+            ? Carbon::createFromFormat('!Y-m-d', $attendanceDate)
+            : (today()->format('Y-m') === $selectedMonth ? today()->copy() : null);
+
+        if ($selectedDate && (
+            $selectedDate->format('Y-m') !== $selectedMonth
+            || $selectedDate->lt($firstAvailableDate)
+            || $selectedDate->gt($lastAvailableDate)
+        )) {
+            throw ValidationException::withMessages([
+                'tanggal' => 'Tanggal yang dipilih berada di luar bulan atau periode PKL yang tersedia.',
+            ]);
+        }
+
+        $monthStart = $selectedMonthDate->copy()->startOfMonth();
+        $monthEnd = $selectedMonthDate->copy()->endOfMonth();
         $activityStart = $periodeAktif?->tanggal_mulai ?? $monthStart;
         $activityEnd = $periodeAktif?->tanggal_selesai ?? $monthEnd;
         $periodeId = $periodeAktif?->id ?? 0;
+        $previousMonth = $selectedMonthDate->gt($firstAvailableMonth)
+            ? $selectedMonthDate->copy()->subMonth()->format('Y-m')
+            : null;
+        $nextMonth = $selectedMonthDate->lt($lastAvailableMonth)
+            ? $selectedMonthDate->copy()->addMonth()->format('Y-m')
+            : null;
 
         $profiles = $user
             ->orangTua()
@@ -113,7 +154,7 @@ class DashboardController extends Controller
         $nilaiDirilis = $periodeAktif?->status === 'selesai';
 
         $anakAnak = $profiles
-            ->map(function (OrangTua $profile) use ($monthStart, $periodeAktif, $nilaiDirilis, $feedbackByStudentId): array {
+            ->map(function (OrangTua $profile) use ($monthStart, $selectedMonth, $selectedDate, $firstAvailableDate, $lastAvailableDate, $periodeAktif, $nilaiDirilis, $feedbackByStudentId): array {
                 $student = $profile->siswa;
                 $attendance = $student->absensis;
                 $attendanceByDate = $attendance->keyBy(
@@ -130,6 +171,8 @@ class DashboardController extends Controller
                         'date' => $date->toDateString(),
                         'status' => $record?->status,
                         'jam_masuk' => $record?->jam_masuk,
+                        'is_available' => ! $date->lt($firstAvailableDate) && ! $date->gt($lastAvailableDate),
+                        'is_selected' => $selectedDate?->isSameDay($date) ?? false,
                         'is_today' => $date->isToday(),
                     ];
                 }
@@ -198,6 +241,13 @@ class DashboardController extends Controller
                     'teacher_profile' => $student->guru,
                     'attendance_days' => $attendanceDays,
                     'all_attendance' => $attendance,
+                    'selected_date' => $selectedDate,
+                    'selected_day_attendance' => $selectedDate
+                        ? $attendanceByDate->get($selectedDate->toDateString())
+                        : null,
+                    'attendance_month_records' => $attendance
+                        ->filter(fn (Absensi $record): bool => $record->tanggal->format('Y-m') === $selectedMonth)
+                        ->values(),
                     'month_label' => $monthNames[$monthStart->month - 1].' '.$monthStart->year,
                     'checkin_count' => $checkinCount,
                     'present_count' => $presentCount,
@@ -228,6 +278,11 @@ class DashboardController extends Controller
             'namaOrangTua' => $request->user()->name,
             'periodeAktif' => $periodeAktif,
             'periodeOptions' => $periodeOptions,
+            'selectedMonth' => $selectedMonth,
+            'firstAvailableMonth' => $firstAvailableMonth->format('Y-m'),
+            'lastAvailableMonth' => $lastAvailableMonth->format('Y-m'),
+            'previousMonth' => $previousMonth,
+            'nextMonth' => $nextMonth,
         ];
     }
 
@@ -246,7 +301,15 @@ class DashboardController extends Controller
      */
     public function kehadiran(Request $request): View
     {
-        $data = $this->getParentChildrenData($request);
+        $filters = $request->validate([
+            'bulan' => ['nullable', 'date_format:Y-m'],
+            'tanggal' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+        $data = $this->getParentChildrenData(
+            $request,
+            $filters['bulan'] ?? null,
+            $filters['tanggal'] ?? null,
+        );
 
         return view('orangtua.kehadiran', $data);
     }
