@@ -30,28 +30,28 @@
                     <a href="{{ route('orangtua.dashboard') }}"
                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.dashboard') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <i class="fa-solid fa-house w-4 text-center {{ request()->routeIs('orangtua.dashboard') ? 'text-white' : 'text-slate-400' }}"></i>
-                        <span>Beranda & Ringkasan</span>
+                        <span>Ringkasan</span>
                     </a>
 
                     <!-- 2. Presensi & Kehadiran Ananda -->
                     <a href="{{ route('orangtua.kehadiran') }}"
                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.kehadiran') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <i class="fa-regular fa-calendar-check w-4 text-center {{ request()->routeIs('orangtua.kehadiran') ? 'text-white' : 'text-slate-400' }}"></i>
-                        <span>Presensi & Kehadiran</span>
+                        <span>Presensi</span>
                     </a>
 
                     <!-- 3. Jurnal & Logbook Aktivitas -->
                     <a href="{{ route('orangtua.logbook') }}"
                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.logbook') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <i class="fa-solid fa-book-open w-4 text-center {{ request()->routeIs('orangtua.logbook') ? 'text-white' : 'text-slate-400' }}"></i>
-                        <span>Jurnal & Logbook</span>
+                        <span>Logbook</span>
                     </a>
 
                     <!-- 4. Evaluasi Nilai & Sertifikasi -->
                     <a href="{{ route('orangtua.penilaian') }}"
                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.penilaian') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <i class="fa-solid fa-award w-4 text-center {{ request()->routeIs('orangtua.penilaian') ? 'text-white' : 'text-slate-400' }}"></i>
-                        <span>Evaluasi & Nilai</span>
+                        <span>Penilaian</span>
                     </a>
                     <a href="{{ route('sertifikat.index') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-300 transition hover:bg-white/5 hover:text-white"><i class="fa-solid fa-certificate w-4 text-center text-slate-400"></i><span>Sertifikat Digital</span></a>
 
@@ -59,14 +59,14 @@
                     <a href="{{ route('orangtua.mitra') }}"
                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.mitra') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <i class="fa-solid fa-building-user w-4 text-center {{ request()->routeIs('orangtua.mitra') ? 'text-white' : 'text-slate-400' }}"></i>
-                        <span>Informasi Mitra & Pembimbing</span>
+                        <span>Mitra & Pembimbing</span>
                     </a>
 
                     <!-- 6. Pengaturan Akun Wali -->
                     <a href="{{ route('orangtua.pengaturan') }}"
                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.pengaturan') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <i class="fa-solid fa-gear w-4 text-center {{ request()->routeIs('orangtua.pengaturan') ? 'text-white' : 'text-slate-400' }}"></i>
-                        <span>Pengaturan Akun Wali</span>
+                        <span>Pengaturan</span>
                     </a>
                 </div>
             </div>

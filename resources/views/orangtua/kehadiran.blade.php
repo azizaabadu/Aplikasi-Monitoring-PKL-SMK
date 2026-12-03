@@ -3,7 +3,7 @@
 @section('title', 'Presensi & Kehadiran Ananda - Portal Orang Tua')
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-4">
     @forelse ($anakAnak as $anak)
         @php
             $siswa = $anak['student'];

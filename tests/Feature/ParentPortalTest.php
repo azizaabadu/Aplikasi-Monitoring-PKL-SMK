@@ -93,7 +93,9 @@ class ParentPortalTest extends TestCase
         }
 
         $this->get(route('orangtua.dashboard'))
-            ->assertSee('50%', false);
+            ->assertSee('50%', false)
+            ->assertSee('Masa magang:')
+            ->assertSee('Hari kerja:');
 
         $this->get(route('orangtua.kehadiran'))
             ->assertSee('08:05')
