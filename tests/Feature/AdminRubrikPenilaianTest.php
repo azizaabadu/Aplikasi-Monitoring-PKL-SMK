@@ -19,7 +19,20 @@ class AdminRubrikPenilaianTest extends TestCase
             ->assertOk()
             ->assertSee('Nilai teknis')
             ->assertSee('Nilai nonteknis')
-            ->assertSee('Menguasai tugas secara mandiri, akurat, dan konsisten.');
+            ->assertSee('Menguasai tugas secara mandiri, akurat, dan konsisten.')
+            ->assertDontSee('href="'.route('admin.rubrik-penilaian').'"', false);
+    }
+
+    public function test_admin_can_open_rubric_guide_from_recap_card(): void
+    {
+        $admin = User::factory()->create(['peran' => 'admin']);
+        $rubricUrl = route('admin.rubrik-penilaian');
+
+        $this->actingAs($admin)
+            ->get(route('admin.rekapitulasi-nilai'))
+            ->assertOk()
+            ->assertSee('Panduan Penilaian DUDI')
+            ->assertSee('href="'.$rubricUrl.'"', false);
     }
 
     public function test_admin_can_update_component_ranges_and_meanings(): void
