@@ -28,26 +28,41 @@ class DashboardToolsController extends Controller
         $pattern = '%'.$term.'%';
         $students = $this->studentsFor($user);
         $studentMatches = (clone $students)
-            ->where(function ($query) use ($pattern): void {
+            ->where(function ($query) use ($pattern, $user): void {
                 $query->where('nama', 'like', $pattern)
                     ->orWhere('nis', 'like', $pattern)
                     ->orWhere('kelas', 'like', $pattern)
-                    ->orWhere('jurusan', 'like', $pattern)
-                    ->orWhereHas('dudi', fn ($dudiQuery) => $dudiQuery->where('nama_dudi', 'like', $pattern));
+                    ->orWhere('jurusan', 'like', $pattern);
+
+                if ($user->peran === 'orang_tua') {
+                    $query->orWhereHas('penempatans', fn ($placementQuery) => $placementQuery
+                        ->where('status', 'disetujui')
+                        ->whereHas('dudi', fn ($dudiQuery) => $dudiQuery->where('nama_dudi', 'like', $pattern)));
+                } else {
+                    $query->orWhereHas('dudi', fn ($dudiQuery) => $dudiQuery->where('nama_dudi', 'like', $pattern));
+                }
             })
-            ->with('dudi:id,nama_dudi')
+            ->with($user->peran === 'orang_tua'
+                ? ['penempatans' => fn ($placementQuery) => $placementQuery
+                    ->where('status', 'disetujui')
+                    ->latest()
+                    ->with('dudi:id,nama_dudi')]
+                : ['dudi:id,nama_dudi'])
             ->orderBy('nama')
             ->take(20)
             ->get();
-
         $studentIds = (clone $students)->select('id');
         $logbookMatches = Jurnal::query()
             ->whereIn('siswa_id', $studentIds)
             ->where('is_draft', false)
-            ->where(function ($query) use ($pattern): void {
+            ->when($user->peran === 'orang_tua', fn (Builder $query) => $query->where('status', 'Disetujui'))
+            ->where(function ($query) use ($pattern, $user): void {
                 $query->where('kegiatan', 'like', $pattern)
-                    ->orWhere('hasil', 'like', $pattern)
-                    ->orWhere('kendala', 'like', $pattern);
+                    ->orWhere('hasil', 'like', $pattern);
+
+                if ($user->peran !== 'orang_tua') {
+                    $query->orWhere('kendala', 'like', $pattern);
+                }
             })
             ->with('siswa:id,nama')
             ->latest('tanggal')
@@ -57,7 +72,13 @@ class DashboardToolsController extends Controller
         $results = $studentMatches->map(fn (Siswa $siswa): array => [
             'type' => 'Siswa',
             'title' => $siswa->nama,
-            'detail' => implode(' · ', array_filter([$siswa->nis, $siswa->kelas, $siswa->dudi?->nama_dudi])),
+            'detail' => implode(' · ', array_filter([
+                $siswa->nis,
+                $siswa->kelas,
+                $user->peran === 'orang_tua'
+                    ? $siswa->penempatans->first()?->dudi?->nama_dudi
+                    : $siswa->dudi?->nama_dudi,
+            ])),
             'url' => $this->studentUrl($user->peran),
         ])->concat($logbookMatches->map(fn (Jurnal $jurnal): array => [
             'type' => 'Logbook',
