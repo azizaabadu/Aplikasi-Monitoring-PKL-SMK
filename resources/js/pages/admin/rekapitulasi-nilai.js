@@ -12,7 +12,7 @@ function filterNilaiTable() {
 
   function exportLedgerNilai() {
     triggerDownload('ledger-nilai-pkl.csv', "Nama Siswa,Nilai DUDI,Nilai Sekolah,Nilai Akhir,Predikat\nRizky Pratama,92.80,93.30,93.00,Amat Baik (A)\nDimas Setiawan,79.60,80.00,79.80,Cukup (C)\n", 'text/csv;charset=utf-8;');
-    showToast('Ledger nilai PKL berhasil diunduh.');
+    showToast('Rekap nilai PKL berhasil diunduh.');
   }
 
   function terbitkanSertifikatTerpilih() {
