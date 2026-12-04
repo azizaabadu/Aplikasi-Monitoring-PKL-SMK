@@ -16,55 +16,37 @@
             $namaHariMagang = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'];
         @endphp
 
-        <section class="relative overflow-hidden rounded-3xl border border-sky-900/10 bg-gradient-to-br from-[#0F1E38] via-[#17355f] to-sky-700 p-5 text-white shadow-lg sm:p-7">
-            <div aria-hidden="true" class="pointer-events-none absolute -right-10 -top-12 h-48 w-48 rounded-full bg-white/10 blur-2xl"></div>
-            <div class="relative flex items-start justify-between gap-4">
-                <div class="min-w-0">
-                    <p class="text-xs font-bold uppercase tracking-wider text-sky-200">Ringkasan magang ananda</p>
-                    <p class="mt-3 text-sm font-semibold text-sky-100">Halo, {{ $namaOrangTua }}!</p>
-                    <h1 class="mt-1 text-xl font-extrabold leading-tight sm:text-2xl">{{ $siswa->nama }}</h1>
-                    <p class="mt-2 max-w-2xl text-xs leading-relaxed text-slate-100">
-                        Pantau kehadiran dan kegiatan magang ananda dengan mudah dari portal ini.
-                    </p>
+        <!-- Header / Pemanis (Minimalis tanpa border card) -->
+        <div class="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h1 class="text-base font-extrabold text-slate-900 sm:text-lg">
+                    Halo, {{ $namaOrangTua }}! 👋 <span class="font-normal text-slate-600">Memantau aktivitas magang <span class="font-semibold text-slate-800">{{ $siswa->nama }}</span></span>
+                </h1>
+                <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                    <span class="inline-flex items-center gap-1 font-medium text-slate-700">
+                        <i class="fa-solid fa-school text-sky-600" aria-hidden="true"></i> {{ $siswa->kelas }} {{ $siswa->jurusan }}
+                    </span>
+                    <span>·</span>
+                    <span class="inline-flex items-center gap-1 font-medium text-slate-700">
+                        <i class="fa-solid fa-building text-sky-600" aria-hidden="true"></i> {{ $dudi?->nama_dudi ?? 'Belum ada mitra' }}
+                    </span>
+                    @if ($penempatan?->periodePkl)
+                        <span>·</span>
+                        <span class="text-slate-500">
+                            Periode: {{ $penempatan->periodePkl->tanggal_mulai->translatedFormat('d M Y') }} – {{ $penempatan->periodePkl->tanggal_selesai->translatedFormat('d M Y') }}
+                        </span>
+                    @endif
                 </div>
-                <span aria-hidden="true" class="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-2xl text-sky-100 sm:flex">
-                    <i class="fa-solid fa-graduation-cap"></i>
-                </span>
             </div>
-            <div class="relative mt-4 flex flex-wrap gap-2 text-xs">
-                <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 font-semibold text-white">
-                    <i class="fa-solid fa-school text-sky-200" aria-hidden="true"></i>
-                    {{ $siswa->kelas }} {{ $siswa->jurusan }}
-                </span>
-                <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 font-semibold text-white">
-                    <i class="fa-solid fa-building text-sky-200" aria-hidden="true"></i>
-                    Mitra: {{ $dudi?->nama_dudi ?? 'Belum ditetapkan' }}
-                </span>
-            </div>
-            @if ($penempatan?->periodePkl)
-                <div class="relative mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/20 pt-4 text-xs text-sky-100">
-                    <p>
-                        <span class="font-semibold text-white">Masa magang:</span>
-                        {{ $penempatan->periodePkl->tanggal_mulai->translatedFormat('d M Y') }} – {{ $penempatan->periodePkl->tanggal_selesai->translatedFormat('d M Y') }}
-                    </p>
-                    <p>
-                        <span class="font-semibold text-white">Hari kerja:</span>
-                        {{ collect($anak['hari_kerja'])->map(fn ($hari) => $namaHariMagang[$hari] ?? '')->filter()->implode(', ') }}
-                        ({{ count($anak['hari_kerja']) }} hari)
-                    </p>
-                </div>
-            @endif
-            <div class="relative mt-5 flex flex-wrap gap-2">
-                <a href="{{ route('orangtua.kehadiran') }}" class="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-extrabold text-[#0F1E38] transition hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                    <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
-                    Lihat presensi
+            <div class="flex items-center gap-2">
+                <a href="{{ route('orangtua.kehadiran') }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                    <i class="fa-regular fa-calendar-check text-sky-600" aria-hidden="true"></i> Presensi
                 </a>
-                <a href="{{ route('orangtua.logbook') }}" class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-xs font-bold text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                    <i class="fa-solid fa-book-open" aria-hidden="true"></i>
-                    Buka logbook
+                <a href="{{ route('orangtua.logbook') }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                    <i class="fa-solid fa-book-open text-sky-600" aria-hidden="true"></i> Logbook
                 </a>
             </div>
-        </section>
+        </div>
 
         <section aria-labelledby="status-hari-ini" class="rounded-2xl border p-5 sm:p-6 {{ $todayCheckin ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50' }}">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -130,20 +112,20 @@
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <p class="text-sm font-semibold text-sky-950">Nilai PKL</p>
-                @if ($anak['nilai_dirilis'] && $anak['assessments']->isNotEmpty())
-                    <div class="mt-2 space-y-1">
-                        @foreach ($anak['assessments'] as $assessment)
-                            <p class="text-sm text-sky-950">
-                                {{ $assessment->penilai === 'Industri' ? 'DUDI' : 'Guru' }}:
-                                teknis {{ $assessment->nilai_teknis }} · nonteknis {{ $assessment->nilai_non_teknis }}
-                            </p>
-                        @endforeach
-                    </div>
-                @elseif ($anak['nilai_dirilis'])
-                    <p class="mt-2 text-sm text-sky-950">Belum ada nilai tersimpan untuk periode ini.</p>
-                @else
-                    <p class="mt-2 text-sm text-sky-950">Nilai ditampilkan setelah periode PKL dinyatakan selesai.</p>
-                @endif
+                        @if ($anak['nilai_dirilis'] && $anak['assessments']->isNotEmpty())
+                            <div class="mt-2 space-y-1">
+                                @foreach ($anak['assessments'] as $assessment)
+                                    <p class="text-sm text-sky-950">
+                                        {{ $assessment->penilai === 'Industri' ? 'DUDI' : 'Guru' }}:
+                                        teknis {{ $assessment->nilai_teknis }} · nonteknis {{ $assessment->nilai_non_teknis }}
+                                    </p>
+                                @endforeach
+                            </div>
+                        @elseif ($anak['nilai_dirilis'])
+                            <p class="mt-2 text-sm text-sky-950">Belum ada nilai tersimpan untuk periode ini.</p>
+                        @else
+                            <p class="mt-2 text-sm text-sky-950">Nilai ditampilkan setelah periode PKL dinyatakan selesai.</p>
+                        @endif
                         <span class="mt-3 inline-flex items-center gap-2 text-sm font-extrabold text-sky-950 underline decoration-sky-300 underline-offset-4">
                             Detail penilaian <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                         </span>
@@ -154,22 +136,22 @@
         </section>
 
         <section aria-labelledby="butuh-bantuan" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                <h2 id="butuh-bantuan" class="text-base font-extrabold text-slate-950">Informasi dan bantuan</h2>
-                <p class="mt-1 text-sm leading-relaxed text-slate-700">Hubungi pembimbing bila Bapak/Ibu ingin menanyakan perkembangan magang.</p>
-                <div class="mt-4 grid gap-3 sm:grid-cols-2">
-                    <div class="rounded-xl bg-slate-50 p-4">
-                        <p class="text-sm font-semibold text-slate-700">Guru pembimbing</p>
-                        <p class="mt-1 text-sm font-bold text-slate-950">{{ $guru?->name ?? 'Belum ditetapkan' }}</p>
-                    </div>
-                    <div class="rounded-xl bg-slate-50 p-4">
-                        <p class="text-sm font-semibold text-slate-700">Pembimbing tempat magang</p>
-                        <p class="mt-1 text-sm font-bold text-slate-950">{{ $mentor?->name ?? $dudi?->pimpinan ?? 'Belum ditetapkan' }}</p>
-                        <p class="text-sm text-slate-700">{{ $dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }}</p>
-                    </div>
+            <h2 id="butuh-bantuan" class="text-base font-extrabold text-slate-950">Informasi dan bantuan</h2>
+            <p class="mt-1 text-sm leading-relaxed text-slate-700">Hubungi pembimbing bila Bapak/Ibu ingin menanyakan perkembangan magang.</p>
+            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                <div class="rounded-xl bg-slate-50 p-4">
+                    <p class="text-sm font-semibold text-slate-700">Guru pembimbing</p>
+                    <p class="mt-1 text-sm font-bold text-slate-950">{{ $guru?->name ?? 'Belum ditetapkan' }}</p>
                 </div>
-                    <a href="{{ route('orangtua.mitra') }}" class="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-slate-300 px-4 py-3 text-sm font-bold text-slate-900 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">
-                        Lihat informasi mitra dan pembimbing <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </a>
+                <div class="rounded-xl bg-slate-50 p-4">
+                    <p class="text-sm font-semibold text-slate-700">Pembimbing tempat magang</p>
+                    <p class="mt-1 text-sm font-bold text-slate-950">{{ $mentor?->name ?? $dudi?->pimpinan ?? 'Belum ditetapkan' }}</p>
+                    <p class="text-sm text-slate-700">{{ $dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }}</p>
+                </div>
+            </div>
+            <a href="{{ route('orangtua.mitra') }}" class="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-slate-300 px-4 py-3 text-sm font-bold text-slate-900 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">
+                Lihat informasi mitra dan pembimbing <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
         </section>
 
         <section aria-labelledby="umpan-balik-anak" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
