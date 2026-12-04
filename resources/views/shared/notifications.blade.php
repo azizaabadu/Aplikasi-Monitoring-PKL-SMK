@@ -4,6 +4,11 @@
 
 @section('content')
 <div class="mx-auto max-w-4xl space-y-5">
+    <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 text-sm font-bold text-sky-800 underline underline-offset-4 hover:text-sky-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-700">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        Kembali
+    </a>
+
     <header class="rounded-2xl bg-gradient-to-r from-[#0F1E38] to-[#1E3A6D] p-5 text-white shadow-lg shadow-slate-200 sm:p-6">
         <h1 class="text-xl font-black">Notifikasi</h1>
         <p class="mt-1 text-sm text-sky-100">Pembaruan dan hal yang perlu ditindaklanjuti pada akun Anda.</p>
