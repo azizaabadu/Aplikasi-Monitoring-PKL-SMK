@@ -18,7 +18,7 @@
                 <span>/</span>
                 <span class="text-slate-800">Pengaturan Akun Wali</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                 Pengaturan Akun & Keamanan
             </h1>
             <p class="text-xs text-slate-500 mt-1">
@@ -29,7 +29,7 @@
         <!-- 2. STATUS VERIFIKASI AKUN WALI -->
         <div class="rounded-2xl border border-sky-200 bg-sky-50/70 p-5 flex items-center justify-between">
             <div class="flex items-center gap-4">
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white text-lg">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white text-base">
                     <i class="fa-solid fa-user-shield"></i>
                 </div>
                 <div>
@@ -48,7 +48,7 @@
         <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
-                    <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-900">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">
                         Identitas Wali Murid & Ananda Asuhan
                     </h2>
                     <p class="text-xs text-slate-500">Data resmi yang tercatat pada basis data sekolah</p>
@@ -86,7 +86,7 @@
         <!-- 4. SECTION PREFERENSI NOTIFIKASI PEMANTAUAN -->
         <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
             <div class="border-b border-slate-100 pb-3">
-                <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-900">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">
                     Preferensi Pemberitahuan Aplikasi
                 </h2>
                 <p class="text-xs text-slate-500">Pemberitahuan otomatis perkembangan belajar ananda</p>
@@ -124,7 +124,7 @@
             <div class="border-b border-slate-100 pb-3">
                 <div class="flex items-center gap-2">
                     <i class="fa-solid fa-lock text-sky-600"></i>
-                    <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-900">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">
                         Keamanan & Ubah Kata Sandi
                     </h2>
                 </div>
@@ -176,7 +176,7 @@
 
     @empty
         <div class="rounded-3xl border border-slate-200 bg-white p-12 text-center shadow-sm max-w-lg mx-auto">
-            <h2 class="text-lg font-black text-slate-900">Belum Ada Profil Wali Terhubung</h2>
+            <h2 class="text-base font-black text-slate-900">Belum Ada Profil Wali Terhubung</h2>
         </div>
     @endforelse
 

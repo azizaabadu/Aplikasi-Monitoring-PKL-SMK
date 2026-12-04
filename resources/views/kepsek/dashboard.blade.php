@@ -3,11 +3,11 @@
 @section('title', 'Dashboard Eksekutif - Portal Kepala Sekolah')
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-4">
 
     <!-- 1. HERO BANNER EKSEKUTIF -->
     <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0F1E38] via-[#172B4D] to-[#1E3A6D] p-6 text-white shadow-xl sm:p-8">
-        <div class="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
+        <div class="relative z-10 flex flex-col justify-between gap-4 md:flex-row md:items-center">
             <div class="space-y-2">
                 <span class="inline-flex items-center gap-2 rounded-full bg-sky-400/20 px-3 py-1 text-xs font-bold text-sky-300 border border-sky-400/30">
                     <i class="fa-solid fa-shield-halved"></i>
@@ -103,7 +103,7 @@
     <details class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <summary class="cursor-pointer text-xs font-bold text-slate-700">Lihat rincian monitoring dan penempatan</summary>
     <!-- 4. REKAPITULASI PENEMPATAN PER JURUSAN & KEHADIRAN HARI INI -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
         <!-- Kiri (7 Kolom): Sebaran Ketercapaian Penempatan per Jurusan -->
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-4">

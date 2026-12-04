@@ -48,6 +48,16 @@
     </div>
   @endif
 
+  @if (!$isHariKerja)
+    <div role="status" class="flex items-start gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950">
+      <i class="fa-solid fa-calendar-day mt-0.5 text-sky-600"></i>
+      <div>
+        <p class="font-bold">Hari ini bukan hari masuk magang.</p>
+        <p class="mt-1 text-xs leading-relaxed">Jadwal masuk siswa mengikuti hari yang ditentukan mitra: {{ collect($hariKerja)->map(fn ($hari) => [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'][$hari] ?? '')->filter()->implode(', ') }}.</p>
+      </div>
+    </div>
+  @endif
+
   <!-- 2 KARTU UTAMA: FORM CHECK-IN & INFORMASI MITRA PENEMPATAN -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
@@ -56,7 +66,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
         <div>
           <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Presensi & Kondisi Harian</div>
-          <div class="text-xs font-bold text-slate-800 mt-0.5">{{ $siswa->dudi->nama_dudi ?? 'Mitra Industri PKL' }}</div>
+          <div class="text-xs font-bold text-slate-800 mt-0.5">{{ $siswa->dudi->nama_dudi ?? 'Mitra belum ditetapkan' }}</div>
         </div>
         <div class="text-right">
           <div class="text-lg font-black text-slate-900 tracking-tight">{{ now()->translatedFormat('l, d F Y') }}</div>
@@ -69,7 +79,7 @@
         <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-3">
           <div class="flex items-center justify-between">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">
-              <i class="fa-solid fa-check"></i> Sudah Check-in Hari Ini
+              <i class="fa-solid fa-check"></i> Presensi {{ $todayCheckin->status }} Hari Ini
             </span>
             <span class="text-xs font-bold text-emerald-800">Jam Masuk: {{ substr($todayCheckin->jam_masuk, 0, 5) }} WIB</span>
           </div>
@@ -102,6 +112,7 @@
 
       <!-- Form Pengisian / Pembaruan Presensi -->
       <form action="{{ route('siswa.checkin.store') }}" method="POST" enctype="multipart/form-data" data-geolocation-form class="space-y-4">
+      <form action="{{ route('siswa.checkin.store') }}" method="POST" class="space-y-4 {{ !$isHariKerja ? 'opacity-50 pointer-events-none' : '' }}">
         @csrf
         <input type="hidden" name="action" value="masuk">
         <input type="hidden" name="latitude">
@@ -110,21 +121,21 @@
         <div class="space-y-1.5">
           <label class="block text-xs font-bold text-slate-800">1. Status Kehadiran Hari Ini</label>
           <div class="grid grid-cols-3 gap-3">
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 has-checked:border-sky-600 has-checked:bg-sky-50 has-checked:text-sky-900">
+            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500 has-checked:border-sky-600 has-checked:bg-sky-50 has-checked:text-sky-900">
               <input type="radio" name="status" value="Hadir" {{ old('status', $todayCheckin?->status ?? 'Hadir') === 'Hadir' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-user-check text-base mb-1 text-sky-600"></i>
               <span class="text-xs font-extrabold">Hadir</span>
               <span class="text-[10px] text-slate-500 mt-0.5">Di lokasi PKL</span>
             </label>
 
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 has-checked:border-amber-600 has-checked:bg-amber-50 has-checked:text-amber-900">
+            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500 has-checked:border-amber-600 has-checked:bg-amber-50 has-checked:text-amber-900">
               <input type="radio" name="status" value="Izin" {{ old('status', $todayCheckin?->status) === 'Izin' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-envelope-open-text text-base mb-1 text-amber-600"></i>
               <span class="text-xs font-extrabold">Izin</span>
               <span class="text-[10px] text-slate-500 mt-0.5">Keperluan dinas/keluarga</span>
             </label>
 
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 has-checked:border-rose-600 has-checked:bg-rose-50 has-checked:text-rose-900">
+            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500 has-checked:border-rose-600 has-checked:bg-rose-50 has-checked:text-rose-900">
               <input type="radio" name="status" value="Sakit" {{ old('status', $todayCheckin?->status) === 'Sakit' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-heart-pulse text-base mb-1 text-rose-600"></i>
               <span class="text-xs font-extrabold">Sakit</span>
@@ -139,21 +150,21 @@
         <div class="space-y-1.5">
           <label class="block text-xs font-bold text-slate-800">2. Kondisi Fisik & Keadaan Lapangan</label>
           <div class="grid grid-cols-3 gap-3">
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 has-checked:border-emerald-600 has-checked:bg-emerald-50 has-checked:text-emerald-900">
+            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500 has-checked:border-emerald-600 has-checked:bg-emerald-50 has-checked:text-emerald-900">
               <input type="radio" name="kondisi" value="baik" {{ old('kondisi', $todayCheckin?->kondisi ?? 'baik') === 'baik' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-face-smile text-base mb-1 text-emerald-600"></i>
               <span class="text-xs font-extrabold">Baik & Siap</span>
               <span class="text-[10px] text-slate-500 mt-0.5">Kondisi optimal</span>
             </label>
 
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 has-checked:border-amber-600 has-checked:bg-amber-50 has-checked:text-amber-900">
+            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500 has-checked:border-amber-600 has-checked:bg-amber-50 has-checked:text-amber-900">
               <input type="radio" name="kondisi" value="kurang_sehat" {{ old('kondisi', $todayCheckin?->kondisi) === 'kurang_sehat' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-face-meh text-base mb-1 text-amber-600"></i>
               <span class="text-xs font-extrabold">Kurang Sehat</span>
               <span class="text-[10px] text-slate-500 mt-0.5">Flu / pusing / lelah</span>
             </label>
 
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 has-checked:border-rose-600 has-checked:bg-rose-50 has-checked:text-rose-900">
+            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500 has-checked:border-rose-600 has-checked:bg-rose-50 has-checked:text-rose-900">
               <input type="radio" name="kondisi" value="ada_kendala" {{ old('kondisi', $todayCheckin?->kondisi) === 'ada_kendala' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-triangle-exclamation text-base mb-1 text-rose-600"></i>
               <span class="text-xs font-extrabold">Ada Kendala</span>
@@ -252,7 +263,7 @@
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3 text-xs">
           <div>
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Mitra DUDI / Industri</span>
-            <span class="font-extrabold text-slate-900 text-sm">{{ $siswa->dudi->nama_dudi ?? 'PT Solusi Teknologi Nusantara' }}</span>
+            <span class="font-extrabold text-slate-900 text-sm">{{ $siswa->dudi->nama_dudi ?? 'Mitra belum ditetapkan' }}</span>
           </div>
           <div>
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Alamat Kantor / Pabrik</span>
@@ -275,7 +286,7 @@
           <div class="p-3 rounded-xl border border-slate-200/70 flex items-center justify-between">
             <div>
               <span class="text-[10px] text-slate-400 font-bold uppercase block">Pembimbing Lapangan (DUDI)</span>
-              <span class="font-bold text-slate-800">{{ $siswa->dudi->pimpinan ?? 'Ahmad Fauzi, S.Kom' }}</span>
+              <span class="font-bold text-slate-800">{{ $siswa->dudi->pimpinan ?? 'Belum ditetapkan' }}</span>
             </div>
             <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center font-bold">
               <i class="fa-solid fa-user-tie"></i>
@@ -285,7 +296,7 @@
           <div class="p-3 rounded-xl border border-slate-200/70 flex items-center justify-between">
             <div>
               <span class="text-[10px] text-slate-400 font-bold uppercase block">Guru Pembimbing Sekolah</span>
-              <span class="font-bold text-slate-800">{{ $siswa->guru->nama ?? 'Dra. Sri Wahyuni, M.Pd' }}</span>
+              <span class="font-bold text-slate-800">{{ $siswa->guru->nama ?? 'Belum ditetapkan' }}</span>
             </div>
             <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
               <i class="fa-solid fa-chalkboard-user"></i>

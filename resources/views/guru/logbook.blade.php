@@ -65,7 +65,7 @@
                         </div>
                         <div>
                             <div class="font-bold text-slate-900 text-sm">
-                                {{ $logbook->siswa->nama }} 
+                                {{ $logbook->siswa->nama }}
                                 <span class="text-xs font-normal text-slate-400">&bull; {{ $logbook->siswa->dudi->nama_dudi ?? 'Mitra Industri' }}</span>
                             </div>
                             <div class="text-[11px] text-slate-500">
@@ -76,7 +76,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     @if ($logbook->status === 'Disetujui')
                         <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs border border-emerald-200">
                             <i class="fa-solid fa-circle-check mr-1"></i> Disahkan Pembimbing DUDI

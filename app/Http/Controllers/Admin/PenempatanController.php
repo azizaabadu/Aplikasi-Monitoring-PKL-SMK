@@ -37,6 +37,47 @@ class PenempatanController extends Controller
         return view('admin.penempatan', compact('periodePkl', 'siswas', 'dudis'));
     }
 
+    public function manajemenSiswa(): View
+    {
+        $periodePkl = PeriodePkl::query()
+            ->whereIn('status', ['pengajuan', 'berjalan'])
+            ->orderByRaw("CASE WHEN status = 'pengajuan' THEN 0 ELSE 1 END")
+            ->latest('tanggal_mulai')
+            ->first();
+        $siswasBelumDitempatkan = $periodePkl
+            ? Siswa::query()
+                ->whereDoesntHave('penempatans', fn ($query) => $query->where('periode_pkl_id', $periodePkl->id))
+                ->with(['pilihanMitras' => fn ($query) => $query->where('periode_pkl_id', $periodePkl->id)->with('dudi')])
+                ->orderBy('nama')
+                ->get(['id', 'nis', 'nama', 'kelas', 'jurusan'])
+            : collect();
+        $siswas = $siswasBelumDitempatkan->filter(fn (Siswa $siswa): bool => $siswa->pilihanMitras->isNotEmpty())->values();
+        $penempatans = $periodePkl
+            ? Penempatan::query()
+                ->where('periode_pkl_id', $periodePkl->id)
+                ->with(['siswa.guru', 'siswa.pilihanMitras.dudi', 'dudi'])
+                ->latest()
+                ->get()
+            : collect();
+        $totalBelumDitempatkan = $periodePkl
+            ? Siswa::query()->whereDoesntHave('penempatans', fn ($query) => $query->where('periode_pkl_id', $periodePkl->id))->count()
+            : Siswa::query()->count();
+        $penempatanMenunggu = $penempatans->where('status', 'menunggu_persetujuan')->count();
+        $penempatanDisetujui = $penempatans->where('status', 'disetujui')->count();
+        $dudis = Dudi::query()->where('aktif', true)->orderBy('nama_dudi')->get(['id', 'nama_dudi']);
+
+        return view('admin.manajemen-siswa', compact(
+            'periodePkl',
+            'siswas',
+            'siswasBelumDitempatkan',
+            'penempatans',
+            'totalBelumDitempatkan',
+            'penempatanMenunggu',
+            'penempatanDisetujui',
+            'dudis'
+        ));
+    }
+
     public function index(PeriodePkl $periodePkl): JsonResponse
     {
         $penempatans = Penempatan::query()
@@ -63,9 +104,12 @@ class PenempatanController extends Controller
         $data = $request->validate([
             'siswa_id' => ['required', 'integer', 'exists:siswas,id'],
             'dudi_id' => ['required', 'integer', 'exists:dudis,id'],
+            'hari_kerja' => ['sometimes', 'array', 'min:1', 'max:7'],
+            'hari_kerja.*' => ['required', 'integer', 'between:1,7', 'distinct'],
         ]);
+        $hariKerja = $data['hari_kerja'] ?? [1, 2, 3, 4, 5];
 
-        $penempatan = DB::transaction(function () use ($data, $periodePkl, $request): Penempatan {
+        $penempatan = DB::transaction(function () use ($data, $hariKerja, $periodePkl, $request): Penempatan {
             $siswa = Siswa::query()->lockForUpdate()->findOrFail($data['siswa_id']);
 
             if (Penempatan::query()
@@ -104,14 +148,17 @@ class PenempatanController extends Controller
                 ]);
             }
 
-            return Penempatan::create([
+            $penempatan = Penempatan::create([
                 'siswa_id' => $siswa->id,
                 'periode_pkl_id' => $periodePkl->id,
                 'dudi_id' => $dudi->id,
+                'hari_kerja' => $hariKerja,
                 'ditetapkan_oleh' => $request->user()->id,
                 'status' => 'menunggu_persetujuan',
                 'disetujui_pada' => null,
             ]);
+
+            return $penempatan;
         });
 
         $penempatan->load(['siswa:id,nis,nama', 'dudi:id,nama_dudi', 'periodePkl:id,tahun_ajaran']);
