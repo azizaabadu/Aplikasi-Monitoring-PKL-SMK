@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\AccountController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DudiController;
 use App\Http\Controllers\Admin\DudiKuotaController;
 use App\Http\Controllers\Admin\MitraDudiController;
@@ -7,10 +9,8 @@ use App\Http\Controllers\Admin\PenempatanController;
 use App\Http\Controllers\Admin\PenempatanController as AdminPenempatanController;
 use App\Http\Controllers\Admin\PeriodePklController;
 use App\Http\Controllers\Admin\RekapitulasiNilaiController;
-use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
-use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\Dudi\DashboardController as DudiDashboardController;
 use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
 use App\Http\Controllers\Kepsek\DashboardController as KepsekDashboardController;
@@ -31,19 +31,15 @@ Route::get('/', function () {
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
-    Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
-
-    Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
-    Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
-
-    Route::get('/auth/{provider}/redirect', [SocialLoginController::class, 'redirect'])
-        ->whereIn('provider', ['google', 'belajarid'])
-        ->name('oauth.redirect');
-
-    Route::get('/auth/{provider}/callback', [SocialLoginController::class, 'callback'])
-        ->whereIn('provider', ['google', 'belajarid'])
-        ->name('oauth.callback');
+    Route::post('/login', [AuthenticatedSessionController::class, 'store'])
+        ->middleware('throttle:login')
+        ->name('login.store');
 });
+
+Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
+Route::post('/register', [RegisteredUserController::class, 'store'])
+    ->middleware('throttle:admin-registration')
+    ->name('register.store');
 
 Route::middleware(['auth', 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sekolah,admin'])->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
@@ -63,7 +59,14 @@ Route::middleware(['auth', 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sek
     })->name('dashboard');
 
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function (): void {
-        Route::view('/dashboard', 'admin.dashboard')->name('dashboard');
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
+        Route::get('/accounts/create', [AccountController::class, 'create'])->name('accounts.create');
+        Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store');
+        Route::get('/accounts/{user}/edit', [AccountController::class, 'edit'])->name('accounts.edit');
+        Route::patch('/accounts/{user}', [AccountController::class, 'update'])->name('accounts.update');
+        Route::post('/accounts/{user}/reset-password', [AccountController::class, 'resetPassword'])->name('accounts.reset-password');
+        Route::patch('/accounts/{user}/status', [AccountController::class, 'updateStatus'])->name('accounts.status');
         Route::get('/mitra-magang', [DudiController::class, 'directory'])->name('mitra-magang');
         Route::get('/penempatan', [AdminPenempatanController::class, 'manage'])->name('penempatan.manage');
         Route::get('/musim-pkl', [PeriodePklController::class, 'management'])->name('musim-pkl');
@@ -75,11 +78,6 @@ Route::middleware(['auth', 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sek
         Route::view('/pengaturan-akun', 'admin.pengaturan-akun')->name('pengaturan-akun');
 
         Route::apiResource('dudis', DudiController::class);
-
-        Route::get('/users', [UserController::class, 'index'])->name('users.index');
-        Route::post('/users', [UserController::class, 'store'])->name('users.store');
-        Route::patch('/users/{user}', [UserController::class, 'update'])->name('users.update');
-        Route::put('/users/{user}/profile', [UserController::class, 'linkProfile'])->name('users.profile.update');
 
         Route::get('/periode-pkl', [PeriodePklController::class, 'index'])->name('periode-pkl.index');
         Route::post('/periode-pkl', [PeriodePklController::class, 'store'])->name('periode-pkl.store');

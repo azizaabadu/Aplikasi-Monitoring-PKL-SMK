@@ -16,6 +16,15 @@ use Illuminate\Notifications\Notifiable;
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
+    public const ROLES = [
+        'admin' => 'Admin',
+        'siswa' => 'Siswa',
+        'orang_tua' => 'Orang Tua',
+        'guru' => 'Guru Pembimbing',
+        'pembimbing_dudi' => 'DUDI',
+        'kepala_sekolah' => 'Kepala Sekolah',
+    ];
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
