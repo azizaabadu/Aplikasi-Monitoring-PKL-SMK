@@ -16,35 +16,40 @@
             $namaHariMagang = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'];
         @endphp
 
-        <!-- Header / Pemanis (Minimalis tanpa border card) -->
-        <div class="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h1 class="text-base font-extrabold text-slate-900 sm:text-lg">
-                    Halo, {{ $namaOrangTua }}! 👋 <span class="font-normal text-slate-600">Memantau aktivitas magang <span class="font-semibold text-slate-800">{{ $siswa->nama }}</span></span>
-                </h1>
-                <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-                    <span class="inline-flex items-center gap-1 font-medium text-slate-700">
-                        <i class="fa-solid fa-school text-sky-600" aria-hidden="true"></i> {{ $siswa->kelas }} {{ $siswa->jurusan }}
+        <!-- Header / Pemanis (Diberi aksen background tipis & border bawah agar tidak terlalu polos) -->
+        <div class="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-r from-slate-50 via-white to-sky-50/40 p-4 sm:p-5 shadow-sm">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-start gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700 shadow-sm" aria-hidden="true">
+                        <i class="fa-solid fa-graduation-cap text-sm"></i>
                     </span>
-                    <span>·</span>
-                    <span class="inline-flex items-center gap-1 font-medium text-slate-700">
-                        <i class="fa-solid fa-building text-sky-600" aria-hidden="true"></i> {{ $dudi?->nama_dudi ?? 'Belum ada mitra' }}
-                    </span>
-                    @if ($penempatan?->periodePkl)
-                        <span>·</span>
-                        <span class="text-slate-500">
-                            Periode: {{ $penempatan->periodePkl->tanggal_mulai->translatedFormat('d M Y') }} – {{ $penempatan->periodePkl->tanggal_selesai->translatedFormat('d M Y') }}
-                        </span>
-                    @endif
+                    <div>
+                        <h1 class="text-base font-extrabold text-slate-900 sm:text-lg">
+                            Halo, {{ $namaOrangTua }}! 👋 <span class="font-normal text-slate-600">Memantau aktivitas magang <span class="font-semibold text-slate-900">{{ $siswa->nama }}</span></span>
+                        </h1>
+                        <div class="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+                            <span class="inline-flex items-center gap-1.5 rounded-md bg-white px-2 py-1 font-medium border border-slate-200 shadow-2xs text-slate-700">
+                                <i class="fa-solid fa-school text-sky-600" aria-hidden="true"></i> {{ $siswa->kelas }} {{ $siswa->jurusan }}
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 rounded-md bg-white px-2 py-1 font-medium border border-slate-200 shadow-2xs text-slate-700">
+                                <i class="fa-solid fa-building text-sky-600" aria-hidden="true"></i> {{ $dudi?->nama_dudi ?? 'Belum ada mitra' }}
+                            </span>
+                            @if ($penempatan?->periodePkl)
+                                <span class="inline-flex items-center gap-1.5 rounded-md bg-white px-2 py-1 font-medium border border-slate-200 shadow-2xs text-slate-600">
+                                    <i class="fa-regular fa-clock text-sky-600" aria-hidden="true"></i> {{ $penempatan->periodePkl->tanggal_mulai->translatedFormat('d M Y') }} – {{ $penempatan->periodePkl->tanggal_selesai->translatedFormat('d M Y') }}
+                                </span>
+                            @endif
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('orangtua.kehadiran') }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
-                    <i class="fa-regular fa-calendar-check text-sky-600" aria-hidden="true"></i> Presensi
-                </a>
-                <a href="{{ route('orangtua.logbook') }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
-                    <i class="fa-solid fa-book-open text-sky-600" aria-hidden="true"></i> Logbook
-                </a>
+                <div class="flex items-center gap-2 pt-2 sm:pt-0">
+                    <a href="{{ route('orangtua.kehadiran') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                        <i class="fa-regular fa-calendar-check text-sky-600" aria-hidden="true"></i> Presensi
+                    </a>
+                    <a href="{{ route('orangtua.logbook') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                        <i class="fa-solid fa-book-open text-sky-600" aria-hidden="true"></i> Logbook
+                    </a>
+                </div>
             </div>
         </div>
 
