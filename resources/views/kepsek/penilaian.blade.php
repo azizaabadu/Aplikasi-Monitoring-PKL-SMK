@@ -14,7 +14,8 @@
                 <span class="text-slate-800 font-semibold">Rekapitulasi Nilai</span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Rekapitulasi Penilaian Akhir PKL (N6)</h1>
-            <p class="text-xs text-slate-500 mt-1">Sesuai PRD Bagian 5 (N6): Laporan capaian kompetensi teknis, soft skills, dan kelulusan PKL siswa.</p>
+            <p class="text-xs text-slate-500 mt-1">Rekap nilai teknis dan nonteknis yang tercatat untuk siswa pada periode terpilih.</p>
+            <p class="mt-1 text-xs font-bold text-slate-700">Periode: {{ $periodeAktif?->tahun_ajaran ?? 'Belum ada periode PKL' }}</p>
         </div>
         <div class="flex items-center gap-2.5">
             <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-sm transition flex items-center gap-2">
@@ -23,6 +24,20 @@
             </button>
         </div>
     </div>
+
+    @if (! $nilaiDirilis)
+        <div role="status" class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs font-semibold text-amber-900">
+            @if ($periodeAktif)
+                Nilai periode ini belum dirilis. Rekap nilai akan ditampilkan setelah admin merilis penilaian.
+            @else
+                Belum ada periode PKL untuk menampilkan nilai.
+            @endif
+        </div>
+    @else
+        <div role="status" class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900">
+            Nilai akhir resmi belum tersedia. PRD mengharuskan perhitungan dari komponen dan bobot yang ditetapkan sekolah (total 100%), tetapi konfigurasi bobot dan hasil akhir belum tersimpan sebagai data aplikasi. Angka teknis dan nonteknis di bawah hanya rerata nilai penilai, bukan nilai akhir atau status kelulusan.
+        </div>
+    @endif
 
     <!-- TABEL REKAPITULASI NILAI -->
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
@@ -57,48 +72,34 @@
                         <th class="py-3 px-4">NIS & Nama Siswa</th>
                         <th class="py-3 px-4">Jurusan</th>
                         <th class="py-3 px-4">Mitra DUDI</th>
-                        <th class="py-3 px-4 text-center">Nilai Teknis (60%)</th>
-                        <th class="py-3 px-4 text-center">Soft Skills (40%)</th>
-                        <th class="py-3 px-4 text-center">Nilai Akhir</th>
-                        <th class="py-3 px-4 text-center">Predikat</th>
-                        <th class="py-3 px-4 text-center">Status Kelulusan</th>
+                        <th class="py-3 px-4 text-center">Rerata Teknis Penilai</th>
+                        <th class="py-3 px-4 text-center">Rerata Nonteknis Penilai</th>
+                        <th class="py-3 px-4 text-center">Nilai Akhir Resmi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-slate-700">
                     @forelse ($siswas as $index => $s)
-                        @php
-                            // Nilai simulasi terstruktur sesuai PRD N6
-                            $nilaiTeknis = 88.0;
-                            $nilaiSoftSkills = 90.0;
-                            $nilaiTotal = round(($nilaiTeknis * 0.6) + ($nilaiSoftSkills * 0.4), 1);
-                        @endphp
                         <tr class="hover:bg-slate-50/50 transition">
-                            <td class="py-3.5 px-4 font-bold text-slate-400">
-                                {{ $siswas->firstItem() + $index }}
-                            </td>
+                            <td class="py-3.5 px-4 font-bold text-slate-400">{{ $siswas->firstItem() + $index }}</td>
                             <td class="py-3.5 px-4">
-                                <span class="font-extrabold text-slate-900 block">{{ $s->nama }}</span>
-                                <span class="text-[10px] text-slate-500">NIS: {{ $s->nis ?? '-' }}</span>
+                                <a href="{{ route('kepsek.siswa', $s) }}" class="font-extrabold text-slate-900 hover:text-sky-700 hover:underline">{{ $s->nama }}</a>
+                                <span class="block text-[10px] text-slate-500">NIS: {{ $s->nis ?? '-' }}</span>
                             </td>
                             <td class="py-3.5 px-4 font-semibold text-slate-700">{{ $s->jurusan }}</td>
-                            <td class="py-3.5 px-4 font-medium text-slate-800">{{ $s->dudi->nama_dudi ?? 'PT Solusi Teknologi Nusantara' }}</td>
-                            <td class="py-3.5 px-4 text-center font-bold text-slate-800">{{ $nilaiTeknis }}</td>
-                            <td class="py-3.5 px-4 text-center font-bold text-slate-800">{{ $nilaiSoftSkills }}</td>
-                            <td class="py-3.5 px-4 text-center font-black text-slate-900 text-sm">{{ $nilaiTotal }}</td>
-                            <td class="py-3.5 px-4 text-center">
-                                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-extrabold text-[10px] border border-emerald-200">
-                                    A (Sangat Baik)
-                                </span>
+                            <td class="py-3.5 px-4 font-medium text-slate-800">{{ $s->dudi?->nama_dudi ?? '-' }}</td>
+                            <td class="py-3.5 px-4 text-center font-bold text-slate-800">
+                                {{ $nilaiDirilis && $s->nilai_teknis_akhir !== null ? number_format($s->nilai_teknis_akhir, 1, ',', '.') : '-' }}
                             </td>
-                            <td class="py-3.5 px-4 text-center">
-                                <span class="inline-flex items-center gap-1 text-emerald-700 font-extrabold text-[11px]">
-                                    <i class="fa-solid fa-circle-check"></i> Lulus
-                                </span>
+                            <td class="py-3.5 px-4 text-center font-bold text-slate-800">
+                                {{ $nilaiDirilis && $s->nilai_non_teknis_akhir !== null ? number_format($s->nilai_non_teknis_akhir, 1, ',', '.') : '-' }}
+                            </td>
+                            <td class="py-3.5 px-4 text-center font-black text-slate-900 text-sm">
+                                <span class="text-slate-400 italic">Belum tersedia</span>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="text-center py-8 text-slate-400 font-medium">Belum ada data nilai siswa.</td>
+                            <td colspan="7" class="text-center py-8 text-slate-400 font-medium">Belum ada siswa yang ditempatkan pada periode ini.</td>
                         </tr>
                     @endforelse
                 </tbody>

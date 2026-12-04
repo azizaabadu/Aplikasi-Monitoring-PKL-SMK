@@ -7,6 +7,7 @@ use App\Models\Dudi;
 use App\Models\DudiKuota;
 use App\Models\Guru;
 use App\Models\Penempatan;
+use App\Models\PenempatanHistory;
 use App\Models\PeriodePkl;
 use App\Models\PilihanMitra;
 use App\Models\Siswa;
@@ -207,16 +208,44 @@ class PenempatanController extends Controller
             $siswas = Siswa::query()->whereIn('id', $data['siswa_ids'])->lockForUpdate()->get();
             foreach ($siswas as $siswa) {
                 $siswa->update(['dudi_id' => $dudi->id]);
-                Penempatan::query()->updateOrCreate(
-                    ['siswa_id' => $siswa->id, 'periode_pkl_id' => $periode->id],
-                    [
+                $penempatan = Penempatan::query()
+                    ->where('siswa_id', $siswa->id)
+                    ->where('periode_pkl_id', $periode->id)
+                    ->lockForUpdate()
+                    ->first();
+                $dudiSebelumId = $penempatan?->dudi_id;
+                $statusSebelum = $penempatan?->status;
+
+                if ($penempatan === null) {
+                    $penempatan = Penempatan::query()->create([
+                        'siswa_id' => $siswa->id,
+                        'periode_pkl_id' => $periode->id,
                         'dudi_id' => $dudi->id,
                         'ditetapkan_oleh' => $request->user()->id,
                         'status' => 'menunggu_persetujuan',
                         'disetujui_pada' => null,
                         'alasan_perubahan' => $data['alasan'],
-                    ],
-                );
+                    ]);
+                } else {
+                    $penempatan->update([
+                        'dudi_id' => $dudi->id,
+                        'ditetapkan_oleh' => $request->user()->id,
+                        'status' => 'menunggu_persetujuan',
+                        'disetujui_pada' => null,
+                        'alasan_perubahan' => $data['alasan'],
+                    ]);
+                }
+
+                PenempatanHistory::query()->create([
+                    'penempatan_id' => $penempatan->id,
+                    'user_id' => $request->user()->id,
+                    'aksi' => $dudiSebelumId === null ? 'ditetapkan' : 'diubah',
+                    'dudi_sebelum_id' => $dudiSebelumId,
+                    'dudi_sesudah_id' => $dudi->id,
+                    'status_sebelum' => $statusSebelum,
+                    'status_sesudah' => 'menunggu_persetujuan',
+                    'alasan' => $data['alasan'],
+                ]);
             }
         });
 

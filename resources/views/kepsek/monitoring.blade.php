@@ -14,7 +14,7 @@
                 <span class="text-slate-800 font-semibold">Monitoring Kehadiran</span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Monitoring Presensi & Laporan Kendala Lapangan</h1>
-            <p class="text-xs text-slate-500 mt-1">Pemantauan kedisiplinan dan deteksi dini masalah siswa PKL di seluruh mitra industri (PRD K1).</p>
+            <p class="text-xs text-slate-500 mt-1">Pemantauan kedisiplinan dan deteksi dini masalah siswa PKL periode {{ $periodeAktif?->tahun_ajaran ?? 'belum tersedia' }} (PRD K1).</p>
         </div>
         <div class="text-right">
             <span class="text-xs font-bold text-slate-500 block">Hari Ini</span>
@@ -62,8 +62,8 @@
                     <div class="bg-white p-4 rounded-xl border border-rose-100 shadow-xs space-y-2 text-xs">
                         <div class="flex items-center justify-between">
                             <span class="font-extrabold text-slate-900">{{ $item->siswa->nama ?? 'Siswa' }}</span>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-extrabold {{ $item->kondisi === 'ada_kendala' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800' }}">
-                                {{ ucfirst(str_replace('_', ' ', $item->kondisi)) }}
+                            <span class="px-2 py-0.5 rounded text-[10px] font-extrabold {{ $item->status === 'Sakit' || $item->kondisi === 'kurang_sehat' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800' }}">
+                                {{ $item->status === 'Sakit' ? 'Sakit' : ucfirst(str_replace('_', ' ', $item->kondisi)) }}
                             </span>
                         </div>
                         <p class="text-slate-600 text-[11px] font-medium leading-relaxed">
@@ -103,7 +103,7 @@
                 <tbody class="divide-y divide-slate-100 text-slate-700">
                     @forelse ($absensis as $record)
                         <tr class="hover:bg-slate-50/50 transition">
-                            <td class="py-3.5 px-4 font-bold text-slate-900">{{ $record->siswa->nama ?? 'Siswa' }}</td>
+                            <td class="py-3.5 px-4 font-bold text-slate-900"><a href="{{ route('kepsek.siswa', $record->siswa) }}" class="hover:text-sky-700 hover:underline">{{ $record->siswa->nama ?? 'Siswa' }}</a></td>
                             <td class="py-3.5 px-4 font-semibold text-slate-600">{{ $record->siswa->jurusan ?? 'PPLG' }}</td>
                             <td class="py-3.5 px-4 font-medium text-slate-800">{{ $record->siswa->dudi->nama_dudi ?? 'Mitra DUDI' }}</td>
                             <td class="py-3.5 px-4 text-slate-600 font-medium">
@@ -125,7 +125,9 @@
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 font-semibold">
-                                @if ($record->kondisi === 'baik')
+                                @if ($record->status === 'Sakit')
+                                    <span class="text-amber-700">Sakit</span>
+                                @elseif ($record->kondisi === 'baik')
                                     <span class="text-emerald-700">Baik</span>
                                 @elseif ($record->kondisi === 'kurang_sehat')
                                     <span class="text-amber-700">Kurang Sehat</span>

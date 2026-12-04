@@ -15,6 +15,7 @@
             </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Kemitraan Dunia Usaha & Industri (DUDI)</h1>
             <p class="text-xs text-slate-500 mt-1">Pemetaan daya tampung kuota, sebaran penempatan, dan keaktifan mitra vokasi sekolah.</p>
+            <p class="mt-1 text-xs font-bold text-slate-700">Periode: {{ $periodeAktif?->tahun_ajaran ?? 'Belum ada periode PKL' }}</p>
         </div>
     </div>
 
@@ -78,7 +79,7 @@
                     </div>
                     <div class="flex items-center justify-between text-slate-600">
                         <span>Daya Tampung Kuota:</span>
-                        <span class="font-extrabold text-slate-900">{{ $dudi->kuota }} Siswa</span>
+                        <span class="font-extrabold text-slate-900">{{ $dudi->kuota_periode }} Siswa</span>
                     </div>
                     <div class="flex items-center justify-between text-slate-600">
                         <span>Siswa Terdaftar:</span>

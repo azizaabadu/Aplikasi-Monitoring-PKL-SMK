@@ -77,4 +77,9 @@ class Penempatan extends Model
     {
         return $this->hasMany(DudiFeedback::class);
     }
+
+    public function histories(): HasMany
+    {
+        return $this->hasMany(PenempatanHistory::class);
+    }
 }

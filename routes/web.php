@@ -226,6 +226,7 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::get('/dashboard', [KepsekDashboardController::class, 'dashboard'])->name('dashboard');
         Route::get('/penempatan', [KepsekDashboardController::class, 'penempatan'])->name('penempatan');
         Route::post('/penempatan/setujui', [KepsekDashboardController::class, 'setujuiPenempatan'])->name('penempatan.setujui');
+        Route::get('/siswa/{siswa}', [KepsekDashboardController::class, 'showSiswa'])->name('siswa');
         Route::get('/monitoring', [KepsekDashboardController::class, 'monitoring'])->name('monitoring');
         Route::get('/umpan-balik', [KepsekDashboardController::class, 'feedback'])->name('feedback');
         Route::post('/umpan-balik/{dudiFeedback}/tindak-lanjut', [KepsekDashboardController::class, 'markSchoolFeedbackRead'])->name('feedback.update');

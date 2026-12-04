@@ -15,15 +15,16 @@
             </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Persetujuan Daftar Akhir Penempatan (T6)</h1>
             <p class="text-xs text-slate-500 mt-1">Sesuai PRD Bagian 5 (T6): Pengesahan resmi Kepala Sekolah sebelum siswa dapat melihat penempatan mitra PKL.</p>
+            <p class="mt-1 text-xs font-bold text-slate-700">Periode: {{ $periodeAktif?->tahun_ajaran ?? 'Belum ada periode PKL' }}</p>
         </div>
 
         @if ($stats['menunggu'] > 0)
-            <form action="{{ route('kepsek.penempatan.setujui') }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin mengesahkan SELURUH daftar penempatan siswa yang masih menunggu persetujuan?')">
+            <form action="{{ route('kepsek.penempatan.setujui') }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin mengesahkan seluruh penempatan yang menunggu pada periode ini?')">
                 @csrf
                 <input type="hidden" name="action" value="all">
                 <button type="submit" class="px-5 py-3 rounded-xl bg-[#0F1E38] hover:bg-[#1E3A6D] text-white text-xs font-bold shadow-md transition flex items-center gap-2">
                     <i class="fa-solid fa-stamp text-sky-400"></i>
-                    <span>Sahkan Seluruh Penempatan ({{ $stats['menunggu'] }})</span>
+                    <span>Sahkan Seluruh Periode Ini ({{ $stats['menunggu'] }})</span>
                 </button>
             </form>
         @endif
@@ -117,7 +118,7 @@
                                 {{ $penempatans->firstItem() + $index }}
                             </td>
                             <td class="py-3.5 px-4">
-                                <span class="font-extrabold text-slate-900 block">{{ $pen->siswa->nama ?? 'Siswa' }}</span>
+                                <a href="{{ route('kepsek.siswa', $pen->siswa) }}" class="font-extrabold text-slate-900 block hover:text-sky-700 hover:underline">{{ $pen->siswa->nama ?? 'Siswa' }}</a>
                                 <span class="text-[10px] text-slate-500 font-medium">NIS: {{ $pen->siswa->nis ?? '-' }} • Kelas {{ $pen->siswa->kelas ?? 'XII' }}</span>
                             </td>
                             <td class="py-3.5 px-4">
