@@ -226,26 +226,6 @@ class DashboardController extends Controller
                         }
                     }
                 }
-                $activities = $attendance
-                    ->map(fn (Absensi $record): array => [
-                        'sort_at' => $record->tanggal.' '.($record->jam_masuk ?: '00:00:00'),
-                        'title' => 'Presensi '.$record->status,
-                        'description' => 'Presensi harian tercatat di sistem.',
-                        'date' => Carbon::parse($record->tanggal)->format('d/m/Y'),
-                        'time' => $record->jam_masuk,
-                        'kind' => 'attendance',
-                    ])
-                    ->concat($student->jurnals->map(fn ($journal): array => [
-                        'sort_at' => $journal->created_at?->toDateTimeString() ?? $journal->tanggal,
-                        'title' => 'Logbook disahkan',
-                        'description' => $journal->kegiatan,
-                        'date' => Carbon::parse($journal->tanggal)->format('d/m/Y'),
-                        'time' => $journal->created_at?->format('H:i'),
-                        'kind' => 'journal',
-                    ]))
-                    ->sortByDesc('sort_at')
-                    ->take(6)
-                    ->values();
 
                 return [
                     'profile' => $profile,
@@ -285,7 +265,6 @@ class DashboardController extends Controller
                     'assessments' => $nilaiDirilis ? $student->penilaians : collect(),
                     'nilai_dirilis' => $nilaiDirilis,
                     'feedback' => $feedbackByStudentId->get($student->id, collect())->take(5)->values(),
-                    'activities' => $activities,
                     'mentor' => $penempatanAktif?->dudi?->user,
                 ];
             })
