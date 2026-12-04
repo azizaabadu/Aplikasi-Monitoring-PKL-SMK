@@ -217,6 +217,7 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::get('/penilaian', [OrangTuaDashboardController::class, 'penilaian'])->name('penilaian');
         Route::get('/mitra', [OrangTuaDashboardController::class, 'mitra'])->name('mitra');
         Route::get('/pengaturan', [OrangTuaDashboardController::class, 'pengaturan'])->name('pengaturan');
+        Route::get('/anak/{siswa}', [OrangTuaDashboardController::class, 'show'])->name('anak');
         Route::post('/pengaturan/password', [OrangTuaDashboardController::class, 'updatePassword'])->name('pengaturan.password');
     });
 

@@ -7,6 +7,7 @@ use App\Models\Absensi;
 use App\Models\DudiFeedback;
 use App\Models\OrangTua;
 use App\Models\PeriodePkl;
+use App\Models\Siswa;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -114,7 +115,6 @@ class DashboardController extends Controller
                                 ->whereBetween('tanggal', [$activityStart->toDateString(), $activityEnd->toDateString()])
                                 ->orderByDesc('tanggal'),
                             'jurnals' => fn ($journalQuery) => $journalQuery
-                                ->where('status', 'Disetujui')
                                 ->where('is_draft', false)
                                 ->whereBetween('tanggal', [$activityStart->toDateString(), $activityEnd->toDateString()])
                                 ->latest('tanggal'),
@@ -129,6 +129,10 @@ class DashboardController extends Controller
                                 ->whereBetween('tanggal', [$activityStart->toDateString(), $activityEnd->toDateString()]),
                             'jurnals as jurnals_menunggu_count' => fn (Builder $journalQuery) => $journalQuery
                                 ->where('status', 'Pending')
+                                ->where('is_draft', false)
+                                ->whereBetween('tanggal', [$activityStart->toDateString(), $activityEnd->toDateString()]),
+                            'jurnals as jurnals_ditolak_count' => fn (Builder $journalQuery) => $journalQuery
+                                ->where('status', 'Ditolak')
                                 ->where('is_draft', false)
                                 ->whereBetween('tanggal', [$activityStart->toDateString(), $activityEnd->toDateString()]),
                         ]);
@@ -151,7 +155,7 @@ class DashboardController extends Controller
             ->latest()
             ->get()
             ->groupBy('siswa_id');
-        $nilaiDirilis = $periodeAktif?->status === 'selesai';
+        $nilaiDirilis = (bool) $periodeAktif?->nilai_dirilis;
 
         $anakAnak = $profiles
             ->map(function (OrangTua $profile) use ($monthStart, $selectedMonth, $selectedDate, $firstAvailableDate, $lastAvailableDate, $periodeAktif, $nilaiDirilis, $feedbackByStudentId): array {
@@ -205,6 +209,14 @@ class DashboardController extends Controller
                 $journalCount = (int) $student->jurnals_count;
                 $approvedJournalCount = (int) $student->jurnals_disetujui_count;
                 $pendingJournalCount = (int) $student->jurnals_menunggu_count;
+                $revisionJournalCount = (int) $student->jurnals_ditolak_count;
+                $assessments = $nilaiDirilis ? $student->penilaians : collect();
+                $assessmentScores = $assessments
+                    ->flatMap(fn ($assessment): array => [
+                        $assessment->nilai_teknis,
+                        $assessment->nilai_non_teknis,
+                    ])
+                    ->filter(fn ($score): bool => $score !== null);
                 $monthNames = [
                     'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
                     'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
@@ -260,9 +272,11 @@ class DashboardController extends Controller
                     'journal_count' => $journalCount,
                     'approved_journal_count' => $approvedJournalCount,
                     'pending_journal_count' => $pendingJournalCount,
+                    'revision_journal_count' => $revisionJournalCount,
                     'approved_journal_rate' => $journalCount > 0 ? round(($approvedJournalCount / $journalCount) * 100) : 0,
                     'recent_journals' => $student->jurnals,
-                    'assessments' => $nilaiDirilis ? $student->penilaians : collect(),
+                    'assessments' => $assessments,
+                    'nilai_akhir' => $assessmentScores->avg(),
                     'nilai_dirilis' => $nilaiDirilis,
                     'feedback' => $feedbackByStudentId->get($student->id, collect())->take(5)->values(),
                     'mentor' => $penempatanAktif?->dudi?->user,
@@ -291,6 +305,21 @@ class DashboardController extends Controller
         $data = $this->getParentChildrenData($request);
 
         return view('orangtua.dashboard', $data);
+    }
+
+    public function show(Request $request, Siswa $siswa): View
+    {
+        $data = $this->getParentChildrenData($request);
+        $anak = $data['anakAnak']->first(
+            fn (array $child): bool => $child['student']->getKey() === $siswa->getKey(),
+        );
+
+        abort_if($anak === null, 404);
+
+        return view('orangtua.anak', [
+            ...$data,
+            'anak' => $anak,
+        ]);
     }
 
     /**

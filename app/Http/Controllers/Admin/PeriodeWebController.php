@@ -62,6 +62,7 @@ class PeriodeWebController extends Controller
             'tanggal_mulai' => ['required', 'date'],
             'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
             'status' => ['required', Rule::in(self::STATUSES)],
+            'nilai_dirilis' => ['required', 'boolean'],
             'maks_pilihan_mitra' => ['required', 'integer', 'between:1,255'],
             'batas_hari_tidak_isi' => ['required', 'integer', 'between:0,30'],
             'batas_hari_isi_mundur' => ['required', 'integer', 'between:0,30'],

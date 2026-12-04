@@ -48,6 +48,7 @@
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 <h3 class="text-sm font-extrabold text-slate-950">{{ $siswa->nama }}</h3>
                 <p class="mt-1 text-xs text-slate-600">{{ $siswa->nis }} · {{ $siswa->kelas }} {{ $siswa->jurusan }}</p>
+                <a href="{{ route('orangtua.anak', $siswa) }}" class="mt-2 inline-flex text-xs font-bold text-sky-800 underline decoration-sky-300 underline-offset-4">Buka detail anak</a>
                 <dl class="mt-4 grid gap-4 text-xs sm:grid-cols-2">
                     <div>
                         <dt class="font-semibold text-slate-500">Nama ayah</dt>

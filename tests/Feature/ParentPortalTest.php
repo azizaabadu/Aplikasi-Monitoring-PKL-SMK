@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Absensi;
 use App\Models\Dudi;
 use App\Models\DudiFeedback;
+use App\Models\Guru;
 use App\Models\Jurnal;
 use App\Models\OrangTua;
 use App\Models\Penempatan;
@@ -108,9 +109,16 @@ class ParentPortalTest extends TestCase
         $this->get(route('orangtua.logbook'))
             ->assertSee('Kegiatan jurnal yang disetujui')
             ->assertSee('Hasil jurnal yang disetujui')
-            ->assertDontSee('Isi jurnal yang masih menunggu')
+            ->assertSee('Isi jurnal yang masih menunggu')
             ->assertDontSee('Isi draf internal')
             ->assertDontSee('Catatan pembimbing internal');
+
+        $this->get(route('orangtua.anak', $student))
+            ->assertOk()
+            ->assertSee('Anak Terhubung')
+            ->assertSee('Mitra Aktual')
+            ->assertDontSee('Anak Tidak Terhubung')
+            ->assertDontSee('Isi draf internal');
     }
 
     public function test_parent_can_browse_attendance_records_by_month_and_year(): void
@@ -362,44 +370,71 @@ class ParentPortalTest extends TestCase
             ->assertDontSee('Apresiasi anak lain');
     }
 
-    public function test_parent_sees_assessment_scores_only_after_the_period_is_finished(): void
+    public function test_parent_sees_assessment_scores_only_after_admin_releases_them(): void
     {
         ['parent' => $parent, 'student' => $student] = $this->createParentWithStudent();
-        $inProgressPeriod = PeriodePkl::factory()->create([
-            'status' => 'penilaian',
+        $unreleasedPeriod = PeriodePkl::factory()->create([
+            'status' => 'selesai',
+            'nilai_dirilis' => false,
             'tanggal_mulai' => today()->subMonths(2)->toDateString(),
             'tanggal_selesai' => today()->addMonth()->toDateString(),
         ]);
-        $finishedPeriod = PeriodePkl::factory()->create([
-            'status' => 'selesai',
+        $releasedPeriod = PeriodePkl::factory()->create([
+            'status' => 'penilaian',
+            'nilai_dirilis' => false,
             'tanggal_mulai' => today()->subMonths(6)->toDateString(),
             'tanggal_selesai' => today()->subMonths(3)->toDateString(),
         ]);
         Penilaian::query()->create([
             'siswa_id' => $student->id,
-            'periode_pkl_id' => $inProgressPeriod->id,
+            'periode_pkl_id' => $unreleasedPeriod->id,
             'penilai' => 'Guru',
             'nilai_teknis' => 91,
             'nilai_non_teknis' => 92,
         ]);
         Penilaian::query()->create([
             'siswa_id' => $student->id,
-            'periode_pkl_id' => $finishedPeriod->id,
+            'periode_pkl_id' => $releasedPeriod->id,
             'penilai' => 'Guru',
             'nilai_teknis' => 73,
             'nilai_non_teknis' => 74,
         ]);
 
+        $admin = User::factory()->create(['peran' => 'admin']);
+        $this->actingAs($admin)
+            ->get(route('admin.periode-pkl.page'))
+            ->assertOk()
+            ->assertSee('Rilis nilai untuk orang tua dan siswa');
+
+        $this->actingAs($admin)
+            ->patch(route('admin.periode-pkl.page.update', $releasedPeriod), [
+                'tahun_ajaran' => $releasedPeriod->tahun_ajaran,
+                'tanggal_mulai' => $releasedPeriod->tanggal_mulai->toDateString(),
+                'tanggal_selesai' => $releasedPeriod->tanggal_selesai->toDateString(),
+                'status' => $releasedPeriod->status,
+                'nilai_dirilis' => '1',
+                'maks_pilihan_mitra' => $releasedPeriod->maks_pilihan_mitra,
+                'batas_hari_tidak_isi' => $releasedPeriod->batas_hari_tidak_isi,
+                'batas_hari_isi_mundur' => $releasedPeriod->batas_hari_isi_mundur,
+            ])
+            ->assertRedirect(route('admin.periode-pkl.page'));
+
+        $this->assertDatabaseHas('periode_pkl', [
+            'id' => $releasedPeriod->id,
+            'nilai_dirilis' => true,
+        ]);
+
         $this->actingAs($parent)
-            ->get(route('orangtua.penilaian', ['periode_id' => $inProgressPeriod->id]))
+            ->get(route('orangtua.penilaian', ['periode_id' => $unreleasedPeriod->id]))
             ->assertOk()
             ->assertSee('Nilai belum dirilis')
             ->assertDontSee('91');
 
-        $this->get(route('orangtua.penilaian', ['periode_id' => $finishedPeriod->id]))
+        $this->get(route('orangtua.penilaian', ['periode_id' => $releasedPeriod->id]))
             ->assertOk()
             ->assertSee('73')
             ->assertSee('74')
+            ->assertSee('73,50')
             ->assertDontSee('91');
     }
 
@@ -431,6 +466,46 @@ class ParentPortalTest extends TestCase
         $this->get(route('search', ['q' => 'Tidak Disetujui Unik']))
             ->assertOk()
             ->assertDontSee('Mitra Tidak Disetujui Unik');
+    }
+
+    public function test_parent_cannot_open_another_parents_child_detail_or_teacher_pages(): void
+    {
+        ['parent' => $parent] = $this->createParentWithStudent();
+        $otherStudent = Siswa::factory()->create(['nama' => 'Anak Orang Tua Lain']);
+
+        $this->actingAs($parent)
+            ->get(route('orangtua.anak', $otherStudent))
+            ->assertNotFound();
+
+        $this->get(route('guru.siswa-dudi'))
+            ->assertForbidden();
+    }
+
+    public function test_parent_does_not_see_placement_contacts_until_the_placement_is_approved(): void
+    {
+        ['parent' => $parent, 'student' => $student] = $this->createParentWithStudent();
+        $teacherUser = User::factory()->create(['peran' => 'guru', 'name' => 'Guru Belum Disetujui']);
+        $guru = new Guru;
+        $guru->forceFill([
+            'user_id' => $teacherUser->id,
+            'nama' => 'Guru Belum Disetujui',
+        ])->save();
+        $student->update(['guru_id' => $guru->id]);
+        $dudi = Dudi::factory()->create(['nama_dudi' => 'Mitra Menunggu Persetujuan']);
+        $period = PeriodePkl::factory()->create(['status' => 'berjalan']);
+        Penempatan::factory()->create([
+            'siswa_id' => $student->id,
+            'periode_pkl_id' => $period->id,
+            'dudi_id' => $dudi->id,
+            'status' => 'menunggu_dudi',
+        ]);
+
+        $this->actingAs($parent)
+            ->get(route('orangtua.anak', $student))
+            ->assertOk()
+            ->assertDontSee('Guru Belum Disetujui')
+            ->assertDontSee('Mitra Menunggu Persetujuan')
+            ->assertSee('tampil setelah penempatan berstatus disetujui');
     }
 
     public function test_non_parent_role_cannot_access_parent_pages(): void

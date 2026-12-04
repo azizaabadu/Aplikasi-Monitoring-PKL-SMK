@@ -17,6 +17,7 @@ class PeriodePkl extends Model
         'tanggal_mulai',
         'tanggal_selesai',
         'status',
+        'nilai_dirilis',
         'buka_pengajuan',
         'maks_pilihan_mitra',
         'batas_hari_logbook_terlambat',
@@ -28,6 +29,7 @@ class PeriodePkl extends Model
             'tanggal_mulai' => 'date',
             'tanggal_selesai' => 'date',
             'buka_pengajuan' => 'boolean',
+            'nilai_dirilis' => 'boolean',
         ];
     }
 

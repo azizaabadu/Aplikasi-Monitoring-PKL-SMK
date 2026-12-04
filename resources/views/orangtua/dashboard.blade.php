@@ -36,7 +36,10 @@
                             </span>
                             @if ($penempatan?->periodePkl)
                                 <span class="inline-flex items-center gap-1.5 rounded-md bg-white px-2 py-1 font-medium border border-slate-200 shadow-2xs text-slate-600">
-                                    <i class="fa-regular fa-clock text-sky-600" aria-hidden="true"></i> {{ $penempatan->periodePkl->tanggal_mulai->translatedFormat('d M Y') }} – {{ $penempatan->periodePkl->tanggal_selesai->translatedFormat('d M Y') }}
+                                    <i class="fa-regular fa-clock text-sky-600" aria-hidden="true"></i> Masa magang: {{ $penempatan->periodePkl->tanggal_mulai->translatedFormat('d M Y') }} – {{ $penempatan->periodePkl->tanggal_selesai->translatedFormat('d M Y') }}
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 rounded-md bg-white px-2 py-1 font-medium border border-slate-200 shadow-2xs text-slate-600">
+                                    <i class="fa-regular fa-calendar text-sky-600" aria-hidden="true"></i> Hari kerja: {{ collect($anak['hari_kerja'])->map(fn ($hari) => $namaHariMagang[$hari] ?? null)->filter()->join(', ') ?: 'Belum ditetapkan' }}
                                 </span>
                             @endif
                         </div>
@@ -129,7 +132,7 @@
                         @elseif ($anak['nilai_dirilis'])
                             <p class="mt-2 text-sm text-sky-950">Belum ada nilai tersimpan untuk periode ini.</p>
                         @else
-                            <p class="mt-2 text-sm text-sky-950">Nilai ditampilkan setelah periode PKL dinyatakan selesai.</p>
+                            <p class="mt-2 text-sm text-sky-950">Nilai ditampilkan setelah admin merilis penilaian.</p>
                         @endif
                         <span class="mt-3 inline-flex items-center gap-2 text-sm font-extrabold text-sky-950 underline decoration-sky-300 underline-offset-4">
                             Detail penilaian <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>

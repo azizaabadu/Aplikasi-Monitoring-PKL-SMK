@@ -16,14 +16,14 @@
                     <span class="px-1">/</span> Jurnal & Logbook
                 </p>
                 <h1 class="mt-1 text-xl font-black text-slate-950 sm:text-2xl">Logbook {{ $siswa->nama }}</h1>
-                <p class="mt-1 text-xs text-slate-600">Periode {{ $periodeAktif?->tahun_ajaran ?? 'belum tersedia' }} · hanya jurnal yang disetujui pembimbing.</p>
+                <p class="mt-1 text-xs text-slate-600">Periode {{ $periodeAktif?->tahun_ajaran ?? 'belum tersedia' }} · draf milik siswa tidak ditampilkan.</p>
             </div>
             <button type="button" onclick="window.print()" class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
                 <i class="fa-solid fa-print" aria-hidden="true"></i> Cetak halaman
             </button>
         </section>
 
-        <section aria-label="Ringkasan logbook" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section aria-label="Ringkasan logbook" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <p class="text-xs font-semibold text-slate-600">Catatan terkirim</p>
                 <p class="mt-2 text-2xl font-black text-slate-950">{{ $anak['journal_count'] }}</p>
@@ -33,8 +33,12 @@
                 <p class="mt-2 text-2xl font-black text-emerald-700">{{ $anak['approved_journal_count'] }}</p>
             </article>
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p class="text-xs font-semibold text-slate-600">Menunggu pemeriksaan</p>
+                <p class="text-xs font-semibold text-slate-600">Menunggu pengesahan</p>
                 <p class="mt-2 text-2xl font-black text-amber-700">{{ $anak['pending_journal_count'] }}</p>
+            </article>
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-xs font-semibold text-slate-600">Perlu revisi</p>
+                <p class="mt-2 text-2xl font-black text-orange-700">{{ $anak['revision_journal_count'] }}</p>
             </article>
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <p class="text-xs font-semibold text-slate-600">Persentase disetujui</p>
@@ -46,14 +50,28 @@
         <div class="grid gap-6 lg:grid-cols-3">
             <section class="space-y-4 lg:col-span-2">
                 <div>
-                    <h2 class="text-sm font-extrabold text-slate-950">Jurnal yang disetujui</h2>
-                    <p class="mt-1 text-xs text-slate-600">Draf, catatan yang ditolak, dan catatan internal pembimbing tidak ditampilkan.</p>
+                    <h2 class="text-sm font-extrabold text-slate-950">Logbook ananda</h2>
+                    <p class="mt-1 text-xs text-slate-600">Draf dan catatan pembimbing tidak ditampilkan.</p>
                 </div>
                 @forelse ($anak['recent_journals'] as $journal)
+                    @php
+                        $statusClass = match ($journal->status) {
+                            'Disetujui' => 'bg-emerald-50 text-emerald-800',
+                            'Pending' => 'bg-amber-50 text-amber-800',
+                            'Ditolak' => 'bg-orange-50 text-orange-800',
+                            default => 'bg-slate-100 text-slate-700',
+                        };
+                        $statusLabel = match ($journal->status) {
+                            'Disetujui' => 'Disahkan',
+                            'Pending' => 'Menunggu pengesahan',
+                            'Ditolak' => 'Perlu revisi',
+                            default => $journal->status,
+                        };
+                    @endphp
                     <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
                             <div>
-                                <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-800">Disetujui</span>
+                                <span class="rounded-full px-2.5 py-1 text-[10px] font-bold {{ $statusClass }}">{{ $statusLabel }}</span>
                                 <time class="ml-2 text-xs font-semibold text-slate-700">{{ $journal->tanggal->translatedFormat('l, d M Y') }}</time>
                             </div>
                             @if ($journal->jam_mulai || $journal->jam_selesai)
@@ -67,10 +85,13 @@
                         @if ($journal->hasil)
                             <p class="mt-2 text-xs leading-relaxed text-slate-700"><span class="font-semibold">Hasil:</span> {{ $journal->hasil }}</p>
                         @endif
+                        @if ($journal->kendala)
+                            <p class="mt-2 text-xs leading-relaxed text-slate-700"><span class="font-semibold">Kendala:</span> {{ $journal->kendala }}</p>
+                        @endif
                     </article>
                 @empty
                     <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-                        <p class="text-xs font-bold text-slate-800">Belum ada jurnal yang disetujui pada periode ini.</p>
+                        <p class="text-xs font-bold text-slate-800">Belum ada logbook terkirim pada periode ini.</p>
                     </div>
                 @endforelse
             </section>
@@ -91,7 +112,7 @@
                 </section>
                 <section class="rounded-2xl border border-sky-200 bg-sky-50 p-5">
                     <h2 class="text-xs font-extrabold text-sky-950">Informasi privasi</h2>
-                    <p class="mt-2 text-xs leading-relaxed text-sky-900">Halaman ini hanya menampilkan kegiatan dan hasil jurnal yang disetujui. Catatan pembimbing, kendala internal, dan draf tidak ditampilkan.</p>
+                    <p class="mt-2 text-xs leading-relaxed text-sky-900">Draf hanya terlihat oleh siswa. Catatan pembimbing tidak ditampilkan. Kegiatan, hasil, dan kendala dari logbook terkirim dapat dilihat orang tua.</p>
                 </section>
             </aside>
         </div>
