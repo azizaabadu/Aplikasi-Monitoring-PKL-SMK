@@ -6,7 +6,10 @@
 <div class="mx-auto max-w-6xl space-y-4">
     <section class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <p class="text-xs font-semibold text-slate-500">Beranda <span class="px-1">/</span> Evaluasi & Nilai</p>
+            <p class="text-xs font-semibold text-slate-500">
+                <a href="{{ route('orangtua.dashboard') }}" class="hover:text-sky-700">Beranda</a>
+                <span class="px-1">/</span> Evaluasi & Nilai
+            </p>
             <h1 class="mt-1 text-xl font-black text-slate-950 sm:text-2xl">Penilaian PKL Ananda</h1>
             <p class="mt-1 text-xs text-slate-600">Periode {{ $periodeAktif?->tahun_ajaran ?? 'belum tersedia' }}</p>
         </div>
