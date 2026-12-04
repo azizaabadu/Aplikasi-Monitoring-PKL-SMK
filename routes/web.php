@@ -142,7 +142,7 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::post('/umpan-balik/{dudiFeedback}/tindak-lanjut', [GuruDashboardController::class, 'updateFeedback'])->name('feedback.update');
         Route::get('/penilaian', [GuruDashboardController::class, 'penilaian'])->name('penilaian');
         Route::post('/penilaian/{siswa}', [GuruDashboardController::class, 'storePenilaian'])->name('penilaian.store');
-        Route::view('/laporan', 'guru.laporan')->name('laporan');
+        Route::get('/laporan', [GuruLaporanController::class, 'index'])->name('laporan');
         Route::get('/laporan/arsip-logbook.pdf', [GuruLaporanController::class, 'approvedLogbooks'])->name('laporan.logbook');
         Route::get('/laporan/nilai.csv', [GuruLaporanController::class, 'grades'])->name('laporan.nilai');
         Route::get('/laporan/kunjungan.pdf', [GuruLaporanController::class, 'visits'])->name('laporan.kunjungan');
