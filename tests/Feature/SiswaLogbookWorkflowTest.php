@@ -1,0 +1,77 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Jurnal;
+use App\Models\Siswa;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class SiswaLogbookWorkflowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_student_cannot_edit_a_logbook_waiting_for_approval(): void
+    {
+        $user = User::factory()->create(['peran' => 'siswa']);
+        $siswa = Siswa::factory()->create(['user_id' => $user->id]);
+        $jurnal = Jurnal::query()->create([
+            'siswa_id' => $siswa->id,
+            'tanggal' => today()->toDateString(),
+            'jam_mulai' => '08:00',
+            'jam_selesai' => '10:00',
+            'kegiatan' => 'Kegiatan yang sudah dikirim ke pembimbing.',
+            'status' => 'Pending',
+            'is_draft' => false,
+        ]);
+
+        $this->actingAs($user)
+            ->from(route('siswa.logbook'))
+            ->put(route('siswa.logbook.update', $jurnal), [
+                'jam_mulai' => '09:00',
+                'jam_selesai' => '11:00',
+                'kegiatan' => 'Perubahan saat menunggu persetujuan.',
+                'action' => 'submit',
+            ])
+            ->assertRedirect(route('siswa.logbook'))
+            ->assertSessionHas('error', 'Logbook hanya dapat diubah saat masih berupa draf atau perlu revisi.');
+
+        $this->assertDatabaseHas('jurnals', [
+            'id' => $jurnal->id,
+            'status' => 'Pending',
+            'kegiatan' => 'Kegiatan yang sudah dikirim ke pembimbing.',
+        ]);
+    }
+
+    public function test_student_can_edit_and_resubmit_a_logbook_returned_for_revision(): void
+    {
+        $user = User::factory()->create(['peran' => 'siswa']);
+        $siswa = Siswa::factory()->create(['user_id' => $user->id]);
+        $jurnal = Jurnal::query()->create([
+            'siswa_id' => $siswa->id,
+            'tanggal' => today()->toDateString(),
+            'jam_mulai' => '08:00',
+            'jam_selesai' => '10:00',
+            'kegiatan' => 'Kegiatan yang diminta untuk diperbaiki.',
+            'status' => 'Ditolak',
+            'is_draft' => false,
+        ]);
+
+        $this->actingAs($user)
+            ->from(route('siswa.logbook'))
+            ->put(route('siswa.logbook.update', $jurnal), [
+                'jam_mulai' => '09:00',
+                'jam_selesai' => '11:00',
+                'kegiatan' => 'Kegiatan sudah diperbaiki dan dikirim ulang.',
+                'action' => 'submit',
+            ])
+            ->assertRedirect(route('siswa.logbook'));
+
+        $this->assertDatabaseHas('jurnals', [
+            'id' => $jurnal->id,
+            'status' => 'Pending',
+            'kegiatan' => 'Kegiatan sudah diperbaiki dan dikirim ulang.',
+        ]);
+    }
+}

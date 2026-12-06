@@ -15,7 +15,47 @@
                 </span>
             @endif
         </div>
+        @if (session('status'))
+            <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">{{ session('status') }}</div>
+        @endif
 
+        @if ($pendingPartnershipRequest)
+            <section aria-labelledby="partnership-request-title" class="space-y-3 rounded-2xl border border-sky-200 bg-sky-50 p-5 shadow-sm">
+                <div>
+                    <h2 id="partnership-request-title" class="text-sm font-black text-sky-950">Pengajuan Kerja Sama PKL</h2>
+                    <p class="mt-1 text-xs text-sky-900">Admin/tata usaha mengajukan kerja sama dengan {{ $dudi->nama_dudi }}. Tinjau informasi mitra berikut sebelum memilih tindakan.</p>
+                </div>
+                <div class="grid gap-2 rounded-xl border border-sky-100 bg-white/80 p-3 text-xs text-slate-700 sm:grid-cols-2">
+                    <p><span class="font-bold">Bidang usaha:</span> {{ $dudi->bidang_usaha ?? 'Belum diisi' }}</p>
+                    <p><span class="font-bold">Kontak:</span> {{ $dudi->kontak ?? 'Belum diisi' }}</p>
+                    <p class="sm:col-span-2"><span class="font-bold">Alamat:</span> {{ $dudi->alamat }}</p>
+                    <p><span class="font-bold">Jurusan dan kuota awal:</span> {{ $dudi->jurusan }} · {{ $dudi->kuota }} siswa</p>
+                    <p><span class="font-bold">Diajukan oleh:</span> {{ $pendingPartnershipRequest->requester?->name ?? 'Admin/tata usaha' }}</p>
+                </div>
+                <p class="text-[11px] text-sky-800">Diajukan {{ $pendingPartnershipRequest->requested_at->translatedFormat('d M Y, H:i') }}. Mitra baru aktif setelah pengajuan diterima.</p>
+                <form method="POST" action="{{ route('dudi.partnership.respond', $pendingPartnershipRequest) }}" class="flex flex-wrap justify-end gap-2">
+                    @csrf
+                    <button type="submit" name="response" value="ditolak" onclick="return confirm('Tolak pengajuan kerja sama ini? Mitra tidak akan diaktifkan.')" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50">Tolak kerja sama</button>
+                    <button type="submit" name="response" value="dikonfirmasi" onclick="return confirm('Terima pengajuan kerja sama ini? Mitra akan diaktifkan.')" class="rounded-xl bg-sky-800 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-sky-900">Terima kerja sama</button>
+                </form>
+            </section>
+        @endif
+
+        @if ($pendingCancellationRequest)
+            <section aria-labelledby="cancellation-request-title" class="space-y-3 rounded-2xl border border-rose-200 bg-rose-50 p-5 shadow-sm">
+                <div>
+                    <h2 id="cancellation-request-title" class="text-sm font-black text-rose-900">Permintaan Pembatalan Kerja Sama</h2>
+                    <p class="mt-1 text-xs text-rose-800">Admin/tata usaha mengajukan pembatalan kerja sama untuk {{ $dudi->nama_dudi }}. Tinjau alasan berikut sebelum memilih tindakan.</p>
+                </div>
+                <div class="rounded-xl border border-rose-100 bg-white/80 p-3 text-xs leading-relaxed text-slate-700">{{ $pendingCancellationRequest->reason }}</div>
+                <p class="text-[11px] text-rose-700">Diajukan oleh {{ $pendingCancellationRequest->requester?->name ?? 'Admin/tata usaha' }} · {{ $pendingCancellationRequest->requested_at->translatedFormat('d M Y, H:i') }}</p>
+                <form method="POST" action="{{ route('dudi.cancellation.respond', $pendingCancellationRequest) }}" class="flex flex-wrap justify-end gap-2">
+                    @csrf
+                    <button type="submit" name="response" value="ditolak" onclick="return confirm('Tolak permintaan pembatalan ini? Mitra tetap aktif.')" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50">Tolak permintaan</button>
+                    <button type="submit" name="response" value="dikonfirmasi" onclick="return confirm('Konfirmasi pembatalan? Mitra dan akun pembimbingnya akan dinonaktifkan.')" class="rounded-xl bg-rose-700 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-rose-800">Konfirmasi pembatalan</button>
+                </form>
+            </section>
+        @endif
         <section class="overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F1E38] via-[#15345E] to-sky-800 p-6 text-white shadow-lg sm:p-8">
             <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div class="max-w-2xl space-y-3">
@@ -104,6 +144,67 @@
                         <span><i class="fa-solid fa-circle-exclamation mr-2" aria-hidden="true"></i>Umpan balik baru</span><span>{{ $feedbackCount }}</span>
                     </a>
                 @endif
+            </section>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 xl:grid-cols-2">
+            <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-black text-slate-900">Penempatan Menunggu Konfirmasi</h2>
+                        <p class="mt-1 text-[11px] text-slate-500">Terima untuk diteruskan ke Kepala Sekolah, atau tolak dengan alasan.</p>
+                    </div>
+                    <a href="{{ route('dudi.penempatan') }}" class="shrink-0 text-xs font-bold text-sky-700 hover:text-sky-900">Riwayat</a>
+                </div>
+                @forelse ($pendingPlacements as $placement)
+                    <article class="rounded-xl border border-slate-200 p-4">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-extrabold text-slate-900">{{ $placement->siswa?->nama ?? 'Siswa' }}</p>
+                                <p class="mt-1 text-[10px] text-slate-500">NIS {{ $placement->siswa?->nis ?? '—' }} · {{ $placement->siswa?->kelas ?? '—' }} · Asal sekolah: {{ $placement->siswa?->asal_sekolah ?: 'Belum diisi' }}</p>
+                            </div>
+                            <span class="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-800">Menunggu DUDI</span>
+                        </div>
+                        <div class="mt-3 flex flex-wrap items-end gap-2">
+                            <form method="POST" action="{{ route('dudi.penempatan.accept', $placement) }}" data-disable-on-submit>
+                                @csrf
+                                <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-2 text-[11px] font-bold text-white hover:bg-emerald-800">Terima penempatan</button>
+                            </form>
+                            <form method="POST" action="{{ route('dudi.penempatan.reject', $placement) }}" data-disable-on-submit class="flex min-w-0 flex-1 gap-2">
+                                @csrf
+                                <label class="sr-only" for="alasan-{{ $placement->id }}">Alasan penolakan</label>
+                                <input id="alasan-{{ $placement->id }}" name="catatan_penolakan" required minlength="5" maxlength="2000" class="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-[11px]" placeholder="Alasan penolakan wajib diisi">
+                                <button type="submit" class="shrink-0 rounded-lg bg-rose-600 px-3 py-2 text-[11px] font-bold text-white hover:bg-rose-700">Tolak</button>
+                            </form>
+                        </div>
+                    </article>
+                @empty
+                    <p class="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-xs text-slate-500">Tidak ada pengajuan penempatan yang menunggu konfirmasi.</p>
+                @endforelse
+            </section>
+
+            <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div>
+                    <h2 class="text-sm font-black text-slate-900">Check-in Siswa Hari Ini</h2>
+                    <p class="mt-1 text-[11px] text-slate-500">Kehadiran dan lokasi check-in siswa di mitra Anda.</p>
+                </div>
+                <a href="{{ route('dudi.kehadiran') }}" class="inline-flex rounded-lg border border-slate-200 px-3 py-2 text-[11px] font-bold text-sky-700 hover:bg-slate-50">Buka riwayat check-in</a>
+                <div class="divide-y divide-slate-100">
+                    @forelse ($attendanceRecords as $attendance)
+                        <div class="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                            <div>
+                                <p class="text-xs font-extrabold text-slate-800">{{ $attendance->siswa?->nama ?? 'Siswa' }}</p>
+                                <p class="mt-1 text-[10px] text-slate-500">{{ $attendance->siswa?->kelas }} · Check-in {{ $attendance->jam_masuk ?: '—' }}</p>
+                                @if ($attendance->lokasi)
+                                    <p class="mt-1 text-[10px] text-slate-500"><i class="fa-solid fa-location-dot mr-1" aria-hidden="true"></i>{{ $attendance->lokasi }}</p>
+                                @endif
+                            </div>
+                            <span class="rounded-full px-2.5 py-1 text-[10px] font-bold {{ $attendance->status === 'Hadir' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">{{ $attendance->status }}</span>
+                        </div>
+                    @empty
+                        <p class="py-8 text-center text-xs text-slate-500">Belum ada data check-in hari ini.</p>
+                    @endforelse
+                </div>
             </section>
         </div>
     </div>

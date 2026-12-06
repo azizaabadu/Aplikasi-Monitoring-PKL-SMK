@@ -43,11 +43,6 @@ class Siswa extends Model
         return $this->hasMany(Penilaian::class);
     }
 
-    public function dudiFeedbacks(): HasMany
-    {
-        return $this->hasMany(DudiFeedback::class);
-    }
-
     public function orangTua(): HasMany
     {
         return $this->hasMany(OrangTua::class);
@@ -61,5 +56,10 @@ class Siswa extends Model
     public function penempatans(): HasMany
     {
         return $this->hasMany(Penempatan::class);
+    }
+
+    public function sertifikatDudi(): HasMany
+    {
+        return $this->hasMany(SertifikatDudi::class);
     }
 }

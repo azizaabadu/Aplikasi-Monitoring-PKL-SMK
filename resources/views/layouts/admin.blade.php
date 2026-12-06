@@ -57,25 +57,46 @@
             <span>Kemitraan DUDI &amp; MoU</span>
           </a>
 
+          <a href="{{ route('admin.dudi-accounts') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.dudi-accounts*') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
+            <i class="fa-solid fa-user-group w-4 text-center {{ request()->routeIs('admin.dudi-accounts*') ? 'text-sky-300' : 'text-slate-400' }}"></i>
+            <span>Akun Pembimbing DUDI</span>
+          </a>
+
+          <a href="{{ route('admin.feedback') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.feedback') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
+            <i class="fa-solid fa-message w-4 text-center {{ request()->routeIs('admin.feedback') ? 'text-sky-300' : 'text-slate-400' }}"></i>
+            <span>Umpan Balik DUDI</span>
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['feedback'] ?? 0, 'menu' => 'feedback'])
+          </a>
+
           <a href="{{ route('admin.monitoring-pembimbing') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.monitoring-pembimbing') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
             <i class="fa-solid fa-clipboard-check w-4 text-center {{ request()->routeIs('admin.monitoring-pembimbing') ? 'text-sky-300' : 'text-slate-400' }}"></i>
             <span>Monitoring &amp; Pembimbing</span>
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['monitoring'] ?? 0, 'menu' => 'monitoring'])
           </a>
 
           <a href="{{ route('admin.manajemen-siswa') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.manajemen-siswa') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
             <i class="fa-solid fa-user-graduate w-4 text-center {{ request()->routeIs('admin.manajemen-siswa') ? 'text-sky-300' : 'text-slate-400' }}"></i>
             <span>Manajemen Siswa &amp; Penempatan</span>
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['placement'] ?? 0, 'menu' => 'placement'])
           </a>
-
+          <a href="{{ route('admin.impor-siswa') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.impor-siswa*') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition"><i class="fa-solid fa-file-import w-4 text-center text-slate-400"></i><span>Impor Data Siswa</span></a>
           <a href="{{ route('admin.rekapitulasi-nilai') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.rekapitulasi-nilai') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
             <i class="fa-solid fa-award w-4 text-center {{ request()->routeIs('admin.rekapitulasi-nilai') ? 'text-sky-300' : 'text-slate-400' }}"></i>
             <span>Rekapitulasi Nilai &amp; Sertifikat</span>
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['assessment'] ?? 0, 'menu' => 'assessment'])
           </a>
+          <a href="{{ route('sertifikat.index') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('sertifikat.index') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition"><i class="fa-solid fa-certificate w-4 text-center text-slate-400"></i><span>Sertifikat DUDI</span>@include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['certificate'] ?? 0, 'menu' => 'certificate'])</a>
 
-          <a href="{{ route('admin.pengaturan-akun') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.pengaturan-akun') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
-            <i class="fa-solid fa-gear w-4 text-center {{ request()->routeIs('admin.pengaturan-akun') ? 'text-sky-300' : 'text-slate-400' }}"></i>
-            <span>Pengaturan Sekolah &amp; Akun</span>
-          </a>
+          <details class="group" @if (request()->routeIs('admin.periode-pkl.page*', 'admin.pengaturan-akun')) open @endif>
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-slate-300 transition hover:bg-white/5 hover:text-white">
+              <span class="flex items-center gap-2.5"><i class="fa-solid fa-gear w-4 text-center text-slate-400"></i><span>Pengaturan</span></span>
+              <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition group-open:rotate-180"></i>
+            </summary>
+            <div class="ml-5 mt-1 space-y-1 border-l border-white/10 pl-2">
+              <a href="{{ route('admin.periode-pkl.page') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] {{ request()->routeIs('admin.periode-pkl.page*') ? 'bg-sky-700 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition"><i class="fa-regular fa-calendar-days w-4 text-center text-slate-400"></i><span>Periode PKL</span></a>
+              <a href="{{ route('admin.pengaturan-akun') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] {{ request()->routeIs('admin.pengaturan-akun') ? 'bg-sky-700 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition"><i class="fa-solid fa-user-gear w-4 text-center text-slate-400"></i><span>Sekolah &amp; Akun</span></a>
+            </div>
+          </details>
         </nav>
       </div>
 
@@ -106,15 +127,19 @@
 
       <!-- TOPBAR ADMIN -->
       <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200/90 px-5 py-2.5 flex items-center justify-between gap-4">
-        <div class="relative w-full max-w-md">
+        <form method="GET" action="{{ route('search') }}" class="relative w-full max-w-md">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
           <input
             id="globalSearchInput"
+            name="q"
             type="text"
-            placeholder="Cari NISN, nama siswa, ID mitra..."
+            value="{{ request('q') }}"
+            required
+            minlength="2"
+            placeholder="Cari siswa, NIS, mitra, logbook..."
             class="w-full pl-9 pr-4 py-1.5 bg-slate-100/80 hover:bg-slate-100 focus:bg-white border border-slate-200 rounded-lg text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition"
           >
-        </div>
+        </form>
 
         <div class="flex items-center gap-2.5 shrink-0">
           <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[10px] font-extrabold tracking-wide">
@@ -124,14 +149,14 @@
 
           <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[10px] font-bold">
             <i class="fa-regular fa-calendar text-slate-400"></i>
-            <span>T.A. 2024/2025 Genap</span>
+            <span>T.A. {{ config('app.academic_year') }}</span>
             <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 ml-0.5"></i>
           </div>
 
-          <button type="button" onclick="openInfoModal('Notifikasi Sistem PKL.ID', 'Semua layanan sinkronisasi Dapodik, E-Rapor, dan BSrE berjalan normal tanpa gangguan.')" class="relative w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600 transition">
+          <a href="{{ route('notifications') }}" aria-label="Buka notifikasi, {{ $jumlahPemberitahuanBelumDibaca ?? 0 }} pemberitahuan belum dibaca" class="relative w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600 transition">
             <i class="fa-regular fa-bell text-xs"></i>
-            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
-          </button>
+            @include('shared.partials.notification-count')
+          </a>
 
           <div class="flex items-center gap-2.5 pl-2.5 border-l border-slate-200">
             <div class="text-right hidden lg:block leading-tight">

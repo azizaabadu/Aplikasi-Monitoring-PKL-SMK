@@ -2,11 +2,22 @@
 
 namespace App\Providers;
 
+use App\Models\Absensi;
+use App\Models\Jurnal;
+use App\Models\Pemberitahuan;
+use App\Models\Penempatan;
+use App\Models\PeriodePkl;
+use App\Support\ActivityNotificationFeed;
+use App\Support\ParentNotificationFeed;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\View\View as ViewInstance;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -31,6 +42,138 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('admin-registration', function (Request $request): Limit {
             return Limit::perHour(5)->by($request->ip());
+        });
+
+        View::composer([
+            'layouts.admin',
+            'layouts.guru',
+            'layouts.student',
+            'layouts.dudi',
+            'layouts.kepsek',
+            'layouts.orangtua',
+        ], function (ViewInstance $view): void {
+            $user = Auth::user();
+            $unreadCount = 0;
+            $dudiNavigationCounts = [];
+            $dashboardNavigationCounts = [];
+
+            if ($user !== null) {
+                $activityNotificationFeed = app(ActivityNotificationFeed::class);
+                $parentNotificationFeed = app(ParentNotificationFeed::class);
+                $activityNotifications = $activityNotificationFeed->forUser($user);
+                $parentNotifications = $user->peran === 'orang_tua'
+                    ? $parentNotificationFeed->forParent($user)
+                    : collect();
+
+                if ($user->peran !== 'pembimbing_dudi') {
+                    $routeName = request()->route()?->getName();
+                    $activityNotificationFeed->markMenuAsRead($user, $routeName, $activityNotifications);
+
+                    if ($user->peran === 'orang_tua') {
+                        $parentNotificationFeed->markMenuAsRead($user, $routeName, $parentNotifications);
+                    }
+
+                    $menuTypeCounts = $activityNotificationFeed->unreadCountsByType($user, $activityNotifications);
+                    if ($user->peran === 'orang_tua') {
+                        foreach ($parentNotificationFeed->unreadCountsByType($user, $parentNotifications) as $type => $count) {
+                            $menuTypeCounts[$type] = ($menuTypeCounts[$type] ?? 0) + $count;
+                        }
+                    }
+
+                    $dashboardNavigationCounts = [
+                        'attendance' => $menuTypeCounts['attendance'] ?? 0,
+                        'logbook' => $menuTypeCounts['journal'] ?? 0,
+                        'feedback' => $menuTypeCounts['feedback'] ?? 0,
+                        'assessment' => $menuTypeCounts['assessment'] ?? 0,
+                        'placement' => $menuTypeCounts['placement'] ?? 0,
+                        'monitoring' => $menuTypeCounts['visit'] ?? 0,
+                        'certificate' => $menuTypeCounts['certificate'] ?? 0,
+                    ];
+                }
+
+                $targetRole = $user->peran === 'kepsek' ? 'kepala_sekolah' : $user->peran;
+                $unreadCount = Pemberitahuan::query()
+                    ->terbit()
+                    ->where(fn ($query) => $query->whereNull('target_peran')->orWhere('target_peran', $targetRole))
+                    ->whereNotIn('id', DB::table('pemberitahuan_dibaca')
+                        ->where('user_id', $user->id)
+                        ->select('pemberitahuan_id'))
+                    ->count();
+
+                if ($user->peran === 'orang_tua') {
+                    $unreadCount += $parentNotificationFeed->unreadCount($user, $parentNotifications);
+                }
+
+                $unreadCount += $activityNotificationFeed->unreadCount($user, $activityNotifications);
+
+                if ($user->peran === 'pembimbing_dudi') {
+                    $dudi = $user->dudiProfiles()->where('dudis.aktif', true)->first();
+
+                    if ($dudi !== null) {
+                        $periods = PeriodePkl::query()
+                            ->whereHas('penempatans', fn ($query) => $query->where('dudi_id', $dudi->id))
+                            ->orderByDesc('tanggal_mulai')
+                            ->get(['id', 'status', 'tanggal_mulai']);
+                        $assessmentPeriodId = $periods->firstWhere('status', 'berjalan')?->id ?? $periods->first()?->id;
+                        $pendingPlacements = $dudi->penempatans()
+                            ->where('status', 'menunggu_dudi')
+                            ->count();
+                        $pendingLogbooks = Jurnal::query()
+                            ->where('is_draft', false)
+                            ->where('status', 'Pending')
+                            ->whereHas('siswa.penempatans', fn ($query) => $query
+                                ->where('dudi_id', $dudi->id)
+                                ->where('status', 'disetujui')
+                                ->whereHas('periodePkl', fn ($periodQuery) => $periodQuery
+                                    ->whereColumn('jurnals.tanggal', '>=', 'periode_pkl.tanggal_mulai')
+                                    ->whereColumn('jurnals.tanggal', '<=', 'periode_pkl.tanggal_selesai')))
+                            ->count();
+                        $unreadAttendanceIds = DB::table('dudi_menu_dibaca')
+                            ->where('user_id', $user->id)
+                            ->where('menu', 'kehadiran')
+                            ->select('item_id');
+                        $unreadAttendance = Absensi::query()
+                            ->whereHas('siswa.penempatans', fn ($query) => $query
+                                ->where('dudi_id', $dudi->id)
+                                ->where('status', 'disetujui')
+                                ->whereHas('periodePkl', fn ($periodQuery) => $periodQuery
+                                    ->whereColumn('absensis.tanggal', '>=', 'periode_pkl.tanggal_mulai')
+                                    ->whereColumn('absensis.tanggal', '<=', 'periode_pkl.tanggal_selesai')))
+                            ->whereNotIn('absensis.id', $unreadAttendanceIds)
+                            ->count();
+                        $unresolvedFeedback = $dudi->feedback()->where('status', 'baru')->count();
+                        $readAssessmentIds = DB::table('dudi_menu_dibaca')
+                            ->where('user_id', $user->id)
+                            ->where('menu', 'penilaian')
+                            ->select('item_id');
+                        $unreadAssessments = Penempatan::query()
+                            ->where('dudi_id', $dudi->id)
+                            ->where('status', 'disetujui')
+                            ->when($assessmentPeriodId, fn ($query) => $query->where('periode_pkl_id', $assessmentPeriodId))
+                            ->whereNotExists(fn ($query) => $query
+                                ->selectRaw('1')
+                                ->from('penilaians')
+                                ->whereColumn('penilaians.siswa_id', 'penempatans.siswa_id')
+                                ->whereColumn('penilaians.periode_pkl_id', 'penempatans.periode_pkl_id')
+                                ->where('penilaians.penilai', 'Industri'))
+                            ->whereNotIn('penempatans.id', $readAssessmentIds)
+                            ->count();
+
+                        $dudiNavigationCounts = [
+                            'penempatan' => $pendingPlacements,
+                            'logbook' => $pendingLogbooks,
+                            'kehadiran' => $unreadAttendance,
+                            'feedback' => $unresolvedFeedback,
+                            'penilaian' => $unreadAssessments,
+                        ];
+                        $unreadCount += $pendingPlacements + $pendingLogbooks;
+                    }
+                }
+            }
+
+            $view->with('jumlahPemberitahuanBelumDibaca', $unreadCount);
+            $view->with('dudiNavigationCounts', $dudiNavigationCounts);
+            $view->with('dashboardNavigationCounts', $dashboardNavigationCounts);
         });
     }
 }

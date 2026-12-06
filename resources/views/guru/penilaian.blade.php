@@ -124,6 +124,9 @@
                             <td class="px-4 py-3">
                                 <form id="formNilaiGuru-{{ $siswa->id }}" action="{{ route('guru.penilaian.store', $siswa) }}" method="POST" class="flex items-center gap-2">
                                     @csrf
+                                    @if ($siswa->penempatans->first())
+                                        <input type="hidden" name="periode_pkl_id" value="{{ $siswa->penempatans->first()->periode_pkl_id }}">
+                                    @endif
                                     <input type="number" name="nilai_teknis" min="0" max="100" value="{{ old('nilai_teknis', $laporanGuru ?? 85) }}" required class="w-20 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
                                     <input type="hidden" name="nilai_non_teknis" value="{{ old('nilai_non_teknis', $nilaiGuru?->nilai_non_teknis ?? 85) }}">
                                 </form>

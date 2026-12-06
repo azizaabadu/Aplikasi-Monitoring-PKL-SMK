@@ -8,10 +8,21 @@
             <div><p class="text-xs font-semibold text-slate-500">DUDI <span class="px-1">/</span> Pengesahan Logbook</p><h1 class="mt-1 text-2xl font-black text-slate-900">Pengesahan Logbook</h1><p class="mt-1 text-sm text-slate-500">Tinjau jurnal kegiatan dan beri persetujuan atau catatan revisi.</p></div>
             <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800">{{ $dudi->nama_dudi }}</span>
         </div>
+        <form method="GET" action="{{ route('dudi.logbook') }}" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-3">
+            <input type="hidden" name="status" value="{{ $status }}">
+            <div>
+                <label for="urutan" class="mb-1 block text-[11px] font-bold text-slate-600">Urutan data masuk</label>
+                <select id="urutan" name="urutan" class="min-w-52 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" onchange="this.form.submit()">
+                    <option value="terbaru" @selected($sortDirection === 'desc')>Terbaru</option>
+                    <option value="terlama" @selected($sortDirection === 'asc')>Terlama</option>
+                </select>
+            </div>
+            <noscript><button type="submit" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-white">Terapkan</button></noscript>
+        </form>
 
         <nav class="flex flex-wrap gap-2" aria-label="Filter status logbook">
             @foreach (['Pending' => 'Menunggu', 'Disetujui' => 'Disetujui', 'Ditolak' => 'Perlu Revisi', 'all' => 'Semua'] as $value => $label)
-                <a href="{{ route('dudi.logbook', ['status' => $value]) }}" class="rounded-full border px-3.5 py-2 text-xs font-bold {{ $status === $value ? 'border-sky-700 bg-sky-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">{{ $label }}</a>
+                <a href="{{ route('dudi.logbook', ['status' => $value, 'urutan' => $sortDirection === 'asc' ? 'terlama' : 'terbaru']) }}" class="rounded-full border px-3.5 py-2 text-xs font-bold {{ $status === $value ? 'border-sky-700 bg-sky-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">{{ $label }}</a>
             @endforeach
         </nav>
 
@@ -21,7 +32,7 @@
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <h2 class="text-sm font-extrabold text-slate-900">{{ $logbook->siswa?->nama ?? $logbook->siswa?->user?->name ?? 'Siswa' }}</h2>
-                            <p class="mt-1 text-xs text-slate-500">{{ $logbook->siswa?->kelas }} · {{ $logbook->siswa?->jurusan }} <span class="px-1">·</span> {{ $logbook->tanggal?->translatedFormat('l, d F Y') }}</p>
+                            <p class="mt-1 text-xs text-slate-500">{{ $logbook->siswa?->kelas }} · {{ $logbook->siswa?->jurusan }} <span class="px-1">·</span> Aktivitas {{ $logbook->tanggal?->translatedFormat('l, d F Y') }} <span class="px-1">·</span> Masuk {{ $logbook->created_at?->translatedFormat('d M Y, H:i') }}</p>
                         </div>
                         <span class="rounded-full px-3 py-1 text-[10px] font-extrabold {{ $logbook->status === 'Disetujui' ? 'bg-emerald-100 text-emerald-800' : ($logbook->status === 'Ditolak' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800') }}">{{ $logbook->status === 'Ditolak' ? 'Perlu Revisi' : $logbook->status }}</span>
                     </div>

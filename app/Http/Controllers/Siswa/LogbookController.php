@@ -24,7 +24,7 @@ class LogbookController extends Controller
             ->with(['dudi', 'guru.user'])
             ->first();
 
-        if (!$siswa) {
+        if (! $siswa) {
             session()->flash('warning', 'Akun Anda belum terhubung dengan data profil siswa. Silakan hubungi Administrator sekolah.');
         }
 
@@ -86,7 +86,7 @@ class LogbookController extends Controller
         $user = $request->user();
         $siswa = Siswa::query()->where('user_id', $user->id)->first();
 
-        if (!$siswa) {
+        if (! $siswa) {
             return back()->with('error', 'Profil siswa tidak ditemukan atau belum terhubung dengan akun Anda.');
         }
 
@@ -100,7 +100,7 @@ class LogbookController extends Controller
             return back()
                 ->withInput()
                 ->withErrors([
-                    'tanggal' => 'Anda sudah memiliki entri logbook untuk tanggal ' . Carbon::parse($validated['tanggal'])->translatedFormat('d F Y') . '. Setiap siswa hanya dapat membuat 1 entri logbook per hari. Silakan sunting draf atau entri yang sudah ada jika memerlukan perubahan.',
+                    'tanggal' => 'Anda sudah memiliki entri logbook untuk tanggal '.Carbon::parse($validated['tanggal'])->translatedFormat('d F Y').'. Setiap siswa hanya dapat membuat 1 entri logbook per hari. Silakan sunting draf atau entri yang sudah ada jika memerlukan perubahan.',
                 ]);
         }
 
@@ -128,7 +128,7 @@ class LogbookController extends Controller
             'is_draft' => $isDraft,
         ]);
 
-        $pesan = $isDraft 
+        $pesan = $isDraft
             ? 'Draf logbook berhasil disimpan. Belum diajukan ke pembimbing.'
             : ($terlambat ? 'Logbook berhasil dikirim untuk pengesahan (dicatat terlambat karena tanggal lampau).' : 'Logbook berhasil dikirim untuk pengesahan pembimbing.');
 
@@ -143,12 +143,12 @@ class LogbookController extends Controller
         $user = $request->user();
         $siswa = Siswa::query()->where('user_id', $user->id)->first();
 
-        if (!$siswa || $jurnal->siswa_id !== $siswa->id) {
+        if (! $siswa || $jurnal->siswa_id !== $siswa->id) {
             abort(403, 'Anda tidak berhak melihat atau mengubah logbook ini.');
         }
 
-        if (!$jurnal->is_draft && $jurnal->status === 'Disetujui') {
-            return back()->with('error', 'Logbook yang telah disetujui pembimbing tidak dapat diubah.');
+        if (! $jurnal->is_draft && $jurnal->status !== 'Ditolak') {
+            return back()->with('error', 'Logbook hanya dapat diubah saat masih berupa draf atau perlu revisi.');
         }
 
         $validated = $request->validate([
@@ -174,7 +174,7 @@ class LogbookController extends Controller
         $jurnal->hasil = $validated['hasil'] ?? null;
         $jurnal->kendala = $validated['kendala'] ?? null;
         $jurnal->is_draft = ($validated['action'] === 'draft');
-        if (!$jurnal->is_draft) {
+        if (! $jurnal->is_draft) {
             $jurnal->status = 'Pending'; // Kembalikan ke Pending jika diajukan ulang
         }
         $jurnal->save();

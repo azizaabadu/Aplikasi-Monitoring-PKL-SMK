@@ -3,6 +3,12 @@
 @section('title', 'Kelola Mitra DUDI & Kuota - Portal PKL.ID')
 
 @section('content')
+  @if (session('status'))
+    <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">{{ session('status') }}</div>
+  @endif
+  @if ($errors->any())
+    <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">@foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>
+  @endif
   <!-- Breadcrumb & Status -->
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-2 text-[11px] text-slate-500 font-medium">
@@ -17,11 +23,11 @@
     <div class="flex flex-wrap items-center gap-2">
       <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-extrabold tracking-wide">
         <i class="fa-solid fa-calendar-check text-sky-600"></i>
-        PERIODE PKL T.A. 2026/2027
+        {{ $periodePkl ? 'PERIODE PKL T.A. '.$periodePkl->tahun_ajaran : 'PERIODE PKL BELUM AKTIF' }}
       </span>
       <button type="button" onclick="openModal('modalUsulanMitra')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[10px] font-extrabold tracking-wide transition">
         <i class="fa-solid fa-clock-rotate-left"></i>
-        <span>3 Usulan Mitra Siswa Menunggu Verifikasi</span>
+        <span>{{ $totalUsulanMitra }} Usulan Mitra Siswa Menunggu Verifikasi</span>
       </button>
     </div>
   </div>
@@ -35,17 +41,12 @@
           Data Mitra DUDI, Kuota Jurusan &amp; Akun Pembimbing
         </h1>
         <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-          Kelola profil perusahaan/instansi mitra, atur kuota penerimaan per jurusan pada periode aktif, buat akun pembimbing lapangan (DUDI), serta tinjau riwayat kerja sama tahun ke tahun.
+          Kelola profil perusahaan/instansi mitra, atur kuota penerimaan per jurusan pada periode aktif, serta pantau status kerja sama.
         </p>
       </div>
     </div>
 
     <div class="flex flex-wrap lg:flex-col items-stretch sm:items-center lg:items-stretch gap-2 shrink-0 min-w-[215px]">
-      <button type="button" onclick="openModal('modalTambahPembimbingDudi')" class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 flex items-center justify-center gap-2 transition">
-        <i class="fa-solid fa-user-tie text-sky-600"></i>
-        <span>Buat Akun Pembimbing DUDI</span>
-      </button>
-
       <button type="button" onclick="exportDudiRekap()" class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 flex items-center justify-center gap-2 transition">
         <i class="fa-solid fa-file-export text-slate-500"></i>
         <span>Ekspor Data Mitra &amp; Kuota</span>
@@ -65,8 +66,8 @@
         <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">MITRA DUDI AKTIF</span>
         <span class="w-9 h-9 rounded-xl bg-slate-100 text-[#13294B] flex items-center justify-center text-sm"><i class="fa-solid fa-building"></i></span>
       </div>
-      <div id="kpiTotalMitra" class="text-3xl font-black text-slate-900">64</div>
-      <div class="text-[11px] text-slate-500">Mitra Diarsipkan (Nonaktif): <strong class="text-slate-800">9</strong></div>
+      <div id="kpiTotalMitra" class="text-3xl font-black text-slate-900">{{ $totalDudiAktif }}</div>
+      <div class="text-[11px] text-slate-500">Mitra Diarsipkan (Nonaktif): <strong class="text-slate-800">{{ $totalDudiNonaktif }}</strong></div>
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
@@ -74,7 +75,7 @@
         <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">AKUN PEMBIMBING DUDI</span>
         <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-user-tie"></i></span>
       </div>
-      <div class="text-3xl font-black text-slate-900">82</div>
+      <div class="text-3xl font-black text-slate-900">{{ $totalPembimbingDudi }}</div>
       <div class="text-[11px] text-slate-500">Terhubung ke masing-masing mitra</div>
     </div>
 
@@ -84,7 +85,7 @@
         <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-sm"><i class="fa-solid fa-hourglass-half"></i></span>
       </div>
       <div class="flex items-baseline gap-2">
-        <span class="text-3xl font-black text-slate-900">3</span>
+        <span class="text-3xl font-black text-slate-900">{{ $totalUsulanMitra }}</span>
         <span class="text-xs font-bold text-amber-600">Menunggu Verifikasi</span>
       </div>
       <div class="flex items-center justify-between text-[11px]">
@@ -99,16 +100,16 @@
         <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-sm"><i class="fa-solid fa-briefcase"></i></span>
       </div>
       <div class="flex items-baseline gap-2">
-        <span class="text-3xl font-black text-slate-900">445</span>
+        <span class="text-3xl font-black text-slate-900">{{ $totalKuota }}</span>
         <span class="text-xs font-semibold text-slate-400">Kursi Siswa</span>
       </div>
       <div class="space-y-1.5">
         <div class="flex items-center justify-between text-[10px]">
-          <span class="text-slate-500">Terisi: <strong class="text-slate-800">398</strong> (89,4%)</span>
-          <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-extrabold">Sisa 47 Kursi</span>
+          <span class="text-slate-500">Terisi: <strong class="text-slate-800">{{ $totalTerisi }}</strong> ({{ number_format($persentaseTerisi, 1, ',', '.') }}%)</span>
+          <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-extrabold">Sisa {{ max(0, $totalKuota - $totalTerisi) }} Kursi</span>
         </div>
         <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-          <div class="h-full rounded-full bg-teal-600" style="width: 89.4%"></div>
+          <div class="h-full rounded-full bg-teal-600" style="width: {{ $persentaseTerisi }}%"></div>
         </div>
       </div>
     </div>
@@ -134,6 +135,7 @@
         <select id="dudiStatusSelect" onchange="applyDudiFilter()" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700">
           <option value="">Semua Status Mitra</option>
           <option value="Aktif">Aktif</option>
+          <option value="Menunggu Konfirmasi">Menunggu Konfirmasi</option>
           <option value="Nonaktif">Nonaktif (Arsip)</option>
         </select>
       </div>
@@ -148,187 +150,142 @@
 
   <!-- Daftar Kartu Mitra -->
   <div id="dudiCardsList" class="space-y-4">
-    <article class="dudi-card bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-        <div class="flex items-start gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-sky-50 border border-sky-200/80 text-sky-600 flex items-center justify-center text-base shrink-0">
-            <i class="fa-solid fa-microchip"></i>
-          </div>
-          <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 class="text-base font-black text-slate-900">PT Solusi Teknologi Nusantara</h3>
-              <span class="status-mitra-badge inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-extrabold">
-                <i class="fa-solid fa-circle text-[7px] text-emerald-500"></i> Aktif
-              </span>
+    @forelse ($dudis as $dudi)
+      @php
+        $kuotaAktif = $dudi->kuotas->first()?->kuota ?? $dudi->kuota;
+        $terisiAktif = $dudi->periode_penempatans_count;
+        $permintaanPembatalan = $dudi->latestCancellationRequest;
+        $permintaanKerjasama = $dudi->latestPartnershipRequest;
+        $punyaAkunAktif = $dudi->users->isNotEmpty() || ($dudi->user?->aktif ?? false);
+        $statusMitra = $permintaanKerjasama?->status === 'menunggu'
+          ? 'Menunggu Konfirmasi'
+          : ($dudi->aktif ? 'Aktif' : 'Nonaktif');
+      @endphp
+      <article class="dudi-card bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4" data-nama="{{ $dudi->nama_dudi }}" data-bidang="{{ $dudi->bidang_usaha }}" data-jurusan="{{ $dudi->jurusan }}" data-status="{{ $statusMitra }}" data-kuota="{{ $kuotaAktif }}" data-terisi="{{ $terisiAktif }}">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div class="flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-sky-50 border border-sky-200/80 text-sky-600 flex items-center justify-center text-base shrink-0">
+              <i class="fa-solid fa-building"></i>
             </div>
-            <p class="text-xs text-slate-600">Bidang Usaha: Software Development &amp; Cloud Infrastructure</p>
-            <p class="text-[11px] text-slate-400"><i class="fa-solid fa-location-dot mr-1"></i>Batam Center Industrial Park Blok C-12, Kota Batam</p>
-            <p class="text-[11px] text-slate-500"><i class="fa-solid fa-phone mr-1 text-slate-400"></i>Kontak: 0812-7788-1024 (hrd@solusiteknologi.co.id)</p>
-          </div>
-        </div>
-
-        <!-- Kuota per Jurusan & Sisa Kuota (PRD D1 & D3) -->
-        <div class="lg:text-right bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-3 shrink-0 space-y-1.5">
-          <div class="text-[9px] font-extrabold uppercase text-slate-400">KUOTA PER JURUSAN (PERIODE AKTIF)</div>
-          <div class="flex flex-wrap lg:justify-end gap-1.5 text-[10px] font-extrabold">
-            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800">PPLG: 10/12 (Sisa 2)</span>
-            <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">DKV: 4/4 (Penuh)</span>
-          </div>
-          <div class="text-[10px] text-slate-500">Total Terisi: <strong class="text-slate-800">14 / 16 Kursi</strong></div>
-        </div>
-      </div>
-
-      <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 text-xs">
-          <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-700 font-extrabold text-[10px] flex items-center justify-center">
-            <i class="fa-solid fa-user-tie"></i>
-          </span>
-          <span class="text-slate-500">Pembimbing Lapangan DUDI: <strong class="text-slate-800">Ahmad Fauzi, S.Kom</strong> (Head of Engineering)</span>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="openInfoModal('Riwayat Kerja Sama Mitra (D5)', 'PT Solusi Teknologi Nusantara:\n• T.A. 2024/2025: 12 Siswa (Rata-rata nilai: 89.4, Apresiasi: 8)\n• T.A. 2025/2026: 15 Siswa (Rata-rata nilai: 90.1, Apresiasi: 11)\n• T.A. 2026/2027: 14 Siswa (Berjalan)')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1.5">
-            <i class="fa-solid fa-clock-rotate-left text-slate-400"></i>
-            <span>Riwayat Kerja Sama</span>
-          </button>
-          <button type="button" onclick="openModal('modalAturKuota')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1.5">
-            <i class="fa-solid fa-sliders text-sky-600"></i>
-            <span>Atur Kuota Jurusan</span>
-          </button>
-          <button type="button" onclick="toggleStatusMitra(this, 'PT Solusi Teknologi Nusantara')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold flex items-center gap-1.5">
-            <i class="fa-solid fa-box-archive"></i>
-            <span>Nonaktifkan</span>
-          </button>
-        </div>
-      </div>
-    </article>
-
-    <article class="dudi-card bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-        <div class="flex items-start gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-teal-50 border border-teal-200 text-teal-600 flex items-center justify-center text-base shrink-0">
-            <i class="fa-solid fa-network-wired"></i>
-          </div>
-          <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 class="text-base font-black text-slate-900">PT Cyber Media Utama</h3>
-              <span class="status-mitra-badge inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-extrabold">
-                <i class="fa-solid fa-circle text-[7px] text-emerald-500"></i> Aktif
-              </span>
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-black text-slate-900">{{ $dudi->nama_dudi }}</h3>
+                @if ($permintaanKerjasama?->status === 'menunggu')
+                  <span class="status-mitra-badge inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-700"><i class="fa-solid fa-clock text-[9px]"></i> Menunggu Konfirmasi DUDI</span>
+                @elseif ($permintaanKerjasama?->status === 'ditolak')
+                  <span class="status-mitra-badge inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[10px] font-extrabold text-rose-700"><i class="fa-solid fa-circle-xmark text-[9px]"></i> Pengajuan Ditolak</span>
+                @elseif ($dudi->aktif)
+                  <span class="status-mitra-badge inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700"><i class="fa-solid fa-circle text-[7px] text-emerald-500"></i> Aktif</span>
+                @else
+                  <span class="status-mitra-badge inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-[10px] font-extrabold text-slate-600"><i class="fa-solid fa-box-archive text-[9px]"></i> Nonaktif</span>
+                @endif
+              </div>
+              <p class="text-xs text-slate-600">Bidang Usaha: {{ $dudi->bidang_usaha ?? 'Belum diisi' }}</p>
+              <p class="text-[11px] text-slate-400"><i class="fa-solid fa-location-dot mr-1"></i>{{ $dudi->alamat }}</p>
+              <p class="text-[11px] text-slate-500"><i class="fa-solid fa-phone mr-1 text-slate-400"></i>Kontak: {{ $dudi->kontak ?? 'Belum diisi' }}</p>
             </div>
-            <p class="text-xs text-slate-600">Bidang Usaha: Digital Creative Agency, Web Production &amp; UI/UX</p>
-            <p class="text-[11px] text-slate-400"><i class="fa-solid fa-location-dot mr-1"></i>Bengkong Harapan, Kota Batam</p>
-            <p class="text-[11px] text-slate-500"><i class="fa-solid fa-phone mr-1 text-slate-400"></i>Kontak: 0813-6400-8821 (hr@cybermedia.id)</p>
+          </div>
+
+          <div class="shrink-0 space-y-1.5 rounded-xl border border-slate-200/80 bg-slate-50 px-4 py-3 lg:text-right">
+            <div class="text-[9px] font-extrabold uppercase text-slate-400">KUOTA PERIODE AKTIF</div>
+            <div class="text-sm font-extrabold text-slate-800">Jurusan awal: {{ $dudi->jurusan ?? 'Belum ditentukan' }}</div>
+            <div class="text-[10px] text-slate-500">Terisi: <strong class="text-slate-800">{{ $terisiAktif }} / {{ $kuotaAktif }}</strong> kursi</div>
+            <div class="text-[10px] text-slate-500">Sisa: <strong class="text-slate-800">{{ max(0, $kuotaAktif - $terisiAktif) }}</strong> kursi</div>
           </div>
         </div>
 
-        <div class="lg:text-right bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-3 shrink-0 space-y-1.5">
-          <div class="text-[9px] font-extrabold uppercase text-slate-400">KUOTA PER JURUSAN (PERIODE AKTIF)</div>
-          <div class="flex flex-wrap lg:justify-end gap-1.5 text-[10px] font-extrabold">
-            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800">PPLG: 4/6 (Sisa 2)</span>
-            <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800">Animasi: 5/6 (Sisa 1)</span>
+        @if ($permintaanKerjasama?->status === 'menunggu')
+          <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+            <p class="font-extrabold">Menunggu konfirmasi kerja sama dari DUDI</p>
+            <p class="mt-1">Diajukan {{ $permintaanKerjasama->requested_at->translatedFormat('d M Y, H:i') }}. Mitra belum aktif dan belum tersedia untuk penempatan.</p>
+            @unless ($punyaAkunAktif)
+              <a href="{{ route('admin.dudi-accounts') }}" class="mt-2 inline-flex font-bold text-sky-800 underline">Hubungkan akun DUDI agar dapat menerima pengajuan</a>
+            @endunless
           </div>
-          <div class="text-[10px] text-slate-500">Total Terisi: <strong class="text-slate-800">9 / 12 Kursi</strong></div>
-        </div>
-      </div>
+        @elseif ($permintaanKerjasama?->status === 'ditolak')
+          <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+            Pengajuan kerja sama ditolak oleh {{ $permintaanKerjasama->responder?->name ?? 'pihak DUDI' }} pada {{ $permintaanKerjasama->responded_at?->translatedFormat('d M Y, H:i') ?? 'tanggal tidak tercatat' }}. Mitra belum aktif.
+          </div>
+        @endif
 
-      <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 text-xs">
-          <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-700 font-extrabold text-[10px] flex items-center justify-center">
-            <i class="fa-solid fa-user-tie"></i>
-          </span>
-          <span class="text-slate-500">Pembimbing Lapangan DUDI: <strong class="text-slate-800">Rian Kusuma, S.Ds.</strong> (Lead Designer)</span>
-        </div>
+        @if ($permintaanPembatalan?->status === 'menunggu')
+          <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+            <p class="font-extrabold">Menunggu konfirmasi dari mitra</p>
+            <p class="mt-1">Alasan: {{ $permintaanPembatalan->reason }}</p>
+            <p class="mt-1 text-[10px] text-amber-700">Diajukan {{ $permintaanPembatalan->requested_at->translatedFormat('d M Y, H:i') }}</p>
+          </div>
+        @elseif ($permintaanPembatalan?->status === 'ditolak')
+          <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+            Permintaan pembatalan sebelumnya ditolak oleh pihak mitra. Admin dapat mengajukan kembali bila diperlukan.
+          </div>
+        @endif
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="openInfoModal('Riwayat Kerja Sama Mitra (D5)', 'PT Cyber Media Utama:\n• T.A. 2025/2026: 8 Siswa (Rata-rata nilai: 87.5)\n• T.A. 2026/2027: 9 Siswa (Berjalan)')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1.5">
-            <i class="fa-solid fa-clock-rotate-left text-slate-400"></i>
-            <span>Riwayat Kerja Sama</span>
-          </button>
-          <button type="button" onclick="openModal('modalAturKuota')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1.5">
-            <i class="fa-solid fa-sliders text-sky-600"></i>
-            <span>Atur Kuota Jurusan</span>
-          </button>
-          <button type="button" onclick="toggleStatusMitra(this, 'PT Cyber Media Utama')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold flex items-center gap-1.5">
-            <i class="fa-solid fa-box-archive"></i>
-            <span>Nonaktifkan</span>
-          </button>
-        </div>
+        @if ($dudi->aktif && $permintaanPembatalan?->status !== 'menunggu')
+          @if ($dudi->periode_penempatan_aktif_count > 0)
+            <p class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[11px] text-amber-800">Selesaikan atau pindahkan {{ $dudi->periode_penempatan_aktif_count }} penempatan aktif sebelum mengajukan pembatalan kerja sama.</p>
+          @elseif ($punyaAkunAktif)
+            <details class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <summary class="cursor-pointer text-xs font-extrabold text-rose-700">Ajukan pembatalan kerja sama</summary>
+              <form method="POST" action="{{ route('admin.dudi-mou.cancellation', $dudi) }}" class="mt-3 space-y-3" onsubmit="return confirm('Kirim permintaan pembatalan ini kepada mitra untuk dikonfirmasi?')">
+                @csrf
+                <div>
+                  <label for="cancellation-reason-{{ $dudi->id }}" class="mb-1 block text-[11px] font-bold text-slate-700">Alasan pembatalan</label>
+                  <textarea id="cancellation-reason-{{ $dudi->id }}" name="reason" rows="3" required minlength="5" maxlength="1000" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" placeholder="Jelaskan alasan pembatalan kerja sama"></textarea>
+                </div>
+                <div class="flex justify-end">
+                  <button type="submit" class="rounded-lg border border-rose-200 bg-white px-4 py-2 text-xs font-extrabold text-rose-700 hover:bg-rose-50">Kirim untuk konfirmasi</button>
+                </div>
+              </form>
+            </details>
+          @else
+            <p class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-[11px] text-slate-600">Hubungkan akun Pembimbing DUDI aktif terlebih dahulu agar mitra dapat menerima permintaan pembatalan.</p>
+          @endif
+        @endif
+      </article>
+    @empty
+      <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+        Tidak ada mitra DUDI yang perlu ditampilkan. Mitra yang pembatalannya telah dikonfirmasi tidak ditampilkan di daftar ini.
       </div>
-    </article>
+    @endforelse
   </div>
 
   <!-- Modal Tambah Mitra DUDI (PRD D1) -->
   <div id="modalTambahMitra" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-black text-slate-900">Tambah Mitra DUDI Baru</h3>
         <button type="button" onclick="closeModal('modalTambahMitra')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <form onsubmit="handleTambahMitra(event)" class="space-y-3 text-xs">
+      <form method="POST" action="{{ route('admin.dudi-mou.store') }}" class="space-y-3 text-xs">
+        @csrf
         <div>
           <label class="block font-bold text-slate-700 mb-1">Nama Mitra / Perusahaan</label>
-          <input id="inputNamaPerusahaan" name="nama" type="text" required placeholder="Contoh: PT Batam Cloud Systems" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+          <input name="nama_dudi" type="text" required value="{{ old('nama_dudi') }}" placeholder="Contoh: PT Batam Cloud Systems" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">Bidang Usaha</label>
-          <input id="inputBidangUsaha" name="bidang_usaha" type="text" required placeholder="Contoh: Cloud Infrastructure & DevOps" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+          <input name="bidang_usaha" type="text" required value="{{ old('bidang_usaha') }}" placeholder="Contoh: Cloud Infrastructure &amp; DevOps" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">Alamat Lengkap</label>
-          <input id="inputAlamatMitra" name="alamat" type="text" required placeholder="Contoh: Nongsa Digital Park, Batam" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+          <input name="alamat" type="text" required value="{{ old('alamat') }}" placeholder="Contoh: Nongsa Digital Park, Batam" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-bold text-slate-700 mb-1">Kontak PIC</label>
-            <input id="inputKontakMitra" name="kontak" type="text" required placeholder="0812-xxxx-xxxx" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+            <input name="kontak" type="tel" required value="{{ old('kontak') }}" placeholder="0812-xxxx-xxxx" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">Jurusan &amp; Kuota Awal</label>
-            <input id="inputKuotaMitra" name="kuota" type="text" required value="PPLG: 6" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+            <div class="grid grid-cols-2 gap-2">
+              <input name="jurusan" type="text" required value="{{ old('jurusan', 'PPLG') }}" placeholder="PPLG" aria-label="Jurusan awal" class="w-full min-w-0 px-3 py-2 border border-slate-200 rounded-xl">
+              <input name="kuota" type="number" min="1" max="65535" required value="{{ old('kuota', 6) }}" placeholder="6" aria-label="Kuota awal" class="w-full min-w-0 px-3 py-2 border border-slate-200 rounded-xl">
+            </div>
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('modalTambahMitra')" class="px-3.5 py-2 rounded-xl border border-slate-200 font-bold">Batal</button>
           <button type="submit" class="px-4 py-2 rounded-xl bg-[#13294B] text-white font-extrabold">Simpan Mitra</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal Buat Akun Pembimbing DUDI (PRD D2) -->
-  <div id="modalTambahPembimbingDudi" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-black text-slate-900">Buat Akun Pembimbing Lapangan (DUDI)</h3>
-        <button type="button" onclick="closeModal('modalTambahPembimbingDudi')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <form onsubmit="handleTambahPembimbingDudi(event)" class="space-y-3 text-xs">
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Mitra DUDI Terhubung</label>
-          <select class="w-full px-3 py-2 border border-slate-200 rounded-xl">
-            <option>PT Solusi Teknologi Nusantara</option>
-            <option>PT Cyber Media Utama</option>
-            <option>PT Citra Tubindo Tbk</option>
-          </select>
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Nama Pembimbing DUDI</label>
-          <input type="text" required placeholder="Contoh: Budi Santoso, S.T." class="w-full px-3 py-2 border border-slate-200 rounded-xl">
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Jabatan</label>
-            <input type="text" required placeholder="Supervisor IT" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Username Login</label>
-            <input type="text" required placeholder="dudi_budi" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
-          </div>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modalTambahPembimbingDudi')" class="px-3.5 py-2 rounded-xl border border-slate-200 font-bold">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#13294B] text-white font-extrabold">Buat Akun DUDI</button>
         </div>
       </form>
     </div>
@@ -375,4 +332,7 @@
       </div>
     </div>
   </div>
+  @if ($errors->any())
+    <script>document.addEventListener('DOMContentLoaded', () => openModal('modalTambahMitra'));</script>
+  @endif
 @endsection

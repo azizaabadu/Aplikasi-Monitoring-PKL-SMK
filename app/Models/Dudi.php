@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Dudi extends Model
 {
@@ -14,14 +17,13 @@ class Dudi extends Model
     protected $fillable = [
         'user_id',
         'nama_dudi',
+        'bidang_usaha',
         'alamat',
         'pimpinan',
         'kontak',
+        'jurusan',
         'kuota',
         'aktif',
-        'latitude',
-        'longitude',
-        'radius_presensi',
     ];
 
     protected function casts(): array
@@ -29,15 +31,24 @@ class Dudi extends Model
         return [
             'kuota' => 'integer',
             'aktif' => 'boolean',
-            'latitude' => 'decimal:7',
-            'longitude' => 'decimal:7',
-            'radius_presensi' => 'integer',
         ];
+    }
+
+    public function scopeAvailableForPlacement(Builder $query): Builder
+    {
+        return $query
+            ->where('aktif', true)
+            ->whereDoesntHave('cancellationRequests', fn (Builder $requestQuery) => $requestQuery->where('status', 'menunggu'));
     }
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->withTimestamps();
     }
 
     public function siswas(): HasMany
@@ -63,5 +74,35 @@ class Dudi extends Model
     public function feedback(): HasMany
     {
         return $this->hasMany(DudiFeedback::class);
+    }
+
+    public function sertifikatDudi(): HasMany
+    {
+        return $this->hasMany(SertifikatDudi::class);
+    }
+
+    public function profileHistories(): HasMany
+    {
+        return $this->hasMany(DudiProfileHistory::class);
+    }
+
+    public function cancellationRequests(): HasMany
+    {
+        return $this->hasMany(DudiCancellationRequest::class);
+    }
+
+    public function partnershipRequests(): HasMany
+    {
+        return $this->hasMany(DudiPartnershipRequest::class);
+    }
+
+    public function latestCancellationRequest(): HasOne
+    {
+        return $this->hasOne(DudiCancellationRequest::class)->latestOfMany();
+    }
+
+    public function latestPartnershipRequest(): HasOne
+    {
+        return $this->hasOne(DudiPartnershipRequest::class)->latestOfMany();
     }
 }

@@ -1,7 +1,6 @@
 import './shared/ui.js';
 
 const pageModules = new Map([
-    ['/admin/dashboard', () => import('./pages/admin/dashboard.js')],
     ['/admin/kemitraan-dudi', () => import('./pages/admin/dudi-mou.js')],
     ['/admin/manajemen-siswa', () => import('./pages/admin/manajemen-siswa.js')],
     ['/admin/monitoring-pembimbing', () => import('./pages/admin/monitoring-pembimbing.js')],

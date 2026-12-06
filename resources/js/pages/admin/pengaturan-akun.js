@@ -10,25 +10,6 @@ function switchTabPengaturan(btn, targetId) {
     }
   }
 
-  function ubahStatusPeriode(statusBaru) {
-    const spanStatus = document.getElementById('spanStatusPeriode');
-    const badgeStatus = document.getElementById('badgeStatusPeriode');
-    const fields = document.querySelectorAll('.periode-field');
-    const isSelesai = statusBaru === 'Selesai';
-
-    if (spanStatus) spanStatus.textContent = statusBaru.toUpperCase();
-    if (badgeStatus) {
-      badgeStatus.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[10px] font-extrabold ${isSelesai ? 'bg-slate-200 text-slate-800 border-slate-300' : 'bg-sky-50 text-sky-700 border-sky-200'}`;
-    }
-    fields.forEach(inp => inp.disabled = isSelesai);
-
-    if (isSelesai) {
-      showToast('Periode berstatus Selesai: perubahan data periode dikunci.');
-    } else {
-      showToast(`Status periode diperbarui menjadi ${statusBaru}.`);
-    }
-  }
-
   function cekKuotaBaris(row, kodeJurusan) {
     const terisi = parseInt(row.dataset.terisi || '0', 10);
     const input = row.querySelector('.input-kuota');
@@ -55,7 +36,7 @@ function switchTabPengaturan(btn, targetId) {
       }
     });
     if (valid) {
-      showToast('Kuota per jurusan pada periode aktif berhasil disimpan.');
+      showToast('Kuota per jurusan berhasil disimpan.');
     }
     return valid;
   }
@@ -95,8 +76,8 @@ function switchTabPengaturan(btn, targetId) {
   function simpanSemuaPengaturan() {
     if (!validasiSemuaKuotaJurusan()) return;
     if (!simpanBobotPengaturan()) return;
-    showToast('Seluruh pengaturan periode, kuota jurusan, dan bobot nilai tersimpan.');
+    showToast('Seluruh pengaturan kuota jurusan dan bobot nilai tersimpan.');
   }
 
-Object.assign(window, { switchTabPengaturan, ubahStatusPeriode, cekKuotaBaris, validasiSemuaKuotaJurusan, updateTotalBobotPengaturan, simpanBobotPengaturan, simpanSemuaPengaturan });
+Object.assign(window, { switchTabPengaturan, cekKuotaBaris, validasiSemuaKuotaJurusan, updateTotalBobotPengaturan, simpanBobotPengaturan, simpanSemuaPengaturan });
 

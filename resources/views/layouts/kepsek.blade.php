@@ -43,18 +43,27 @@
           <a href="{{ route('kepsek.penempatan') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('kepsek.penempatan') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
             <i class="fa-solid fa-stamp w-4 text-center"></i>
             <span>Persetujuan Penempatan</span>
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['placement'] ?? 0, 'menu' => 'placement'])
           </a>
 
           <!-- 3. Monitoring Presensi & Kehadiran (PRD K1) -->
           <a href="{{ route('kepsek.monitoring') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('kepsek.monitoring') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
             <i class="fa-solid fa-fingerprint w-4 text-center"></i>
             <span>Monitoring Kehadiran</span>
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['monitoring'] ?? 0, 'menu' => 'monitoring'])
+          </a>
+
+          <a href="{{ route('kepsek.feedback') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('kepsek.feedback*') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
+            <i class="fa-solid fa-message w-4 text-center"></i>
+            <span>Umpan Balik DUDI</span>
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['feedback'] ?? 0, 'menu' => 'feedback'])
           </a>
 
           <!-- 4. Rekapitulasi Nilai & Kelulusan (PRD N6) -->
           <a href="{{ route('kepsek.penilaian') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('kepsek.penilaian') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
             <i class="fa-solid fa-award w-4 text-center"></i>
             <span>Rekapitulasi Nilai</span>
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['assessment'] ?? 0, 'menu' => 'assessment'])
           </a>
 
           <!-- 5. Data Mitra & DUDI -->
@@ -103,14 +112,18 @@
           </div>
         </div>
 
+        <form method="GET" action="{{ route('search') }}" class="hidden md:block relative flex-1 max-w-xs">
+          <input type="search" name="q" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, atau tugas..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-4 pr-3 text-xs focus:border-sky-500 focus:bg-white focus:outline-none">
+        </form>
         <!-- Sisi Kanan: Periode Aktif & User Avatar -->
         <div class="flex items-center gap-3 shrink-0">
           <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-extrabold">
             <i class="fa-regular fa-calendar-days text-sky-600"></i>
-            <span>TA 2024/2025 Genap</span>
+            <span>TA {{ config('app.academic_year') }}</span>
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse ml-0.5" title="Periode Aktif"></span>
           </div>
 
+          <a href="{{ route('notifications') }}" aria-label="Buka notifikasi, {{ $jumlahPemberitahuanBelumDibaca ?? 0 }} pemberitahuan belum dibaca" class="relative flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50 text-slate-600 hover:bg-slate-100"><i class="fa-regular fa-bell"></i>@include('shared.partials.notification-count')</a>
           <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
             <div class="w-8 h-8 rounded-xl bg-[#0F1E38] text-white flex items-center justify-center font-bold text-xs shadow-sm">
               KS
@@ -128,6 +141,7 @@
         <a href="{{ route('kepsek.dashboard') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Beranda / Dashboard</a>
         <a href="{{ route('kepsek.penempatan') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Persetujuan Penempatan (T6)</a>
         <a href="{{ route('kepsek.monitoring') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Monitoring Kehadiran</a>
+        <a href="{{ route('kepsek.feedback') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Umpan Balik DUDI</a>
         <a href="{{ route('kepsek.penilaian') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Rekapitulasi Nilai</a>
         <a href="{{ route('kepsek.mitra') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Data Mitra & DUDI</a>
         <a href="{{ route('kepsek.pengaturan') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Pengaturan</a>

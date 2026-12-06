@@ -9,6 +9,9 @@
             <p class="text-sm font-bold text-sky-200">Ringkasan bimbingan</p>
             <h1 class="mt-1 text-2xl font-extrabold">Dashboard Guru Pembimbing</h1>
             <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-200">Pantau presensi dan catatan magang siswa bimbingan dari data yang mereka kirim.</p>
+            <a href="{{ route('guru.siswa-dudi') }}" class="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/20">
+                Umpan balik DUDI <span class="rounded-full bg-rose-500 px-2 py-0.5 text-[10px]">{{ $newDudiFeedbackCount }} baru</span>
+            </a>
         </div>
         <a href="{{ route('guru.presensi') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-slate-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300">
             Buka presensi siswa <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
@@ -107,5 +110,33 @@
             </div>
         </section>
     </div>
+
+    <section aria-labelledby="umpan-balik-dudi" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 id="umpan-balik-dudi" class="text-lg font-extrabold text-slate-950">Umpan balik terbaru dari DUDI</h2>
+                <p class="mt-1 text-sm text-slate-600">Catatan mitra tentang siswa bimbingan Anda.</p>
+            </div>
+            <a href="{{ route('guru.siswa-dudi') }}" class="text-sm font-bold text-sky-800 underline underline-offset-4">Lihat semua umpan balik</a>
+        </div>
+        <div class="mt-4 grid gap-3 lg:grid-cols-2">
+            @forelse ($dudiFeedbacks as $feedback)
+                <article class="rounded-xl border p-4 {{ $feedback->status === 'baru' ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-slate-50' }}">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="rounded-full px-2.5 py-1 text-[10px] font-extrabold {{ $feedback->kategori === 'Pelanggaran' ? 'bg-rose-600 text-white' : ($feedback->kategori === 'Kendala' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900') }}">{{ $feedback->kategori }}</span>
+                        <time class="text-xs text-slate-500">{{ $feedback->created_at?->translatedFormat('d M Y, H:i') }}</time>
+                    </div>
+                    <h3 class="mt-2 text-sm font-extrabold text-slate-950">{{ $feedback->judul }}</h3>
+                    <p class="mt-1 text-xs font-semibold text-slate-700">{{ $feedback->siswa?->nama ?? 'Siswa' }} · {{ $feedback->dudi?->nama_dudi ?? 'Mitra DUDI' }}</p>
+                    <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ $feedback->deskripsi }}</p>
+                    @if ($feedback->status === 'baru')
+                        <p class="mt-3 text-xs font-bold text-rose-800">Perlu dibaca</p>
+                    @endif
+                </article>
+            @empty
+                <p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-600 lg:col-span-2">Belum ada umpan balik dari DUDI untuk siswa bimbingan Anda.</p>
+            @endforelse
+        </div>
+    </section>
 </div>
 @endsection
