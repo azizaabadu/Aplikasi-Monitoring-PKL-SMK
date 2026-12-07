@@ -330,7 +330,10 @@ class DudiWorkflowTest extends TestCase
             ->assertOk()
             ->assertSeeText('Nilai Belum Diisi')
             ->assertSeeText('Perlu diisi oleh pihak industri')
-            ->assertSee('mt-3 text-3xl font-black text-slate-900">1</p>', false);
+            ->assertSee('href="'.route('dudi.penilaian').'" aria-label="Siswa Bimbingan: 2"', false)
+            ->assertSee('href="'.route('dudi.logbook').'" aria-label="Logbook Menunggu: 0"', false)
+            ->assertSee('href="'.route('dudi.penilaian').'" aria-label="Nilai Belum Diisi: 1"', false)
+            ->assertSee('href="'.route('dudi.kehadiran').'" aria-label="Hadir Hari Ini: 0"', false);
     }
 
     public function test_legacy_logbook_reject_route_requests_a_revision_note(): void

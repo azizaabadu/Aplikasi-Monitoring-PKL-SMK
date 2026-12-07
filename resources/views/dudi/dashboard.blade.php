@@ -74,19 +74,22 @@
 
         <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan PKL">
             @foreach ([
-                ['Siswa Bimbingan', $siswas->count(), 'Siswa terdaftar di mitra', 'fa-users', 'sky'],
-                ['Logbook Menunggu', $pendingCount, 'Perlu diperiksa', 'fa-clock', 'amber'],
-                ['Nilai Belum Diisi', $unassessedCount, 'Perlu diisi oleh pihak industri', 'fa-award', 'indigo'],
-                ['Hadir Hari Ini', $attendanceToday, 'Siswa tercatat hadir', 'fa-calendar-check', 'emerald'],
-            ] as [$label, $value, $description, $icon, $color])
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                ['Siswa Bimbingan', $siswas->count(), 'Siswa terdaftar di mitra', 'fa-users', 'sky', route('dudi.penilaian')],
+                ['Logbook Menunggu', $pendingCount, 'Perlu diperiksa', 'fa-clock', 'amber', route('dudi.logbook')],
+                ['Nilai Belum Diisi', $unassessedCount, 'Perlu diisi oleh pihak industri', 'fa-award', 'indigo', route('dudi.penilaian')],
+                ['Hadir Hari Ini', $attendanceToday, 'Siswa tercatat hadir', 'fa-calendar-check', 'emerald', route('dudi.kehadiran')],
+            ] as [$label, $value, $description, $icon, $color, $href])
+                <a href="{{ $href }}" aria-label="{{ $label }}: {{ $value }}" class="group block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">
                     <div class="flex items-start justify-between gap-3">
                         <p class="text-xs font-bold text-slate-500">{{ $label }}</p>
                         <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-{{ $color }}-50 text-{{ $color }}-600"><i class="fa-solid {{ $icon }}" aria-hidden="true"></i></span>
                     </div>
                     <p class="mt-3 text-3xl font-black text-slate-900">{{ $value }}</p>
-                    <p class="mt-1 text-[11px] text-slate-500">{{ $description }}</p>
-                </div>
+                    <p class="mt-1 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                        <span>{{ $description }}</span>
+                        <i class="fa-solid fa-arrow-right shrink-0 text-slate-400 transition group-hover:translate-x-1 group-hover:text-sky-700" aria-hidden="true"></i>
+                    </p>
+                </a>
             @endforeach
         </section>
 

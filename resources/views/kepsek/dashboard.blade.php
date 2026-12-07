@@ -6,25 +6,25 @@
 <div class="space-y-4">
 
     <!-- 1. HERO BANNER EKSEKUTIF -->
-    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0F1E38] via-[#172B4D] to-[#1E3A6D] p-6 text-white shadow-xl sm:p-8">
+    <div class="relative overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 p-6 text-slate-900 shadow-sm sm:p-8">
         <div class="relative z-10 flex flex-col justify-between gap-4 md:flex-row md:items-center">
             <div class="space-y-2">
-                <span class="inline-flex items-center gap-2 rounded-full bg-sky-400/20 px-3 py-1 text-xs font-bold text-sky-300 border border-sky-400/30">
-                    <i class="fa-solid fa-shield-halved"></i>
+                <span class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-bold text-slate-600">
+                    <i class="fa-solid fa-shield-halved text-slate-500" aria-hidden="true"></i>
                     Panel Pimpinan Satuan Pendidikan
                 </span>
                 <h1 class="text-2xl font-black tracking-tight sm:text-3xl">
                     Selamat Datang, {{ auth()->user()->name ?? 'Bapak Kepala Sekolah' }}
                 </h1>
-                <p class="max-w-2xl text-xs text-slate-300 sm:text-sm leading-relaxed">
+                <p class="max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-sm">
                     Ringkasan eksekutif pemantauan Praktik Kerja Lapangan (PKL) seluruh kompetensi keahlian SMKN 1 Batam periode
-                    <strong class="text-white">{{ $periodeAktif->tahun_ajaran ?? 'Belum ada periode PKL' }}</strong>.
+                    <strong class="text-slate-900">{{ $periodeAktif->tahun_ajaran ?? 'Belum ada periode PKL' }}</strong>.
                 </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-3">
-                <a href="{{ route('kepsek.penempatan') }}" class="flex items-center gap-2 rounded-xl bg-sky-400 px-4 py-3 text-xs font-black text-slate-950 shadow-lg shadow-sky-400/20 transition hover:bg-sky-300">
-                    <i class="fa-solid fa-stamp"></i>
+                <a href="{{ route('kepsek.penempatan') }}" class="flex items-center gap-2 rounded-xl bg-slate-700 px-4 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-slate-800">
+                    <i class="fa-solid fa-stamp" aria-hidden="true"></i>
                     <span>Pengesahan Penempatan (T6)</span>
                 </a>
             </div>
