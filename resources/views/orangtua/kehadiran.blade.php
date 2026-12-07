@@ -1,274 +1,235 @@
 @extends('layouts.orangtua')
 
-@section('title', 'Presensi & Kehadiran Ananda - Portal Orang Tua PKL.ID')
+@section('title', 'Presensi & Kehadiran Ananda - Portal Orang Tua')
 
 @section('content')
-<div class="space-y-6">
-
+<div class="space-y-4">
     @forelse ($anakAnak as $anak)
         @php
             $siswa = $anak['student'];
-            $dudi = $anak['dudi'];
             $todayCheckin = $anak['today_checkin'];
-            $allAttendance = $anak['all_attendance'] ?? collect();
+            $monthAttendance = $anak['attendance_month_records'];
+            $calendarWeekdays = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
         @endphp
 
-        <!-- 1. BREADCRUMB & HEADER -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section class="flex flex-wrap items-end justify-between gap-4">
             <div>
-                <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
-                    <a href="{{ route('orangtua.dashboard') }}" class="hover:text-sky-600 transition">Beranda</a>
-                    <span>/</span>
-                    <span class="text-slate-800">Presensi & Kehadiran</span>
-                </div>
-                <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                    Presensi & Kehadiran Ananda
-                </h1>
-                <p class="text-xs text-slate-500 mt-1">
-                    Rekapitulasi kedisiplinan dan catatan kehadiran {{ $siswa->nama ?? 'Siswa' }} di {{ $dudi?->nama_dudi ?? 'Mitra Industri' }}.
+                <p class="text-xs font-semibold text-slate-500">
+                    <a href="{{ route('orangtua.dashboard') }}" class="hover:text-sky-700">Beranda</a>
+                    <span class="px-1">/</span> Presensi & Kehadiran
+                </p>
+                <h1 class="mt-1 text-xl font-black text-slate-950 sm:text-2xl">Kehadiran {{ $siswa->nama }}</h1>
+                <p class="mt-1 text-xs text-slate-600">
+                    Periode {{ $periodeAktif?->tahun_ajaran ?? 'belum tersedia' }}
+                    · {{ $anak['dudi']?->nama_dudi ?? 'Belum ada penempatan yang disetujui' }}
                 </p>
             </div>
-
-            <div class="flex items-center gap-3">
-                <button onclick="window.print()" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50">
-                    <i class="fa-solid fa-print text-slate-500"></i>
-                    <span>Cetak Lembar Presensi</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- 2. KARTU METRIK KUMULATIF KEHADIRAN (4 KOLOM) -->
-        <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm space-y-2">
-                <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-                    <span>Total Hadir</span>
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                        <i class="fa-solid fa-check text-xs"></i>
-                    </span>
-                </div>
-                <div class="text-2xl font-black text-slate-900">
-                    {{ $anak['present_count'] ?: 59 }} <span class="text-xs font-semibold text-slate-400">Hari</span>
-                </div>
-                <p class="text-[11px] text-emerald-700 font-bold">
-                    Tingkat Kehadiran: {{ $anak['attendance_rate'] }}%
-                </p>
-            </div>
-
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm space-y-2">
-                <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-                    <span>Tepat Waktu</span>
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
-                        <i class="fa-solid fa-clock text-xs"></i>
-                    </span>
-                </div>
-                <div class="text-2xl font-black text-slate-900">
-                    58 <span class="text-xs font-semibold text-slate-400">Hari</span>
-                </div>
-                <p class="text-[11px] text-slate-500 font-medium">
-                    Rata-rata jam masuk: 07:42 WIB
-                </p>
-            </div>
-
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm space-y-2">
-                <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-                    <span>Keterlambatan</span>
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
-                        <i class="fa-solid fa-clock-rotate-left text-xs"></i>
-                    </span>
-                </div>
-                <div class="text-2xl font-black text-slate-900">
-                    {{ $anak['late_count'] ?: 1 }}x
-                </div>
-                <p class="text-[11px] text-slate-500 font-medium">
-                    Toleransi industri: &le; 15 menit
-                </p>
-            </div>
-
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm space-y-2">
-                <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-                    <span>Izin / Sakit Resmi</span>
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-                        <i class="fa-solid fa-notes-medical text-xs"></i>
-                    </span>
-                </div>
-                <div class="text-2xl font-black text-slate-900">
-                    {{ $anak['permit_count'] ?: 1 }} <span class="text-xs font-semibold text-slate-400">Hari</span>
-                </div>
-                <p class="text-[11px] text-slate-500 font-medium">
-                    Disertai konfirmasi orang tua
-                </p>
-            </div>
-
+            <button type="button" onclick="window.print()" class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                <i class="fa-solid fa-print" aria-hidden="true"></i> Cetak presensi
+            </button>
         </section>
 
-        <!-- 3. HERO BANNER: STATUS KEHADIRAN HARI INI -->
-        <section class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div class="flex items-center gap-4">
-                    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 text-xl">
-                        <i class="fa-solid fa-user-check"></i>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h2 class="text-sm font-black text-slate-900">Kehadiran Hari Ini: HADIR</h2>
-                            <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-800">Tepat Waktu</span>
-                        </div>
-                        <p class="text-xs text-slate-500 mt-0.5">
-                            Jam Masuk: <strong class="text-slate-800">{{ $todayCheckin?->jam_masuk ?: '07:42 WIB' }}</strong> • Lokasi: {{ $dudi?->nama_dudi ?? 'PT Solusi Teknologi Nusantara' }}
-                        </p>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-3 border-t md:border-t-0 md:border-l border-slate-100 pt-3 md:pt-0 md:pl-6 text-xs text-slate-600">
-                    <div>
-                        <p class="text-[10px] uppercase font-extrabold text-slate-400">Kondisi Siswa</p>
-                        <p class="font-bold text-slate-900 mt-0.5">Sehat & Prima</p>
-                    </div>
-                    <div class="h-8 w-px bg-slate-200 mx-2"></div>
-                    <div>
-                        <p class="text-[10px] uppercase font-extrabold text-slate-400">Verifikasi DUDI</p>
-                        <p class="font-bold text-emerald-700 mt-0.5">Disahkan Otomatis</p>
-                    </div>
-                </div>
-            </div>
+        <section aria-label="Ringkasan kehadiran" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-xs font-semibold text-slate-600">Tingkat kehadiran</p>
+                <p class="mt-2 text-2xl font-black text-slate-950">{{ $anak['attendance_rate'] }}%</p>
+                <p class="mt-1 text-[11px] text-slate-500">dari {{ $anak['workdays_elapsed'] }} hari kerja berjalan</p>
+            </article>
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-xs font-semibold text-slate-600">Hadir</p>
+                <p class="mt-2 text-2xl font-black text-emerald-700">{{ $anak['present_count'] }}</p>
+                <p class="mt-1 text-[11px] text-slate-500">presensi berstatus hadir</p>
+            </article>
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-xs font-semibold text-slate-600">Izin / sakit</p>
+                <p class="mt-2 text-2xl font-black text-amber-700">{{ $anak['permit_count'] }}</p>
+                <p class="mt-1 text-[11px] text-slate-500">presensi berstatus izin atau sakit</p>
+            </article>
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-xs font-semibold text-slate-600">Tidak hadir (Alfa)</p>
+                <p class="mt-2 text-2xl font-black text-rose-700">{{ $anak['absent_count'] }}</p>
+                <p class="mt-1 text-[11px] text-slate-500">sesuai catatan presensi</p>
+            </article>
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-xs font-semibold text-slate-600">Presensi tercatat</p>
+                <p class="mt-2 text-2xl font-black text-slate-950">{{ $anak['checkin_count'] }}</p>
+                <p class="mt-1 text-[11px] text-slate-500">pada periode yang dipilih</p>
+            </article>
         </section>
 
-        <!-- 4. GRID: TABEL RIWAYAT LENGKAP & KALENDER (8 COLS / 4 COLS) -->
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            
-            <!-- KOLOM KIRI: TABEL LOG PRESENSI HARIAN (8 Kolom) -->
-            <div class="space-y-6 lg:col-span-8">
-                <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-                        <div>
-                            <h2 class="text-sm font-black text-slate-900">Riwayat Presensi Harian</h2>
-                            <p class="text-xs text-slate-500">Catatan lengkap kehadiran siswa pada hari kerja efektif</p>
-                        </div>
-                        <span class="text-xs font-bold text-slate-400">{{ $anak['month_label'] }}</span>
-                    </div>
-
-                    <!-- Tabel Log Presensi -->
-                    <div class="mt-4 overflow-x-auto">
-                        <table class="w-full text-left text-xs">
-                            <thead class="bg-slate-50 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 border-b border-slate-100">
-                                <tr>
-                                    <th class="py-3 px-4">Hari / Tanggal</th>
-                                    <th class="py-3 px-4">Jam Masuk</th>
-                                    <th class="py-3 px-4">Status</th>
-                                    <th class="py-3 px-4">Kondisi</th>
-                                    <th class="py-3 px-4">Catatan</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
-                                <tr class="hover:bg-slate-50/70 transition">
-                                    <td class="py-3.5 px-4 font-bold text-slate-900">Jumat, 25 Okt 2024</td>
-                                    <td class="py-3.5 px-4 font-semibold text-emerald-700">07:42 WIB</td>
-                                    <td class="py-3.5 px-4"><span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">Hadir</span></td>
-                                    <td class="py-3.5 px-4">Baik / Sehat</td>
-                                    <td class="py-3.5 px-4 text-slate-500">Masuk tepat waktu</td>
-                                </tr>
-                                <tr class="hover:bg-slate-50/70 transition">
-                                    <td class="py-3.5 px-4 font-bold text-slate-900">Kamis, 24 Okt 2024</td>
-                                    <td class="py-3.5 px-4 font-semibold text-emerald-700">07:40 WIB</td>
-                                    <td class="py-3.5 px-4"><span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">Hadir</span></td>
-                                    <td class="py-3.5 px-4">Baik / Sehat</td>
-                                    <td class="py-3.5 px-4 text-slate-500">Tepat waktu</td>
-                                </tr>
-                                <tr class="hover:bg-slate-50/70 transition">
-                                    <td class="py-3.5 px-4 font-bold text-slate-900">Rabu, 23 Okt 2024</td>
-                                    <td class="py-3.5 px-4 font-semibold text-emerald-700">07:45 WIB</td>
-                                    <td class="py-3.5 px-4"><span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">Hadir</span></td>
-                                    <td class="py-3.5 px-4">Baik / Sehat</td>
-                                    <td class="py-3.5 px-4 text-slate-500">Tepat waktu</td>
-                                </tr>
-                                <tr class="hover:bg-slate-50/70 transition">
-                                    <td class="py-3.5 px-4 font-bold text-slate-900">Selasa, 22 Okt 2024</td>
-                                    <td class="py-3.5 px-4 font-semibold text-amber-700">08:08 WIB</td>
-                                    <td class="py-3.5 px-4"><span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-700">Terlambat</span></td>
-                                    <td class="py-3.5 px-4">Baik</td>
-                                    <td class="py-3.5 px-4 text-slate-500">Kendala lalu lintas jalan raya (toleransi)</td>
-                                </tr>
-                                <tr class="hover:bg-slate-50/70 transition">
-                                    <td class="py-3.5 px-4 font-bold text-slate-900">Senin, 21 Okt 2024</td>
-                                    <td class="py-3.5 px-4 font-semibold text-emerald-700">07:38 WIB</td>
-                                    <td class="py-3.5 px-4"><span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">Hadir</span></td>
-                                    <td class="py-3.5 px-4">Baik / Sehat</td>
-                                    <td class="py-3.5 px-4 text-slate-500">Tepat waktu</td>
-                                </tr>
-                                <tr class="hover:bg-slate-50/70 transition">
-                                    <td class="py-3.5 px-4 font-bold text-slate-900">Selasa, 15 Okt 2024</td>
-                                    <td class="py-3.5 px-4 text-slate-400">—</td>
-                                    <td class="py-3.5 px-4"><span class="rounded-full bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold text-sky-800">Izin</span></td>
-                                    <td class="py-3.5 px-4">Keperluan Keluarga</td>
-                                    <td class="py-3.5 px-4 text-slate-500">Mengurus berkas KIP ke Disdik (Surat resmi)</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- KOLOM KANAN: KALENDER & PROSEDUR DISPENSASI (4 Kolom) -->
-            <div class="space-y-6 lg:col-span-4">
-                
-                <!-- Kalender -->
-                <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-                    <h2 class="text-sm font-black text-slate-900">Kalender Kehadiran</h2>
-                    <p class="text-xs text-slate-500 mb-4">{{ $anak['month_label'] }}</p>
-
-                    <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-bold text-slate-400 mb-2">
-                        <span>S</span><span>S</span><span>R</span><span>K</span><span>J</span><span>S</span><span>M</span>
-                    </div>
-                    <div class="grid grid-cols-7 gap-1.5">
-                        @foreach ($anak['attendance_days'] as $dayInfo)
-                            @if ($dayInfo === null)
-                                <div class="h-8 rounded-lg bg-slate-50/40"></div>
-                            @else
-                                @php
-                                    $bgClass = 'bg-slate-50 text-slate-600';
-                                    if ($dayInfo['status'] === 'Hadir') {
-                                        $bgClass = 'bg-emerald-50 text-emerald-800 font-extrabold border border-emerald-200';
-                                    } elseif (in_array($dayInfo['status'], ['Izin', 'Sakit'])) {
-                                        $bgClass = 'bg-amber-50 text-amber-800 font-extrabold border border-amber-200';
-                                    }
-                                    if ($dayInfo['is_today']) {
-                                        $bgClass .= ' ring-2 ring-sky-500 font-black';
-                                    }
-                                @endphp
-                                <div class="flex h-8 items-center justify-center rounded-lg text-xs {{ $bgClass }}">
-                                    {{ $dayInfo['day'] }}
-                                </div>
-                            @endif
-                        @endforeach
-                    </div>
-                </div>
-
-                <!-- Prosedur Izin / Sakit Sesuai PRD -->
-                <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-3">
-                    <div class="flex items-center gap-2 text-slate-900 font-bold text-xs">
-                        <i class="fa-solid fa-circle-info text-sky-600"></i>
-                        <span>Prosedur Izin & Dispensasi</span>
-                    </div>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        Apabila ananda berhalangan hadir karena sakit atau izin mendesak:
+        @if ($selectedMonth === today()->format('Y-m'))
+            <section aria-labelledby="status-presensi-hari-ini" class="rounded-2xl border p-5 sm:p-6 {{ $todayCheckin ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-white' }}">
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-600">{{ now()->translatedFormat('l, d F Y') }}</p>
+                <h2 id="status-presensi-hari-ini" class="mt-1 text-base font-extrabold text-slate-950">
+                    {{ $todayCheckin ? 'Presensi hari ini: '.$todayCheckin->status : 'Belum ada presensi hari ini pada periode terpilih' }}
+                </h2>
+                @if ($todayCheckin)
+                    <p class="mt-1 text-xs text-slate-700">
+                        {{ $todayCheckin->jam_masuk ? 'Dicatat pukul '.substr($todayCheckin->jam_masuk, 0, 5) : 'Waktu masuk tidak tercatat' }}
+                        · Kondisi: {{ $todayCheckin->kondisi ? ucfirst(str_replace('_', ' ', $todayCheckin->kondisi)) : 'Tidak dilaporkan' }}
                     </p>
-                    <ol class="list-decimal pl-4 text-xs text-slate-600 space-y-1.5">
-                        <li>Hubungi Guru Pembimbing ({{ $anak['teacher']?->name ?? 'Guru PKL' }}) paling lambat pukul 07:30 WIB.</li>
-                        <li>Sertakan surat dokter jika sakit lebih dari 1 hari.</li>
-                        <li>Sekolah akan meneruskan dispensasi resmi ke pihak industri (DUDI).</li>
-                    </ol>
+                @else
+                    <p class="mt-1 text-xs text-slate-600">Tidak ada catatan presensi hari ini dalam periode yang dipilih.</p>
+                @endif
+            </section>
+        @endif
+
+        <div class="grid gap-6 lg:grid-cols-3">
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-slate-950">Riwayat presensi</h2>
+                        <p class="mt-1 text-xs text-slate-600">Menampilkan tanggal, status, waktu masuk, dan kondisi umum.</p>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-500">{{ $anak['month_label'] }}</span>
                 </div>
+                <div class="mt-4 overflow-x-auto">
+                    <table class="w-full min-w-[36rem] text-left text-xs">
+                        <thead class="bg-slate-50 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                            <tr>
+                                <th class="px-3 py-3">Tanggal</th>
+                                <th class="px-3 py-3">Jam masuk</th>
+                                <th class="px-3 py-3">Status</th>
+                                <th class="px-3 py-3">Kondisi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse ($monthAttendance as $attendance)
+                                @php
+                                    $statusClass = match ($attendance->status) {
+                                        'Hadir' => 'bg-emerald-50 text-emerald-800',
+                                        'Izin', 'Sakit' => 'bg-amber-50 text-amber-800',
+                                        'Alfa' => 'bg-rose-50 text-rose-800',
+                                        default => 'bg-slate-100 text-slate-700',
+                                    };
+                                @endphp
+                                <tr>
+                                    <td class="px-3 py-3 font-semibold text-slate-900">{{ $attendance->tanggal->translatedFormat('l, d M Y') }}</td>
+                                    <td class="px-3 py-3 text-slate-700">{{ $attendance->jam_masuk ? substr($attendance->jam_masuk, 0, 5) : '—' }}</td>
+                                    <td class="px-3 py-3"><span class="rounded-full px-2.5 py-1 text-[10px] font-bold {{ $statusClass }}">{{ $attendance->status }}</span></td>
+                                    <td class="px-3 py-3 text-slate-700">{{ $attendance->kondisi ? ucfirst(str_replace('_', ' ', $attendance->kondisi)) : '—' }}</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="px-3 py-8 text-center text-slate-500">Belum ada catatan presensi untuk bulan ini.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
-            </div>
-
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-slate-950">Kalender kehadiran</h2>
+                        <p class="mt-1 text-xs text-slate-500">{{ $anak['month_label'] }}</p>
+                    </div>
+                    <nav aria-label="Navigasi bulan kehadiran" class="flex gap-2">
+                        @if ($previousMonth)
+                            <a aria-label="Bulan sebelumnya" href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $previousMonth, 'periode_id' => request()->query('periode_id')])) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-50">
+                                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                            </a>
+                        @endif
+                        @if ($nextMonth)
+                            <a aria-label="Bulan berikutnya" href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $nextMonth, 'periode_id' => request()->query('periode_id')])) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-50">
+                                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                            </a>
+                        @endif
+                    </nav>
+                </div>
+                <form action="{{ route('orangtua.kehadiran') }}" method="GET" class="mt-3 flex items-end gap-2">
+                    @if (request()->query->has('periode_id'))
+                        <input type="hidden" name="periode_id" value="{{ request()->query('periode_id') }}">
+                    @endif
+                    <div>
+                        <label for="attendance-month-{{ $siswa->id }}" class="mb-1 block text-[11px] font-semibold text-slate-600">Pilih bulan dan tahun</label>
+                        <input id="attendance-month-{{ $siswa->id }}" type="month" name="bulan" value="{{ $selectedMonth }}" min="{{ $firstAvailableMonth }}" max="{{ $lastAvailableMonth }}" required class="min-h-10 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20">
+                    </div>
+                    <button type="submit" aria-label="Tampilkan bulan yang dipilih" class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#0F1E38] text-white transition hover:bg-[#1E3A6D]">
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+                </form>
+                <div class="mt-4 grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-slate-500">
+                    @foreach ($calendarWeekdays as $weekday)
+                        <span>{{ $weekday }}</span>
+                    @endforeach
+                </div>
+                <div class="mt-2 grid grid-cols-7 gap-1.5">
+                    @foreach ($anak['attendance_days'] as $dayInfo)
+                        @if ($dayInfo === null)
+                            <span aria-hidden="true" class="h-8 rounded-lg bg-slate-50"></span>
+                        @else
+                            @php
+                                $dayClass = match ($dayInfo['status']) {
+                                    'Hadir' => 'border border-emerald-200 bg-emerald-50 text-emerald-800',
+                                    'Izin', 'Sakit' => 'border border-amber-200 bg-amber-50 text-amber-800',
+                                    'Alfa' => 'border border-rose-200 bg-rose-50 text-rose-800',
+                                    default => match ($dayInfo['status_label']) {
+                                        'Belum check-in' => 'border border-orange-200 bg-orange-50 text-orange-800',
+                                        'Menunggu check-in hari ini' => 'border border-amber-200 bg-amber-50 text-amber-800',
+                                        'Jadwal kerja mendatang' => 'border border-sky-100 bg-sky-50 text-sky-700',
+                                        default => 'bg-slate-50 text-slate-600',
+                                    },
+                                };
+                                $selectedDayClass = $dayInfo['is_selected'] ? 'ring-2 ring-sky-500' : '';
+                                $todayDayClass = $dayInfo['is_today'] ? 'ring-2 ring-sky-500' : '';
+                            @endphp
+                            @if ($dayInfo['is_available'])
+                                <a
+                                    href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $selectedMonth, 'tanggal' => $dayInfo['date'], 'periode_id' => request()->query('periode_id')])) }}"
+                                    aria-label="{{ $dayInfo['date'] }}: {{ $dayInfo['status_label'] }}"
+                                    @if ($dayInfo['is_selected']) aria-current="date" @endif
+                                    title="{{ $dayInfo['status_label'] }}"
+                                    class="flex h-8 items-center justify-center rounded-lg text-[11px] font-semibold transition hover:ring-2 hover:ring-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 {{ $dayClass }} {{ $selectedDayClass ?: $todayDayClass }}"
+                                >{{ $dayInfo['day'] }}</a>
+                            @else
+                                <span aria-disabled="true" class="flex h-8 items-center justify-center rounded-lg bg-slate-50 text-[11px] text-slate-400">{{ $dayInfo['day'] }}</span>
+                            @endif
+                        @endif
+                    @endforeach
+                </div>
+                <div class="mt-4 flex flex-wrap gap-3 text-[10px] text-slate-600">
+                    <span><i class="fa-solid fa-circle text-emerald-600" aria-hidden="true"></i> Hadir</span>
+                    <span><i class="fa-solid fa-circle text-amber-600" aria-hidden="true"></i> Izin/sakit</span>
+                    <span><i class="fa-solid fa-circle text-rose-600" aria-hidden="true"></i> Alfa</span>
+                    <span><i class="fa-solid fa-circle text-orange-600" aria-hidden="true"></i> Belum check-in (hari kerja)</span>
+                </div>
+                @if ($anak['selected_date'])
+                    <section aria-live="polite" class="mt-4 rounded-xl border border-sky-200 bg-sky-50 p-4">
+                        <h3 class="text-xs font-extrabold text-sky-950">Presensi {{ $anak['selected_date']->translatedFormat('l, d F Y') }}</h3>
+                        @if ($anak['selected_day_attendance'])
+                            <p class="mt-2 text-xs font-bold text-slate-900">Status: {{ $anak['selected_day_attendance']->status }}</p>
+                            <p class="mt-1 text-xs text-slate-700">
+                                Jam masuk: {{ $anak['selected_day_attendance']->jam_masuk ? substr($anak['selected_day_attendance']->jam_masuk, 0, 5) : 'Tidak tercatat' }}
+                                · Kondisi: {{ $anak['selected_day_attendance']->kondisi ? ucfirst(str_replace('_', ' ', $anak['selected_day_attendance']->kondisi)) : 'Tidak dilaporkan' }}
+                            </p>
+                        @else
+                            @if ($anak['selected_date_is_workday'])
+                                @if ($anak['selected_date_is_today'])
+                                    <p class="mt-2 text-xs leading-relaxed text-slate-700">Check-in hari ini belum tercatat. Status hari ini belum otomatis ditetapkan sebagai Alfa.</p>
+                                @elseif ($anak['selected_date']->isFuture())
+                                    <p class="mt-2 text-xs leading-relaxed text-slate-700">Jadwal kerja untuk tanggal ini belum tiba.</p>
+                                @else
+                                    <p class="mt-2 text-xs leading-relaxed text-slate-700">Belum ada check-in tercatat pada jadwal hari kerja ini. Status ini belum otomatis ditetapkan sebagai Alfa.</p>
+                                @endif
+                            @elseif ($anak['penempatan_aktif'])
+                                <p class="mt-2 text-xs leading-relaxed text-slate-700">Tanggal ini bukan jadwal masuk PKL ananda.</p>
+                            @else
+                                <p class="mt-2 text-xs leading-relaxed text-slate-700">Belum ada catatan presensi atau penempatan PKL yang disetujui untuk tanggal ini.</p>
+                            @endif
+                        @endif
+                    </section>
+                @else
+                    <p class="mt-4 text-[11px] text-slate-500">Pilih tanggal pada kalender untuk melihat status presensi hari tersebut.</p>
+                @endif
+            </section>
         </div>
-
     @empty
-        <div class="rounded-3xl border border-slate-200 bg-white p-12 text-center shadow-sm max-w-lg mx-auto">
-            <h2 class="text-base font-black text-slate-900">Data Siswa Belum Tersedia</h2>
-        </div>
+        <section class="rounded-2xl border border-amber-200 bg-amber-50 p-8 text-center">
+            <h1 class="text-base font-extrabold text-slate-950">Data ananda belum terhubung</h1>
+            <p class="mt-2 text-xs text-slate-700">Hubungi administrator sekolah agar akun orang tua dihubungkan dengan profil siswa.</p>
+        </section>
     @endforelse
-
 </div>
 @endsection

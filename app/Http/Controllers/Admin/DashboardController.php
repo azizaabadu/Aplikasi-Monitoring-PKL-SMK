@@ -12,20 +12,28 @@ use App\Models\Pemberitahuan;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Models\Siswa;
+use App\Models\User;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
     public function __invoke(): View
     {
+        return $this->index();
+    }
+
+    public function index(): View
+    {
         $periodeAktif = PeriodePkl::query()
             ->whereIn('status', ['berjalan', 'pengajuan'])
             ->orderByRaw("CASE WHEN status = 'berjalan' THEN 0 ELSE 1 END")
             ->latest('tanggal_mulai')
             ->first() ?? PeriodePkl::query()->latest('tanggal_mulai')->first();
+
         $penempatans = $periodeAktif
             ? Penempatan::query()->where('periode_pkl_id', $periodeAktif->id)
             : Penempatan::query()->whereRaw('1 = 0');
+
         $totalPenempatan = (clone $penempatans)->count();
         $penempatanDisetujui = (clone $penempatans)->where('status', 'disetujui')->count();
         $penempatanMenunggu = (clone $penempatans)->where('status', 'menunggu_persetujuan')->count();
@@ -34,6 +42,7 @@ class DashboardController extends Controller
         $totalKuotaDudi = $periodeAktif
             ? DudiKuota::query()->where('periode_pkl_id', $periodeAktif->id)->sum('kuota')
             : 0;
+
         $todayAbsensis = Absensi::query()->whereDate('tanggal', today());
         if ($periodeAktif) {
             $todayAbsensis->whereHas('siswa.penempatans', fn ($query) => $query
@@ -42,6 +51,7 @@ class DashboardController extends Controller
         }
         $hadirToday = (clone $todayAbsensis)->where('status', 'Hadir')->count();
         $izinSakitToday = (clone $todayAbsensis)->whereIn('status', ['Izin', 'Sakit'])->count();
+
         $logbookQuery = Jurnal::query()->whereDate('tanggal', today())->where('is_draft', false);
         if ($periodeAktif) {
             $logbookQuery->whereHas('siswa.penempatans', fn ($query) => $query
@@ -72,6 +82,10 @@ class DashboardController extends Controller
             ];
         });
 
+        $totalAccounts = User::query()->count();
+        $activeAccounts = User::query()->where('aktif', true)->count();
+        $inactiveAccounts = User::query()->where('aktif', false)->count();
+
         return view('admin.dashboard', compact(
             'periodeAktif',
             'totalSiswa',
@@ -86,7 +100,10 @@ class DashboardController extends Controller
             'kendalaToday',
             'needsAttention',
             'pemberitahuan',
-            'rekapJurusan'
+            'rekapJurusan',
+            'totalAccounts',
+            'activeAccounts',
+            'inactiveAccounts'
         ));
     }
 }

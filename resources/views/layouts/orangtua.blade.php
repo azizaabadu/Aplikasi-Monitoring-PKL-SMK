@@ -11,64 +11,83 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .parent-readable-content .text-xs { font-size: 0.875rem; line-height: 1.35rem; }
+        .parent-readable-content [class~="text-[10px]"] { font-size: 0.75rem; line-height: 1rem; }
+        .parent-readable-content [class~="text-[11px]"] { font-size: 0.8125rem; line-height: 1.25rem; }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-900 antialiased selection:bg-sky-500 selection:text-white">
+<body class="bg-[#f4f7fb] text-slate-900 antialiased selection:bg-sky-500 selection:text-white">
     <div class="min-h-screen lg:flex lg:h-screen lg:overflow-hidden">
         
         <!-- SIDEBAR DESKTOP -->
-        <aside class="hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 lg:sticky lg:top-0 lg:flex">
+        <aside class="hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-gradient-to-b from-[#0B172E] via-[#0F1E38] to-[#13294B] text-slate-300 shadow-xl lg:sticky lg:top-0 lg:flex">
             <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5">
                 <!-- Brand Header -->
                 @include('layouts.partials.brand', ['href' => route('orangtua.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
 
                 <!-- Nav Menu -->
-                <div class="space-y-1.5">
+                <nav aria-label="Navigasi utama" class="space-y-1.5">
                     <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Navigasi Utama</p>
 
                     <!-- 1. Beranda / Ringkasan -->
                     <a href="{{ route('orangtua.dashboard') }}"
+                       @if (request()->routeIs('orangtua.dashboard')) aria-current="page" @endif
                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.dashboard') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <i class="fa-solid fa-house w-4 text-center {{ request()->routeIs('orangtua.dashboard') ? 'text-white' : 'text-slate-400' }}"></i>
-                        <span>Beranda & Ringkasan</span>
+                        <span>Home</span>
                     </a>
 
                     <!-- 2. Presensi & Kehadiran Ananda -->
                     <a href="{{ route('orangtua.kehadiran') }}"
+                       @if (request()->routeIs('orangtua.kehadiran')) aria-current="page" @endif
                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.kehadiran') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <i class="fa-regular fa-calendar-check w-4 text-center {{ request()->routeIs('orangtua.kehadiran') ? 'text-white' : 'text-slate-400' }}"></i>
-                        <span>Presensi & Kehadiran</span>
+                        <span>Presensi</span>
+                        @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['attendance'] ?? 0, 'menu' => 'attendance'])
                     </a>
 
                     <!-- 3. Jurnal & Logbook Aktivitas -->
                     <a href="{{ route('orangtua.logbook') }}"
+                       @if (request()->routeIs('orangtua.logbook')) aria-current="page" @endif
                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.logbook') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <i class="fa-solid fa-book-open w-4 text-center {{ request()->routeIs('orangtua.logbook') ? 'text-white' : 'text-slate-400' }}"></i>
-                        <span>Jurnal & Logbook</span>
+                        <span>Logbook</span>
+                        @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['logbook'] ?? 0, 'menu' => 'logbook'])
                     </a>
 
                     <!-- 4. Evaluasi Nilai & Sertifikasi -->
                     <a href="{{ route('orangtua.penilaian') }}"
+                       @if (request()->routeIs('orangtua.penilaian')) aria-current="page" @endif
                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.penilaian') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <i class="fa-solid fa-award w-4 text-center {{ request()->routeIs('orangtua.penilaian') ? 'text-white' : 'text-slate-400' }}"></i>
-                        <span>Evaluasi & Nilai</span>
+                        <span>Penilaian</span>
+                        @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['assessment'] ?? 0, 'menu' => 'assessment'])
                     </a>
-                    <a href="{{ route('sertifikat.index') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-300 transition hover:bg-white/5 hover:text-white"><i class="fa-solid fa-certificate w-4 text-center text-slate-400"></i><span>Sertifikat Digital</span></a>
+                    <a href="{{ route('sertifikat.index') }}"
+                       @if (request()->routeIs('sertifikat.*')) aria-current="page" @endif
+                       class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 {{ request()->routeIs('sertifikat.*') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                        <i class="fa-solid fa-certificate w-4 text-center {{ request()->routeIs('sertifikat.*') ? 'text-white' : 'text-slate-400' }}"></i>
+                        <span>Sertifikat Digital</span>
+                        @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['certificate'] ?? 0, 'menu' => 'certificate'])
+                    </a>
 
                     <!-- 5. Informasi Mitra & Pembimbing -->
                     <a href="{{ route('orangtua.mitra') }}"
+                       @if (request()->routeIs('orangtua.mitra')) aria-current="page" @endif
                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.mitra') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <i class="fa-solid fa-building-user w-4 text-center {{ request()->routeIs('orangtua.mitra') ? 'text-white' : 'text-slate-400' }}"></i>
-                        <span>Informasi Mitra & Pembimbing</span>
+                        <span>Mitra & Pembimbing</span>
+                        @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['placement'] ?? 0, 'menu' => 'placement'])
                     </a>
 
                     <!-- 6. Pengaturan Akun Wali -->
                     <a href="{{ route('orangtua.pengaturan') }}"
+                       @if (request()->routeIs('orangtua.pengaturan')) aria-current="page" @endif
                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.pengaturan') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <i class="fa-solid fa-gear w-4 text-center {{ request()->routeIs('orangtua.pengaturan') ? 'text-white' : 'text-slate-400' }}"></i>
-                        <span>Pengaturan Akun Wali</span>
+                        <span>Pengaturan</span>
                     </a>
-                </div>
+                </nav>
             </div>
 
             <!-- Footer Sidebar Instansi -->
@@ -97,7 +116,7 @@
         <div class="flex min-h-screen min-w-0 flex-1 flex-col lg:h-screen lg:min-h-0">
             
             <!-- TOP NAVBAR -->
-            <header class="sticky top-0 z-30 flex min-h-[70px] items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 py-3 shadow-sm sm:px-6 lg:px-8">
+            <header class="sticky top-0 z-30 flex min-h-[70px] items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur sm:px-6 lg:px-8">
                 <!-- Mobile Brand -->
                 <a href="{{ route('orangtua.dashboard') }}" class="flex items-center gap-2.5 lg:hidden">
                     <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-sm">
@@ -112,18 +131,6 @@
                         <i class="fa-solid fa-shield-halved text-sky-600"></i>
                         Portal Orang Tua / Wali
                     </span>
-                    @if (isset($periodeOptions) && $periodeOptions->isNotEmpty())
-                        <form method="GET" action="{{ url()->current() }}" class="relative">
-                            <label for="periodeDesktop" class="sr-only">Pilih tahun ajaran</label>
-                            <select id="periodeDesktop" name="periode_id" onchange="this.form.submit()" class="max-w-56 appearance-none rounded-lg border border-sky-100 bg-sky-50 py-1.5 pl-8 pr-8 text-[11px] font-extrabold text-sky-900 focus-visible:outline-2 focus-visible:outline-sky-700">
-                                @foreach ($periodeOptions as $periodeOption)
-                                    <option value="{{ $periodeOption->id }}" {{ $periodeAktif?->id === $periodeOption->id ? 'selected' : '' }}>T.A. {{ $periodeOption->tahun_ajaran }}</option>
-                                @endforeach
-                            </select>
-                            <i class="fa-regular fa-calendar-days pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sky-600" aria-hidden="true"></i>
-                            <i class="fa-solid fa-chevron-down pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] text-sky-700" aria-hidden="true"></i>
-                        </form>
-                    @endif
                 </div>
 
                 <!-- Right Profile / User -->
@@ -137,57 +144,58 @@
                         {{ collect(explode(' ', auth()->user()->name ?? 'Orang Tua'))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') }}
                     </div>
                     <div class="text-left">
-                        <p class="text-xs font-extrabold leading-tight text-slate-900">{{ auth()->user()->name ?? 'Bapak Hendra Pratama' }}</p>
-                        <p class="text-[10px] font-semibold text-sky-700">Wali Murid Terverifikasi</p>
+                        <p class="text-xs font-extrabold leading-tight text-slate-900">{{ auth()->user()->name }}</p>
+                        <p class="text-[10px] font-semibold text-sky-700">Orang tua / wali</p>
                     </div>
                 </div>
             </header>
 
             <!-- MOBILE HORIZONTAL SCROLL NAV -->
-            <nav class="flex gap-1.5 overflow-x-auto border-b border-slate-200 bg-white px-3 py-2 lg:hidden">
+            <nav aria-label="Navigasi portal orang tua" class="flex gap-1.5 overflow-x-auto border-b border-slate-200 bg-white px-3 py-2 lg:hidden">
                 <a href="{{ route('orangtua.dashboard') }}"
+                   @if (request()->routeIs('orangtua.dashboard')) aria-current="page" @endif
                    class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sky-700 {{ request()->routeIs('orangtua.dashboard') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
                     Ringkasan
                 </a>
                 <a href="{{ route('orangtua.kehadiran') }}"
-                   class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sky-700 {{ request()->routeIs('orangtua.kehadiran') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
+                   @if (request()->routeIs('orangtua.kehadiran')) aria-current="page" @endif
+                   class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sky-700 {{ request()->routeIs('orangtua.kehadiran') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
                     Presensi
+                    @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['attendance'] ?? 0, 'menu' => 'attendance'])
                 </a>
                 <a href="{{ route('orangtua.logbook') }}"
-                   class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sky-700 {{ request()->routeIs('orangtua.logbook') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
+                   @if (request()->routeIs('orangtua.logbook')) aria-current="page" @endif
+                   class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sky-700 {{ request()->routeIs('orangtua.logbook') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
                     Logbook
+                    @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['logbook'] ?? 0, 'menu' => 'logbook'])
                 </a>
                 <a href="{{ route('orangtua.penilaian') }}"
-                   class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sky-700 {{ request()->routeIs('orangtua.penilaian') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
+                   @if (request()->routeIs('orangtua.penilaian')) aria-current="page" @endif
+                   class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sky-700 {{ request()->routeIs('orangtua.penilaian') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
                     Evaluasi & Nilai
+                    @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['assessment'] ?? 0, 'menu' => 'assessment'])
                 </a>
-                <a href="{{ route('sertifikat.index') }}" class="whitespace-nowrap rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600">Sertifikat</a>
+                <a href="{{ route('sertifikat.index') }}"
+                   @if (request()->routeIs('sertifikat.*')) aria-current="page" @endif
+                   class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition {{ request()->routeIs('sertifikat.*') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
+                    Sertifikat
+                    @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['certificate'] ?? 0, 'menu' => 'certificate'])
+                </a>
                 <a href="{{ route('orangtua.mitra') }}"
-                   class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sky-700 {{ request()->routeIs('orangtua.mitra') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
+                   @if (request()->routeIs('orangtua.mitra')) aria-current="page" @endif
+                   class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sky-700 {{ request()->routeIs('orangtua.mitra') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
                     Mitra & Pembimbing
+                    @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['placement'] ?? 0, 'menu' => 'placement'])
                 </a>
                 <a href="{{ route('orangtua.pengaturan') }}"
+                   @if (request()->routeIs('orangtua.pengaturan')) aria-current="page" @endif
                    class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sky-700 {{ request()->routeIs('orangtua.pengaturan') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
                     Pengaturan
                 </a>
             </nav>
 
-            @if (isset($periodeOptions) && $periodeOptions->isNotEmpty())
-                <div class="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2 sm:hidden">
-                    <span class="text-xs font-semibold text-slate-600">Tahun ajaran</span>
-                    <form method="GET" action="{{ url()->current() }}">
-                        <label for="periodeMobile" class="sr-only">Pilih tahun ajaran</label>
-                        <select id="periodeMobile" name="periode_id" onchange="this.form.submit()" class="max-w-48 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 focus-visible:outline-2 focus-visible:outline-sky-700">
-                            @foreach ($periodeOptions as $periodeOption)
-                                <option value="{{ $periodeOption->id }}" {{ $periodeAktif?->id === $periodeOption->id ? 'selected' : '' }}>T.A. {{ $periodeOption->tahun_ajaran }}</option>
-                            @endforeach
-                        </select>
-                    </form>
-                </div>
-            @endif
-
             <!-- MAIN CONTENT AREA -->
-            <main class="flex-1 overflow-y-auto bg-slate-50 p-3 sm:p-4 lg:p-6">
+            <main class="parent-readable-content flex-1 overflow-y-auto bg-gradient-to-br from-slate-50 via-slate-50 to-sky-50/60 p-4 sm:p-6 lg:p-8">
                 @if (session('status'))
                     <div class="mb-6 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 shadow-sm">
                         <i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>

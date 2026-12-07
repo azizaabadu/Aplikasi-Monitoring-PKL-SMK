@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DudiAccountController;
 use App\Http\Controllers\Admin\DudiController;
@@ -16,7 +17,6 @@ use App\Http\Controllers\Admin\SiswaImportController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
-use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\DashboardToolsController;
 use App\Http\Controllers\Dudi\DashboardController as DudiDashboardController;
 use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
@@ -41,19 +41,15 @@ Route::get('/', function () {
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
-    Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
-
-    Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
-    Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
-
-    Route::get('/auth/{provider}/redirect', [SocialLoginController::class, 'redirect'])
-        ->whereIn('provider', ['google', 'belajarid'])
-        ->name('oauth.redirect');
-
-    Route::get('/auth/{provider}/callback', [SocialLoginController::class, 'callback'])
-        ->whereIn('provider', ['google', 'belajarid'])
-        ->name('oauth.callback');
+    Route::post('/login', [AuthenticatedSessionController::class, 'store'])
+        ->middleware('throttle:login')
+        ->name('login.store');
 });
+
+Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
+Route::post('/register', [RegisteredUserController::class, 'store'])
+    ->middleware('throttle:admin-registration')
+    ->name('register.store');
 
 Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sekolah,kepsek,admin'])->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
@@ -76,13 +72,23 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
     })->name('dashboard');
 
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function (): void {
-        Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
+        Route::get('/accounts/create', [AccountController::class, 'create'])->name('accounts.create');
+        Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store');
+        Route::get('/accounts/{user}/edit', [AccountController::class, 'edit'])->name('accounts.edit');
+        Route::patch('/accounts/{user}', [AccountController::class, 'update'])->name('accounts.update');
+        Route::post('/accounts/{user}/reset-password', [AccountController::class, 'resetPassword'])->name('accounts.reset-password');
+        Route::patch('/accounts/{user}/status', [AccountController::class, 'updateStatus'])->name('accounts.status');
+
         Route::get('/laporan/ringkasan.csv', [AdminExportController::class, 'dashboard'])->name('laporan.dashboard');
         Route::get('/laporan/penempatan.csv', [AdminExportController::class, 'placements'])->name('laporan.penempatan');
         Route::get('/kemitraan-dudi', [MitraDudiController::class, 'index'])->name('dudi-mou');
         Route::post('/kemitraan-dudi', [MitraDudiController::class, 'store'])->name('dudi-mou.store');
         Route::post('/kemitraan-dudi/{dudi}/pembatalan', [MitraDudiController::class, 'requestCancellation'])->name('dudi-mou.cancellation');
         Route::get('/akun-pembimbing-dudi', [DudiAccountController::class, 'index'])->name('dudi-accounts');
+        Route::post('/akun-pembimbing-dudi', [DudiAccountController::class, 'store'])->name('dudi-accounts.store');
         Route::post('/akun-pembimbing-dudi/{dudi}/users', [DudiAccountController::class, 'attach'])->name('dudi-accounts.attach');
         Route::delete('/akun-pembimbing-dudi/{dudi}/users/{user}', [DudiAccountController::class, 'detach'])->name('dudi-accounts.detach');
         Route::get('/umpan-balik-dudi', [DudiFeedbackController::class, 'index'])->name('feedback');
@@ -142,7 +148,7 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::post('/umpan-balik/{dudiFeedback}/tindak-lanjut', [GuruDashboardController::class, 'updateFeedback'])->name('feedback.update');
         Route::get('/penilaian', [GuruDashboardController::class, 'penilaian'])->name('penilaian');
         Route::post('/penilaian/{siswa}', [GuruDashboardController::class, 'storePenilaian'])->name('penilaian.store');
-        Route::view('/laporan', 'guru.laporan')->name('laporan');
+        Route::get('/laporan', [GuruLaporanController::class, 'index'])->name('laporan');
         Route::get('/laporan/arsip-logbook.pdf', [GuruLaporanController::class, 'approvedLogbooks'])->name('laporan.logbook');
         Route::get('/laporan/nilai.csv', [GuruLaporanController::class, 'grades'])->name('laporan.nilai');
         Route::get('/laporan/kunjungan.pdf', [GuruLaporanController::class, 'visits'])->name('laporan.kunjungan');

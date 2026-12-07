@@ -43,23 +43,27 @@
           <a href="{{ route('kepsek.penempatan') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('kepsek.penempatan') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
             <i class="fa-solid fa-stamp w-4 text-center"></i>
             <span>Persetujuan Penempatan</span>
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['placement'] ?? 0, 'menu' => 'placement'])
           </a>
 
           <!-- 3. Monitoring Presensi & Kehadiran (PRD K1) -->
           <a href="{{ route('kepsek.monitoring') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('kepsek.monitoring') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
             <i class="fa-solid fa-fingerprint w-4 text-center"></i>
             <span>Monitoring Kehadiran</span>
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['monitoring'] ?? 0, 'menu' => 'monitoring'])
           </a>
 
           <a href="{{ route('kepsek.feedback') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('kepsek.feedback*') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
             <i class="fa-solid fa-message w-4 text-center"></i>
             <span>Umpan Balik DUDI</span>
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['feedback'] ?? 0, 'menu' => 'feedback'])
           </a>
 
           <!-- 4. Rekapitulasi Nilai & Kelulusan (PRD N6) -->
           <a href="{{ route('kepsek.penilaian') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('kepsek.penilaian') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
             <i class="fa-solid fa-award w-4 text-center"></i>
             <span>Rekapitulasi Nilai</span>
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['assessment'] ?? 0, 'menu' => 'assessment'])
           </a>
 
           <!-- 5. Data Mitra & DUDI -->

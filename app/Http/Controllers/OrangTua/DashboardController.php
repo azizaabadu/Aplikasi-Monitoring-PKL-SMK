@@ -4,15 +4,18 @@ namespace App\Http\Controllers\OrangTua;
 
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
+use App\Models\DudiFeedback;
 use App\Models\OrangTua;
 use App\Models\PeriodePkl;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -20,7 +23,7 @@ class DashboardController extends Controller
     /**
      * Helper to load student data associated with this parent.
      */
-    protected function getParentChildrenData(Request $request): array
+    protected function getParentChildrenData(Request $request, ?string $attendanceMonth = null, ?string $attendanceDate = null): array
     {
         $user = $request->user();
         if (! $user) {
@@ -28,6 +31,11 @@ class DashboardController extends Controller
                 'anakAnak' => collect(),
                 'namaOrangTua' => 'Wali Murid',
                 'periodeAktif' => null,
+                'selectedMonth' => today()->format('Y-m'),
+                'firstAvailableMonth' => today()->format('Y-m'),
+                'lastAvailableMonth' => today()->format('Y-m'),
+                'previousMonth' => null,
+                'nextMonth' => null,
             ];
         }
 
@@ -47,48 +55,111 @@ class DashboardController extends Controller
                     ? $periodeAktif->tanggal_selesai->copy()
                     : today()))
             : today();
-        $monthStart = $referenceDate->copy()->startOfMonth();
-        $monthEnd = $referenceDate->copy()->endOfMonth();
+        $firstAvailableMonth = ($periodeAktif?->tanggal_mulai ?? $referenceDate)->copy()->startOfMonth();
+        $lastAvailableMonth = $referenceDate->copy()->startOfMonth();
+        $firstAvailableDate = $periodeAktif?->tanggal_mulai ?? $referenceDate;
+        $lastAvailableDate = $referenceDate;
+        $selectedMonthDate = $attendanceMonth
+            ? Carbon::createFromFormat('!Y-m', $attendanceMonth)
+            : $lastAvailableMonth->copy();
+
+        if ($selectedMonthDate->lt($firstAvailableMonth) || $selectedMonthDate->gt($lastAvailableMonth)) {
+            throw ValidationException::withMessages([
+                'bulan' => 'Bulan yang dipilih berada di luar periode PKL yang tersedia.',
+            ]);
+        }
+
+        $selectedMonth = $selectedMonthDate->format('Y-m');
+        $selectedDate = $attendanceDate
+            ? Carbon::createFromFormat('!Y-m-d', $attendanceDate)
+            : (today()->format('Y-m') === $selectedMonth ? today()->copy() : null);
+
+        if ($selectedDate && (
+            $selectedDate->format('Y-m') !== $selectedMonth
+            || $selectedDate->lt($firstAvailableDate)
+            || $selectedDate->gt($lastAvailableDate)
+        )) {
+            throw ValidationException::withMessages([
+                'tanggal' => 'Tanggal yang dipilih berada di luar bulan atau periode PKL yang tersedia.',
+            ]);
+        }
+
+        $monthStart = $selectedMonthDate->copy()->startOfMonth();
+        $monthEnd = $selectedMonthDate->copy()->endOfMonth();
         $activityStart = $periodeAktif?->tanggal_mulai ?? $monthStart;
         $activityEnd = $periodeAktif?->tanggal_selesai ?? $monthEnd;
+        $periodeId = $periodeAktif?->id ?? 0;
+        $previousMonth = $selectedMonthDate->gt($firstAvailableMonth)
+            ? $selectedMonthDate->copy()->subMonth()->format('Y-m')
+            : null;
+        $nextMonth = $selectedMonthDate->lt($lastAvailableMonth)
+            ? $selectedMonthDate->copy()->addMonth()->format('Y-m')
+            : null;
 
         $profiles = $user
             ->orangTua()
             ->with([
-                'siswa' => function (BelongsTo $relation) use ($activityStart, $activityEnd): void {
+                'siswa' => function (BelongsTo $relation) use ($activityStart, $activityEnd, $periodeId): void {
                     $relation->getQuery()
                         ->with([
                             'user:id,name',
-                            'dudi:id,user_id,nama_dudi,alamat,kontak',
+                            'guru:id,user_id,nama,kontak,nip',
                             'guru.user:id,name',
+                            'penempatans.dudi:id,user_id,nama_dudi,bidang_usaha,alamat,kontak,pimpinan',
                             'penempatans.dudi.user:id,name',
                             'penempatans.periodePkl',
-                            'penilaians',
+                            'penilaians' => fn (Relation $assessmentQuery) => $assessmentQuery
+                                ->where('periode_pkl_id', $periodeId),
                             'absensis' => fn ($attendanceQuery) => $attendanceQuery
                                 ->whereBetween('tanggal', [$activityStart->toDateString(), $activityEnd->toDateString()])
                                 ->orderByDesc('tanggal'),
                             'jurnals' => fn ($journalQuery) => $journalQuery
                                 ->where('status', 'Disetujui')
+                                ->where('is_draft', false)
                                 ->whereBetween('tanggal', [$activityStart->toDateString(), $activityEnd->toDateString()])
                                 ->latest('tanggal'),
                         ])
                         ->withCount([
-                            'jurnals' => fn (Builder $journalQuery) => $journalQuery
+                            'jurnals as jurnals_count' => fn (Builder $journalQuery) => $journalQuery
+                                ->where('is_draft', false)
                                 ->whereBetween('tanggal', [$activityStart->toDateString(), $activityEnd->toDateString()]),
                             'jurnals as jurnals_disetujui_count' => fn (Builder $journalQuery) => $journalQuery
                                 ->where('status', 'Disetujui')
+                                ->where('is_draft', false)
                                 ->whereBetween('tanggal', [$activityStart->toDateString(), $activityEnd->toDateString()]),
                             'jurnals as jurnals_menunggu_count' => fn (Builder $journalQuery) => $journalQuery
                                 ->where('status', 'Pending')
+                                ->where('is_draft', false)
                                 ->whereBetween('tanggal', [$activityStart->toDateString(), $activityEnd->toDateString()]),
                         ]);
                 },
             ])
             ->get()
-            ->filter(fn (OrangTua $profile): bool => $profile->siswa !== null)
-            ->map(function (OrangTua $profile) use ($monthStart, $periodeAktif): array {
+            ->filter(fn (OrangTua $profile): bool => $profile->siswa !== null);
+        $feedbackByStudentId = DudiFeedback::query()
+            ->whereIn('siswa_id', $profiles->pluck('siswa_id'))
+            ->where(function (Builder $feedbackQuery): void {
+                $feedbackQuery
+                    ->where('kategori', 'Apresiasi')
+                    ->orWhere(function (Builder $actionableFeedbackQuery): void {
+                        $actionableFeedbackQuery
+                            ->whereIn('kategori', ['Saran perbaikan', 'Pelanggaran'])
+                            ->whereIn('status', ['sedang ditindaklanjuti', 'selesai']);
+                    });
+            })
+            ->with('dudi:id,nama_dudi')
+            ->latest()
+            ->get()
+            ->groupBy('siswa_id');
+        $nilaiDirilis = $periodeAktif?->status === 'selesai';
+
+        $anakAnak = $profiles
+            ->map(function (OrangTua $profile) use ($monthStart, $selectedMonth, $selectedDate, $firstAvailableDate, $lastAvailableDate, $periodeAktif, $nilaiDirilis, $feedbackByStudentId): array {
                 $student = $profile->siswa;
                 $attendance = $student->absensis;
+                $penempatanAktif = $student->penempatans
+                    ->first(fn ($penempatan): bool => $penempatan->status === 'disetujui' && $penempatan->periode_pkl_id === $periodeAktif?->id);
+                $hariKerja = $penempatanAktif?->hari_kerja ?? [1, 2, 3, 4, 5];
                 $attendanceByDate = $attendance->keyBy(
                     fn (Absensi $record): string => Carbon::parse($record->tanggal)->toDateString(),
                 );
@@ -97,12 +168,28 @@ class DashboardController extends Controller
                 for ($day = 1; $day <= $monthStart->daysInMonth; $day++) {
                     $date = $monthStart->copy()->day($day);
                     $record = $attendanceByDate->get($date->toDateString());
+                    $isAvailable = ! $date->lt($firstAvailableDate) && ! $date->gt($lastAvailableDate);
+                    $isWorkday = $penempatanAktif !== null && in_array($date->dayOfWeekIso, $hariKerja, true);
+                    $statusLabel = $record?->status
+                        ?? (! $isAvailable
+                            ? 'Di luar periode PKL'
+                            : ($penempatanAktif === null
+                                ? 'Belum ada penempatan disetujui'
+                                : ($isWorkday
+                                    ? ($date->lt(today())
+                                        ? 'Belum check-in'
+                                        : ($date->isToday() ? 'Menunggu check-in hari ini' : 'Jadwal kerja mendatang'))
+                                    : 'Bukan hari kerja')));
 
                     $attendanceDays[] = [
                         'day' => $day,
                         'date' => $date->toDateString(),
                         'status' => $record?->status,
+                        'status_label' => $statusLabel,
                         'jam_masuk' => $record?->jam_masuk,
+                        'is_workday' => $isWorkday,
+                        'is_available' => $isAvailable,
+                        'is_selected' => $selectedDate?->isSameDay($date) ?? false,
                         'is_today' => $date->isToday(),
                     ];
                 }
@@ -113,8 +200,8 @@ class DashboardController extends Controller
 
                 $checkinCount = $attendance->count();
                 $presentCount = $attendance->where('status', 'Hadir')->count();
-                $lateCount = $attendance->where('status', 'Terlambat')->count();
                 $permitCount = $attendance->whereIn('status', ['Izin', 'Sakit'])->count();
+                $absentCount = $attendance->where('status', 'Alfa')->count();
                 $journalCount = (int) $student->jurnals_count;
                 $approvedJournalCount = (int) $student->jurnals_disetujui_count;
                 $pendingJournalCount = (int) $student->jurnals_menunggu_count;
@@ -122,12 +209,9 @@ class DashboardController extends Controller
                     'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
                     'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
                 ];
-                $todayCheckin = $student->absensis()
-                    ->whereDate('tanggal', today())
-                    ->first();
-                $penempatanAktif = $student->penempatans
-                    ->first(fn ($penempatan): bool => $penempatan->status === 'disetujui' && $penempatan->periode_pkl_id === $periodeAktif?->id);
-                $hariKerja = $penempatanAktif?->hari_kerja ?? [1, 2, 3, 4, 5];
+                $todayCheckin = $attendance->first(
+                    fn (Absensi $record): bool => $record->tanggal->isToday(),
+                );
                 $workdaysElapsed = 0;
 
                 if ($penempatanAktif?->periodePkl?->tanggal_mulai?->lte(today())) {
@@ -142,39 +226,31 @@ class DashboardController extends Controller
                         }
                     }
                 }
-                $activities = $attendance
-                    ->map(fn (Absensi $record): array => [
-                        'sort_at' => $record->tanggal.' '.($record->jam_masuk ?: '00:00:00'),
-                        'title' => 'Presensi '.$record->status,
-                        'description' => 'Presensi harian tercatat di sistem.',
-                        'date' => Carbon::parse($record->tanggal)->format('d/m/Y'),
-                        'time' => $record->jam_masuk,
-                        'kind' => 'attendance',
-                    ])
-                    ->concat($student->jurnals->map(fn ($journal): array => [
-                        'sort_at' => $journal->created_at?->toDateTimeString() ?? $journal->tanggal,
-                        'title' => 'Logbook disahkan',
-                        'description' => $journal->kegiatan,
-                        'date' => Carbon::parse($journal->tanggal)->format('d/m/Y'),
-                        'time' => $journal->created_at?->format('H:i'),
-                        'kind' => 'journal',
-                    ]))
-                    ->sortByDesc('sort_at')
-                    ->take(6)
-                    ->values();
 
                 return [
                     'profile' => $profile,
                     'student' => $student,
                     'dudi' => $penempatanAktif?->dudi,
                     'teacher' => $student->guru?->user,
+                    'teacher_profile' => $student->guru,
                     'attendance_days' => $attendanceDays,
                     'all_attendance' => $attendance,
+                    'selected_date' => $selectedDate,
+                    'selected_day_attendance' => $selectedDate
+                        ? $attendanceByDate->get($selectedDate->toDateString())
+                        : null,
+                    'selected_date_is_workday' => $selectedDate !== null
+                        && $penempatanAktif !== null
+                        && in_array($selectedDate->dayOfWeekIso, $hariKerja, true),
+                    'selected_date_is_today' => $selectedDate?->isToday() ?? false,
+                    'attendance_month_records' => $attendance
+                        ->filter(fn (Absensi $record): bool => $record->tanggal->format('Y-m') === $selectedMonth)
+                        ->values(),
                     'month_label' => $monthNames[$monthStart->month - 1].' '.$monthStart->year,
                     'checkin_count' => $checkinCount,
                     'present_count' => $presentCount,
-                    'late_count' => $lateCount,
                     'permit_count' => $permitCount,
+                    'absent_count' => $absentCount,
                     'attendance_rate' => $workdaysElapsed > 0 ? min(100, round(($presentCount / $workdaysElapsed) * 100, 1)) : 0,
                     'workdays_elapsed' => $workdaysElapsed,
                     'penempatan_aktif' => $penempatanAktif,
@@ -186,17 +262,24 @@ class DashboardController extends Controller
                     'pending_journal_count' => $pendingJournalCount,
                     'approved_journal_rate' => $journalCount > 0 ? round(($approvedJournalCount / $journalCount) * 100) : 0,
                     'recent_journals' => $student->jurnals,
-                    'activities' => $activities,
+                    'assessments' => $nilaiDirilis ? $student->penilaians : collect(),
+                    'nilai_dirilis' => $nilaiDirilis,
+                    'feedback' => $feedbackByStudentId->get($student->id, collect())->take(5)->values(),
                     'mentor' => $penempatanAktif?->dudi?->user,
                 ];
             })
             ->values();
 
         return [
-            'anakAnak' => $profiles,
+            'anakAnak' => $anakAnak,
             'namaOrangTua' => $request->user()->name,
             'periodeAktif' => $periodeAktif,
             'periodeOptions' => $periodeOptions,
+            'selectedMonth' => $selectedMonth,
+            'firstAvailableMonth' => $firstAvailableMonth->format('Y-m'),
+            'lastAvailableMonth' => $lastAvailableMonth->format('Y-m'),
+            'previousMonth' => $previousMonth,
+            'nextMonth' => $nextMonth,
         ];
     }
 
@@ -215,7 +298,15 @@ class DashboardController extends Controller
      */
     public function kehadiran(Request $request): View
     {
-        $data = $this->getParentChildrenData($request);
+        $filters = $request->validate([
+            'bulan' => ['nullable', 'date_format:Y-m'],
+            'tanggal' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+        $data = $this->getParentChildrenData(
+            $request,
+            $filters['bulan'] ?? null,
+            $filters['tanggal'] ?? null,
+        );
 
         return view('orangtua.kehadiran', $data);
     }
