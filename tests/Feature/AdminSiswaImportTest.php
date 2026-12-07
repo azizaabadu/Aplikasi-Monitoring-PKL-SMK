@@ -11,6 +11,16 @@ class AdminSiswaImportTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_admin_can_download_excel_template(): void
+    {
+        $admin = User::factory()->create(['peran' => 'admin']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.impor-siswa.template'))
+            ->assertOk()
+            ->assertDownload('template-impor-siswa.xlsx');
+    }
+
     public function test_admin_import_saves_origin_school_for_each_student(): void
     {
         $admin = User::factory()->create(['peran' => 'admin']);

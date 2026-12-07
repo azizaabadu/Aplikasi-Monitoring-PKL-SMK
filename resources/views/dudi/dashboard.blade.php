@@ -56,18 +56,18 @@
                 </form>
             </section>
         @endif
-        <section class="overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F1E38] via-[#15345E] to-sky-800 p-6 text-white shadow-lg sm:p-8">
+        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-6 text-slate-900 sm:p-8">
             <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div class="max-w-2xl space-y-3">
-                    <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-sky-100">
+                    <span class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
                         <i class="fa-solid fa-user-tie" aria-hidden="true"></i> Pembimbing Lapangan
                     </span>
                     <h2 class="text-2xl font-black tracking-tight sm:text-3xl">Selamat datang, {{ auth()->user()->name }}</h2>
-                    <p class="max-w-xl text-sm leading-relaxed text-sky-100/90">Pantau kehadiran dan aktivitas siswa, sahkan logbook, sampaikan umpan balik, serta isi penilaian lapangan dari satu tempat.</p>
+                    <p class="max-w-xl text-sm leading-relaxed text-slate-600">Pantau kehadiran dan aktivitas siswa, sahkan logbook, sampaikan umpan balik, serta isi penilaian lapangan dari satu tempat.</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <a href="{{ route('dudi.logbook') }}" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold text-[#0F1E38] transition hover:bg-sky-50"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Periksa logbook</a>
-                    <a href="{{ route('dudi.feedback') }}" class="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-white/20"><i class="fa-solid fa-message" aria-hidden="true"></i>Tulis umpan balik</a>
+                    <a href="{{ route('dudi.logbook') }}" class="inline-flex items-center gap-2 rounded-xl bg-sky-800 px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-sky-900"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Periksa logbook</a>
+                    <a href="{{ route('dudi.feedback') }}" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100"><i class="fa-solid fa-message" aria-hidden="true"></i>Tulis umpan balik</a>
                 </div>
             </div>
         </section>
