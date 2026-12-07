@@ -7,11 +7,16 @@ use App\Models\Jurnal;
 use App\Models\Pemberitahuan;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
+use App\Support\ActivityNotificationFeed;
 use App\Support\ParentNotificationFeed;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\View\View as ViewInstance;
 
 class AppServiceProvider extends ServiceProvider
@@ -29,7 +34,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('login', function (Request $request): Limit {
+            $key = Str::transliterate(Str::lower($request->input('username', '')).'|'.$request->ip());
+
+            return Limit::perMinute(5)->by($key);
+        });
+
+        RateLimiter::for('admin-registration', function (Request $request): Limit {
+            return Limit::perHour(5)->by($request->ip());
+        });
+
         View::composer([
+            'layouts.admin',
             'layouts.guru',
             'layouts.student',
             'layouts.dudi',
@@ -39,8 +55,42 @@ class AppServiceProvider extends ServiceProvider
             $user = Auth::user();
             $unreadCount = 0;
             $dudiNavigationCounts = [];
+            $dashboardNavigationCounts = [];
 
             if ($user !== null) {
+                $activityNotificationFeed = app(ActivityNotificationFeed::class);
+                $parentNotificationFeed = app(ParentNotificationFeed::class);
+                $activityNotifications = $activityNotificationFeed->forUser($user);
+                $parentNotifications = $user->peran === 'orang_tua'
+                    ? $parentNotificationFeed->forParent($user)
+                    : collect();
+
+                if ($user->peran !== 'pembimbing_dudi') {
+                    $routeName = request()->route()?->getName();
+                    $activityNotificationFeed->markMenuAsRead($user, $routeName, $activityNotifications);
+
+                    if ($user->peran === 'orang_tua') {
+                        $parentNotificationFeed->markMenuAsRead($user, $routeName, $parentNotifications);
+                    }
+
+                    $menuTypeCounts = $activityNotificationFeed->unreadCountsByType($user, $activityNotifications);
+                    if ($user->peran === 'orang_tua') {
+                        foreach ($parentNotificationFeed->unreadCountsByType($user, $parentNotifications) as $type => $count) {
+                            $menuTypeCounts[$type] = ($menuTypeCounts[$type] ?? 0) + $count;
+                        }
+                    }
+
+                    $dashboardNavigationCounts = [
+                        'attendance' => $menuTypeCounts['attendance'] ?? 0,
+                        'logbook' => $menuTypeCounts['journal'] ?? 0,
+                        'feedback' => $menuTypeCounts['feedback'] ?? 0,
+                        'assessment' => $menuTypeCounts['assessment'] ?? 0,
+                        'placement' => $menuTypeCounts['placement'] ?? 0,
+                        'monitoring' => $menuTypeCounts['visit'] ?? 0,
+                        'certificate' => $menuTypeCounts['certificate'] ?? 0,
+                    ];
+                }
+
                 $targetRole = $user->peran === 'kepsek' ? 'kepala_sekolah' : $user->peran;
                 $unreadCount = Pemberitahuan::query()
                     ->terbit()
@@ -51,8 +101,10 @@ class AppServiceProvider extends ServiceProvider
                     ->count();
 
                 if ($user->peran === 'orang_tua') {
-                    $unreadCount += app(ParentNotificationFeed::class)->unreadCount($user);
+                    $unreadCount += $parentNotificationFeed->unreadCount($user, $parentNotifications);
                 }
+
+                $unreadCount += $activityNotificationFeed->unreadCount($user, $activityNotifications);
 
                 if ($user->peran === 'pembimbing_dudi') {
                     $dudi = $user->dudiProfiles()->where('dudis.aktif', true)->first();
@@ -121,6 +173,7 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with('jumlahPemberitahuanBelumDibaca', $unreadCount);
             $view->with('dudiNavigationCounts', $dudiNavigationCounts);
+            $view->with('dashboardNavigationCounts', $dashboardNavigationCounts);
         });
     }
 }

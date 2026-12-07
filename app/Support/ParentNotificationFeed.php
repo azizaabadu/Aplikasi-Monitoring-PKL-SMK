@@ -148,9 +148,9 @@ class ParentNotificationFeed
             ->values();
     }
 
-    public function unreadCount(User $parent): int
+    public function unreadCount(User $parent, ?Collection $notifications = null): int
     {
-        $notifications = $this->forParent($parent);
+        $notifications ??= $this->forParent($parent);
 
         if ($notifications->isEmpty()) {
             return 0;
@@ -184,6 +184,46 @@ class ParentNotificationFeed
             ['user_id', 'notification_key'],
             ['read_at'],
         );
+    }
+
+    /** @return array<string, int> */
+    public function unreadCountsByType(User $parent, ?Collection $notifications = null): array
+    {
+        $notifications ??= $this->forParent($parent);
+        if ($notifications->isEmpty()) {
+            return [];
+        }
+
+        $readKeys = DB::table('notifikasi_dibaca')
+            ->where('user_id', $parent->id)
+            ->whereIn('notification_key', $notifications->pluck('key'))
+            ->pluck('notification_key')
+            ->all();
+
+        return $notifications
+            ->reject(fn (array $notification): bool => in_array($notification['key'], $readKeys, true))
+            ->countBy(fn (array $notification): string => explode(':', $notification['key'], 2)[0])
+            ->all();
+    }
+
+    public function markMenuAsRead(User $parent, ?string $routeName, ?Collection $parentNotifications = null): void
+    {
+        $types = match ($routeName) {
+            'orangtua.kehadiran' => ['attendance'],
+            'orangtua.logbook' => ['journal'],
+            'orangtua.penilaian' => ['assessment'],
+            'sertifikat.index' => ['certificate'],
+            default => [],
+        };
+
+        if ($types === []) {
+            return;
+        }
+
+        $notifications = ($parentNotifications ?? $this->forParent($parent))
+            ->filter(fn (array $notification): bool => in_array(explode(':', $notification['key'], 2)[0], $types, true));
+
+        $this->markAsRead($parent, $notifications);
     }
 
     /**

@@ -1,8 +1,9 @@
 @extends('layouts.admin')
 
-@section('title', 'Dashboard Sekolah - Portal PKL.ID')
+@section('title', 'Dashboard Admin - PKL.ID')
 
 @section('content')
+<div class="space-y-6">
   @if (session('status'))
     <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800" role="status">{{ session('status') }}</div>
   @endif
@@ -67,11 +68,16 @@
         Dashboard Monitoring Praktik Kerja Lapangan (PKL)
       </h1>
       <p class="text-xs text-slate-500 leading-relaxed">
-        Pantau status penempatan siswa, kuota mitra DUDI per jurusan, kehadiran check-in harian, kepatuhan logbook, laporan pelanggaran DUDI, serta rekap penilaian akhir dalam satu tempat.
+        Pantau status penempatan siswa, kuota mitra DUDI per jurusan, kehadiran check-in harian, kepatuhan logbook, laporan pelanggaran DUDI, akun pengguna, serta rekap penilaian akhir dalam satu tempat.
       </p>
     </div>
 
     <div class="flex flex-wrap sm:flex-nowrap lg:flex-col items-stretch gap-2 shrink-0 min-w-[215px]">
+      <a href="{{ route('admin.accounts.create') }}" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-2 shadow-xs transition">
+        <i class="fa-solid fa-user-plus text-xs"></i>
+        <span>Tambah Akun Pengguna</span>
+      </a>
+
       <button type="button" onclick="openModal('modalNotifikasiSekolah')" class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 flex items-center justify-center gap-2 transition">
         <i class="fa-solid fa-bell text-slate-500"></i>
         <span>Kirim Pemberitahuan</span>
@@ -166,6 +172,7 @@
       </div>
       <div class="flex flex-wrap gap-1 text-[9px] font-extrabold">
         <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">Kendala hari ini</span>
+        <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">Akun aktif: {{ $activeAccounts }}/{{ $totalAccounts }}</span>
       </div>
     </div>
   </div>
@@ -192,42 +199,6 @@
       @empty
         <p class="col-span-full py-4 text-center text-slate-500">Data jurusan belum tersedia.</p>
       @endforelse
-      {{--
-      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="font-black text-slate-900">PPLG</span>
-          <span class="text-[10px] font-extrabold text-emerald-700">112 / 120 Disetujui</span>
-        </div>
-        <div class="text-[11px] text-slate-500">Menunggu: 5 &bull; Belum: 3</div>
-        <div class="text-[10px] font-bold text-sky-700">Kepatuhan Logbook: 94%</div>
-      </div>
-
-      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="font-black text-slate-900">TJKT</span>
-          <span class="text-[10px] font-extrabold text-emerald-700">108 / 114 Disetujui</span>
-        </div>
-        <div class="text-[11px] text-slate-500">Menunggu: 4 &bull; Belum: 2</div>
-        <div class="text-[10px] font-bold text-sky-700">Kepatuhan Logbook: 91%</div>
-      </div>
-      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="font-black text-slate-900">DKV</span>
-          <span class="text-[10px] font-extrabold text-emerald-700">98 / 106 Disetujui</span>
-        </div>
-        <div class="text-[11px] text-slate-500">Menunggu: 5 &bull; Belum: 3</div>
-        <div class="text-[10px] font-bold text-sky-700">Kepatuhan Logbook: 89%</div>
-      </div>
-
-      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="font-black text-slate-900">Animasi</span>
-          <span class="text-[10px] font-extrabold text-emerald-700">80 / 80 Disetujui</span>
-        </div>
-        <div class="text-[11px] text-slate-500">Menunggu: 0 &bull; Belum: 0</div>
-        <div class="text-[10px] font-bold text-sky-700">Kepatuhan Logbook: 96%</div>
-      </div>
-      --}}
     </div>
   </section>
 
@@ -240,6 +211,17 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <a href="{{ route('admin.accounts.index') }}" class="p-3.5 rounded-xl bg-slate-50 hover:bg-sky-50/70 border border-slate-200/80 transition flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-lg bg-slate-200 text-slate-800 flex items-center justify-center"><i class="fa-solid fa-users-gear"></i></span>
+            <div>
+              <div class="font-extrabold text-slate-900">Manajemen Akun ({{ $totalAccounts }})</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">{{ $activeAccounts }} aktif · {{ $inactiveAccounts }} nonaktif</div>
+            </div>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+        </a>
+
         <a href="{{ route('admin.dudi-mou') }}" class="p-3.5 rounded-xl bg-slate-50 hover:bg-sky-50/70 border border-slate-200/80 transition flex items-center justify-between">
           <div class="flex items-center gap-3">
             <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center"><i class="fa-solid fa-building"></i></span>
@@ -348,4 +330,5 @@
       </form>
     </div>
   </div>
+</div>
 @endsection

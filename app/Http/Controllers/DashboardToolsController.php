@@ -4,13 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Absensi;
 use App\Models\DudiFeedback;
-use App\Models\Guru;
 use App\Models\Jurnal;
 use App\Models\OrangTua;
 use App\Models\Pemberitahuan;
-use App\Models\SertifikatDudi;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Support\ActivityNotificationFeed;
 use App\Support\ParentNotificationFeed;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -114,7 +113,7 @@ class DashboardToolsController extends Controller
         ]);
     }
 
-    public function notifications(Request $request, ParentNotificationFeed $parentNotificationFeed): View
+    public function notifications(Request $request, ParentNotificationFeed $parentNotificationFeed, ActivityNotificationFeed $activityNotificationFeed): View
     {
         $user = $request->user();
         $notifications = collect();
@@ -155,59 +154,7 @@ class DashboardToolsController extends Controller
             ]);
         }
 
-        if (in_array($user->peran, ['admin', 'kepala_sekolah', 'kepsek', 'guru', 'siswa'], true)) {
-            $certificateQuery = SertifikatDudi::query()
-                ->with(['siswa:id,nama,guru_id', 'dudi:id,nama_dudi'])
-                ->latest()
-                ->take(10);
-            if ($user->peran === 'guru') {
-                $certificateQuery->whereIn('siswa_id', Siswa::query()->where('guru_id', $user->guru?->id ?? 0)->select('id'));
-            } elseif ($user->peran === 'siswa') {
-                $certificateQuery->whereIn('siswa_id', Siswa::query()->where('user_id', $user->id)->select('id'));
-            } elseif ($user->peran === 'orang_tua') {
-                $certificateQuery->whereIn('siswa_id', OrangTua::query()->where('user_id', $user->id)->select('siswa_id'));
-            }
-            foreach ($certificateQuery->get() as $certificate) {
-                $notifications->push([
-                    'title' => 'Sertifikat digital tersedia',
-                    'detail' => ($certificate->siswa?->nama ?? 'Siswa').' · '.($certificate->dudi?->nama_dudi ?? 'DUDI').' · halaman depan dan belakang',
-                    'url' => route('sertifikat.index'),
-                    'time' => $certificate->created_at,
-                ]);
-            }
-        }
-
-        if ($user->peran === 'guru' && $guru = Guru::query()->where('user_id', $user->id)->first()) {
-            $feedbacks = DudiFeedback::query()
-                ->where('status', 'baru')
-                ->whereHas('siswa', fn ($query) => $query->where('guru_id', $guru->id))
-                ->with(['siswa:id,nama', 'dudi:id,nama_dudi'])
-                ->latest()
-                ->take(5)
-                ->get();
-            foreach ($feedbacks as $feedback) {
-                $notifications->push([
-                    'title' => $feedback->kategori.' dari DUDI',
-                    'detail' => $feedback->siswa?->nama.' · '.$feedback->judul.' · '.$feedback->dudi?->nama_dudi,
-                    'url' => route('guru.siswa-dudi'),
-                    'time' => $feedback->created_at,
-                ]);
-            }
-
-            $pendingLogbooks = Jurnal::query()
-                ->whereIn('siswa_id', Siswa::query()->where('guru_id', $guru->id)->select('id'))
-                ->where('is_draft', false)
-                ->where('status', 'Pending')
-                ->count();
-            if ($pendingLogbooks > 0) {
-                $notifications->push([
-                    'title' => 'Logbook menunggu pemeriksaan',
-                    'detail' => $pendingLogbooks.' logbook siswa bimbingan menunggu ditinjau.',
-                    'url' => route('guru.logbook'),
-                    'time' => null,
-                ]);
-            }
-        } elseif ($user->peran === 'pembimbing_dudi' && ($dudi = $user->dudiProfiles()->where('dudis.aktif', true)->first())) {
+        if ($user->peran === 'pembimbing_dudi' && ($dudi = $user->dudiProfiles()->where('dudis.aktif', true)->first())) {
             $pendingPlacements = $dudi->penempatans()
                 ->where('status', 'menunggu_dudi')
                 ->with(['siswa:id,nama', 'periodePkl:id,tahun_ajaran'])
@@ -223,41 +170,7 @@ class DashboardToolsController extends Controller
                 ]);
             }
 
-            $pendingLogbooks = Jurnal::query()
-                ->whereHas('siswa.penempatans', fn ($query) => $query
-                    ->where('dudi_id', $dudi->id)
-                    ->where('status', 'disetujui'))
-                ->where('is_draft', false)
-                ->where('status', 'Pending')
-                ->with('siswa:id,nama')
-                ->latest('tanggal')
-                ->take(10)
-                ->get();
-            foreach ($pendingLogbooks as $logbook) {
-                $notifications->push([
-                    'title' => 'Logbook menunggu pengesahan',
-                    'detail' => ($logbook->siswa?->nama ?? 'Siswa').' · '.$logbook->tanggal?->translatedFormat('d M Y'),
-                    'url' => route('dudi.logbook'),
-                    'time' => $logbook->created_at,
-                ]);
-            }
         } elseif ($user->peran === 'siswa' && $siswa = $user->siswa) {
-            $recentLogbooks = Jurnal::query()
-                ->where('siswa_id', $siswa->id)
-                ->whereIn('status', ['Disetujui', 'Ditolak'])
-                ->where('is_draft', false)
-                ->latest('updated_at')
-                ->take(5)
-                ->get();
-            foreach ($recentLogbooks as $logbook) {
-                $notifications->push([
-                    'title' => $logbook->status === 'Disetujui' ? 'Logbook disetujui' : 'Logbook perlu revisi',
-                    'detail' => $logbook->tanggal?->translatedFormat('d M Y').' · '.$logbook->kegiatan,
-                    'url' => route('siswa.logbook'),
-                    'time' => $logbook->updated_at,
-                ]);
-            }
-
             if (! Absensi::query()->where('siswa_id', $siswa->id)->whereDate('tanggal', today())->exists()) {
                 $notifications->push([
                     'title' => 'Check-in hari ini belum tercatat',
@@ -286,26 +199,11 @@ class DashboardToolsController extends Controller
                     'time' => $alert->updated_at,
                 ]);
             }
-        } elseif ($user->peran === 'admin') {
-            $newFeedbackCount = DudiFeedback::query()->where('status', 'baru')->count();
-            $pendingLogbooks = Jurnal::query()->where('is_draft', false)->where('status', 'Pending')->count();
-            if ($newFeedbackCount > 0) {
-                $notifications->push([
-                    'title' => 'Umpan balik DUDI baru',
-                    'detail' => $newFeedbackCount.' catatan menunggu pemantauan.',
-                    'url' => route('admin.dashboard'),
-                    'time' => null,
-                ]);
-            }
-            if ($pendingLogbooks > 0) {
-                $notifications->push([
-                    'title' => 'Logbook menunggu pengesahan',
-                    'detail' => $pendingLogbooks.' logbook belum disahkan.',
-                    'url' => route('admin.dashboard'),
-                    'time' => null,
-                ]);
-            }
         }
+
+        $activityNotifications = $activityNotificationFeed->forUser($user);
+        $activityNotificationFeed->markAsRead($user, $activityNotifications);
+        $notifications = $notifications->concat($activityNotifications);
 
         return view('shared.notifications', [
             'layout' => $this->layoutFor($user->peran),
