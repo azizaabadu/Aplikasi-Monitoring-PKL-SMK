@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Dudi;
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
 use App\Models\Dudi;
+use App\Models\DudiCancellationRequest;
+use App\Models\DudiPartnershipRequest;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
 use App\Models\Penilaian;
@@ -16,6 +18,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -27,76 +30,89 @@ class DashboardController extends Controller
 {
     public function dashboard(Request $request): View
     {
-        $dudi = $request->user()->dudiProfiles()->where('dudis.aktif', true)->first();
+        $dudi = $request->user()->dudiProfiles()
+            ->where(function ($query): void {
+                $query->where('dudis.aktif', true)
+                    ->orWhereHas('partnershipRequests', fn ($partnershipQuery) => $partnershipQuery->where('status', 'menunggu'));
+            })
+            ->first();
         abort_unless($dudi, 403, 'Profil mitra DUDI tidak ditemukan atau belum terhubung dengan akun Anda.');
-        ['periods' => $periods, 'selectedPeriod' => $selectedPeriod] = $this->periodContext($request, $dudi);
+        $pendingPartnershipRequest = $dudi->partnershipRequests()
+            ->where('status', 'menunggu')
+            ->with('requester:id,name')
+            ->latest('requested_at')
+            ->first();
+        $pendingCancellationRequest = $dudi->cancellationRequests()
+            ->where('status', 'menunggu')
+            ->with('requester:id,name')
+            ->latest('requested_at')
+            ->first();
+        $selectedPeriod = $this->defaultPeriod($dudi);
         $periodId = $selectedPeriod?->id;
         $siswas = $this->assignedStudents($dudi, $periodId)->with('user')->orderBy('nama')->get();
-        $logbooks = $dudi
-            ? Jurnal::query()->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery
+        $pendingLogbooksQuery = Jurnal::query()
+            ->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery
                 ->where('dudi_id', $dudi->id)
                 ->where('status', 'disetujui')
-                ->when($periodId, fn ($query) => $query->where('periode_pkl_id', $periodId)))
-                ->where('is_draft', false)->where('status', 'Pending')->with('siswa.user')
-                ->when($selectedPeriod, fn ($query) => $query
-                    ->whereDate('tanggal', '>=', $selectedPeriod->tanggal_mulai)
-                    ->whereDate('tanggal', '<=', $selectedPeriod->tanggal_selesai))
-                ->latest('tanggal')->take(5)->get()
-            : collect();
-        $pendingCount = $dudi
-            ? Jurnal::query()->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery
+                ->when($periodId !== null, fn ($query) => $query->where('periode_pkl_id', $periodId))
+                ->whereHas('periodePkl', fn ($periodQuery) => $periodQuery
+                    ->whereColumn('jurnals.tanggal', '>=', 'periode_pkl.tanggal_mulai')
+                    ->whereColumn('jurnals.tanggal', '<=', 'periode_pkl.tanggal_selesai')))
+            ->where('is_draft', false)
+            ->where('status', 'Pending')
+            ->when($selectedPeriod?->tanggal_mulai, fn ($query, $startDate) => $query->whereDate('tanggal', '>=', $startDate))
+            ->when($selectedPeriod?->tanggal_selesai, fn ($query, $endDate) => $query->whereDate('tanggal', '<=', $endDate));
+        $logbooks = (clone $pendingLogbooksQuery)
+            ->with('siswa.user')
+            ->latest('tanggal')
+            ->take(5)
+            ->get();
+        $pendingCount = $pendingLogbooksQuery->count();
+        $assessedCount = Penempatan::query()
+            ->where('dudi_id', $dudi->id)
+            ->where('status', 'disetujui')
+            ->when($periodId !== null, fn ($query) => $query->where('periode_pkl_id', $periodId))
+            ->whereExists(fn ($query) => $query
+                ->selectRaw('1')
+                ->from('penilaians')
+                ->whereColumn('penilaians.siswa_id', 'penempatans.siswa_id')
+                ->whereColumn('penilaians.periode_pkl_id', 'penempatans.periode_pkl_id')
+                ->where('penilaians.penilai', 'Industri'))
+            ->distinct()
+            ->count('siswa_id');
+        $attendanceRecords = Absensi::query()
+            ->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery
                 ->where('dudi_id', $dudi->id)
                 ->where('status', 'disetujui')
-                ->when($periodId, fn ($query) => $query->where('periode_pkl_id', $periodId)))
-                ->where('is_draft', false)->where('status', 'Pending')
-                ->when($selectedPeriod, fn ($query) => $query
-                    ->whereDate('tanggal', '>=', $selectedPeriod->tanggal_mulai)
-                    ->whereDate('tanggal', '<=', $selectedPeriod->tanggal_selesai))
-                ->count()
-            : 0;
-        $assessedCount = $dudi
-            ? $this->assignedStudents($dudi, $periodId)
-                ->whereHas('penilaians', fn ($query) => $query
-                    ->where('penilai', 'Industri')
-                    ->where('periode_pkl_id', $periodId))->count()
-            : 0;
-        $attendanceRecords = $dudi
-            ? Absensi::query()
-                ->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery
-                    ->where('dudi_id', $dudi->id)
-                    ->where('status', 'disetujui')
-                    ->when($periodId, fn ($query) => $query->where('periode_pkl_id', $periodId)))
-                ->whereDate('tanggal', today())
-                ->when($selectedPeriod, fn ($query) => $query
-                    ->whereDate('tanggal', '>=', $selectedPeriod->tanggal_mulai)
-                    ->whereDate('tanggal', '<=', $selectedPeriod->tanggal_selesai))
-                ->with('siswa:id,nama,kelas,jurusan')
-                ->latest('jam_masuk')
-                ->get()
-            : collect();
+                ->when($periodId !== null, fn ($query) => $query->where('periode_pkl_id', $periodId))
+                ->whereHas('periodePkl', fn ($periodQuery) => $periodQuery
+                    ->whereColumn('absensis.tanggal', '>=', 'periode_pkl.tanggal_mulai')
+                    ->whereColumn('absensis.tanggal', '<=', 'periode_pkl.tanggal_selesai')))
+            ->whereDate('tanggal', today())
+            ->when($selectedPeriod?->tanggal_mulai, fn ($query, $startDate) => $query->whereDate('tanggal', '>=', $startDate))
+            ->when($selectedPeriod?->tanggal_selesai, fn ($query, $endDate) => $query->whereDate('tanggal', '<=', $endDate))
+            ->with('siswa:id,nama,kelas,jurusan')
+            ->latest('jam_masuk')
+            ->get();
         $attendanceToday = $attendanceRecords->where('status', 'Hadir')->count();
         $feedbackCount = $dudi->feedback()
             ->where('status', 'baru')
-            ->where(function ($query) use ($periodId): void {
-                $query->whereHas('penempatan', fn ($placementQuery) => $placementQuery
+            ->when($periodId !== null, fn ($query) => $query->where(function ($feedbackQuery) use ($periodId): void {
+                $feedbackQuery->whereHas('penempatan', fn ($placementQuery) => $placementQuery
                     ->where('periode_pkl_id', $periodId))
                     ->orWhereNull('penempatan_id');
-            })
+            }))
             ->count();
-        $pendingPlacements = $dudi
-            ? $dudi->penempatans()
-                ->where('status', 'menunggu_dudi')
-                ->when($periodId, fn ($query) => $query->where('periode_pkl_id', $periodId))
-                ->with(['siswa:id,nama,nis,kelas', 'periodePkl:id,tahun_ajaran'])
-                ->latest()
-                ->take(5)
-                ->get()
-            : collect();
+        $pendingPlacements = $dudi->penempatans()
+            ->where('status', 'menunggu_dudi')
+            ->when($periodId !== null, fn ($query) => $query->where('periode_pkl_id', $periodId))
+            ->with(['siswa:id,nama,nis,kelas,asal_sekolah', 'periodePkl:id,tahun_ajaran'])
+            ->latest()
+            ->take(5)
+            ->get();
 
         return view('dudi.dashboard', compact(
             'dudi',
-            'periods',
-            'selectedPeriod',
             'siswas',
             'logbooks',
             'pendingCount',
@@ -104,22 +120,146 @@ class DashboardController extends Controller
             'attendanceToday',
             'attendanceRecords',
             'feedbackCount',
-            'pendingPlacements'
+            'pendingPlacements',
+            'pendingCancellationRequest',
+            'pendingPartnershipRequest'
         ));
+    }
+
+    public function respondToPartnership(Request $request, DudiPartnershipRequest $dudiPartnershipRequest): RedirectResponse
+    {
+        $dudi = $request->user()->dudiProfiles()
+            ->whereKey($dudiPartnershipRequest->dudi_id)
+            ->whereHas('partnershipRequests', fn ($query) => $query
+                ->whereKey($dudiPartnershipRequest->id)
+                ->where('status', 'menunggu'))
+            ->first();
+        abort_unless($dudi, 403);
+
+        $data = $request->validate([
+            'response' => ['required', Rule::in(['dikonfirmasi', 'ditolak'])],
+        ]);
+
+        DB::transaction(function () use ($data, $dudiPartnershipRequest, $request, $dudi): void {
+            $lockedRequest = DudiPartnershipRequest::query()
+                ->lockForUpdate()
+                ->findOrFail($dudiPartnershipRequest->id);
+            abort_unless((int) $lockedRequest->dudi_id === (int) $dudi->id, 403);
+            abort_unless($lockedRequest->status === 'menunggu', 409);
+
+            $lockedDudi = Dudi::query()->lockForUpdate()->findOrFail($lockedRequest->dudi_id);
+            $isLinkedAccount = (bool) $request->user()->aktif
+                && ($lockedDudi->users()->whereKey($request->user()->id)->exists()
+                    || (int) $lockedDudi->user_id === (int) $request->user()->id);
+            abort_unless($isLinkedAccount, 403);
+
+            if ($data['response'] === 'dikonfirmasi') {
+                $lockedDudi->update(['aktif' => true]);
+            }
+
+            $lockedRequest->update([
+                'status' => $data['response'],
+                'responded_by' => $request->user()->id,
+                'responded_at' => now(),
+            ]);
+        });
+
+        if ($data['response'] === 'ditolak') {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return to_route('login')->with('status', 'Pengajuan kerja sama ditolak. Mitra tidak diaktifkan.');
+        }
+
+        return to_route('dudi.dashboard')->with('status', 'Pengajuan kerja sama diterima. Mitra sekarang aktif.');
+    }
+
+    public function respondToCancellation(Request $request, DudiCancellationRequest $dudiCancellationRequest): RedirectResponse
+    {
+        $dudi = $this->dudiOrFail($request);
+        abort_unless((int) $dudiCancellationRequest->dudi_id === (int) $dudi->id, 403);
+
+        $data = $request->validate([
+            'response' => ['required', Rule::in(['dikonfirmasi', 'ditolak'])],
+        ]);
+
+        DB::transaction(function () use ($data, $dudiCancellationRequest, $request, $dudi): void {
+            $lockedRequest = DudiCancellationRequest::query()
+                ->lockForUpdate()
+                ->findOrFail($dudiCancellationRequest->id);
+            abort_unless((int) $lockedRequest->dudi_id === (int) $dudi->id, 403);
+            abort_unless($lockedRequest->status === 'menunggu', 409);
+
+            if ($data['response'] === 'dikonfirmasi') {
+                $lockedDudi = Dudi::query()->lockForUpdate()->findOrFail($lockedRequest->dudi_id);
+
+                $activePeriod = PeriodePkl::query()
+                    ->whereIn('status', ['berjalan', 'pengajuan'])
+                    ->orderByRaw("CASE WHEN status = 'berjalan' THEN 0 ELSE 1 END")
+                    ->latest('tanggal_mulai')
+                    ->first();
+
+                if ($activePeriod !== null && $lockedDudi->penempatans()
+                    ->where('periode_pkl_id', $activePeriod->id)
+                    ->whereIn('status', ['menunggu_dudi', 'menunggu_persetujuan', 'disetujui'])
+                    ->exists()) {
+                    throw ValidationException::withMessages([
+                        'cancellation' => 'Pembatalan belum dapat dikonfirmasi karena masih ada penempatan siswa aktif. Hubungi admin/tata usaha untuk menyelesaikannya terlebih dahulu.',
+                    ]);
+                }
+
+                $lockedDudi->update(['aktif' => false]);
+                $lockedDudi->user?->update(['aktif' => false]);
+                $lockedDudi->users()->update(['aktif' => false]);
+            }
+
+            $lockedRequest->update([
+                'status' => $data['response'],
+                'responded_by' => $request->user()->id,
+                'responded_at' => now(),
+            ]);
+
+        });
+
+        if ($data['response'] === 'dikonfirmasi') {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return to_route('login')->with('status', 'Pembatalan kerja sama dikonfirmasi. Akun mitra telah dinonaktifkan.');
+        }
+
+        return to_route('dudi.dashboard')->with('status', 'Permintaan pembatalan ditolak. Mitra tetap aktif.');
     }
 
     public function penempatan(Request $request): View
     {
         $dudi = $this->dudiOrFail($request);
-        ['periods' => $periods, 'selectedPeriod' => $selectedPeriod] = $this->periodContext($request, $dudi);
+        $filters = $request->validate([
+            'asal_sekolah' => ['nullable', 'string', 'max:255'],
+        ]);
+        $placementStatuses = ['menunggu_dudi', 'menunggu_persetujuan', 'disetujui', 'ditolak'];
+        $schoolOptions = Siswa::query()
+            ->whereNotNull('asal_sekolah')
+            ->where('asal_sekolah', '<>', '')
+            ->whereHas('penempatans', fn ($query) => $query
+                ->where('dudi_id', $dudi->id)
+                ->whereIn('status', $placementStatuses))
+            ->distinct()
+            ->orderBy('asal_sekolah')
+            ->pluck('asal_sekolah');
+        $selectedSchool = $filters['asal_sekolah'] ?? null;
         $penempatans = $dudi->penempatans()
-            ->whereIn('status', ['menunggu_dudi', 'menunggu_persetujuan', 'disetujui', 'ditolak'])
-            ->when($selectedPeriod, fn ($query) => $query->where('periode_pkl_id', $selectedPeriod->id))
-            ->with(['siswa.user', 'periodePkl'])
+            ->whereIn('status', $placementStatuses)
+            ->when($selectedSchool, fn ($query) => $query->whereHas('siswa', fn ($siswaQuery) => $siswaQuery
+                ->where('asal_sekolah', $selectedSchool)))
+            ->with(['siswa.user'])
             ->latest()
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
-        return view('dudi.penempatan', compact('dudi', 'penempatans', 'periods', 'selectedPeriod'));
+        return view('dudi.penempatan', compact('dudi', 'penempatans', 'schoolOptions', 'selectedSchool'));
     }
 
     public function acceptPlacement(Request $request, Penempatan $penempatan): RedirectResponse
@@ -172,48 +312,52 @@ class DashboardController extends Controller
     public function logbook(Request $request): View
     {
         $dudi = $this->dudiOrFail($request);
-        ['periods' => $periods, 'selectedPeriod' => $selectedPeriod] = $this->periodContext($request, $dudi);
+        $filters = $request->validate([
+            'urutan' => ['nullable', Rule::in(['terlama', 'terbaru'])],
+        ]);
+        $sortDirection = ($filters['urutan'] ?? 'terbaru') === 'terlama' ? 'asc' : 'desc';
         $status = $request->query('status', 'Pending');
         $logbooks = Jurnal::query()
             ->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery
                 ->where('dudi_id', $dudi->id)
                 ->where('status', 'disetujui')
-                ->when($selectedPeriod, fn ($query) => $query->where('periode_pkl_id', $selectedPeriod->id)))
+                ->whereHas('periodePkl', fn ($periodQuery) => $periodQuery
+                    ->whereColumn('jurnals.tanggal', '>=', 'periode_pkl.tanggal_mulai')
+                    ->whereColumn('jurnals.tanggal', '<=', 'periode_pkl.tanggal_selesai')))
             ->where('is_draft', false)
-            ->when($selectedPeriod, fn ($query) => $query
-                ->whereDate('tanggal', '>=', $selectedPeriod->tanggal_mulai)
-                ->whereDate('tanggal', '<=', $selectedPeriod->tanggal_selesai))
             ->when(in_array($status, ['Pending', 'Disetujui', 'Ditolak'], true), fn ($query) => $query->where('status', $status))
-            ->with('siswa.user')->latest('tanggal')->paginate(10)->withQueryString();
+            ->with('siswa.user')
+            ->orderBy('created_at', $sortDirection)
+            ->orderBy('id', $sortDirection)
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('dudi.logbook', compact('dudi', 'logbooks', 'status', 'periods', 'selectedPeriod'));
+        return view('dudi.logbook', compact('dudi', 'logbooks', 'status', 'sortDirection'));
     }
 
     public function kehadiran(Request $request): View
     {
         $dudi = $this->dudiOrFail($request);
-        ['periods' => $periods, 'selectedPeriod' => $selectedPeriod] = $this->periodContext($request, $dudi);
         $filters = $request->validate([
             'tanggal' => ['nullable', 'date_format:Y-m-d'],
             'siswa_id' => ['nullable', 'integer', 'exists:siswas,id'],
         ]);
-        $periodId = $selectedPeriod?->id;
 
-        if (isset($filters['siswa_id']) && ! $this->studentHasApprovedPlacement($dudi, (int) $filters['siswa_id'], $periodId)) {
+        if (isset($filters['siswa_id']) && ! $this->studentHasApprovedPlacement($dudi, (int) $filters['siswa_id'])) {
             throw ValidationException::withMessages([
-                'siswa_id' => 'Siswa tidak memiliki penempatan pada periode yang dipilih.',
+                'siswa_id' => 'Siswa tidak memiliki penempatan yang disetujui di mitra Anda.',
             ]);
         }
 
-        $siswas = $this->assignedStudents($dudi, $periodId)->with('user')->orderBy('nama')->get();
-        $attendanceRecords = Absensi::query()
+        $siswas = $this->assignedStudents($dudi)->with('user')->orderBy('nama')->get();
+        $assignedAttendance = Absensi::query()
             ->whereHas('siswa.penempatans', fn ($query) => $query
                 ->where('dudi_id', $dudi->id)
                 ->where('status', 'disetujui')
-                ->when($periodId, fn ($placementQuery) => $placementQuery->where('periode_pkl_id', $periodId)))
-            ->when($selectedPeriod, fn ($query) => $query
-                ->whereDate('tanggal', '>=', $selectedPeriod->tanggal_mulai)
-                ->whereDate('tanggal', '<=', $selectedPeriod->tanggal_selesai))
+                ->whereHas('periodePkl', fn ($periodQuery) => $periodQuery
+                    ->whereColumn('absensis.tanggal', '>=', 'periode_pkl.tanggal_mulai')
+                    ->whereColumn('absensis.tanggal', '<=', 'periode_pkl.tanggal_selesai')));
+        $attendanceRecords = (clone $assignedAttendance)
             ->when($filters['tanggal'] ?? null, fn ($query, $tanggal) => $query->whereDate('tanggal', $tanggal))
             ->when($filters['siswa_id'] ?? null, fn ($query, $siswaId) => $query->where('siswa_id', $siswaId))
             ->with('siswa:id,nama,nis,kelas,jurusan')
@@ -225,38 +369,29 @@ class DashboardController extends Controller
         $this->markDudiMenuItemsAsRead(
             $request->user()->id,
             'kehadiran',
-            Absensi::query()->whereHas('siswa.penempatans', fn ($query) => $query
-                ->where('dudi_id', $dudi->id)
-                ->where('status', 'disetujui'))
+            $assignedAttendance
         );
 
-        return view('dudi.kehadiran', compact('dudi', 'periods', 'selectedPeriod', 'siswas', 'attendanceRecords', 'filters'));
+        return view('dudi.kehadiran', compact('dudi', 'siswas', 'attendanceRecords', 'filters'));
     }
 
     public function feedback(Request $request): View
     {
         $dudi = $this->dudiOrFail($request);
-        ['periods' => $periods, 'selectedPeriod' => $selectedPeriod] = $this->periodContext($request, $dudi);
         $feedbacks = $dudi->feedback()
-            ->when($selectedPeriod, fn ($query) => $query->where(function ($feedbackQuery) use ($selectedPeriod): void {
-                $feedbackQuery->whereHas('penempatan', fn ($placementQuery) => $placementQuery
-                    ->where('periode_pkl_id', $selectedPeriod->id))
-                    ->orWhereNull('penempatan_id');
-            }))
-            ->with(['siswa.user', 'penempatan.periodePkl'])
+            ->with(['siswa.user'])
             ->latest()
             ->paginate(10)
             ->withQueryString();
-        $siswas = $this->assignedStudents($dudi, $selectedPeriod?->id)->with('user')->orderBy('nama')->get();
+        $siswas = $this->assignedStudents($dudi)->with('user')->orderBy('nama')->get();
 
-        return view('dudi.feedback', compact('dudi', 'feedbacks', 'siswas', 'periods', 'selectedPeriod'));
+        return view('dudi.feedback', compact('dudi', 'feedbacks', 'siswas'));
     }
 
     public function storeFeedback(Request $request): RedirectResponse
     {
         $dudi = $this->dudiOrFail($request);
         $data = $request->validate([
-            'periode_pkl_id' => ['nullable', 'integer'],
             'penempatan_id' => [
                 'nullable',
                 'integer',
@@ -280,22 +415,9 @@ class DashboardController extends Controller
         ], [
             'tingkat.required' => 'Tingkat pelanggaran wajib dipilih.',
         ]);
-        $periodId = isset($data['periode_pkl_id']) ? (int) $data['periode_pkl_id'] : null;
-
-        if ($data['kategori'] !== 'Masukan untuk sekolah' && $periodId !== null
-            && ! Penempatan::query()
-                ->where('dudi_id', $dudi->id)
-                ->where('periode_pkl_id', $periodId)
-                ->where('status', 'disetujui')
-                ->exists()) {
+        if (isset($data['siswa_id']) && ! $this->studentHasApprovedPlacement($dudi, (int) $data['siswa_id'])) {
             throw ValidationException::withMessages([
-                'periode_pkl_id' => 'Periode yang dipilih tidak memiliki penempatan aktif di mitra Anda.',
-            ]);
-        }
-
-        if (isset($data['siswa_id']) && ! $this->studentHasApprovedPlacement($dudi, (int) $data['siswa_id'], $periodId)) {
-            throw ValidationException::withMessages([
-                'siswa_id' => 'Siswa tidak memiliki penempatan di mitra Anda pada periode yang dipilih.',
+                'siswa_id' => 'Siswa tidak memiliki penempatan yang disetujui di mitra Anda.',
             ]);
         }
 
@@ -303,7 +425,8 @@ class DashboardController extends Controller
             $placementMatchesStudent = Penempatan::query()
                 ->whereKey($data['penempatan_id'])
                 ->where('siswa_id', $data['siswa_id'])
-                ->when($periodId, fn ($query) => $query->where('periode_pkl_id', $periodId))
+                ->where('dudi_id', $dudi->id)
+                ->where('status', 'disetujui')
                 ->exists();
 
             if (! $placementMatchesStudent) {
@@ -320,7 +443,6 @@ class DashboardController extends Controller
             $penempatanId = $dudi->penempatans()
                 ->where('siswa_id', $data['siswa_id'])
                 ->where('status', 'disetujui')
-                ->when($periodId, fn ($query) => $query->where('periode_pkl_id', $periodId))
                 ->latest('id')
                 ->value('id');
         }
@@ -336,33 +458,30 @@ class DashboardController extends Controller
             'status' => 'baru',
         ]);
 
-        return to_route('dudi.feedback', array_filter(['periode_pkl_id' => $periodId]))
-            ->with('status', 'Umpan balik berhasil disimpan.');
+        return to_route('dudi.feedback')->with('status', 'Umpan balik berhasil disimpan.');
     }
 
     public function penilaian(Request $request): View
     {
         $dudi = $this->dudiOrFail($request);
-        ['periods' => $periods, 'selectedPeriod' => $selectedPeriod] = $this->periodContext($request, $dudi);
+        $selectedPeriod = $this->defaultPeriod($dudi);
         $periodId = $selectedPeriod?->id;
         $siswas = $this->assignedStudents($dudi, $periodId)
             ->with(['user', 'penilaians' => fn ($query) => $query
                 ->where('penilai', 'Industri')
                 ->where('periode_pkl_id', $periodId)])
             ->orderBy('nama')->paginate(15);
-        $this->markDudiMenuItemsAsRead(
-            $request->user()->id,
-            'penilaian',
-            Penempatan::query()
-                ->where('dudi_id', $dudi->id)
-                ->where('status', 'disetujui')
-                ->whereNotExists(fn ($query) => $query
-                    ->selectRaw('1')
-                    ->from('penilaians')
-                    ->whereColumn('penilaians.siswa_id', 'penempatans.siswa_id')
-                    ->whereColumn('penilaians.periode_pkl_id', 'penempatans.periode_pkl_id')
-                    ->where('penilaians.penilai', 'Industri'))
-        );
+        $unassessedPlacements = Penempatan::query()
+            ->where('dudi_id', $dudi->id)
+            ->where('status', 'disetujui')
+            ->when($periodId, fn ($query) => $query->where('periode_pkl_id', $periodId))
+            ->whereNotExists(fn ($query) => $query
+                ->selectRaw('1')
+                ->from('penilaians')
+                ->whereColumn('penilaians.siswa_id', 'penempatans.siswa_id')
+                ->whereColumn('penilaians.periode_pkl_id', 'penempatans.periode_pkl_id')
+                ->where('penilaians.penilai', 'Industri'));
+        $this->markDudiMenuItemsAsRead($request->user()->id, 'penilaian', $unassessedPlacements);
         $rubrikPenilaian = RubrikPenilaian::query()
             ->orderBy('nilai_min')
             ->get()
@@ -371,8 +490,6 @@ class DashboardController extends Controller
         return view('dudi.penilaian', [
             'dudi' => $dudi,
             'siswas' => $siswas,
-            'periods' => $periods,
-            'selectedPeriod' => $selectedPeriod,
             'komponenRubrik' => RubrikPenilaian::COMPONENTS,
             'rubrikPenilaian' => $rubrikPenilaian,
         ]);
@@ -455,11 +572,9 @@ class DashboardController extends Controller
     public function storePenilaian(Request $request, Siswa $siswa): RedirectResponse
     {
         $dudi = $this->dudiOrFail($request);
-        ['selectedPeriod' => $selectedPeriod] = $this->periodContext($request, $dudi);
+        $selectedPeriod = $this->defaultPeriod($dudi);
         if (! $selectedPeriod) {
-            throw ValidationException::withMessages([
-                'periode_pkl_id' => 'Pilih periode yang memiliki penempatan sebelum menyimpan nilai.',
-            ]);
+            abort(409, 'Belum ada penempatan yang dapat dinilai.');
         }
 
         if (! $this->studentHasApprovedPlacement($dudi, (int) $siswa->id, $selectedPeriod->id)) {
@@ -494,16 +609,12 @@ class DashboardController extends Controller
     public function approveLogbook(Request $request, Jurnal $jurnal): RedirectResponse
     {
         $dudi = $this->dudiOrFail($request);
-        $periodId = $request->filled('periode_pkl_id')
-            ? $this->periodContext($request, $dudi)['selectedPeriod']?->id
-            : null;
         $jurnal->loadMissing('siswa');
 
-        if (! $jurnal->siswa || ! $this->studentHasApprovedPlacement($dudi, (int) $jurnal->siswa->id, $periodId)) {
+        if (! $jurnal->siswa || ! $this->journalBelongsToDudi($dudi, $jurnal)) {
             abort(403, 'Akses ditolak! Anda hanya berhak mengesahkan logbook siswa magang di mitra perusahaan Anda.');
         }
 
-        abort_unless($this->journalMatchesPeriod($jurnal, $periodId), 403);
         abort_unless($jurnal->status === 'Pending' && ! $jurnal->is_draft, 409);
 
         $catatan = $request->filled('catatan')
@@ -521,16 +632,12 @@ class DashboardController extends Controller
     public function requestLogbookRevision(Request $request, Jurnal $jurnal): RedirectResponse
     {
         $dudi = $this->dudiOrFail($request);
-        $periodId = $request->filled('periode_pkl_id')
-            ? $this->periodContext($request, $dudi)['selectedPeriod']?->id
-            : null;
         $jurnal->loadMissing('siswa');
 
-        if (! $jurnal->siswa || ! $this->studentHasApprovedPlacement($dudi, (int) $jurnal->siswa->id, $periodId)) {
+        if (! $jurnal->siswa || ! $this->journalBelongsToDudi($dudi, $jurnal)) {
             abort(403, 'Akses ditolak! Anda hanya berhak memeriksa logbook siswa magang di mitra perusahaan Anda.');
         }
 
-        abort_unless($this->journalMatchesPeriod($jurnal, $periodId), 403);
         abort_unless($jurnal->status === 'Pending' && ! $jurnal->is_draft, 409);
 
         $data = $request->validate([
@@ -614,43 +721,25 @@ class DashboardController extends Controller
             ->exists();
     }
 
-    /**
-     * @return array{periods: EloquentCollection<int, PeriodePkl>, selectedPeriod: PeriodePkl|null}
-     */
-    private function periodContext(Request $request, Dudi $dudi): array
+    private function defaultPeriod(Dudi $dudi): ?PeriodePkl
     {
         $periods = PeriodePkl::query()
             ->whereHas('penempatans', fn ($query) => $query->where('dudi_id', $dudi->id))
             ->orderByDesc('tanggal_mulai')
-            ->get();
-        $requestedPeriodId = $request->input('periode_pkl_id');
+            ->get(['id', 'status', 'tanggal_mulai']);
 
-        if ($requestedPeriodId !== null && $requestedPeriodId !== '') {
-            abort_unless(
-                filter_var($requestedPeriodId, FILTER_VALIDATE_INT) !== false
-                    && $periods->contains('id', (int) $requestedPeriodId),
-                404
-            );
-            $selectedPeriod = $periods->firstWhere('id', (int) $requestedPeriodId);
-        } else {
-            $selectedPeriod = $periods->firstWhere('status', 'berjalan') ?? $periods->first();
-        }
-
-        return compact('periods', 'selectedPeriod');
+        return $periods->firstWhere('status', 'berjalan') ?? $periods->first();
     }
 
-    private function journalMatchesPeriod(Jurnal $jurnal, ?int $periodId): bool
+    private function journalBelongsToDudi(Dudi $dudi, Jurnal $jurnal): bool
     {
-        if ($periodId === null) {
-            return true;
-        }
-
-        $period = PeriodePkl::query()->findOrFail($periodId);
-
-        return Jurnal::query()
-            ->whereKey($jurnal->id)
-            ->whereDate('tanggal', '>=', $period->tanggal_mulai)
-            ->whereDate('tanggal', '<=', $period->tanggal_selesai)
+        return Penempatan::query()
+            ->where('siswa_id', $jurnal->siswa_id)
+            ->where('dudi_id', $dudi->id)
+            ->where('status', 'disetujui')
+            ->whereHas('periodePkl', fn ($query) => $query
+                ->whereDate('tanggal_mulai', '<=', $jurnal->tanggal)
+                ->whereDate('tanggal_selesai', '>=', $jurnal->tanggal))
             ->exists();
     }
 }

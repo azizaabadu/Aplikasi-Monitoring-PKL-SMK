@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Absensi;
 use App\Models\Dudi;
+use App\Models\Jurnal;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Models\Siswa;
@@ -15,7 +16,7 @@ class DudiPeriodFilterTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_dudi_checkin_history_is_scoped_to_its_selected_period_and_filters(): void
+    public function test_dudi_can_filter_checkins_across_placements_without_a_period_filter(): void
     {
         $dudi = Dudi::factory()->create();
         $user = $this->createDudiUser($dudi);
@@ -56,8 +57,15 @@ class DudiPeriodFilterTest extends TestCase
         ]);
 
         $this->actingAs($user)
+            ->get(route('dudi.kehadiran'))
+            ->assertOk()
+            ->assertSee('Lokasi periode aktif')
+            ->assertSee('Lokasi periode lama')
+            ->assertDontSee('Periode PKL')
+            ->assertDontSee('name="periode_pkl_id"', false);
+
+        $this->actingAs($user)
             ->get(route('dudi.kehadiran', [
-                'periode_pkl_id' => $period->id,
                 'tanggal' => today()->toDateString(),
                 'siswa_id' => $selectedStudent->id,
             ]))
@@ -66,66 +74,196 @@ class DudiPeriodFilterTest extends TestCase
             ->assertDontSee('Lokasi periode lama');
     }
 
-    public function test_dudi_cannot_select_another_partners_period(): void
+    public function test_dudi_can_filter_placements_by_origin_school_without_exposing_other_partners(): void
     {
         $dudi = Dudi::factory()->create();
         $user = $this->createDudiUser($dudi);
-        $otherDudi = Dudi::factory()->create();
+        $matchingPlacement = Penempatan::factory()->create([
+            'dudi_id' => $dudi->id,
+            'status' => 'menunggu_dudi',
+        ]);
+        $matchingPlacement->siswa()->update([
+            'nama' => 'Siswa Sekolah Utama',
+            'asal_sekolah' => 'SMK Negeri Satu',
+        ]);
         $otherPlacement = Penempatan::factory()->create([
-            'dudi_id' => $otherDudi->id,
+            'dudi_id' => $dudi->id,
+            'status' => 'menunggu_dudi',
+        ]);
+        $otherPlacement->siswa()->update([
+            'nama' => 'Siswa Sekolah Kedua',
+            'asal_sekolah' => 'SMK Negeri Dua',
+        ]);
+        $foreignPlacement = Penempatan::factory()->create([
+            'status' => 'menunggu_dudi',
+        ]);
+        $foreignPlacement->siswa()->update([
+            'nama' => 'Siswa Mitra Lain',
+            'asal_sekolah' => 'SMK Negeri Tiga',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dudi.dashboard'))
+            ->assertOk()
+            ->assertSee('Asal sekolah: SMK Negeri Satu')
+            ->assertDontSee('Periode PKL');
+
+        $this->actingAs($user)
+            ->get(route('dudi.penempatan', ['asal_sekolah' => 'SMK Negeri Satu']))
+            ->assertOk()
+            ->assertSee('Siswa Sekolah Utama')
+            ->assertDontSee('Siswa Sekolah Kedua')
+            ->assertDontSee('Siswa Mitra Lain')
+            ->assertDontSee('Periode PKL')
+            ->assertDontSee('name="periode_pkl_id"', false);
+    }
+
+    public function test_dudi_logbooks_can_be_sorted_by_submission_time(): void
+    {
+        $dudi = Dudi::factory()->create();
+        $user = $this->createDudiUser($dudi);
+        $period = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => today()->subDays(10)->toDateString(),
+            'tanggal_selesai' => today()->addDays(10)->toDateString(),
+        ]);
+        $placement = Penempatan::factory()->create([
+            'dudi_id' => $dudi->id,
+            'periode_pkl_id' => $period->id,
+            'status' => 'disetujui',
+        ]);
+        $student = $placement->siswa;
+        Jurnal::query()->create([
+            'siswa_id' => $student->id,
+            'tanggal' => today()->subDay()->toDateString(),
+            'kegiatan' => 'Kegiatan dikirim lebih lama',
+            'status' => 'Pending',
+            'is_draft' => false,
+            'created_at' => now()->subDays(2),
+            'updated_at' => now()->subDays(2),
+        ]);
+        Jurnal::query()->create([
+            'siswa_id' => $student->id,
+            'tanggal' => today()->toDateString(),
+            'kegiatan' => 'Kegiatan dikirim terbaru',
+            'status' => 'Pending',
+            'is_draft' => false,
+            'created_at' => now()->subDay(),
+            'updated_at' => now()->subDay(),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dudi.logbook', ['urutan' => 'terlama']))
+            ->assertOk()
+            ->assertSeeInOrder(['Kegiatan dikirim lebih lama', 'Kegiatan dikirim terbaru'])
+            ->assertDontSee('Periode PKL')
+            ->assertDontSee('name="periode_pkl_id"', false);
+
+        $this->actingAs($user)
+            ->get(route('dudi.logbook', ['urutan' => 'terbaru']))
+            ->assertOk()
+            ->assertSeeInOrder(['Kegiatan dikirim terbaru', 'Kegiatan dikirim lebih lama']);
+    }
+
+    public function test_dudi_assessment_uses_active_period_without_exposing_period_controls(): void
+    {
+        $dudi = Dudi::factory()->create();
+        $user = $this->createDudiUser($dudi);
+        $activePeriod = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => today()->subDays(10)->toDateString(),
+            'tanggal_selesai' => today()->addDays(10)->toDateString(),
+        ]);
+        $olderPeriod = PeriodePkl::factory()->create([
+            'status' => 'selesai',
+            'tanggal_mulai' => today()->subDays(40)->toDateString(),
+            'tanggal_selesai' => today()->subDays(20)->toDateString(),
+        ]);
+        $activeStudent = Siswa::factory()->create(['nama' => 'Siswa Periode Aktif']);
+        $olderStudent = Siswa::factory()->create(['nama' => 'Siswa Periode Lama']);
+        Penempatan::factory()->create([
+            'siswa_id' => $activeStudent->id,
+            'dudi_id' => $dudi->id,
+            'periode_pkl_id' => $activePeriod->id,
+            'status' => 'disetujui',
+        ]);
+        Penempatan::factory()->create([
+            'siswa_id' => $olderStudent->id,
+            'dudi_id' => $dudi->id,
+            'periode_pkl_id' => $olderPeriod->id,
             'status' => 'disetujui',
         ]);
 
         $this->actingAs($user)
-            ->get(route('dudi.kehadiran', ['periode_pkl_id' => $otherPlacement->periode_pkl_id]))
-            ->assertNotFound();
+            ->get(route('dudi.penilaian', ['periode_pkl_id' => $olderPeriod->id]))
+            ->assertOk()
+            ->assertSee('Siswa Periode Aktif')
+            ->assertDontSee('Siswa Periode Lama')
+            ->assertDontSee('Periode PKL')
+            ->assertDontSee('name="periode_pkl_id"', false);
+
+        $this->actingAs($user)
+            ->put(route('dudi.penilaian.update', $activeStudent), [
+                'nilai_teknis' => 80,
+                'nilai_non_teknis' => 90,
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('penilaians', [
+            'siswa_id' => $activeStudent->id,
+            'penilai' => 'Industri',
+            'periode_pkl_id' => $activePeriod->id,
+            'nilai_teknis' => 80,
+        ]);
     }
 
-    public function test_dudi_assessments_are_saved_separately_for_each_period(): void
+    public function test_dudi_assessment_falls_back_to_the_latest_period_when_none_is_active(): void
     {
         $dudi = Dudi::factory()->create();
         $user = $this->createDudiUser($dudi);
-        $student = Siswa::factory()->create();
-        $firstPeriod = PeriodePkl::factory()->create(['status' => 'berjalan']);
-        $secondPeriod = PeriodePkl::factory()->create();
-
-        foreach ([$firstPeriod, $secondPeriod] as $period) {
-            Penempatan::factory()->create([
-                'siswa_id' => $student->id,
-                'dudi_id' => $dudi->id,
-                'periode_pkl_id' => $period->id,
-                'status' => 'disetujui',
-            ]);
-        }
+        $olderPeriod = PeriodePkl::factory()->create([
+            'status' => 'selesai',
+            'tanggal_mulai' => today()->subDays(40)->toDateString(),
+            'tanggal_selesai' => today()->subDays(30)->toDateString(),
+        ]);
+        $latestPeriod = PeriodePkl::factory()->create([
+            'status' => 'selesai',
+            'tanggal_mulai' => today()->subDays(20)->toDateString(),
+            'tanggal_selesai' => today()->subDays(10)->toDateString(),
+        ]);
+        $olderStudent = Siswa::factory()->create(['nama' => 'Siswa Periode Sebelumnya']);
+        $latestStudent = Siswa::factory()->create(['nama' => 'Siswa Periode Terakhir']);
+        Penempatan::factory()->create([
+            'siswa_id' => $olderStudent->id,
+            'dudi_id' => $dudi->id,
+            'periode_pkl_id' => $olderPeriod->id,
+            'status' => 'disetujui',
+        ]);
+        Penempatan::factory()->create([
+            'siswa_id' => $latestStudent->id,
+            'dudi_id' => $dudi->id,
+            'periode_pkl_id' => $latestPeriod->id,
+            'status' => 'disetujui',
+        ]);
 
         $this->actingAs($user)
-            ->get(route('dudi.penilaian', ['periode_pkl_id' => $firstPeriod->id]))
+            ->get(route('dudi.penilaian'))
             ->assertOk()
-            ->assertSee($student->nama);
+            ->assertSee('Siswa Periode Terakhir')
+            ->assertDontSee('Siswa Periode Sebelumnya');
 
-        foreach ([$firstPeriod, $secondPeriod] as $index => $period) {
-            $this->actingAs($user)
-                ->from(route('dudi.penilaian', ['periode_pkl_id' => $period->id]))
-                ->put(route('dudi.penilaian.update', $student), [
-                    'periode_pkl_id' => $period->id,
-                    'nilai_teknis' => 80 + $index,
-                    'nilai_non_teknis' => 90,
-                ])
-                ->assertRedirect();
-        }
+        $this->actingAs($user)
+            ->put(route('dudi.penilaian.update', $latestStudent), [
+                'nilai_teknis' => 85,
+                'nilai_non_teknis' => 90,
+            ])
+            ->assertRedirect();
 
-        $this->assertDatabaseCount('penilaians', 2);
         $this->assertDatabaseHas('penilaians', [
-            'siswa_id' => $student->id,
+            'siswa_id' => $latestStudent->id,
             'penilai' => 'Industri',
-            'periode_pkl_id' => $firstPeriod->id,
-            'nilai_teknis' => 80,
-        ]);
-        $this->assertDatabaseHas('penilaians', [
-            'siswa_id' => $student->id,
-            'penilai' => 'Industri',
-            'periode_pkl_id' => $secondPeriod->id,
-            'nilai_teknis' => 81,
+            'periode_pkl_id' => $latestPeriod->id,
+            'nilai_teknis' => 85,
         ]);
     }
 

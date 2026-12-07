@@ -6,6 +6,7 @@ use App\Models\Absensi;
 use App\Models\Jurnal;
 use App\Models\Pemberitahuan;
 use App\Models\Penempatan;
+use App\Models\PeriodePkl;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
@@ -52,6 +53,11 @@ class AppServiceProvider extends ServiceProvider
                     $dudi = $user->dudiProfiles()->where('dudis.aktif', true)->first();
 
                     if ($dudi !== null) {
+                        $periods = PeriodePkl::query()
+                            ->whereHas('penempatans', fn ($query) => $query->where('dudi_id', $dudi->id))
+                            ->orderByDesc('tanggal_mulai')
+                            ->get(['id', 'status', 'tanggal_mulai']);
+                        $assessmentPeriodId = $periods->firstWhere('status', 'berjalan')?->id ?? $periods->first()?->id;
                         $pendingPlacements = $dudi->penempatans()
                             ->where('status', 'menunggu_dudi')
                             ->count();
@@ -60,7 +66,10 @@ class AppServiceProvider extends ServiceProvider
                             ->where('status', 'Pending')
                             ->whereHas('siswa.penempatans', fn ($query) => $query
                                 ->where('dudi_id', $dudi->id)
-                                ->where('status', 'disetujui'))
+                                ->where('status', 'disetujui')
+                                ->whereHas('periodePkl', fn ($periodQuery) => $periodQuery
+                                    ->whereColumn('jurnals.tanggal', '>=', 'periode_pkl.tanggal_mulai')
+                                    ->whereColumn('jurnals.tanggal', '<=', 'periode_pkl.tanggal_selesai')))
                             ->count();
                         $unreadAttendanceIds = DB::table('dudi_menu_dibaca')
                             ->where('user_id', $user->id)
@@ -69,7 +78,10 @@ class AppServiceProvider extends ServiceProvider
                         $unreadAttendance = Absensi::query()
                             ->whereHas('siswa.penempatans', fn ($query) => $query
                                 ->where('dudi_id', $dudi->id)
-                                ->where('status', 'disetujui'))
+                                ->where('status', 'disetujui')
+                                ->whereHas('periodePkl', fn ($periodQuery) => $periodQuery
+                                    ->whereColumn('absensis.tanggal', '>=', 'periode_pkl.tanggal_mulai')
+                                    ->whereColumn('absensis.tanggal', '<=', 'periode_pkl.tanggal_selesai')))
                             ->whereNotIn('absensis.id', $unreadAttendanceIds)
                             ->count();
                         $unresolvedFeedback = $dudi->feedback()->where('status', 'baru')->count();
@@ -80,6 +92,7 @@ class AppServiceProvider extends ServiceProvider
                         $unreadAssessments = Penempatan::query()
                             ->where('dudi_id', $dudi->id)
                             ->where('status', 'disetujui')
+                            ->when($assessmentPeriodId, fn ($query) => $query->where('periode_pkl_id', $assessmentPeriodId))
                             ->whereNotExists(fn ($query) => $query
                                 ->selectRaw('1')
                                 ->from('penilaians')

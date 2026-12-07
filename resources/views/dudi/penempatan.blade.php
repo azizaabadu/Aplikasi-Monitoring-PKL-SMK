@@ -9,7 +9,18 @@
             <h1 class="mt-1 text-2xl font-black text-slate-900">Konfirmasi Penempatan Siswa</h1>
             <p class="mt-1 text-sm text-slate-500">Tinjau pengajuan penempatan. Penolakan harus disertai alasan.</p>
         </div>
-        @include('dudi.partials.period-filter', ['periods' => $periods, 'selectedPeriod' => $selectedPeriod])
+        <form method="GET" action="{{ route('dudi.penempatan') }}" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-3">
+            <div>
+                <label for="asal_sekolah" class="mb-1 block text-[11px] font-bold text-slate-600">Kelompok asal sekolah</label>
+                <select id="asal_sekolah" name="asal_sekolah" class="min-w-52 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" onchange="this.form.submit()">
+                    <option value="">Semua sekolah</option>
+                    @foreach ($schoolOptions as $school)
+                        <option value="{{ $school }}" @selected($selectedSchool === $school)>{{ $school }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <noscript><button type="submit" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-white">Terapkan</button></noscript>
+        </form>
 
         <section class="space-y-4">
             @forelse ($penempatans as $placement)
@@ -17,7 +28,7 @@
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <h2 class="text-sm font-extrabold text-slate-900">{{ $placement->siswa?->nama ?? $placement->siswa?->user?->name ?? 'Siswa' }}</h2>
-                            <p class="mt-1 text-xs text-slate-500">NIS {{ $placement->siswa?->nis ?? '—' }} · {{ $placement->siswa?->kelas ?? '—' }} · {{ $placement->periodePkl?->tahun_ajaran ?? 'Periode PKL' }}</p>
+                            <p class="mt-1 text-xs text-slate-500">NIS {{ $placement->siswa?->nis ?? '—' }} · {{ $placement->siswa?->kelas ?? '—' }} · Asal sekolah: {{ $placement->siswa?->asal_sekolah ?: 'Belum diisi' }}</p>
                         </div>
                         @php
                             $statusClasses = match ($placement->status) {

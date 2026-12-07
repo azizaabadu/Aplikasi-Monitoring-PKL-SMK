@@ -22,7 +22,7 @@ function exportDudiRekap() {
 
     document.querySelectorAll('.dudi-card').forEach(card => {
       const text = card.innerText.toLowerCase();
-      const match = (!q || text.includes(q)) && (!jurusan || text.includes(jurusan)) && (!status || text.includes(status));
+      const match = (!q || text.includes(q)) && (!jurusan || text.includes(jurusan)) && (!status || (card.dataset.status || '').toLowerCase() === status);
       card.classList.toggle('hidden', !match);
     });
   }

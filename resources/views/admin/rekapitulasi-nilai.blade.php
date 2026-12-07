@@ -214,7 +214,7 @@
 
   <!-- Generator Sertifikat & Rumus Pembobotan -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-    <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
+    <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-black text-slate-900">Generator Sertifikat Digital Masal</h2>
         <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-extrabold">Terverifikasi Sekolah</span>
@@ -230,12 +230,23 @@
       </div>
     </section>
 
-    <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
+    <section class="lg:col-span-3 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
       <h2 class="text-sm font-black text-slate-900">Rumus Pembobotan Nilai Akhir PKL</h2>
       <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-center space-y-1">
         <div class="text-xs font-black text-slate-900">NA = Kumulatif Komponen Dinamis (Bobot 100%)</div>
         <div class="text-[10px] text-slate-500">KKM Kelulusan: <strong>75.00</strong></div>
       </div>
     </section>
+
+    <a href="{{ route('admin.rubrik-penilaian') }}" class="group flex flex-col justify-between gap-4 rounded-2xl border border-sky-100 bg-sky-50/60 p-5 transition hover:border-sky-200 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 lg:col-span-3">
+      <div>
+        <h2 class="text-sm font-black text-slate-900">Panduan Penilaian DUDI</h2>
+        <p class="mt-2 text-xs leading-relaxed text-slate-600">Lihat arti rentang nilai teknis dan nonteknis yang digunakan pembimbing industri.</p>
+      </div>
+      <span class="inline-flex items-center gap-2 text-xs font-extrabold text-sky-700 group-hover:text-sky-900">
+        Buka panduan
+        <i class="fa-solid fa-arrow-right transition group-hover:translate-x-1" aria-hidden="true"></i>
+      </span>
+    </a>
   </div>
 @endsection

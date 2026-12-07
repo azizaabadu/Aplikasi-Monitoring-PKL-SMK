@@ -41,7 +41,7 @@
           Data Mitra DUDI, Kuota Jurusan &amp; Akun Pembimbing
         </h1>
         <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-          Kelola profil perusahaan/instansi mitra, atur kuota penerimaan per jurusan pada periode aktif, buat akun pembimbing lapangan (DUDI), serta tinjau riwayat kerja sama tahun ke tahun.
+          Kelola profil perusahaan/instansi mitra, atur kuota penerimaan per jurusan pada periode aktif, serta pantau status kerja sama.
         </p>
       </div>
     </div>
@@ -135,6 +135,7 @@
         <select id="dudiStatusSelect" onchange="applyDudiFilter()" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700">
           <option value="">Semua Status Mitra</option>
           <option value="Aktif">Aktif</option>
+          <option value="Menunggu Konfirmasi">Menunggu Konfirmasi</option>
           <option value="Nonaktif">Nonaktif (Arsip)</option>
         </select>
       </div>
@@ -153,8 +154,14 @@
       @php
         $kuotaAktif = $dudi->kuotas->first()?->kuota ?? $dudi->kuota;
         $terisiAktif = $dudi->periode_penempatans_count;
+        $permintaanPembatalan = $dudi->latestCancellationRequest;
+        $permintaanKerjasama = $dudi->latestPartnershipRequest;
+        $punyaAkunAktif = $dudi->users->isNotEmpty() || ($dudi->user?->aktif ?? false);
+        $statusMitra = $permintaanKerjasama?->status === 'menunggu'
+          ? 'Menunggu Konfirmasi'
+          : ($dudi->aktif ? 'Aktif' : 'Nonaktif');
       @endphp
-      <article class="dudi-card bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4" data-nama="{{ $dudi->nama_dudi }}" data-bidang="{{ $dudi->bidang_usaha }}" data-jurusan="{{ $dudi->jurusan }}" data-status="{{ $dudi->aktif ? 'Aktif' : 'Nonaktif' }}" data-kuota="{{ $kuotaAktif }}" data-terisi="{{ $terisiAktif }}">
+      <article class="dudi-card bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4" data-nama="{{ $dudi->nama_dudi }}" data-bidang="{{ $dudi->bidang_usaha }}" data-jurusan="{{ $dudi->jurusan }}" data-status="{{ $statusMitra }}" data-kuota="{{ $kuotaAktif }}" data-terisi="{{ $terisiAktif }}">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div class="flex items-start gap-3.5">
             <div class="w-11 h-11 rounded-xl bg-sky-50 border border-sky-200/80 text-sky-600 flex items-center justify-center text-base shrink-0">
@@ -163,7 +170,11 @@
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="text-base font-black text-slate-900">{{ $dudi->nama_dudi }}</h3>
-                @if ($dudi->aktif)
+                @if ($permintaanKerjasama?->status === 'menunggu')
+                  <span class="status-mitra-badge inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-700"><i class="fa-solid fa-clock text-[9px]"></i> Menunggu Konfirmasi DUDI</span>
+                @elseif ($permintaanKerjasama?->status === 'ditolak')
+                  <span class="status-mitra-badge inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[10px] font-extrabold text-rose-700"><i class="fa-solid fa-circle-xmark text-[9px]"></i> Pengajuan Ditolak</span>
+                @elseif ($dudi->aktif)
                   <span class="status-mitra-badge inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700"><i class="fa-solid fa-circle text-[7px] text-emerald-500"></i> Aktif</span>
                 @else
                   <span class="status-mitra-badge inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-[10px] font-extrabold text-slate-600"><i class="fa-solid fa-box-archive text-[9px]"></i> Nonaktif</span>
@@ -182,10 +193,58 @@
             <div class="text-[10px] text-slate-500">Sisa: <strong class="text-slate-800">{{ max(0, $kuotaAktif - $terisiAktif) }}</strong> kursi</div>
           </div>
         </div>
+
+        @if ($permintaanKerjasama?->status === 'menunggu')
+          <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+            <p class="font-extrabold">Menunggu konfirmasi kerja sama dari DUDI</p>
+            <p class="mt-1">Diajukan {{ $permintaanKerjasama->requested_at->translatedFormat('d M Y, H:i') }}. Mitra belum aktif dan belum tersedia untuk penempatan.</p>
+            @unless ($punyaAkunAktif)
+              <a href="{{ route('admin.dudi-accounts') }}" class="mt-2 inline-flex font-bold text-sky-800 underline">Hubungkan akun DUDI agar dapat menerima pengajuan</a>
+            @endunless
+          </div>
+        @elseif ($permintaanKerjasama?->status === 'ditolak')
+          <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+            Pengajuan kerja sama ditolak oleh {{ $permintaanKerjasama->responder?->name ?? 'pihak DUDI' }} pada {{ $permintaanKerjasama->responded_at?->translatedFormat('d M Y, H:i') ?? 'tanggal tidak tercatat' }}. Mitra belum aktif.
+          </div>
+        @endif
+
+        @if ($permintaanPembatalan?->status === 'menunggu')
+          <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+            <p class="font-extrabold">Menunggu konfirmasi dari mitra</p>
+            <p class="mt-1">Alasan: {{ $permintaanPembatalan->reason }}</p>
+            <p class="mt-1 text-[10px] text-amber-700">Diajukan {{ $permintaanPembatalan->requested_at->translatedFormat('d M Y, H:i') }}</p>
+          </div>
+        @elseif ($permintaanPembatalan?->status === 'ditolak')
+          <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+            Permintaan pembatalan sebelumnya ditolak oleh pihak mitra. Admin dapat mengajukan kembali bila diperlukan.
+          </div>
+        @endif
+
+        @if ($dudi->aktif && $permintaanPembatalan?->status !== 'menunggu')
+          @if ($dudi->periode_penempatan_aktif_count > 0)
+            <p class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[11px] text-amber-800">Selesaikan atau pindahkan {{ $dudi->periode_penempatan_aktif_count }} penempatan aktif sebelum mengajukan pembatalan kerja sama.</p>
+          @elseif ($punyaAkunAktif)
+            <details class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <summary class="cursor-pointer text-xs font-extrabold text-rose-700">Ajukan pembatalan kerja sama</summary>
+              <form method="POST" action="{{ route('admin.dudi-mou.cancellation', $dudi) }}" class="mt-3 space-y-3" onsubmit="return confirm('Kirim permintaan pembatalan ini kepada mitra untuk dikonfirmasi?')">
+                @csrf
+                <div>
+                  <label for="cancellation-reason-{{ $dudi->id }}" class="mb-1 block text-[11px] font-bold text-slate-700">Alasan pembatalan</label>
+                  <textarea id="cancellation-reason-{{ $dudi->id }}" name="reason" rows="3" required minlength="5" maxlength="1000" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" placeholder="Jelaskan alasan pembatalan kerja sama"></textarea>
+                </div>
+                <div class="flex justify-end">
+                  <button type="submit" class="rounded-lg border border-rose-200 bg-white px-4 py-2 text-xs font-extrabold text-rose-700 hover:bg-rose-50">Kirim untuk konfirmasi</button>
+                </div>
+              </form>
+            </details>
+          @else
+            <p class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-[11px] text-slate-600">Hubungkan akun Pembimbing DUDI aktif terlebih dahulu agar mitra dapat menerima permintaan pembatalan.</p>
+          @endif
+        @endif
       </article>
     @empty
       <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-        Belum ada mitra DUDI. Pilih “Tambah Mitra DUDI Baru” untuk mendaftarkan mitra.
+        Tidak ada mitra DUDI yang perlu ditampilkan. Mitra yang pembatalannya telah dikonfirmasi tidak ditampilkan di daftar ini.
       </div>
     @endforelse
   </div>

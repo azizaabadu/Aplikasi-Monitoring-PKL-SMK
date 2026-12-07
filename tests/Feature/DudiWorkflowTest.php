@@ -167,7 +167,9 @@ class DudiWorkflowTest extends TestCase
             ->get(route('dudi.feedback'))
             ->assertOk()
             ->assertSee('Masukan untuk sekolah')
-            ->assertSee('Status tindak lanjut');
+            ->assertSee('Status tindak lanjut')
+            ->assertDontSee('Periode PKL')
+            ->assertDontSee('name="periode_pkl_id"', false);
     }
 
     public function test_feedback_for_an_assigned_student_records_placement_and_violation_severity(): void
@@ -300,6 +302,12 @@ class DudiWorkflowTest extends TestCase
             'status' => 'disetujui',
         ]);
         $placement->siswa()->update(['dudi_id' => $dudi->id]);
+        $period = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => today()->subDays(10)->toDateString(),
+            'tanggal_selesai' => today()->addDays(10)->toDateString(),
+        ]);
+        $placement->update(['periode_pkl_id' => $period->id]);
         $journal = Jurnal::query()->create([
             'siswa_id' => $placement->siswa_id,
             'tanggal' => today()->toDateString(),

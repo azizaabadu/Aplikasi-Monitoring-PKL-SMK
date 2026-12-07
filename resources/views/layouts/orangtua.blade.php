@@ -137,8 +137,8 @@
                         {{ collect(explode(' ', auth()->user()->name ?? 'Orang Tua'))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') }}
                     </div>
                     <div class="text-left">
-                        <p class="text-xs font-extrabold leading-tight text-slate-900">{{ auth()->user()->name ?? 'Bapak Hendra Pratama' }}</p>
-                        <p class="text-[10px] font-semibold text-sky-700">Wali Murid Terverifikasi</p>
+                        <p class="text-xs font-extrabold leading-tight text-slate-900">{{ auth()->user()->name }}</p>
+                        <p class="text-[10px] font-semibold text-sky-700">Orang tua / wali</p>
                     </div>
                 </div>
             </header>
