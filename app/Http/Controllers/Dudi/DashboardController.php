@@ -80,6 +80,7 @@ class DashboardController extends Controller
                 ->where('penilaians.penilai', 'Industri'))
             ->distinct()
             ->count('siswa_id');
+        $unassessedCount = max(0, $siswas->count() - $assessedCount);
         $attendanceRecords = Absensi::query()
             ->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery
                 ->where('dudi_id', $dudi->id)
@@ -116,7 +117,7 @@ class DashboardController extends Controller
             'siswas',
             'logbooks',
             'pendingCount',
-            'assessedCount',
+            'unassessedCount',
             'attendanceToday',
             'attendanceRecords',
             'feedbackCount',

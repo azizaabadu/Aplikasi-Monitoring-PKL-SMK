@@ -8,6 +8,7 @@ use App\Models\DudiKuota;
 use App\Models\DudiProfileHistory;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
+use App\Models\Penilaian;
 use App\Models\PeriodePkl;
 use App\Models\PilihanMitra;
 use App\Models\Siswa;
@@ -291,6 +292,45 @@ class DudiWorkflowTest extends TestCase
         $response->assertOk();
         $response->assertSee('Check-in Siswa Hari Ini');
         $response->assertSee('Gerbang utama');
+    }
+
+    public function test_dashboard_shows_the_number_of_students_whose_industry_assessment_is_missing(): void
+    {
+        $dudi = Dudi::factory()->create();
+        $user = $this->createDudiUser($dudi);
+        $period = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => today()->subDays(10)->toDateString(),
+            'tanggal_selesai' => today()->addDays(10)->toDateString(),
+        ]);
+        $assessedStudent = Siswa::factory()->create();
+        $unassessedStudent = Siswa::factory()->create();
+        Penempatan::factory()->create([
+            'siswa_id' => $assessedStudent->id,
+            'dudi_id' => $dudi->id,
+            'periode_pkl_id' => $period->id,
+            'status' => 'disetujui',
+        ]);
+        Penempatan::factory()->create([
+            'siswa_id' => $unassessedStudent->id,
+            'dudi_id' => $dudi->id,
+            'periode_pkl_id' => $period->id,
+            'status' => 'disetujui',
+        ]);
+        Penilaian::query()->create([
+            'siswa_id' => $assessedStudent->id,
+            'periode_pkl_id' => $period->id,
+            'penilai' => 'Industri',
+            'nilai_teknis' => 80,
+            'nilai_non_teknis' => 90,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dudi.dashboard'))
+            ->assertOk()
+            ->assertSeeText('Nilai Belum Diisi')
+            ->assertSeeText('Perlu diisi oleh pihak industri')
+            ->assertSee('mt-3 text-3xl font-black text-slate-900">1</p>', false);
     }
 
     public function test_legacy_logbook_reject_route_requests_a_revision_note(): void

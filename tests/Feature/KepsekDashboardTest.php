@@ -111,6 +111,13 @@ class KepsekDashboardTest extends TestCase
             'kondisi' => 'ada_kendala',
             'catatan' => 'Kendala dari periode lama',
         ]);
+        Absensi::query()->create([
+            'siswa_id' => $rejectedStudent->id,
+            'tanggal' => today()->toDateString(),
+            'status' => 'Sakit',
+            'kondisi' => 'kurang_sehat',
+            'catatan' => 'Kendala dari penempatan ditolak',
+        ]);
 
         Jurnal::query()->create([
             'siswa_id' => $approvedStudent->id,
@@ -164,6 +171,7 @@ class KepsekDashboardTest extends TestCase
             ->assertSeeText('Menunggu pengesahan: 1')
             ->assertSeeText('Disahkan: 2')
             ->assertSeeText('Ditolak: 1')
+            ->assertSee('text-2xl font-black text-rose-700">1</span>', false)
             ->assertSeeText('50%')
             ->assertSeeText('Tepat waktu')
             ->assertSeeText('Terlambat')
@@ -173,6 +181,7 @@ class KepsekDashboardTest extends TestCase
             ->assertSeeText('0')
             ->assertSeeText('Kendala aktif untuk diperhatikan')
             ->assertDontSeeText('Kendala dari periode lama')
+            ->assertDontSeeText('Kendala dari penempatan ditolak')
             ->assertDontSeeText('Siswa Periode Lama')
             ->assertDontSeeText('Pelanggaran periode lama');
     }

@@ -69,7 +69,7 @@ class KepsekPrdComplianceTest extends TestCase
         ]);
     }
 
-    public function test_monitoring_includes_sick_students_and_excludes_other_periods(): void
+    public function test_monitoring_includes_sick_students_and_excludes_other_periods_and_unapproved_placements(): void
     {
         $head = User::factory()->create(['peran' => 'kepala_sekolah']);
         $activePeriod = PeriodePkl::factory()->create([
@@ -84,6 +84,7 @@ class KepsekPrdComplianceTest extends TestCase
         ]);
         $sickStudent = Siswa::factory()->create(['nama' => 'Siswa Sakit Hari Ini']);
         $oldStudent = Siswa::factory()->create(['nama' => 'Siswa Periode Lama']);
+        $unapprovedStudent = Siswa::factory()->create(['nama' => 'Siswa Belum Disahkan']);
         Penempatan::factory()->create([
             'siswa_id' => $sickStudent->id,
             'periode_pkl_id' => $activePeriod->id,
@@ -93,6 +94,11 @@ class KepsekPrdComplianceTest extends TestCase
             'siswa_id' => $oldStudent->id,
             'periode_pkl_id' => $oldPeriod->id,
             'status' => 'disetujui',
+        ]);
+        Penempatan::factory()->create([
+            'siswa_id' => $unapprovedStudent->id,
+            'periode_pkl_id' => $activePeriod->id,
+            'status' => 'menunggu_persetujuan',
         ]);
         Absensi::query()->create([
             'siswa_id' => $sickStudent->id,
@@ -106,13 +112,21 @@ class KepsekPrdComplianceTest extends TestCase
             'status' => 'Hadir',
             'kondisi' => 'ada_kendala',
         ]);
+        Absensi::query()->create([
+            'siswa_id' => $unapprovedStudent->id,
+            'tanggal' => today()->toDateString(),
+            'status' => 'Sakit',
+            'kondisi' => 'kurang_sehat',
+        ]);
 
         $this->actingAs($head)
             ->get(route('kepsek.monitoring'))
             ->assertOk()
             ->assertSeeText('Siswa Sakit Hari Ini')
             ->assertSeeText('Sakit')
-            ->assertDontSeeText('Siswa Periode Lama');
+            ->assertSeeText('0 Izin • 1 Sakit')
+            ->assertDontSeeText('Siswa Periode Lama')
+            ->assertDontSeeText('Siswa Belum Disahkan');
     }
 
     public function test_head_sees_real_student_grades_only_after_the_period_is_released(): void

@@ -76,7 +76,7 @@
             @foreach ([
                 ['Siswa Bimbingan', $siswas->count(), 'Siswa terdaftar di mitra', 'fa-users', 'sky'],
                 ['Logbook Menunggu', $pendingCount, 'Perlu diperiksa', 'fa-clock', 'amber'],
-                ['Sudah Dinilai', $assessedCount.' / '.$siswas->count(), 'Penilaian dari pihak industri', 'fa-award', 'indigo'],
+                ['Nilai Belum Diisi', $unassessedCount, 'Perlu diisi oleh pihak industri', 'fa-award', 'indigo'],
                 ['Hadir Hari Ini', $attendanceToday, 'Siswa tercatat hadir', 'fa-calendar-check', 'emerald'],
             ] as [$label, $value, $description, $icon, $color])
                 <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

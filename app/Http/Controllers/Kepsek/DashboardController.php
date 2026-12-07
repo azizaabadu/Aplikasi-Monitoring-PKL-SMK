@@ -59,7 +59,9 @@ class DashboardController extends Controller
         $today = now()->toDateString();
         $todayAbsensis = Absensi::query()
             ->whereDate('tanggal', $today)
-            ->whereHas('siswa.penempatans', fn ($query) => $query->where('periode_pkl_id', $periodeId))
+            ->whereHas('siswa.penempatans', fn ($query) => $query
+                ->where('periode_pkl_id', $periodeId)
+                ->where('status', 'disetujui'))
             ->get();
         $hadirToday = $todayAbsensis->where('status', 'Hadir')->count();
         $izinToday = $todayAbsensis->where('status', 'Izin')->count();
@@ -67,7 +69,9 @@ class DashboardController extends Controller
         $kendalaToday = Absensi::query()
             ->with(['siswa.dudi', 'siswa.guru'])
             ->whereDate('tanggal', $today)
-            ->whereHas('siswa.penempatans', fn ($query) => $query->where('periode_pkl_id', $periodeId))
+            ->whereHas('siswa.penempatans', fn ($query) => $query
+                ->where('periode_pkl_id', $periodeId)
+                ->where('status', 'disetujui'))
             ->where(fn ($query) => $query
                 ->where('status', 'Sakit')
                 ->orWhereIn('kondisi', ['kurang_sehat', 'ada_kendala']))
@@ -285,7 +289,9 @@ class DashboardController extends Controller
         $today = now()->toDateString();
         $absensiPeriode = Absensi::query()
             ->whereDate('tanggal', $today)
-            ->whereHas('siswa.penempatans', fn ($query) => $query->where('periode_pkl_id', $periodeAktif?->id));
+            ->whereHas('siswa.penempatans', fn ($query) => $query
+                ->where('periode_pkl_id', $periodeAktif?->id)
+                ->where('status', 'disetujui'));
         $absensis = (clone $absensiPeriode)
             ->with(['siswa.dudi', 'siswa.guru'])
             ->latest('jam_masuk')
