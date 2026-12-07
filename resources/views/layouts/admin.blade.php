@@ -65,22 +65,26 @@
           <a href="{{ route('admin.feedback') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.feedback') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
             <i class="fa-solid fa-message w-4 text-center {{ request()->routeIs('admin.feedback') ? 'text-sky-300' : 'text-slate-400' }}"></i>
             <span>Umpan Balik DUDI</span>
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['feedback'] ?? 0, 'menu' => 'feedback'])
           </a>
 
           <a href="{{ route('admin.monitoring-pembimbing') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.monitoring-pembimbing') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
             <i class="fa-solid fa-clipboard-check w-4 text-center {{ request()->routeIs('admin.monitoring-pembimbing') ? 'text-sky-300' : 'text-slate-400' }}"></i>
             <span>Monitoring &amp; Pembimbing</span>
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['monitoring'] ?? 0, 'menu' => 'monitoring'])
           </a>
 
           <a href="{{ route('admin.manajemen-siswa') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.manajemen-siswa') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
             <i class="fa-solid fa-user-graduate w-4 text-center {{ request()->routeIs('admin.manajemen-siswa') ? 'text-sky-300' : 'text-slate-400' }}"></i>
             <span>Manajemen Siswa &amp; Penempatan</span>
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['placement'] ?? 0, 'menu' => 'placement'])
           </a>
           <a href="{{ route('admin.rekapitulasi-nilai') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.rekapitulasi-nilai') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
             <i class="fa-solid fa-award w-4 text-center {{ request()->routeIs('admin.rekapitulasi-nilai') ? 'text-sky-300' : 'text-slate-400' }}"></i>
             <span>Rekapitulasi Nilai &amp; Sertifikat</span>
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['assessment'] ?? 0, 'menu' => 'assessment'])
           </a>
-          <a href="{{ route('sertifikat.index') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('sertifikat.index') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition"><i class="fa-solid fa-certificate w-4 text-center text-slate-400"></i><span>Sertifikat DUDI</span></a>
+          <a href="{{ route('sertifikat.index') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('sertifikat.index') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition"><i class="fa-solid fa-certificate w-4 text-center text-slate-400"></i><span>Sertifikat DUDI</span>@include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['certificate'] ?? 0, 'menu' => 'certificate'])</a>
 
           <details class="group" @if (request()->routeIs('admin.periode-pkl.page*', 'admin.pengaturan-akun')) open @endif>
             <summary class="flex cursor-pointer list-none items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-slate-300 transition hover:bg-white/5 hover:text-white">
@@ -148,8 +152,9 @@
             <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 ml-0.5"></i>
           </div>
 
-          <a href="{{ route('notifications') }}" aria-label="Buka notifikasi" class="relative w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600 transition">
+          <a href="{{ route('notifications') }}" aria-label="Buka notifikasi, {{ $jumlahPemberitahuanBelumDibaca ?? 0 }} pemberitahuan belum dibaca" class="relative w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600 transition">
             <i class="fa-regular fa-bell text-xs"></i>
+            @include('shared.partials.notification-count')
           </a>
 
           <div class="flex items-center gap-2.5 pl-2.5 border-l border-slate-200">

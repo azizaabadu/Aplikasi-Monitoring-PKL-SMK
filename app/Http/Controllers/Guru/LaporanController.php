@@ -10,10 +10,31 @@ use App\Models\KunjunganMonitoring;
 use App\Models\Siswa;
 use App\Support\PdfReport;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LaporanController extends Controller
 {
+    public function index(Request $request): View
+    {
+        $guru = $this->guruFor($request);
+        $siswaIds = Siswa::query()->where('guru_id', $guru->id)->select('id');
+
+        $summary = [
+            'students' => (clone $siswaIds)->count(),
+            'logbooks' => Jurnal::query()
+                ->whereIn('siswa_id', (clone $siswaIds))
+                ->where('is_draft', false)
+                ->where('status', 'Disetujui')
+                ->count(),
+            'grades' => (clone $siswaIds)->count(),
+            'visits' => KunjunganMonitoring::query()->where('guru_id', $guru->id)->count(),
+            'attendance' => Absensi::query()->whereIn('siswa_id', (clone $siswaIds))->count(),
+        ];
+
+        return view('guru.laporan', compact('summary'));
+    }
+
     public function approvedLogbooks(Request $request, PdfReport $pdfReport): StreamedResponse
     {
         $guru = $this->guruFor($request);
@@ -25,14 +46,16 @@ class LaporanController extends Controller
             ->orderBy('tanggal')
             ->get();
 
-        $lines = $logbooks->map(fn (Jurnal $jurnal): string => implode(' | ', [
-            $jurnal->tanggal?->translatedFormat('d M Y') ?? 'Tanpa tanggal',
-            $jurnal->siswa?->nama ?? 'Siswa',
-            $jurnal->siswa?->dudi?->nama_dudi ?? 'Mitra belum ditetapkan',
+        $lines = $logbooks->values()->flatMap(fn (Jurnal $jurnal, int $index): array => [
+            'LOGBOOK '.str_pad((string) ($index + 1), 3, '0', STR_PAD_LEFT),
+            'Tanggal : '.($jurnal->tanggal?->translatedFormat('d M Y') ?? 'Tanpa tanggal'),
+            'Siswa   : '.($jurnal->siswa?->nama ?? 'Siswa'),
+            'Mitra   : '.($jurnal->siswa?->dudi?->nama_dudi ?? 'Mitra belum ditetapkan'),
             'Kegiatan: '.$jurnal->kegiatan,
-            'Hasil: '.($jurnal->hasil ?: '-'),
-            'Kendala: '.($jurnal->kendala ?: '-'),
-        ]))->all();
+            'Hasil   : '.($jurnal->hasil ?: '-'),
+            'Kendala : '.($jurnal->kendala ?: '-'),
+            str_repeat('-', 86),
+        ])->all();
 
         return $pdfReport->download('Arsip Logbook Disahkan', $lines, 'arsip-logbook-disahkan.pdf');
     }
@@ -42,13 +65,19 @@ class LaporanController extends Controller
         $guru = $this->guruFor($request);
         $siswas = Siswa::query()
             ->where('guru_id', $guru->id)
-            ->with(['dudi:id,nama_dudi', 'penilaians'])
+            ->with([
+                'dudi:id,nama_dudi',
+                'penilaians',
+                'penempatans' => fn ($query) => $query->where('status', 'disetujui')->orderByDesc('id'),
+            ])
             ->orderBy('jurusan')
             ->orderBy('nama')
             ->get();
         $rows = $siswas->map(function (Siswa $siswa): array {
-            $nilaiDudi = $siswa->penilaians->firstWhere('penilai', 'Industri');
-            $nilaiGuru = $siswa->penilaians->firstWhere('penilai', 'Guru');
+            $periodeId = $siswa->penempatans->first()?->periode_pkl_id;
+            $nilaiPeriodeIni = $siswa->penilaians->where('periode_pkl_id', $periodeId);
+            $nilaiDudi = $nilaiPeriodeIni->firstWhere('penilai', 'Industri');
+            $nilaiGuru = $nilaiPeriodeIni->firstWhere('penilai', 'Guru');
             $nilaiSikap = $nilaiDudi?->nilai_non_teknis;
             $nilaiTeknis = $nilaiDudi?->nilai_teknis;
             $nilaiLaporan = $nilaiGuru?->nilai_teknis;
@@ -69,7 +98,7 @@ class LaporanController extends Controller
         })->all();
 
         return $this->csvDownload(
-            'rekap-nilai-akhir-per-jurusan-2026-2027.csv',
+            'rekap-nilai-akhir-per-jurusan-'.str_replace('/', '-', (string) config('app.academic_year')).'.csv',
             ['Jurusan', 'Nama Siswa', 'NIS', 'Mitra DUDI', 'Nilai Sikap DUDI (30%)', 'Nilai Teknis DUDI (50%)', 'Nilai Laporan Guru (20%)', 'Nilai Akhir'],
             $rows,
         );
@@ -83,15 +112,17 @@ class LaporanController extends Controller
             ->with(['siswa:id,nama,dudi_id', 'dudi:id,nama_dudi'])
             ->orderBy('tanggal')
             ->get();
-        $lines = $visits->map(fn (KunjunganMonitoring $visit): string => implode(' | ', [
-            $visit->tanggal->translatedFormat('d M Y'),
-            $visit->siswa?->nama ?? 'Siswa',
-            $visit->dudi?->nama_dudi ?? 'Mitra belum ditetapkan',
-            'Kondisi siswa: '.$visit->kondisi_siswa,
-            'Kondisi tempat: '.$visit->kondisi_tempat,
-            'Tindak lanjut: '.$visit->tindak_lanjut,
-            $visit->internal ? 'Catatan internal' : 'Catatan umum',
-        ]))->all();
+        $lines = $visits->values()->flatMap(fn (KunjunganMonitoring $visit, int $index): array => [
+            'KUNJUNGAN '.str_pad((string) ($index + 1), 3, '0', STR_PAD_LEFT),
+            'Tanggal         : '.$visit->tanggal->translatedFormat('d M Y'),
+            'Siswa           : '.($visit->siswa?->nama ?? 'Siswa'),
+            'Mitra           : '.($visit->dudi?->nama_dudi ?? 'Mitra belum ditetapkan'),
+            'Jenis catatan   : '.($visit->internal ? 'Internal guru' : 'Catatan umum'),
+            'Kondisi siswa   : '.$visit->kondisi_siswa,
+            'Kondisi tempat  : '.$visit->kondisi_tempat,
+            'Tindak lanjut   : '.$visit->tindak_lanjut,
+            str_repeat('-', 86),
+        ])->all();
 
         return $pdfReport->download('Rekap Kunjungan Monitoring', $lines, 'rekap-kunjungan-monitoring.pdf');
     }
@@ -114,7 +145,7 @@ class LaporanController extends Controller
         ])->all();
 
         return $this->csvDownload(
-            'rekap-kehadiran-checkin-2026-2027.csv',
+            'rekap-kehadiran-checkin-'.str_replace('/', '-', (string) config('app.academic_year')).'.csv',
             ['Tanggal', 'Nama Siswa', 'Mitra DUDI', 'Status Kehadiran', 'Jam Masuk', 'Lokasi Check-in'],
             $rows,
         );

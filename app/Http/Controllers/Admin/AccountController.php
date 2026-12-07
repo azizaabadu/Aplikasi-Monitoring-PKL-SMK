@@ -1,0 +1,315 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Dudi;
+use App\Models\Guru;
+use App\Models\OrangTua;
+use App\Models\Siswa;
+use App\Models\User;
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use JsonException;
+
+class AccountController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $filters = $request->validate([
+            'peran' => ['nullable', Rule::in(array_keys(User::ROLES))],
+            'q' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $users = User::query()
+            ->with(['siswa', 'guru', 'dudi', 'orangTua.siswa'])
+            ->when($filters['peran'] ?? null, fn (Builder $query, string $role) => $query->where('peran', $role))
+            ->when($filters['q'] ?? null, fn (Builder $query, string $search) => $query->where(function (Builder $query) use ($search): void {
+                $query->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('username', 'like', '%'.$search.'%');
+            }))
+            ->orderBy('name')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.accounts.index', [
+            'users' => $users,
+            'roles' => User::ROLES,
+            'filters' => $filters,
+            'credentials' => $this->pullCredentials($request),
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.accounts.form', $this->formData());
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $role = $request->validate([
+            'peran' => ['required', Rule::in(array_keys(User::ROLES))],
+        ])['peran'];
+        $data = $request->validate($this->accountRules($role));
+
+        $user = DB::transaction(function () use ($data, $role): User {
+            $user = User::create([
+                'name' => $data['name'],
+                'username' => $data['username'],
+                'email' => null,
+                'password' => Hash::make($data['password']),
+                'peran' => $role,
+                'aktif' => true,
+            ]);
+
+            $this->saveProfile($user, $role, $data);
+
+            return $user;
+        });
+
+        return $this->redirectWithCredentials($user, $data['password'], 'Akun berhasil dibuat.');
+    }
+
+    public function edit(User $user): View
+    {
+        $user->load(['siswa', 'guru', 'dudi', 'orangTua']);
+
+        return view('admin.accounts.form', $this->formData($user));
+    }
+
+    public function update(Request $request, User $user): RedirectResponse
+    {
+        abort_if($request->input('peran') !== null && $request->input('peran') !== $user->peran, 403);
+
+        $data = $request->validate($this->accountRules($user->peran, $user));
+
+        DB::transaction(function () use ($data, $user): void {
+            $user->update([
+                'name' => $data['name'],
+                'username' => $data['username'],
+            ]);
+
+            $this->saveProfile($user, $user->peran, $data);
+        });
+
+        return redirect()->route('admin.accounts.index')->with('status', 'Perubahan akun berhasil disimpan.');
+    }
+
+    public function resetPassword(User $user): RedirectResponse
+    {
+        $password = Str::random(20);
+
+        $user->update([
+            'password' => Hash::make($password),
+            'remember_token' => null,
+        ]);
+
+        return $this->redirectWithCredentials($user, $password, 'Password berhasil direset. Salin password ini sekarang.');
+    }
+
+    public function updateStatus(Request $request, User $user): RedirectResponse
+    {
+        $data = $request->validate([
+            'aktif' => ['required', 'boolean'],
+        ]);
+        $isActive = filter_var($data['aktif'], FILTER_VALIDATE_BOOLEAN);
+
+        if (! $isActive && $user->is($request->user())) {
+            return back()->with('error', 'Akun yang sedang digunakan tidak dapat dinonaktifkan.');
+        }
+
+        DB::transaction(function () use ($isActive, $user): void {
+            $lockedUser = User::query()->lockForUpdate()->findOrFail($user->id);
+
+            if (! $isActive && $lockedUser->peran === 'admin' && $lockedUser->aktif) {
+                $activeAdminCount = User::query()->where('peran', 'admin')->where('aktif', true)->count();
+
+                abort_if($activeAdminCount <= 1, 422, 'Setidaknya satu akun admin aktif harus dipertahankan.');
+            }
+
+            $lockedUser->update(['aktif' => $isActive]);
+        });
+
+        return redirect()->route('admin.accounts.index')->with('status', $isActive ? 'Akun diaktifkan.' : 'Akun dinonaktifkan.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function formData(?User $user = null): array
+    {
+        return [
+            'user' => $user,
+            'roles' => User::ROLES,
+            'studentOptions' => Siswa::query()->orderBy('nama')->get(['id', 'nama', 'nis', 'kelas']),
+            'teacherOptions' => Guru::query()->orderBy('nama')->get(['id', 'nama', 'nip']),
+            'dudiOptions' => Dudi::query()->orderBy('nama_dudi')->get(['id', 'nama_dudi', 'aktif']),
+            'linkedStudentIds' => $user?->orangTua->pluck('siswa_id')->all() ?? [],
+        ];
+    }
+
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    private function accountRules(string $role, ?User $user = null): array
+    {
+        $rules = [
+            'name' => ['required', 'string', 'max:255'],
+            'username' => [
+                'required', 'string', 'max:100', 'alpha_dash',
+                Rule::unique('users', 'username')->ignore($user?->id),
+            ],
+        ];
+
+        if ($user === null) {
+            $rules['password'] = ['required', 'string', 'min:8', 'max:255'];
+        }
+
+        return $rules + match ($role) {
+            'siswa' => [
+                'nis' => ['required', 'string', 'max:255', Rule::unique('siswas', 'nis')->ignore($user?->siswa?->id)],
+                'kelas' => ['required', 'string', 'max:255'],
+                'jurusan' => ['required', 'string', 'max:255'],
+                'alamat' => ['nullable', 'string', 'max:5000'],
+                'kontak' => ['nullable', 'string', 'max:255'],
+                'guru_id' => ['nullable', 'integer', Rule::exists('gurus', 'id')],
+                'dudi_id' => ['nullable', 'integer', Rule::exists('dudis', 'id')],
+            ],
+            'orang_tua' => [
+                'siswa_ids' => ['required', 'array', 'min:1'],
+                'siswa_ids.*' => ['required', 'integer', 'distinct', Rule::exists('siswas', 'id')],
+                'nama_ayah' => ['nullable', 'string', 'max:255'],
+                'nama_ibu' => ['nullable', 'string', 'max:255'],
+                'nama_wali' => ['nullable', 'string', 'max:255'],
+                'kontak' => ['nullable', 'string', 'max:255'],
+                'alamat' => ['nullable', 'string', 'max:5000'],
+            ],
+            'guru' => [
+                'nip' => ['nullable', 'string', 'max:255', Rule::unique('gurus', 'nip')->ignore($user?->guru?->id)],
+                'kontak' => ['nullable', 'string', 'max:255'],
+            ],
+            'pembimbing_dudi' => [
+                'nama_dudi' => ['required', 'string', 'max:255'],
+                'alamat' => ['required', 'string', 'max:5000'],
+                'pimpinan' => ['nullable', 'string', 'max:255'],
+                'kontak' => ['nullable', 'string', 'max:255'],
+                'kuota' => ['required', 'integer', 'min:0'],
+            ],
+            'admin', 'kepala_sekolah' => [],
+            default => throw new \InvalidArgumentException('Role akun tidak dikenal.'),
+        };
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function saveProfile(User $user, string $role, array $data): void
+    {
+        if ($role === 'siswa') {
+            $profile = $user->siswa ?? new Siswa;
+            $profile->fill([
+                'user_id' => $user->id,
+                'nis' => $data['nis'],
+                'nama' => $data['name'],
+                'kelas' => $data['kelas'],
+                'jurusan' => $data['jurusan'],
+                'alamat' => $data['alamat'] ?? null,
+                'kontak' => $data['kontak'] ?? null,
+                'guru_id' => $data['guru_id'] ?? null,
+                'dudi_id' => $data['dudi_id'] ?? null,
+            ])->save();
+
+            return;
+        }
+
+        if ($role === 'orang_tua') {
+            $studentIds = array_map('intval', $data['siswa_ids']);
+            $existingProfiles = $user->orangTua()->get()->keyBy('siswa_id');
+
+            foreach ($studentIds as $studentId) {
+                $profile = $existingProfiles->get($studentId) ?? new OrangTua;
+                $profile->fill([
+                    'user_id' => $user->id,
+                    'siswa_id' => $studentId,
+                    'nama_ayah' => $data['nama_ayah'] ?? null,
+                    'nama_ibu' => $data['nama_ibu'] ?? null,
+                    'nama_wali' => $data['nama_wali'] ?? null,
+                    'kontak' => $data['kontak'] ?? null,
+                    'alamat' => $data['alamat'] ?? null,
+                ])->save();
+            }
+
+            $user->orangTua()->whereNotIn('siswa_id', $studentIds)->delete();
+
+            return;
+        }
+
+        if ($role === 'guru') {
+            $profile = $user->guru ?? new Guru;
+            $profile->fill([
+                'user_id' => $user->id,
+                'nip' => $data['nip'] ?? null,
+                'nama' => $data['name'],
+                'kontak' => $data['kontak'] ?? null,
+            ])->save();
+
+            return;
+        }
+
+        if ($role === 'pembimbing_dudi') {
+            $profile = $user->dudi ?? new Dudi;
+            $profile->fill([
+                'user_id' => $user->id,
+                'nama_dudi' => $data['nama_dudi'],
+                'alamat' => $data['alamat'],
+                'pimpinan' => $data['pimpinan'] ?? $data['name'],
+                'kontak' => $data['kontak'] ?? null,
+                'kuota' => $data['kuota'],
+                'aktif' => true,
+            ])->save();
+        }
+    }
+
+    private function redirectWithCredentials(User $user, string $password, string $status): RedirectResponse
+    {
+        $payload = Crypt::encryptString(json_encode([
+            'username' => $user->username,
+            'password' => $password,
+            'name' => $user->name,
+            'role' => User::ROLES[$user->peran],
+        ], JSON_THROW_ON_ERROR));
+
+        return redirect()
+            ->route('admin.accounts.index')
+            ->with('status', $status)
+            ->with('admin_account_credentials', $payload);
+    }
+
+    /**
+     * @return array<string, string>|null
+     */
+    private function pullCredentials(Request $request): ?array
+    {
+        $payload = $request->session()->pull('admin_account_credentials');
+
+        if (! is_string($payload)) {
+            return null;
+        }
+
+        try {
+            $credentials = json_decode(Crypt::decryptString($payload), true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException|DecryptException) {
+            return null;
+        }
+
+        return is_array($credentials) ? $credentials : null;
+    }
+}

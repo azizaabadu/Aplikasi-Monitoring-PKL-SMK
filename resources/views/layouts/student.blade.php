@@ -36,17 +36,21 @@
           </a>
           <a href="{{ route('siswa.checkin') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('siswa.checkin') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
             <i class="fa-solid fa-fingerprint w-4 text-center"></i> Presensi & Kehadiran
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['attendance'] ?? 0, 'menu' => 'attendance'])
           </a>
           <a href="{{ route('siswa.logbook') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('siswa.logbook') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
             <i class="fa-solid fa-book-open w-4 text-center"></i> Jurnal & Logbook
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['logbook'] ?? 0, 'menu' => 'logbook'])
           </a>
           <a href="{{ route('siswa.penempatan') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('siswa.penempatan') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
             <i class="fa-solid fa-building w-4 text-center"></i> Data Siswa & DUDI
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['placement'] ?? 0, 'menu' => 'placement'])
           </a>
           <a href="{{ route('siswa.penilaian') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('siswa.penilaian') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
             <i class="fa-solid fa-award w-4 text-center"></i> Penilaian & Sertifikat
+            @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['assessment'] ?? 0, 'menu' => 'assessment'])
           </a>
-          <a href="{{ route('sertifikat.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 transition hover:bg-white/5 hover:text-white"><i class="fa-solid fa-certificate w-4 text-center"></i><span>Sertifikat DUDI</span></a>
+          <a href="{{ route('sertifikat.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 transition hover:bg-white/5 hover:text-white"><i class="fa-solid fa-certificate w-4 text-center"></i><span>Sertifikat DUDI</span>@include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['certificate'] ?? 0, 'menu' => 'certificate'])</a>
           <a href="{{ route('siswa.laporan') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('siswa.laporan') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
             <i class="fa-solid fa-file-pdf w-4 text-center"></i> Laporan & Rekapitulasi
           </a>

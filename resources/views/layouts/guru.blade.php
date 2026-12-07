@@ -26,14 +26,17 @@
                     <a href="{{ route('guru.presensi') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('guru.presensi') ? 'bg-sky-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' }}">
                         <i class="fa-solid fa-clipboard-user w-4 text-center"></i>
                         <span>Presensi &amp; Kehadiran</span>
+                        @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['attendance'] ?? 0, 'menu' => 'attendance'])
                     </a>
                     <a href="{{ route('guru.logbook') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('guru.logbook') ? 'bg-sky-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' }}">
                         <i class="fa-solid fa-book-open w-4 text-center"></i>
                         <span>Jurnal &amp; Logbook</span>
+                        @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['logbook'] ?? 0, 'menu' => 'logbook'])
                     </a>
                     <a href="{{ route('guru.feedback') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('guru.feedback*') ? 'bg-sky-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' }}">
                         <i class="fa-solid fa-message w-4 text-center"></i>
                         <span>Tindak Lanjut Umpan Balik</span>
+                        @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['feedback'] ?? 0, 'menu' => 'feedback'])
                     </a>
                     <a href="{{ route('guru.siswa-dudi') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('guru.siswa-dudi') ? 'bg-sky-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' }}">
                         <i class="fa-solid fa-users-rectangle w-4 text-center"></i>
@@ -42,8 +45,9 @@
                     <a href="{{ route('guru.penilaian') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('guru.penilaian') ? 'bg-sky-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' }}">
                         <i class="fa-solid fa-award w-4 text-center"></i>
                         <span>Penilaian &amp; Sertifikat</span>
+                        @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['assessment'] ?? 0, 'menu' => 'assessment'])
                     </a>
-                    <a href="{{ route('sertifikat.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 transition hover:bg-slate-800 hover:text-white"><i class="fa-solid fa-certificate w-4 text-center"></i><span>Sertifikat DUDI</span></a>
+                    <a href="{{ route('sertifikat.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 transition hover:bg-slate-800 hover:text-white"><i class="fa-solid fa-certificate w-4 text-center"></i><span>Sertifikat DUDI</span>@include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['certificate'] ?? 0, 'menu' => 'certificate'])</a>
                     <a href="{{ route('guru.laporan') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('guru.laporan') ? 'bg-sky-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' }}">
                         <i class="fa-solid fa-file-lines w-4 text-center"></i>
                         <span>Laporan &amp; Rekapitulasi</span>
