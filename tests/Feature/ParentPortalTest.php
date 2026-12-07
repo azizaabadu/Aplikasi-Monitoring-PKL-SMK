@@ -94,8 +94,8 @@ class ParentPortalTest extends TestCase
 
         $this->get(route('orangtua.dashboard'))
             ->assertSee('50%', false)
-            ->assertSee('Masa magang:')
-            ->assertSee('Hari kerja:')
+            ->assertSee('Periode: '.$period->tanggal_mulai->translatedFormat('d M Y'))
+            ->assertSee($period->tanggal_selesai->translatedFormat('d M Y'))
             ->assertSee('href="'.route('orangtua.kehadiran').'" aria-label="Lihat detail presensi Anak Terhubung"', false)
             ->assertSee('href="'.route('orangtua.logbook').'" aria-label="Lihat detail logbook Anak Terhubung"', false)
             ->assertSee('href="'.route('orangtua.kehadiran').'" aria-label="Lihat riwayat presensi Anak Terhubung"', false)
