@@ -13,6 +13,7 @@ class KunjunganMonitoring extends Model
     use HasFactory;
 
     protected $fillable = [
+        'sekolah_id',
         'guru_id',
         'siswa_id',
         'dudi_id',
@@ -31,6 +32,11 @@ class KunjunganMonitoring extends Model
     public function guru(): BelongsTo
     {
         return $this->belongsTo(Guru::class);
+    }
+
+    public function sekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class);
     }
 
     public function siswa(): BelongsTo

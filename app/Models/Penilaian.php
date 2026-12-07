@@ -17,6 +17,11 @@ class Penilaian extends Model
         return $this->belongsTo(Siswa::class);
     }
 
+    public function sekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class);
+    }
+
     public function periodePkl(): BelongsTo
     {
         return $this->belongsTo(PeriodePkl::class);

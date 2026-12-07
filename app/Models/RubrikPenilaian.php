@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RubrikPenilaian extends Model
 {
@@ -12,6 +13,7 @@ class RubrikPenilaian extends Model
     ];
 
     protected $fillable = [
+        'sekolah_id',
         'komponen',
         'nilai_min',
         'nilai_max',
@@ -24,5 +26,10 @@ class RubrikPenilaian extends Model
             'nilai_min' => 'integer',
             'nilai_max' => 'integer',
         ];
+    }
+
+    public function sekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class);
     }
 }

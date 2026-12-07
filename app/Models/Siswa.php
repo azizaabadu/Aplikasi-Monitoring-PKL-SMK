@@ -18,6 +18,11 @@ class Siswa extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function sekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class);
+    }
+
     public function guru(): BelongsTo
     {
         return $this->belongsTo(Guru::class, 'guru_id');

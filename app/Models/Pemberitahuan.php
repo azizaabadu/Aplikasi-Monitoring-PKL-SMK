@@ -11,6 +11,7 @@ class Pemberitahuan extends Model
     protected $table = 'pemberitahuan';
 
     protected $fillable = [
+        'sekolah_id',
         'created_by',
         'judul',
         'isi',
@@ -31,6 +32,11 @@ class Pemberitahuan extends Model
     public function pembuat(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function sekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class);
     }
 
     public function scopeTerbit(Builder $query): Builder

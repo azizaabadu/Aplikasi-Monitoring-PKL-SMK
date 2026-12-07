@@ -14,6 +14,7 @@ class DudiFeedback extends Model
 
     protected $fillable = [
         'dudi_id',
+        'sekolah_id',
         'penempatan_id',
         'siswa_id',
         'ditulis_oleh',
@@ -29,6 +30,11 @@ class DudiFeedback extends Model
     public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class);
+    }
+
+    public function sekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class);
     }
 
     public function dudi(): BelongsTo

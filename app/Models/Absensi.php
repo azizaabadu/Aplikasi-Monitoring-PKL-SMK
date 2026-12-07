@@ -20,4 +20,9 @@ class Absensi extends Model
     {
         return $this->belongsTo(Siswa::class);
     }
+
+    public function sekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class);
+    }
 }

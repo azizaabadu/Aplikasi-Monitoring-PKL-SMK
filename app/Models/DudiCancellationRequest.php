@@ -11,6 +11,7 @@ class DudiCancellationRequest extends Model
     use HasFactory;
 
     protected $fillable = [
+        'sekolah_id',
         'dudi_id',
         'requested_by',
         'responded_by',
@@ -31,6 +32,11 @@ class DudiCancellationRequest extends Model
     public function dudi(): BelongsTo
     {
         return $this->belongsTo(Dudi::class);
+    }
+
+    public function sekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class);
     }
 
     public function requester(): BelongsTo

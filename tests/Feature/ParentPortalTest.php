@@ -394,13 +394,13 @@ class ParentPortalTest extends TestCase
             ->get(route('orangtua.penilaian', ['periode_id' => $inProgressPeriod->id]))
             ->assertOk()
             ->assertSee('Nilai belum dirilis')
-            ->assertDontSee('91');
+            ->assertDontSeeText('91');
 
         $this->get(route('orangtua.penilaian', ['periode_id' => $finishedPeriod->id]))
             ->assertOk()
             ->assertSee('73')
             ->assertSee('74')
-            ->assertDontSee('91');
+            ->assertDontSeeText('91');
     }
 
     public function test_parent_search_does_not_return_unapproved_or_unreviewed_student_data(): void

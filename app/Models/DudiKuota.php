@@ -10,7 +10,7 @@ class DudiKuota extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['dudi_id', 'periode_pkl_id', 'kuota'];
+    protected $fillable = ['dudi_id', 'periode_pkl_id', 'kuota', 'sekolah_id'];
 
     protected function casts(): array
     {
@@ -20,6 +20,11 @@ class DudiKuota extends Model
     public function dudi(): BelongsTo
     {
         return $this->belongsTo(Dudi::class);
+    }
+
+    public function sekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class);
     }
 
     public function periodePkl(): BelongsTo

@@ -46,6 +46,16 @@ class Dudi extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function dibuatOlehSekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class, 'dibuat_oleh_sekolah_id');
+    }
+
+    public function kemitraanSekolah(): HasMany
+    {
+        return $this->hasMany(DudiSekolah::class);
+    }
+
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class)->withTimestamps();

@@ -10,11 +10,16 @@ class PilihanMitra extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['siswa_id', 'periode_pkl_id', 'dudi_id', 'prioritas'];
+    protected $fillable = ['siswa_id', 'periode_pkl_id', 'dudi_id', 'prioritas', 'sekolah_id'];
 
     public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class);
+    }
+
+    public function sekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class);
     }
 
     public function periodePkl(): BelongsTo

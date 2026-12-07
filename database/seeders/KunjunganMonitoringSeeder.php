@@ -21,6 +21,7 @@ class KunjunganMonitoringSeeder extends Seeder
                     'guru_id' => $siswa->guru_id,
                     'siswa_id' => $siswa->id,
                     'dudi_id' => $siswa->dudi_id,
+                    'sekolah_id' => $siswa->sekolah_id,
                 ]);
             });
     }

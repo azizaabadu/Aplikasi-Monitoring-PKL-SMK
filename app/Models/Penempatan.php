@@ -24,6 +24,7 @@ class Penempatan extends Model
         'dudi_dikonfirmasi_pada',
         'catatan_penolakan',
         'alasan_perubahan',
+        'sekolah_id',
     ];
 
     protected $casts = [
@@ -36,6 +37,11 @@ class Penempatan extends Model
     public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class);
+    }
+
+    public function sekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class);
     }
 
     public function dudi(): BelongsTo

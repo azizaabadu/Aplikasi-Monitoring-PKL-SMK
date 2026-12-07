@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PeriodePkl extends Model
@@ -20,6 +21,7 @@ class PeriodePkl extends Model
         'buka_pengajuan',
         'maks_pilihan_mitra',
         'batas_hari_logbook_terlambat',
+        'sekolah_id',
     ];
 
     protected function casts(): array
@@ -34,6 +36,11 @@ class PeriodePkl extends Model
     public function penempatan(): HasMany
     {
         return $this->penempatans();
+    }
+
+    public function sekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class);
     }
 
     public function penempatans(): HasMany

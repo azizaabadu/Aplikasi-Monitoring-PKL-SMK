@@ -10,6 +10,7 @@ class SertifikatDudi extends Model
     protected $table = 'sertifikat_dudi';
 
     protected $fillable = [
+        'sekolah_id',
         'siswa_id',
         'dudi_id',
         'uploaded_by',
@@ -28,6 +29,11 @@ class SertifikatDudi extends Model
     public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class);
+    }
+
+    public function sekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class);
     }
 
     public function dudi(): BelongsTo

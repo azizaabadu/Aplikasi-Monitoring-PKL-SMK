@@ -24,6 +24,7 @@ class DudiKuotaSeeder extends Seeder
                             [
                                 'dudi_id' => $dudi->id,
                                 'periode_pkl_id' => $periodePkl->id,
+                                'sekolah_id' => $dudi->dibuat_oleh_sekolah_id,
                             ],
                             ['kuota' => $dudi->kuota],
                         );

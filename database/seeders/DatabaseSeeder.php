@@ -4,12 +4,14 @@ namespace Database\Seeders;
 
 use App\Models\Absensi;
 use App\Models\Dudi;
+use App\Models\DudiSekolah;
 use App\Models\Guru;
 use App\Models\Jurnal;
 use App\Models\Jurusan;
 use App\Models\OrangTua;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
+use App\Models\Sekolah;
 use App\Models\Siswa;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -19,10 +21,17 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        Jurusan::firstOrCreate(['nama_jurusan' => 'PPLG']);
-        Jurusan::firstOrCreate(['nama_jurusan' => 'TJKT']);
-        Jurusan::firstOrCreate(['nama_jurusan' => 'DKV']);
-        Jurusan::firstOrCreate(['nama_jurusan' => 'Animasi']);
+        $sekolah = Sekolah::firstOrCreate(
+            ['npsn' => '10403982'],
+            ['nama_sekolah' => 'SMK Negeri 1 Batam', 'aktif' => true],
+        );
+
+        foreach (['PPLG', 'TJKT', 'DKV', 'Animasi'] as $namaJurusan) {
+            Jurusan::firstOrCreate(
+                ['nama_jurusan' => $namaJurusan],
+                ['sekolah_id' => $sekolah->id],
+            )->forceFill(['sekolah_id' => $sekolah->id])->save();
+        }
 
         $periode = PeriodePkl::firstOrCreate(
             ['tahun_ajaran' => '2024/2025 Genap'],
@@ -33,8 +42,9 @@ class DatabaseSeeder extends Seeder
                 'maks_pilihan_mitra' => 3,
             ],
         );
+        $periode->forceFill(['sekolah_id' => $sekolah->id])->save();
 
-        User::firstOrCreate(
+        $userAdmin = User::firstOrCreate(
             ['username' => 'admin1'],
             [
                 'name' => 'Drs. H. Mulyadi, M.T.',
@@ -44,8 +54,9 @@ class DatabaseSeeder extends Seeder
                 'aktif' => true,
             ],
         );
+        $userAdmin->forceFill(['sekolah_id' => $sekolah->id])->save();
 
-        User::firstOrCreate(
+        $userKepalaSekolah = User::firstOrCreate(
             ['username' => 'kepsek1'],
             [
                 'name' => 'Drs. H. Sudirman, M.Pd',
@@ -55,6 +66,7 @@ class DatabaseSeeder extends Seeder
                 'aktif' => true,
             ],
         );
+        $userKepalaSekolah->forceFill(['sekolah_id' => $sekolah->id])->save();
 
         $userGuru = User::firstOrCreate(
             ['username' => 'guru1'],
@@ -66,6 +78,7 @@ class DatabaseSeeder extends Seeder
                 'aktif' => true,
             ],
         );
+        $userGuru->forceFill(['sekolah_id' => $sekolah->id])->save();
 
         $guru = Guru::firstOrCreate(
             ['user_id' => $userGuru->id],
@@ -75,6 +88,7 @@ class DatabaseSeeder extends Seeder
                 'kontak' => '081234567891',
             ],
         );
+        $guru->forceFill(['sekolah_id' => $sekolah->id])->save();
 
         $userDudi = User::firstOrCreate(
             ['username' => 'dudi1'],
@@ -86,6 +100,7 @@ class DatabaseSeeder extends Seeder
                 'aktif' => true,
             ],
         );
+        $userDudi->forceFill(['sekolah_id' => null])->save();
         $userDudi->forceFill(['peran' => 'pembimbing_dudi', 'aktif' => true])->save();
 
         $dudi = Dudi::firstOrCreate(
@@ -99,6 +114,10 @@ class DatabaseSeeder extends Seeder
                 'aktif' => true,
             ],
         );
+        $dudi->forceFill([
+            'dibuat_oleh_sekolah_id' => $sekolah->id,
+            'nama_normalisasi' => 'solusi teknologi nusantara',
+        ])->save();
         if ($dudi->user_id === null) {
             $dudi->update(['user_id' => $userDudi->id]);
         }
@@ -113,6 +132,7 @@ class DatabaseSeeder extends Seeder
                 'aktif' => true,
             ],
         );
+        $userSiswa->forceFill(['sekolah_id' => $sekolah->id])->save();
 
         $siswa = Siswa::updateOrCreate(
             ['user_id' => $userSiswa->id],
@@ -122,12 +142,11 @@ class DatabaseSeeder extends Seeder
                 'kelas' => 'XII PPLG 1',
                 'jurusan' => 'PPLG',
                 'guru_id' => $guru->id,
-                'dudi_id' => $dudi->id,
+                'sekolah_id' => $sekolah->id,
                 'alamat' => 'Batam Center, Batam',
                 'kontak' => '081298765432',
             ],
         );
-
         $userOrtu2 = User::updateOrCreate(
             ['username' => 'ortu2'],
             [
@@ -138,6 +157,7 @@ class DatabaseSeeder extends Seeder
                 'aktif' => true,
             ],
         );
+        $userOrtu2->forceFill(['sekolah_id' => $sekolah->id])->save();
 
         OrangTua::updateOrCreate(
             ['user_id' => $userOrtu2->id],
@@ -146,9 +166,9 @@ class DatabaseSeeder extends Seeder
                 'nama_wali' => 'Wali Rizky Pratama',
                 'kontak' => '081234567891',
                 'alamat' => 'Batam',
+                'sekolah_id' => $sekolah->id,
             ],
         );
-
         $userOrtu = User::firstOrCreate(
             ['username' => 'ortu_uji01'],
             [
@@ -159,6 +179,7 @@ class DatabaseSeeder extends Seeder
                 'aktif' => true,
             ],
         );
+        $userOrtu->forceFill(['sekolah_id' => $sekolah->id])->save();
 
         OrangTua::firstOrCreate(
             ['user_id' => $userOrtu->id, 'siswa_id' => $siswa->id],
@@ -166,12 +187,23 @@ class DatabaseSeeder extends Seeder
                 'nama_wali' => 'Hendra Pratama',
                 'kontak' => '081377889900',
                 'alamat' => 'Batam',
+                'sekolah_id' => $sekolah->id,
             ],
         );
 
-        Penempatan::firstOrCreate(
+        $penempatan = Penempatan::firstOrCreate(
             ['siswa_id' => $siswa->id, 'periode_pkl_id' => $periode->id],
-            ['dudi_id' => $dudi->id],
+            ['dudi_id' => $dudi->id, 'sekolah_id' => $sekolah->id],
+        );
+        $penempatan->forceFill(['sekolah_id' => $sekolah->id])->save();
+
+        DudiSekolah::firstOrCreate(
+            ['sekolah_id' => $sekolah->id, 'dudi_id' => $dudi->id],
+            [
+                'status' => 'aktif',
+                'tanggal' => now()->toDateString(),
+                'dibuat_oleh' => $sekolah->id,
+            ],
         );
 
         Absensi::firstOrCreate(
@@ -182,6 +214,7 @@ class DatabaseSeeder extends Seeder
                 'kondisi' => 'baik',
                 'catatan' => 'Hadir tepat waktu di kantor PT Solusi Teknologi Nusantara.',
                 'lokasi' => 'PT Solusi Teknologi Nusantara',
+                'sekolah_id' => $sekolah->id,
             ],
         );
 
@@ -197,6 +230,7 @@ class DatabaseSeeder extends Seeder
                 'catatan_pembimbing' => 'Pekerjaan telah diperiksa.',
                 'is_draft' => false,
                 'terlambat' => false,
+                'sekolah_id' => $sekolah->id,
             ],
         );
     }
