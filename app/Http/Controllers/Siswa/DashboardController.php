@@ -7,6 +7,7 @@ use App\Models\Absensi;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
+use App\Models\SertifikatDudi;
 use App\Models\Siswa;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,8 +36,13 @@ class DashboardController extends Controller
     {
         $siswa = $request->user()->siswa()->with(['penilaians', 'dudi'])->first();
         $penilaians = $siswa?->penilaians ?? collect();
+        $sertifikats = SertifikatDudi::query()
+            ->where('siswa_id', $siswa?->id ?? 0)
+            ->with(['siswa:id,nama,nis', 'dudi:id,nama_dudi'])
+            ->latest()
+            ->paginate(6, ['*'], 'sertifikat_page');
 
-        return view('siswa.penilaian', compact('siswa', 'penilaians'));
+        return view('siswa.penilaian', compact('siswa', 'penilaians', 'sertifikats'));
     }
 
     public function __invoke(Request $request): View|RedirectResponse

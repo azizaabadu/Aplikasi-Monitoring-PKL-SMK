@@ -3,7 +3,7 @@
 @section('title', 'Dashboard Guru Pembimbing - PKL.ID')
 
 @section('content')
-<div class="space-y-4">
+<div class="space-y-6">
     <section class="flex flex-col justify-between gap-4 rounded-2xl bg-gradient-to-r from-slate-900 to-indigo-950 p-5 text-white shadow-sm sm:flex-row sm:items-center">
         <div>
             <p class="text-sm font-bold text-sky-200">Ringkasan bimbingan</p>
@@ -18,23 +18,22 @@
         </a>
     </section>
 
-    <section aria-label="Ringkasan data siswa" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section aria-label="Ringkasan data siswa" class="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <article class="flex min-h-32 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <p class="text-sm font-semibold text-slate-600">Siswa bimbingan</p>
-            <p class="mt-2 text-3xl font-extrabold text-slate-950">{{ $totalSiswa }}</p>
+            <p class="mt-3 text-3xl font-extrabold tabular-nums text-slate-950">{{ $totalSiswa }}</p>
         </article>
-        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <article class="flex min-h-32 flex-col justify-between rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <p class="text-sm font-semibold text-slate-600">Hadir hari ini</p>
-            <p class="mt-2 text-3xl font-extrabold text-emerald-700">{{ $hadirToday }} <span class="text-base font-semibold text-slate-600">dari {{ $expectedToday }} siswa terjadwal</span></p>
+            <div class="mt-3 flex items-baseline gap-2"><p class="text-3xl font-extrabold tabular-nums text-emerald-700">{{ $hadirToday }}</p><span class="text-xs font-semibold leading-snug text-slate-500">dari {{ $expectedToday }} siswa terjadwal</span></div>
         </article>
-        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <article class="flex min-h-32 flex-col justify-between rounded-2xl border border-amber-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <p class="text-sm font-semibold text-slate-600">Belum tercatat hadir</p>
-            <p class="mt-2 text-3xl font-extrabold text-amber-700">{{ $belumAbsen }}</p>
+            <p class="mt-3 text-3xl font-extrabold tabular-nums text-amber-700">{{ $belumAbsen }}</p>
         </article>
-        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <article class="flex min-h-32 flex-col justify-between rounded-2xl border border-sky-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <p class="text-sm font-semibold text-slate-600">Logbook menunggu pemeriksaan</p>
-            <p class="mt-2 text-3xl font-extrabold text-sky-800">{{ $pendingJournals }}</p>
-            <a href="{{ route('guru.logbook') }}" class="mt-2 inline-flex items-center gap-1 text-sm font-bold text-sky-800 underline underline-offset-4">Buka logbook <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            <div class="mt-3 flex items-end justify-between gap-2"><p class="text-3xl font-extrabold tabular-nums text-sky-800">{{ $pendingJournals }}</p><a href="{{ route('guru.logbook') }}" class="inline-flex items-center gap-1 text-xs font-bold text-sky-800 underline underline-offset-4">Buka logbook <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
         </article>
     </section>
 
