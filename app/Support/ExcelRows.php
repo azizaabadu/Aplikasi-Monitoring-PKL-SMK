@@ -51,14 +51,32 @@ class ExcelRows
         $headers[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $headers[0]) ?? (string) $headers[0];
         $normalizedHeaders = $this->normalizeHeaders($headers);
         $rows = [];
-        while (($values = fgetcsv($handle, null, $delimiter, '"', '')) !== false) {
+        $headerEnd = ftell($handle);
+        rewind($handle);
+        $headerContents = stream_get_contents($handle, $headerEnd === false ? 0 : $headerEnd);
+        $lineNumber = substr_count((string) $headerContents, "\n") + 1;
+        fseek($handle, $headerEnd ?: 0);
+        while (true) {
+            $recordStart = ftell($handle);
+            $values = fgetcsv($handle, null, $delimiter, '"', '');
+            if ($values === false) {
+                break;
+            }
+            $recordEnd = ftell($handle);
+            $recordLength = ($recordStart !== false && $recordEnd !== false) ? $recordEnd - $recordStart : 0;
+            fseek($handle, $recordStart ?: 0);
+            $recordContents = stream_get_contents($handle, $recordLength);
+            fseek($handle, $recordEnd ?: 0);
             if (count(array_filter($values, fn (mixed $value): bool => trim((string) $value) !== '')) === 0) {
+                $lineNumber += max(1, substr_count((string) $recordContents, "\n"));
+
                 continue;
             }
-            $rows[] = $this->combineRow($normalizedHeaders, $values);
+            $rows[] = array_merge($this->combineRow($normalizedHeaders, $values), ['_row_number' => (string) $lineNumber]);
+            $lineNumber += max(1, substr_count((string) $recordContents, "\n"));
             if (count($rows) > 1000) {
                 fclose($handle);
-                throw new RuntimeException('Maksimal 1.000 siswa dapat diimpor dalam satu file.');
+                throw new RuntimeException('Maksimal 1.000 baris data dapat diimpor dalam satu file.');
             }
         }
         fclose($handle);
@@ -121,9 +139,9 @@ class ExcelRows
             if (count(array_filter($values, fn (mixed $value): bool => trim((string) $value) !== '')) === 0) {
                 continue;
             }
-            $rows[] = $this->combineRow($headers, array_values($values));
+            $rows[] = array_merge($this->combineRow($headers, array_values($values)), ['_row_number' => (string) ($sheetRow['r'] ?: count($rows) + 2)]);
             if (count($rows) > 1000) {
-                throw new RuntimeException('Maksimal 1.000 siswa dapat diimpor dalam satu file.');
+                throw new RuntimeException('Maksimal 1.000 baris data dapat diimpor dalam satu file.');
             }
         }
 

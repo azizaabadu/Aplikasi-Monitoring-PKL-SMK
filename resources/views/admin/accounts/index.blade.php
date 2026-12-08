@@ -10,7 +10,10 @@
                 <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">Manajemen Akun</h1>
                 <p class="mt-1 text-sm text-slate-600">Buat akun dan atur profil pengguna PKL.</p>
             </div>
-            <a href="{{ route('admin.accounts.create') }}" class="inline-flex items-center justify-center rounded-lg bg-[#13294B] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1E3F73] focus:outline-none focus:ring-2 focus:ring-sky-700 focus:ring-offset-2">Tambah Akun</a>
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('admin.accounts.import') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-700 focus:ring-offset-2">Impor Massal</a>
+                <a href="{{ route('admin.accounts.create') }}" class="inline-flex items-center justify-center rounded-lg bg-[#13294B] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1E3F73] focus:outline-none focus:ring-2 focus:ring-sky-700 focus:ring-offset-2">Tambah Akun</a>
+            </div>
         </header>
 
         @if (session('status'))

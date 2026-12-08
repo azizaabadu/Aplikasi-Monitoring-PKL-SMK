@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AccountController;
+use App\Http\Controllers\Admin\AccountImportController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DudiAccountController;
 use App\Http\Controllers\Admin\DudiController;
@@ -79,6 +80,11 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
         Route::get('/accounts/create', [AccountController::class, 'create'])->name('accounts.create');
         Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store');
+        Route::get('/accounts/import', [AccountImportController::class, 'index'])->name('accounts.import');
+        Route::get('/accounts/import/template/{role}/{format}', [AccountImportController::class, 'template'])->name('accounts.import.template');
+        Route::post('/accounts/import/preview', [AccountImportController::class, 'preview'])->middleware('throttle:10,1')->name('accounts.import.preview');
+        Route::post('/accounts/import/store', [AccountImportController::class, 'store'])->middleware('throttle:10,1')->name('accounts.import.store');
+        Route::get('/accounts/import/credentials', [AccountImportController::class, 'credentials'])->name('accounts.import.credentials');
         Route::get('/accounts/{user}/edit', [AccountController::class, 'edit'])->name('accounts.edit');
         Route::patch('/accounts/{user}', [AccountController::class, 'update'])->name('accounts.update');
         Route::post('/accounts/{user}/reset-password', [AccountController::class, 'resetPassword'])->name('accounts.reset-password');
