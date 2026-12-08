@@ -39,5 +39,20 @@
         @else
             <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center"><p class="text-sm font-bold text-slate-800">Profil siswa belum terhubung ke akun ini.</p><p class="mt-1 text-xs text-slate-500">Hubungi administrator sekolah untuk memperbaiki data akun.</p></div>
         @endif
+
+        <section aria-labelledby="sertifikat-dudi" class="space-y-4">
+            <div>
+                <h2 id="sertifikat-dudi" class="text-lg font-black text-slate-900">Sertifikat dari DUDI</h2>
+                <p class="mt-1 text-sm text-slate-500">Sertifikat digital yang diterbitkan oleh mitra PKL Anda.</p>
+            </div>
+            <div class="grid gap-4 xl:grid-cols-2">
+                @forelse ($sertifikats as $certificate)
+                    @include('shared.partials.sertifikat-card', ['certificate' => $certificate])
+                @empty
+                    <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500 xl:col-span-2">Belum ada sertifikat digital dari DUDI.</div>
+                @endforelse
+            </div>
+            {{ $sertifikats->links() }}
+        </section>
     </div>
 @endsection

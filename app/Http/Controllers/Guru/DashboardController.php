@@ -8,6 +8,7 @@ use App\Models\DudiFeedback;
 use App\Models\Guru;
 use App\Models\Jurnal;
 use App\Models\Penilaian;
+use App\Models\SertifikatDudi;
 use App\Models\Siswa;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -216,7 +217,13 @@ class DashboardController extends Controller
             );
         });
 
-        return view('guru.penilaian', compact('guru', 'siswas'));
+        $sertifikats = SertifikatDudi::query()
+            ->whereHas('siswa', fn ($query) => $query->where('guru_id', $guru->id))
+            ->with(['siswa:id,nama,nis', 'dudi:id,nama_dudi'])
+            ->latest()
+            ->paginate(6, ['*'], 'sertifikat_page');
+
+        return view('guru.penilaian', compact('guru', 'siswas', 'sertifikats'));
     }
 
     /**
