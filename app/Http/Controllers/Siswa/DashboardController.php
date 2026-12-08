@@ -8,6 +8,7 @@ use App\Models\Jurnal;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Models\Siswa;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -38,7 +39,7 @@ class DashboardController extends Controller
         return view('siswa.penilaian', compact('siswa', 'penilaians'));
     }
 
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request): View|RedirectResponse
     {
         $user = $request->user();
 
@@ -49,34 +50,33 @@ class DashboardController extends Controller
             ->first();
 
         if (! $siswa) {
-            session()->flash('warning', 'Akun Anda belum terhubung dengan data profil siswa. Silakan hubungi Administrator sekolah.');
-
-            $siswa = null;
+            return redirect()->route('siswa.checkin')
+                ->with('warning', 'Akun Anda belum terhubung dengan data profil siswa. Silakan hubungi administrator sekolah.');
         }
 
         $today = now()->toDateString();
 
         // Check-in hari ini (PRD K1)
-        $todayCheckin = $siswa ? Absensi::query()
+        $todayCheckin = Absensi::query()
             ->where('siswa_id', $siswa->id)
             ->where('tanggal', $today)
-            ->first() : null;
+            ->first();
 
         // Logbook hari ini (PRD L1, L2)
-        $todayLogbook = $siswa ? Jurnal::query()
+        $todayLogbook = Jurnal::query()
             ->where('siswa_id', $siswa->id)
             ->where('tanggal', $today)
-            ->first() : null;
+            ->first();
 
         // Logbook terbaru
-        $recentLogbooks = $siswa ? Jurnal::query()
+        $recentLogbooks = Jurnal::query()
             ->where('siswa_id', $siswa->id)
             ->orderByDesc('tanggal')
             ->take(5)
-            ->get() : collect();
+            ->get();
 
         // Statistik Kehadiran
-        $penempatanAktif = $siswa?->penempatans
+        $penempatanAktif = $siswa->penempatans
             ->where('status', 'disetujui')
             ->sortBy(fn (Penempatan $penempatan): int => match ($penempatan->periodePkl?->status) {
                 'berjalan' => 0,

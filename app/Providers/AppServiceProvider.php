@@ -9,10 +9,14 @@ use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Support\ActivityNotificationFeed;
 use App\Support\ParentNotificationFeed;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\View\View as ViewInstance;
 
 class AppServiceProvider extends ServiceProvider
@@ -30,6 +34,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('login', function (Request $request): Limit {
+            $key = Str::transliterate(Str::lower($request->input('username', '')).'|'.$request->ip());
+
+            return Limit::perMinute(5)->by($key);
+        });
+
+        RateLimiter::for('admin-registration', function (Request $request): Limit {
+            return Limit::perHour(5)->by($request->ip());
+        });
+
         View::composer([
             'layouts.admin',
             'layouts.guru',
