@@ -47,7 +47,7 @@ class DashboardController extends Controller
             ->with('requester:id,name')
             ->latest('requested_at')
             ->first();
-        $selectedPeriod = $this->defaultPeriod($dudi);
+        ['periods' => $periods, 'selectedPeriod' => $selectedPeriod] = $this->periodContext($request, $dudi);
         $periodId = $selectedPeriod?->id;
         $siswas = $this->assignedStudents($dudi, $periodId)->with('user')->orderBy('nama')->get();
         $pendingLogbooksQuery = Jurnal::query()
@@ -114,6 +114,8 @@ class DashboardController extends Controller
 
         return view('dudi.dashboard', compact(
             'dudi',
+            'periods',
+            'selectedPeriod',
             'siswas',
             'logbooks',
             'pendingCount',
@@ -730,6 +732,32 @@ class DashboardController extends Controller
             ->get(['id', 'status', 'tanggal_mulai']);
 
         return $periods->firstWhere('status', 'berjalan') ?? $periods->first();
+    }
+
+    /**
+     * @return array{periods: EloquentCollection<int, PeriodePkl>, selectedPeriod: PeriodePkl|null}
+     */
+    private function periodContext(Request $request, Dudi $dudi): array
+    {
+        $periods = PeriodePkl::query()
+            ->whereHas('penempatans', fn ($query) => $query->where('dudi_id', $dudi->id))
+            ->orderByDesc('tanggal_mulai')
+            ->get();
+        $requestedPeriodId = $request->input('periode_pkl_id');
+
+        if ($requestedPeriodId !== null && $requestedPeriodId !== '') {
+            abort_unless(
+                filter_var($requestedPeriodId, FILTER_VALIDATE_INT) !== false
+                    && $periods->contains('id', (int) $requestedPeriodId),
+                404
+            );
+
+            $selectedPeriod = $periods->firstWhere('id', (int) $requestedPeriodId);
+        } else {
+            $selectedPeriod = $periods->firstWhere('status', 'berjalan') ?? $periods->first();
+        }
+
+        return compact('periods', 'selectedPeriod');
     }
 
     private function journalBelongsToDudi(Dudi $dudi, Jurnal $jurnal): bool
