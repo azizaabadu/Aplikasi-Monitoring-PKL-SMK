@@ -175,3 +175,20 @@ Tabel yang hanya mengikuti `user_id` tidak perlu `sekolah_id` sendiri: `notifika
 - Tanpa emoji, gradient dekoratif, glassmorphism, ilustrasi generik, atau teks pemasaran.
 - Pakai komponen, warna, dan gaya yang sudah ada. Teks antarmuka bahasa Indonesia yang singkat dan konsisten.
 - Kode tanpa komentar yang mengulang isi baris, tanpa TODO, data dummy, `console.log`, atau `dd()`, dan tanpa dependensi baru kecuali terpaksa.
+
+### Pengelolaan akun oleh admin (Tahap 3B)
+- Admin boleh membuat admin lain, hanya untuk sekolahnya sendiri. Admin tidak boleh menonaktifkan
+  atau menurunkan peran dirinya sendiri, dan admin aktif terakhir sebuah sekolah tidak boleh dinonaktifkan.
+- Impor Excel (.xlsx) dan CSV untuk siswa, guru, orang tua, dan DUDI. Kepala sekolah dan admin dibuat manual.
+- Template diunduh per role. File divalidasi penuh dengan pratinjau; jika ada baris salah, tidak ada yang tersimpan
+  dan daftar error per baris ditampilkan. Penyimpanan dalam satu transaksi.
+- Username dan password awal dibuat otomatis. File kredensial diunduh sekali, password tidak disimpan sebagai teks biasa.
+- Orang tua dihubungkan ke siswa lewat NIS. Impor DUDI wajib melewati pengecekan duplikat dan tidak boleh
+  membuat akun untuk DUDI yang sudah ada.
+- Form akun hanya menampilkan kolom sesuai peran yang dipilih. Jurusan berupa pilihan dari jurusan sekolah,
+  DUDI berupa pilihan dari mitra aktif sekolah.
+- Tampilan: profesional dan konsisten memakai komponen yang sudah ada. Tabel dengan pencarian, filter peran,
+  dan paginasi, tanpa dekorasi berlebihan.
+
+### Registrasi admin (Tahap 3A)
+- Jika ADMIN_REGISTRATION_CODE kosong, registrasi ditutup (bukan terbuka). Repositori ini publik, jadi default harus aman.
