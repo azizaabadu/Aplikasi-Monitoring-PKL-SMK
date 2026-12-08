@@ -44,7 +44,10 @@ class DashboardController extends Controller
         $penempatanDitolak = (int) $placementCounts->get('ditolak', 0);
         $siswaBelumPenempatan = max(
             0,
-            $totalSiswa - (clone $penempatansPeriode)->distinct()->count('siswa_id'),
+            $totalSiswa - (clone $penempatansPeriode)
+                ->where('status', '<>', 'ditolak')
+                ->distinct()
+                ->count('siswa_id'),
         );
 
         $totalDudi = Dudi::query()->where('aktif', true)->count();
@@ -108,7 +111,12 @@ class DashboardController extends Controller
 
         $jurnalsPeriode = Jurnal::query()
             ->where('is_draft', false)
-            ->whereHas('siswa.penempatans', fn ($query) => $query->where('periode_pkl_id', $periodeId));
+            ->whereHas('siswa.penempatans', fn ($query) => $query
+                ->where('periode_pkl_id', $periodeId)
+                ->where('status', 'disetujui')
+                ->whereHas('periodePkl', fn ($periodQuery) => $periodQuery
+                    ->whereColumn('jurnals.tanggal', '>=', 'periode_pkl.tanggal_mulai')
+                    ->whereColumn('jurnals.tanggal', '<=', 'periode_pkl.tanggal_selesai')));
         $totalLogbookTerkirim = (clone $jurnalsPeriode)->count();
         $logbookTepatWaktu = (clone $jurnalsPeriode)->where('terlambat', false)->count();
         $logbookTerlambat = (clone $jurnalsPeriode)->where('terlambat', true)->count();
@@ -356,6 +364,7 @@ class DashboardController extends Controller
             'guru',
             'penempatans' => fn ($placementQuery) => $placementQuery
                 ->where('periode_pkl_id', $periodeAktif?->id)
+                ->where('status', 'disetujui')
                 ->with('dudi'),
         ];
 
@@ -366,7 +375,8 @@ class DashboardController extends Controller
 
         $query = Siswa::query()
             ->whereHas('penempatans', fn ($placementQuery) => $placementQuery
-                ->where('periode_pkl_id', $periodeAktif?->id))
+                ->where('periode_pkl_id', $periodeAktif?->id)
+                ->where('status', 'disetujui'))
             ->with($relations);
 
         if ($jurusanFilter) {

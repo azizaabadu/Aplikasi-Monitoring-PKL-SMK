@@ -136,6 +136,22 @@ class KepsekDashboardTest extends TestCase
             'is_draft' => false,
         ]);
         Jurnal::query()->create([
+            'siswa_id' => $rejectedStudent->id,
+            'tanggal' => today()->toDateString(),
+            'kegiatan' => 'Logbook dari penempatan ditolak',
+            'status' => 'Pending',
+            'terlambat' => true,
+            'is_draft' => false,
+        ]);
+        Jurnal::query()->create([
+            'siswa_id' => $approvedStudent->id,
+            'tanggal' => today()->subDays(30)->toDateString(),
+            'kegiatan' => 'Logbook di luar rentang periode aktif',
+            'status' => 'Disetujui',
+            'terlambat' => false,
+            'is_draft' => false,
+        ]);
+        Jurnal::query()->create([
             'siswa_id' => $oldPeriodStudent->id,
             'tanggal' => today()->subDays(45)->toDateString(),
             'kegiatan' => 'Logbook periode lama',
@@ -166,7 +182,7 @@ class KepsekDashboardTest extends TestCase
             ->assertOk()
             ->assertSeeText('2026/2027')
             ->assertSeeText('Kuota terisi: 4 / 8')
-            ->assertSeeText('Belum ditempatkan: 2')
+            ->assertSeeText('Belum ditempatkan: 3')
             ->assertSeeText('Menunggu DUDI: 1')
             ->assertSeeText('Menunggu pengesahan: 1')
             ->assertSeeText('Disahkan: 2')
@@ -182,6 +198,8 @@ class KepsekDashboardTest extends TestCase
             ->assertSeeText('Kendala aktif untuk diperhatikan')
             ->assertDontSeeText('Kendala dari periode lama')
             ->assertDontSeeText('Kendala dari penempatan ditolak')
+            ->assertDontSeeText('Logbook dari penempatan ditolak')
+            ->assertDontSeeText('Logbook di luar rentang periode aktif')
             ->assertDontSeeText('Siswa Periode Lama')
             ->assertDontSeeText('Pelanggaran periode lama');
     }

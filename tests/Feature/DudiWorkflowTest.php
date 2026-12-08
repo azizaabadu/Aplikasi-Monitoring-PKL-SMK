@@ -125,6 +125,93 @@ class DudiWorkflowTest extends TestCase
         $this->assertDatabaseCount('penempatans', 2);
     }
 
+    public function test_admin_placement_change_requires_partner_and_head_approval_before_publishing_dudi(): void
+    {
+        $admin = User::factory()->create(['peran' => 'admin']);
+        $head = User::factory()->create(['peran' => 'kepala_sekolah']);
+        $studentUser = User::factory()->create(['peran' => 'siswa']);
+        $period = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => today()->subDays(10)->toDateString(),
+            'tanggal_selesai' => today()->addDays(10)->toDateString(),
+        ]);
+        $oldDudi = Dudi::factory()->create(['nama_dudi' => 'Mitra Sebelumnya']);
+        $newDudi = Dudi::factory()->create(['nama_dudi' => 'Mitra Pengganti']);
+        $existingStudent = Siswa::factory()->create([
+            'user_id' => $studentUser->id,
+            'dudi_id' => $oldDudi->id,
+        ]);
+        $newStudent = Siswa::factory()->create();
+        $existingPlacement = Penempatan::factory()->create([
+            'siswa_id' => $existingStudent->id,
+            'periode_pkl_id' => $period->id,
+            'dudi_id' => $oldDudi->id,
+            'status' => 'disetujui',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.penempatan.pindah-dudi'), [
+                'siswa_ids' => [$existingStudent->id, $newStudent->id],
+                'dudi_id' => $newDudi->id,
+                'alasan' => 'Penempatan perlu disesuaikan.',
+            ])
+            ->assertRedirect(route('admin.manajemen-siswa'));
+
+        $newPlacement = Penempatan::query()
+            ->where('siswa_id', $newStudent->id)
+            ->where('periode_pkl_id', $period->id)
+            ->firstOrFail();
+        $this->assertDatabaseHas('penempatans', [
+            'id' => $existingPlacement->id,
+            'dudi_id' => $newDudi->id,
+            'status' => 'menunggu_dudi',
+        ]);
+        $this->assertDatabaseHas('penempatans', [
+            'id' => $newPlacement->id,
+            'dudi_id' => $newDudi->id,
+            'status' => 'menunggu_dudi',
+        ]);
+        $this->assertDatabaseHas('siswas', [
+            'id' => $existingStudent->id,
+            'dudi_id' => null,
+        ]);
+        $this->assertDatabaseHas('siswas', [
+            'id' => $newStudent->id,
+            'dudi_id' => null,
+        ]);
+
+        $this->actingAs($studentUser)
+            ->get(route('siswa.penempatan'))
+            ->assertOk()
+            ->assertDontSeeText('Mitra Sebelumnya')
+            ->assertDontSeeText('Mitra Pengganti');
+
+        $dudiUser = $this->createDudiUser($newDudi);
+        $this->actingAs($dudiUser)
+            ->post(route('dudi.penempatan.accept', $existingPlacement))
+            ->assertRedirect();
+        $this->actingAs($dudiUser)
+            ->post(route('dudi.penempatan.accept', $newPlacement))
+            ->assertRedirect();
+
+        $this->actingAs($head)
+            ->post(route('kepsek.penempatan.setujui'), ['action' => 'all'])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('penempatans', [
+            'id' => $existingPlacement->id,
+            'status' => 'disetujui',
+        ]);
+        $this->assertDatabaseHas('siswas', [
+            'id' => $existingStudent->id,
+            'dudi_id' => $newDudi->id,
+        ]);
+        $this->assertDatabaseHas('siswas', [
+            'id' => $newStudent->id,
+            'dudi_id' => $newDudi->id,
+        ]);
+    }
+
     public function test_head_cannot_approve_before_dudi_confirms_placement(): void
     {
         $head = User::factory()->create(['peran' => 'kepala_sekolah']);

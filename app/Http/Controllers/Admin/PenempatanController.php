@@ -207,7 +207,6 @@ class PenempatanController extends Controller
         DB::transaction(function () use ($data, $dudi, $periode, $request): void {
             $siswas = Siswa::query()->whereIn('id', $data['siswa_ids'])->lockForUpdate()->get();
             foreach ($siswas as $siswa) {
-                $siswa->update(['dudi_id' => $dudi->id]);
                 $penempatan = Penempatan::query()
                     ->where('siswa_id', $siswa->id)
                     ->where('periode_pkl_id', $periode->id)
@@ -215,6 +214,7 @@ class PenempatanController extends Controller
                     ->first();
                 $dudiSebelumId = $penempatan?->dudi_id;
                 $statusSebelum = $penempatan?->status;
+                $siswa->update(['dudi_id' => null]);
 
                 if ($penempatan === null) {
                     $penempatan = Penempatan::query()->create([
@@ -222,7 +222,7 @@ class PenempatanController extends Controller
                         'periode_pkl_id' => $periode->id,
                         'dudi_id' => $dudi->id,
                         'ditetapkan_oleh' => $request->user()->id,
-                        'status' => 'menunggu_persetujuan',
+                        'status' => 'menunggu_dudi',
                         'disetujui_pada' => null,
                         'alasan_perubahan' => $data['alasan'],
                     ]);
@@ -230,7 +230,7 @@ class PenempatanController extends Controller
                     $penempatan->update([
                         'dudi_id' => $dudi->id,
                         'ditetapkan_oleh' => $request->user()->id,
-                        'status' => 'menunggu_persetujuan',
+                        'status' => 'menunggu_dudi',
                         'disetujui_pada' => null,
                         'alasan_perubahan' => $data['alasan'],
                     ]);
@@ -243,12 +243,12 @@ class PenempatanController extends Controller
                     'dudi_sebelum_id' => $dudiSebelumId,
                     'dudi_sesudah_id' => $dudi->id,
                     'status_sebelum' => $statusSebelum,
-                    'status_sesudah' => 'menunggu_persetujuan',
+                    'status_sesudah' => 'menunggu_dudi',
                     'alasan' => $data['alasan'],
                 ]);
             }
         });
 
-        return to_route('admin.manajemen-siswa')->with('status', 'Perubahan DUDI diajukan untuk persetujuan kepala sekolah. Alasan perubahan tersimpan pada catatan penempatan.');
+        return to_route('admin.manajemen-siswa')->with('status', 'Perubahan DUDI diajukan untuk konfirmasi mitra sebelum persetujuan Kepala Sekolah. Alasan perubahan tersimpan pada catatan penempatan.');
     }
 }

@@ -245,6 +245,7 @@
         <h3 class="text-sm font-black text-slate-900">Ubah / Pindah Mitra Penempatan</h3>
         <button type="button" onclick="closeModal('modalPindahMitra')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
       </div>
+      <p class="text-[11px] leading-relaxed text-slate-600">Perubahan dikirim ke mitra baru untuk konfirmasi, lalu menunggu persetujuan Kepala Sekolah. Siswa melihat mitra setelah penempatan disetujui.</p>
       <form method="POST" action="{{ route('admin.penempatan.pindah-dudi') }}" onsubmit="return appendSelectedStudents(this)" class="space-y-3 text-xs">
         @csrf
         <div class="selected-student-ids"></div>

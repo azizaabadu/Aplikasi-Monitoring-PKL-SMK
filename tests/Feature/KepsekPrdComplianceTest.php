@@ -175,6 +175,38 @@ class KepsekPrdComplianceTest extends TestCase
             ->assertDontSeeText('81,0');
     }
 
+    public function test_grade_recap_only_lists_students_with_approved_placements(): void
+    {
+        $head = User::factory()->create(['peran' => 'kepala_sekolah']);
+        $period = PeriodePkl::factory()->create(['status' => 'berjalan']);
+        $approvedStudent = Siswa::factory()->create(['nama' => 'Siswa Penempatan Disetujui']);
+        $waitingStudent = Siswa::factory()->create(['nama' => 'Siswa Menunggu Konfirmasi']);
+        $rejectedStudent = Siswa::factory()->create(['nama' => 'Siswa Penempatan Ditolak']);
+
+        Penempatan::factory()->create([
+            'siswa_id' => $approvedStudent->id,
+            'periode_pkl_id' => $period->id,
+            'status' => 'disetujui',
+        ]);
+        Penempatan::factory()->create([
+            'siswa_id' => $waitingStudent->id,
+            'periode_pkl_id' => $period->id,
+            'status' => 'menunggu_dudi',
+        ]);
+        Penempatan::factory()->create([
+            'siswa_id' => $rejectedStudent->id,
+            'periode_pkl_id' => $period->id,
+            'status' => 'ditolak',
+        ]);
+
+        $this->actingAs($head)
+            ->get(route('kepsek.penilaian'))
+            ->assertOk()
+            ->assertSeeText('Siswa Penempatan Disetujui')
+            ->assertDontSeeText('Siswa Menunggu Konfirmasi')
+            ->assertDontSeeText('Siswa Penempatan Ditolak');
+    }
+
     public function test_student_detail_shows_period_data_and_rejects_other_roles(): void
     {
         $head = User::factory()->create(['peran' => 'kepala_sekolah']);
@@ -309,8 +341,12 @@ class KepsekPrdComplianceTest extends TestCase
         $this->assertDatabaseHas('penempatans', [
             'id' => $placement->id,
             'dudi_id' => $newDudi->id,
-            'status' => 'menunggu_persetujuan',
+            'status' => 'menunggu_dudi',
             'alasan_perubahan' => 'Mitra sebelumnya tidak dapat menerima siswa.',
+        ]);
+        $this->assertDatabaseHas('siswas', [
+            'id' => $student->id,
+            'dudi_id' => null,
         ]);
         $this->assertDatabaseHas('penempatan_histories', [
             'penempatan_id' => $placement->id,
@@ -318,6 +354,7 @@ class KepsekPrdComplianceTest extends TestCase
             'aksi' => 'diubah',
             'dudi_sebelum_id' => $oldDudi->id,
             'dudi_sesudah_id' => $newDudi->id,
+            'status_sesudah' => 'menunggu_dudi',
             'alasan' => 'Mitra sebelumnya tidak dapat menerima siswa.',
         ]);
     }
