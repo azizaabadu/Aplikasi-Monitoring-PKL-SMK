@@ -179,13 +179,15 @@ class AccountManagementTenantTest extends TestCase
         $this->assertDatabaseHas('sekolahs', ['id' => $schoolB->id]);
     }
 
-    public function test_dudi_form_options_only_include_active_school_partners(): void
+    public function test_dudi_account_form_only_includes_profiles_owned_by_the_school(): void
     {
         $schoolA = $this->school('Sekolah A', '706001');
         $schoolB = $this->school('Sekolah B', '706002');
         $admin = User::factory()->create(['peran' => 'admin', 'sekolah_id' => $schoolA->id]);
         $partner = Dudi::factory()->create(['nama_dudi' => 'Mitra Aktif A']);
         $otherPartner = Dudi::factory()->create(['nama_dudi' => 'Mitra B']);
+        $partner->forceFill(['dibuat_oleh_sekolah_id' => $schoolA->id])->save();
+        $otherPartner->forceFill(['dibuat_oleh_sekolah_id' => $schoolB->id])->save();
         DudiSekolah::query()->create([
             'sekolah_id' => $schoolA->id,
             'dudi_id' => $partner->id,

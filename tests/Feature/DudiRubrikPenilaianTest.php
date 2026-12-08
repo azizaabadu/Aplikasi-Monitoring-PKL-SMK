@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\Dudi;
+use App\Models\DudiSekolah;
 use App\Models\Penempatan;
 use App\Models\User;
+use App\Support\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -16,6 +18,15 @@ class DudiRubrikPenilaianTest extends TestCase
     {
         $dudi = Dudi::factory()->create();
         $user = User::factory()->create(['peran' => 'pembimbing_dudi']);
+        $schoolId = (int) app(TenantContext::class)->sekolahId();
+        $dudi->forceFill(['dibuat_oleh_sekolah_id' => $schoolId])->save();
+        DudiSekolah::query()->create([
+            'sekolah_id' => $schoolId,
+            'dudi_id' => $dudi->id,
+            'status' => 'aktif',
+            'tanggal' => today()->toDateString(),
+            'dibuat_oleh' => $schoolId,
+        ]);
         $dudi->users()->attach($user);
         Penempatan::factory()->create([
             'dudi_id' => $dudi->id,

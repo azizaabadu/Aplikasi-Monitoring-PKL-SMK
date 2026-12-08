@@ -4,11 +4,13 @@ namespace Tests\Feature;
 
 use App\Models\Absensi;
 use App\Models\Dudi;
+use App\Models\DudiSekolah;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Support\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -269,6 +271,12 @@ class DudiPeriodFilterTest extends TestCase
 
     private function createDudiUser(Dudi $dudi): User
     {
+        $schoolId = (int) app(TenantContext::class)->sekolahId();
+        $dudi->forceFill(['dibuat_oleh_sekolah_id' => $schoolId])->save();
+        DudiSekolah::query()->firstOrCreate(
+            ['sekolah_id' => $schoolId, 'dudi_id' => $dudi->id],
+            ['status' => 'aktif', 'tanggal' => today()->toDateString(), 'dibuat_oleh' => $schoolId],
+        );
         $user = User::factory()->create(['peran' => 'pembimbing_dudi']);
         $dudi->users()->attach($user);
 

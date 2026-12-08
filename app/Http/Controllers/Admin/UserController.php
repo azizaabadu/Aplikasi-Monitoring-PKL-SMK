@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Dudi;
 use App\Models\Guru;
 use App\Models\OrangTua;
+use App\Models\Sekolah;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Support\TenantContext;
@@ -134,6 +135,10 @@ class UserController extends Controller
             $profile = $profileClass::query()->lockForUpdate()->findOrFail($profileId);
 
             if ($profile instanceof Dudi) {
+                $schoolId = app(TenantContext::class)->sekolahId();
+                abort_unless((int) $profile->dibuat_oleh_sekolah_id === (int) $schoolId, 403);
+                abort_unless(Sekolah::query()->whereKey($schoolId)->where('aktif', true)->exists(), 403);
+
                 if ($user->dudiProfiles()->where('dudis.id', '<>', $profile->id)->exists()) {
                     throw ValidationException::withMessages([
                         'profile_id' => 'Akun pembimbing DUDI sudah terhubung ke mitra lain.',

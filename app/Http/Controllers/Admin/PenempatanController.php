@@ -71,8 +71,9 @@ class PenempatanController extends Controller
         ));
     }
 
-    public function index(PeriodePkl $periodePkl): JsonResponse
+    public function index(int $periodePklId): JsonResponse
     {
+        $periodePkl = PeriodePkl::query()->findOrFail($periodePklId);
         $penempatans = Penempatan::query()
             ->where('periode_pkl_id', $periodePkl->id)
             ->with([
@@ -86,8 +87,9 @@ class PenempatanController extends Controller
         return response()->json($penempatans);
     }
 
-    public function store(Request $request, PeriodePkl $periodePkl): JsonResponse
+    public function store(Request $request, int $periodePklId): JsonResponse
     {
+        $periodePkl = PeriodePkl::query()->findOrFail($periodePklId);
         if (! in_array($periodePkl->status, ['pengajuan', 'berjalan'], true)) {
             throw ValidationException::withMessages([
                 'periode' => 'Penempatan hanya dapat dibuat saat periode berstatus pengajuan.',
@@ -148,19 +150,13 @@ class PenempatanController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            if ($kuota === null) {
-                throw ValidationException::withMessages([
-                    'dudi_id' => 'Kuota DUDI belum diatur untuk periode ini.',
-                ]);
-            }
-
             $jumlahDitempatkan = Penempatan::query()
                 ->where('dudi_id', $dudi->id)
                 ->where('periode_pkl_id', $periodePkl->id)
                 ->where('status', '<>', 'ditolak')
                 ->count();
 
-            if ($jumlahDitempatkan >= $kuota->kuota) {
+            if ($kuota !== null && $jumlahDitempatkan >= $kuota->kuota) {
                 throw ValidationException::withMessages([
                     'dudi_id' => 'Kuota DUDI untuk periode ini sudah penuh.',
                 ]);
@@ -214,6 +210,24 @@ class PenempatanController extends Controller
 
         DB::transaction(function () use ($data, $dudi, $periode, $request): void {
             $siswas = Siswa::query()->whereIn('id', $data['siswa_ids'])->lockForUpdate()->get();
+            $quota = DudiKuota::query()
+                ->where('dudi_id', $dudi->id)
+                ->where('periode_pkl_id', $periode->id)
+                ->lockForUpdate()
+                ->first();
+            $currentPlacements = Penempatan::query()
+                ->where('dudi_id', $dudi->id)
+                ->where('periode_pkl_id', $periode->id)
+                ->where('status', '<>', 'ditolak')
+                ->whereNotIn('siswa_id', $data['siswa_ids'])
+                ->count();
+
+            if ($quota !== null && $currentPlacements + $siswas->count() > $quota->kuota) {
+                throw ValidationException::withMessages([
+                    'dudi_id' => 'Kuota DUDI untuk periode ini tidak cukup untuk semua siswa yang dipilih.',
+                ]);
+            }
+
             foreach ($siswas as $siswa) {
                 Penempatan::query()->updateOrCreate(
                     ['siswa_id' => $siswa->id, 'periode_pkl_id' => $periode->id],

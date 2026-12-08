@@ -7,7 +7,7 @@
         <div>
             <p class="text-xs font-semibold text-slate-500">Admin <span class="px-1">/</span> Manajemen Akun DUDI</p>
             <h1 class="mt-1 text-2xl font-black text-slate-900">Akun Pembimbing DUDI</h1>
-            <p class="mt-1 text-sm text-slate-500">Hubungkan akun pembimbing yang sudah terdaftar ke mitra aktif atau pengajuan kerja sama.</p>
+            <p class="mt-1 text-sm text-slate-500">Kelola akun untuk DUDI yang dibuat oleh sekolah ini.</p>
         </div>
 
         @if (session('status'))
@@ -35,7 +35,7 @@
                             <div class="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0">
                                 <div>
                                     <p class="text-xs font-bold text-slate-800">{{ $user->name }}</p>
-                                    <p class="text-[11px] text-slate-500">{{ $user->email }}</p>
+                                    <p class="text-[11px] text-slate-500">{{ $user->username }}</p>
                                 </div>
                                 <form method="POST" action="{{ route('admin.dudi-accounts.detach', [$dudi, $user]) }}" data-disable-on-submit>
                                     @csrf
@@ -54,9 +54,9 @@
                             <div class="min-w-64 flex-1">
                                 <label for="user-{{ $dudi->id }}" class="mb-1 block text-[11px] font-bold text-slate-700">Hubungkan akun yang sudah terdaftar</label>
                                 <select id="user-{{ $dudi->id }}" name="user_id" required class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
-                                    <option value="">Pilih akun Pembimbing DUDI aktif</option>
+                                <option value="">Pilih akun Pembimbing DUDI aktif</option>
                                     @foreach ($availableUsers as $availableUser)
-                                        <option value="{{ $availableUser->id }}">{{ $availableUser->name }} · {{ $availableUser->email }}</option>
+                                        <option value="{{ $availableUser->id }}">{{ $availableUser->name }} · {{ $availableUser->username }}</option>
                                     @endforeach
                                 </select>
                             </div>

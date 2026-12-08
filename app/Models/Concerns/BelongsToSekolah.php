@@ -47,16 +47,20 @@ trait BelongsToSekolah
             return $query->whereIn($model->qualifyColumn('dudi_id'), $dudiIds)
                 ->whereExists(fn ($partnership) => $partnership->selectRaw('1')
                     ->from('dudi_sekolah')
+                    ->join('sekolahs', 'sekolahs.id', '=', 'dudi_sekolah.sekolah_id')
                     ->whereColumn('dudi_sekolah.sekolah_id', $table.'.sekolah_id')
                     ->whereColumn('dudi_sekolah.dudi_id', $table.'.dudi_id')
                     ->whereIn('dudi_sekolah.dudi_id', $dudiIds)
-                    ->where('dudi_sekolah.status', 'aktif'));
+                    ->where('dudi_sekolah.status', 'aktif')
+                    ->where('sekolahs.aktif', true));
         }
 
         return $query->whereExists(fn ($partnership) => $partnership->selectRaw('1')
             ->from('dudi_sekolah')
+            ->join('sekolahs', 'sekolahs.id', '=', 'dudi_sekolah.sekolah_id')
             ->whereColumn('dudi_sekolah.sekolah_id', $table.'.sekolah_id')
             ->whereIn('dudi_sekolah.dudi_id', $dudiIds)
-            ->where('dudi_sekolah.status', 'aktif'));
+            ->where('dudi_sekolah.status', 'aktif')
+            ->where('sekolahs.aktif', true));
     }
 }

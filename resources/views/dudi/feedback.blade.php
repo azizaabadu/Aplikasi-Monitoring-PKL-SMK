@@ -12,6 +12,7 @@
                     @csrf
                     <div id="siswa-field"><label for="siswa_id" class="mb-1.5 block text-xs font-bold text-slate-700">Siswa</label><select id="siswa_id" name="siswa_id" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs"><option value="">Pilih siswa</option>@foreach ($siswas as $siswa)<option value="{{ $siswa->id }}" @selected(old('siswa_id') == $siswa->id)>{{ $siswa->nama ?: $siswa->user?->name }} · {{ $siswa->kelas }}</option>@endforeach</select></div>
                     <div><label for="kategori" class="mb-1.5 block text-xs font-bold text-slate-700">Jenis catatan</label><select id="kategori" name="kategori" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs"><option value="">Pilih jenis</option>@foreach (['Apresiasi', 'Saran perbaikan', 'Pelanggaran', 'Masukan untuk sekolah'] as $kategori)<option value="{{ $kategori }}" @selected(old('kategori') === $kategori)>{{ $kategori }}</option>@endforeach</select></div>
+                    <div id="school-field" class="hidden"><label for="sekolah_id" class="mb-1.5 block text-xs font-bold text-slate-700">Sekolah tujuan</label><select id="sekolah_id" name="sekolah_id" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs"><option value="">Pilih sekolah mitra</option>@foreach ($partnerSchools as $partnerSchool)<option value="{{ $partnerSchool->sekolah_id }}" @selected(old('sekolah_id') == $partnerSchool->sekolah_id)>{{ $partnerSchool->sekolah->nama_sekolah }}</option>@endforeach</select></div>
                     <div id="severity-field" class="hidden"><label for="tingkat" class="mb-1.5 block text-xs font-bold text-slate-700">Tingkat pelanggaran</label><select id="tingkat" name="tingkat" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs"><option value="">Pilih tingkat</option>@foreach (['ringan' => 'Ringan', 'sedang' => 'Sedang', 'berat' => 'Berat'] as $value => $label)<option value="{{ $value }}" @selected(old('tingkat') === $value)>{{ $label }}</option>@endforeach</select></div>
                     <div><label for="judul" class="mb-1.5 block text-xs font-bold text-slate-700">Judul</label><input id="judul" name="judul" value="{{ old('judul') }}" required maxlength="150" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs" placeholder="Ringkasan umpan balik"></div>
                     <div><label for="deskripsi" class="mb-1.5 block text-xs font-bold text-slate-700">Detail catatan</label><textarea id="deskripsi" name="deskripsi" required minlength="10" maxlength="3000" rows="5" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs" placeholder="Jelaskan situasi, waktu, dan tindak lanjut yang disarankan.">{{ old('deskripsi') }}</textarea></div>
@@ -37,6 +38,8 @@
         const categoryField = document.getElementById('kategori');
         const studentField = document.getElementById('siswa-field');
         const studentSelect = document.getElementById('siswa_id');
+        const schoolField = document.getElementById('school-field');
+        const schoolSelect = document.getElementById('sekolah_id');
         const severityField = document.getElementById('severity-field');
         const severitySelect = document.getElementById('tingkat');
 
@@ -45,6 +48,8 @@
             const isViolation = categoryField.value === 'Pelanggaran';
             studentField.classList.toggle('hidden', isSchoolFeedback);
             studentSelect.required = !isSchoolFeedback;
+            schoolField.classList.toggle('hidden', !isSchoolFeedback);
+            schoolSelect.required = isSchoolFeedback;
             severityField.classList.toggle('hidden', !isViolation);
             severitySelect.required = isViolation;
         }

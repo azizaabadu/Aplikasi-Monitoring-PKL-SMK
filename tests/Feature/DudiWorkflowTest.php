@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Absensi;
 use App\Models\Dudi;
 use App\Models\DudiKuota;
-use App\Models\DudiProfileHistory;
 use App\Models\DudiSekolah;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
@@ -161,6 +160,7 @@ class DudiWorkflowTest extends TestCase
             ->from(route('dudi.feedback'))
             ->post(route('dudi.feedback.store'), [
                 'kategori' => 'Masukan untuk sekolah',
+                'sekolah_id' => app(TenantContext::class)->sekolahId(),
                 'judul' => 'Saran pembekalan siswa',
                 'deskripsi' => 'Tambahkan pembekalan keselamatan kerja sebelum periode PKL dimulai.',
             ]);
@@ -339,7 +339,7 @@ class DudiWorkflowTest extends TestCase
         ]);
     }
 
-    public function test_dudi_profile_updates_record_the_actor_and_changed_values(): void
+    public function test_dudi_account_can_change_its_display_name_but_not_the_shared_profile(): void
     {
         $dudi = Dudi::factory()->create();
         $user = $this->createDudiUser($dudi);
@@ -354,14 +354,9 @@ class DudiWorkflowTest extends TestCase
             ])
             ->assertRedirect(route('dudi.pengaturan'));
 
-        $this->assertDatabaseHas('dudi_profile_histories', [
-            'dudi_id' => $dudi->id,
-            'user_id' => $user->id,
-        ]);
-
-        $history = DudiProfileHistory::query()->firstOrFail();
-        $this->assertSame('Pembimbing Baru', $history->changes['nama_pembimbing']['after']);
-        $this->assertSame('Mitra Industri Baru', $history->changes['nama_dudi']['after']);
+        $this->assertDatabaseMissing('dudi_profile_histories', ['dudi_id' => $dudi->id, 'user_id' => $user->id]);
+        $this->assertSame($dudi->nama_dudi, $dudi->fresh()->nama_dudi);
+        $this->assertSame($dudi->alamat, $dudi->fresh()->alamat);
         $this->assertSame('Pembimbing Baru', $user->fresh()->name);
 
         $this->actingAs($user)
@@ -373,6 +368,12 @@ class DudiWorkflowTest extends TestCase
 
     private function createDudiUser(Dudi $dudi): User
     {
+        $schoolId = (int) app(TenantContext::class)->sekolahId();
+        $dudi->forceFill(['dibuat_oleh_sekolah_id' => $schoolId])->save();
+        DudiSekolah::query()->firstOrCreate(
+            ['sekolah_id' => $schoolId, 'dudi_id' => $dudi->id],
+            ['status' => 'aktif', 'tanggal' => today()->toDateString(), 'dibuat_oleh' => $schoolId],
+        );
         $user = User::factory()->create(['peran' => 'pembimbing_dudi']);
         $dudi->users()->attach($user);
 

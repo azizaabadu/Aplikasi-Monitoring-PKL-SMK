@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Dudi;
-use App\Models\DudiSekolah;
 use App\Models\Guru;
 use App\Models\Jurusan;
 use App\Models\OrangTua;
+use App\Models\Sekolah;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Support\TenantContext;
@@ -87,7 +87,7 @@ class AccountController extends Controller
 
     public function edit(User $user): View
     {
-        $user = $this->accountsForCurrentSchool()->findOrFail($user->id);
+        $user = $this->findAccountForManagement($user);
         $user->load(['siswa', 'guru', 'dudi', 'dudiProfiles', 'orangTua']);
 
         return view('admin.accounts.form', $this->formData($user));
@@ -95,7 +95,7 @@ class AccountController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
-        $user = $this->accountsForCurrentSchool()->findOrFail($user->id);
+        $user = $this->findAccountForManagement($user);
         if ($request->input('peran') !== null && $request->input('peran') !== $user->peran) {
             if ($user->is($request->user())) {
                 return back()->with('error', 'Peran akun sendiri tidak dapat diubah. Minta admin lain mengelola akun ini.');
@@ -120,7 +120,7 @@ class AccountController extends Controller
 
     public function resetPassword(User $user): RedirectResponse
     {
-        $user = $this->accountsForCurrentSchool()->findOrFail($user->id);
+        $user = $this->findAccountForManagement($user);
         $password = Str::random(20);
 
         $user->update([
@@ -133,7 +133,7 @@ class AccountController extends Controller
 
     public function updateStatus(Request $request, User $user): RedirectResponse
     {
-        $user = $this->accountsForCurrentSchool()->findOrFail($user->id);
+        $user = $this->findAccountForManagement($user);
         $data = $request->validate([
             'aktif' => ['required', 'boolean'],
         ]);
@@ -179,6 +179,7 @@ class AccountController extends Controller
             'jurusanOptions' => Jurusan::query()->orderBy('nama_jurusan')->get(['id', 'nama_jurusan']),
             'dudiOptions' => Dudi::query()
                 ->where('aktif', true)
+                ->where('dibuat_oleh_sekolah_id', app(TenantContext::class)->sekolahId())
                 ->whereHas('kemitraanSekolah', fn (Builder $query) => $query->where('sekolah_id', app(TenantContext::class)->sekolahId())->where('status', 'aktif'))
                 ->orderBy('nama_dudi')
                 ->get(['id', 'nama_dudi']),
@@ -195,9 +196,9 @@ class AccountController extends Controller
                 ->orWhere(function (Builder $dudiAccounts) use ($sekolahId): void {
                     $dudiAccounts->where('peran', 'pembimbing_dudi')
                         ->whereNull('sekolah_id')
-                        ->whereHas('dudiProfiles.kemitraanSekolah', fn (Builder $partnership) => $partnership
-                            ->where('sekolah_id', $sekolahId)
-                            ->where('status', 'aktif'));
+                        ->whereHas('dudiProfiles', fn (Builder $dudi) => $dudi
+                            ->where('dibuat_oleh_sekolah_id', $sekolahId)
+                            ->whereHas('dibuatOlehSekolah', fn (Builder $school) => $school->where('aktif', true)));
                 });
         });
     }
@@ -258,14 +259,14 @@ class AccountController extends Controller
                     'integer',
                     Rule::exists('dudis', 'id')->where('aktif', true),
                     function (string $attribute, mixed $value, \Closure $fail) use ($sekolahId): void {
-                        $isActivePartner = DudiSekolah::query()
-                            ->where('sekolah_id', $sekolahId)
-                            ->where('dudi_id', $value)
-                            ->where('status', 'aktif')
+                        $isOwnedDudi = Dudi::query()
+                            ->whereKey($value)
+                            ->where('dibuat_oleh_sekolah_id', $sekolahId)
+                            ->whereHas('dibuatOlehSekolah', fn (Builder $school) => $school->where('aktif', true))
                             ->exists();
 
-                        if (! $isActivePartner) {
-                            $fail('Pilih DUDI yang menjadi mitra aktif sekolah ini.');
+                        if (! $isOwnedDudi) {
+                            $fail('Akun DUDI hanya dapat dikelola oleh sekolah pembuat profilnya.');
                         }
                     },
                 ],
@@ -353,6 +354,20 @@ class AccountController extends Controller
             ->route('admin.accounts.index')
             ->with('status', $status)
             ->with('admin_account_credentials', $payload);
+    }
+
+    private function findAccountForManagement(User $user): User
+    {
+        if ($user->peran === 'pembimbing_dudi') {
+            $schoolId = app(TenantContext::class)->sekolahId();
+            $dudi = $user->dudiProfiles()->first();
+            abort_unless($dudi !== null && (int) $dudi->dibuat_oleh_sekolah_id === (int) $schoolId, 403);
+            abort_unless(Sekolah::query()->whereKey($schoolId)->where('aktif', true)->exists(), 403);
+
+            return $user;
+        }
+
+        return $this->accountsForCurrentSchool()->findOrFail($user->id);
     }
 
     /**

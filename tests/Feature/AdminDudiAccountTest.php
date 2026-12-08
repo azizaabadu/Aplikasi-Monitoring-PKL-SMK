@@ -15,6 +15,7 @@ class AdminDudiAccountTest extends TestCase
     {
         $admin = User::factory()->create(['peran' => 'admin']);
         $dudi = Dudi::factory()->create();
+        $dudi->forceFill(['dibuat_oleh_sekolah_id' => $admin->sekolah_id])->save();
         $firstAccount = User::factory()->create(['peran' => 'pembimbing_dudi']);
         $secondAccount = User::factory()->create(['peran' => 'pembimbing_dudi']);
 
@@ -22,7 +23,7 @@ class AdminDudiAccountTest extends TestCase
             ->get(route('admin.dudi-accounts'))
             ->assertOk()
             ->assertSee($dudi->nama_dudi)
-            ->assertSee($firstAccount->email);
+            ->assertSee($firstAccount->username);
 
         $this->actingAs($admin)
             ->post(route('admin.dudi-accounts.attach', $dudi), ['user_id' => $firstAccount->id])
@@ -48,6 +49,8 @@ class AdminDudiAccountTest extends TestCase
         $account = User::factory()->create(['peran' => 'pembimbing_dudi']);
         $firstDudi = Dudi::factory()->create();
         $secondDudi = Dudi::factory()->create();
+        $firstDudi->forceFill(['dibuat_oleh_sekolah_id' => $admin->sekolah_id])->save();
+        $secondDudi->forceFill(['dibuat_oleh_sekolah_id' => $admin->sekolah_id])->save();
         $firstDudi->users()->attach($account);
 
         $this->actingAs($admin)

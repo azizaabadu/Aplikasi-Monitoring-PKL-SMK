@@ -19,6 +19,7 @@ class DudiAccountTest extends TestCase
         $firstAccount = User::factory()->create(['peran' => 'pembimbing_dudi']);
         $secondAccount = User::factory()->create(['peran' => 'pembimbing_dudi']);
         $dudi = Dudi::factory()->create();
+        $dudi->forceFill(['dibuat_oleh_sekolah_id' => $admin->sekolah_id])->save();
 
         $this->actingAs($admin)
             ->put(route('admin.users.profile.update', $firstAccount), [

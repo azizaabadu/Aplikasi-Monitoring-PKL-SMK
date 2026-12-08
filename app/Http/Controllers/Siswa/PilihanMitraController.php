@@ -7,6 +7,7 @@ use App\Models\Dudi;
 use App\Models\PeriodePkl;
 use App\Models\PilihanMitra;
 use App\Models\Siswa;
+use App\Support\TenantContext;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,8 +16,9 @@ use Illuminate\Validation\ValidationException;
 
 class PilihanMitraController extends Controller
 {
-    public function index(Request $request, PeriodePkl $periodePkl): JsonResponse
+    public function index(Request $request, int $periodePklId): JsonResponse
     {
+        $periodePkl = PeriodePkl::query()->findOrFail($periodePklId);
         $siswa = $request->user()->siswa()->firstOrFail();
 
         $pilihan = PilihanMitra::query()
@@ -32,8 +34,9 @@ class PilihanMitraController extends Controller
         ]);
     }
 
-    public function update(Request $request, PeriodePkl $periodePkl): JsonResponse
+    public function update(Request $request, int $periodePklId): JsonResponse
     {
+        $periodePkl = PeriodePkl::query()->findOrFail($periodePklId);
         if ($periodePkl->status !== 'pengajuan') {
             throw ValidationException::withMessages([
                 'periode' => 'Pilihan mitra hanya dapat diubah saat periode berstatus pengajuan.',
@@ -63,9 +66,12 @@ class PilihanMitraController extends Controller
             $activeDudiCount = Dudi::query()
                 ->whereIn('id', $data['dudi_ids'])
                 ->availableForPlacement()
-                ->whereHas('kuotas', fn ($query) => $query
+                ->whereHas('kemitraanSekolah', fn ($query) => $query
+                    ->where('sekolah_id', app(TenantContext::class)->sekolahId())
+                    ->where('status', 'aktif'))
+                ->whereDoesntHave('kuotas', fn ($query) => $query
                     ->where('periode_pkl_id', $periodePkl->id)
-                    ->where('kuota', '>', 0))
+                    ->where('kuota', 0))
                 ->count();
 
             if ($activeDudiCount !== count($data['dudi_ids'])) {

@@ -94,6 +94,7 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::get('/laporan/penempatan.csv', [AdminExportController::class, 'placements'])->name('laporan.penempatan');
         Route::get('/kemitraan-dudi', [MitraDudiController::class, 'index'])->name('dudi-mou');
         Route::post('/kemitraan-dudi', [MitraDudiController::class, 'store'])->name('dudi-mou.store');
+        Route::post('/kemitraan-dudi/{dudi}/pengajuan', [MitraDudiController::class, 'requestPartnership'])->name('dudi-mou.partnership');
         Route::post('/kemitraan-dudi/{dudi}/pembatalan', [MitraDudiController::class, 'requestCancellation'])->name('dudi-mou.cancellation');
         Route::get('/akun-pembimbing-dudi', [DudiAccountController::class, 'index'])->name('dudi-accounts');
         Route::post('/akun-pembimbing-dudi/{dudi}/users', [DudiAccountController::class, 'attach'])->name('dudi-accounts.attach');
@@ -208,15 +209,16 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::put('/periode/{periodePkl}/pilihan-mitra', [PilihanMitraController::class, 'update'])
             ->name('pilihan-mitra.update');
 
-        Route::get('/periode/{periodePkl}/dudis', function (PeriodePkl $periodePkl) {
+        Route::get('/periode/{periodePkl}/dudis', function (int $periodePklId) {
+            $periodePkl = PeriodePkl::query()->findOrFail($periodePklId);
             $dudis = Dudi::query()
                 ->availableForPlacement()
                 ->whereHas('kemitraanSekolah', fn ($query) => $query
                     ->where('sekolah_id', app(TenantContext::class)->sekolahId())
                     ->where('status', 'aktif'))
-                ->whereHas('kuotas', fn ($query) => $query
+                ->whereDoesntHave('kuotas', fn ($query) => $query
                     ->where('periode_pkl_id', $periodePkl->id)
-                    ->where('kuota', '>', 0))
+                    ->where('kuota', 0))
                 ->with(['kuotas' => fn ($query) => $query->where('periode_pkl_id', $periodePkl->id)])
                 ->orderBy('nama_dudi')
                 ->paginate(20);

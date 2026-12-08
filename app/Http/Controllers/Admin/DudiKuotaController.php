@@ -8,32 +8,41 @@ use App\Models\DudiKuota;
 use App\Models\DudiSekolah;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
+use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class DudiKuotaController extends Controller
 {
-    public function show(Dudi $dudi, PeriodePkl $periodePkl): JsonResponse
+    public function show(Request $request, Dudi $dudi, int $periodePklId): JsonResponse
     {
-        $this->ensureActivePartnership($dudi);
-        $quota = DudiKuota::query()
+        $schoolId = $this->schoolId($request);
+        app(TenantContext::class)->setSekolahId($schoolId);
+        $periodePkl = PeriodePkl::withoutGlobalScope('sekolah')->where('sekolah_id', $schoolId)->findOrFail($periodePklId);
+        $this->ensureActivePartnership($dudi, $schoolId);
+        $quota = DudiKuota::withoutGlobalScope('sekolah')
+            ->where('sekolah_id', $schoolId)
             ->where('dudi_id', $dudi->id)
             ->where('periode_pkl_id', $periodePkl->id)
             ->firstOrFail();
 
-        return response()->json($quota->load(['dudi:id,nama_dudi', 'periodePkl:id,tahun_ajaran']));
+        return response()->json($this->quotaPayload($quota, $dudi, $periodePkl, $schoolId));
     }
 
-    public function update(Request $request, Dudi $dudi, PeriodePkl $periodePkl): JsonResponse
+    public function update(Request $request, Dudi $dudi, int $periodePklId): JsonResponse|RedirectResponse
     {
-        $this->ensureActivePartnership($dudi);
+        $schoolId = $this->schoolId($request);
+        app(TenantContext::class)->setSekolahId($schoolId);
+        $periodePkl = PeriodePkl::withoutGlobalScope('sekolah')->where('sekolah_id', $schoolId)->findOrFail($periodePklId);
+        $this->ensureActivePartnership($dudi, $schoolId);
         $data = $request->validate([
             'kuota' => ['required', 'integer', 'min:0', 'max:65535'],
         ]);
 
-        $quota = DB::transaction(function () use ($dudi, $periodePkl, $data): DudiKuota {
+        $quota = DB::transaction(function () use ($dudi, $periodePkl, $data, $schoolId): DudiKuota {
             $lockedDudi = Dudi::query()->lockForUpdate()->findOrFail($dudi->id);
 
             if (! $lockedDudi->aktif) {
@@ -42,15 +51,18 @@ class DudiKuotaController extends Controller
                 ]);
             }
 
-            $quota = DudiKuota::query()
+            $quota = DudiKuota::withoutGlobalScope('sekolah')
+                ->where('sekolah_id', $schoolId)
                 ->where('dudi_id', $lockedDudi->id)
                 ->where('periode_pkl_id', $periodePkl->id)
                 ->lockForUpdate()
                 ->first();
 
-            $currentPlacements = Penempatan::query()
+            $currentPlacements = Penempatan::withoutGlobalScope('sekolah')
+                ->where('sekolah_id', $schoolId)
                 ->where('dudi_id', $lockedDudi->id)
                 ->where('periode_pkl_id', $periodePkl->id)
+                ->where('status', '<>', 'ditolak')
                 ->count();
 
             if ($data['kuota'] < $currentPlacements) {
@@ -61,6 +73,7 @@ class DudiKuotaController extends Controller
 
             if ($quota === null) {
                 return DudiKuota::create([
+                    'sekolah_id' => $schoolId,
                     'dudi_id' => $lockedDudi->id,
                     'periode_pkl_id' => $periodePkl->id,
                     'kuota' => $data['kuota'],
@@ -72,14 +85,41 @@ class DudiKuotaController extends Controller
             return $quota->refresh();
         });
 
-        return response()->json($quota->load(['dudi:id,nama_dudi', 'periodePkl:id,tahun_ajaran']));
+        if (! $request->expectsJson()) {
+            return to_route('admin.dudi-mou')->with('status', 'Kuota sekolah untuk periode ini diperbarui.');
+        }
+
+        return response()->json($this->quotaPayload($quota, $dudi, $periodePkl, $schoolId));
     }
 
-    private function ensureActivePartnership(Dudi $dudi): void
+    private function ensureActivePartnership(Dudi $dudi, int $schoolId): void
     {
         abort_unless(DudiSekolah::query()
+            ->where('sekolah_id', $schoolId)
             ->where('dudi_id', $dudi->id)
             ->where('status', 'aktif')
             ->exists(), 404);
+    }
+
+    private function schoolId(Request $request): int
+    {
+        $schoolId = $request->user()?->sekolah_id;
+        abort_if($schoolId === null, 403);
+
+        return (int) $schoolId;
+    }
+
+    /** @return array<string, mixed> */
+    private function quotaPayload(DudiKuota $quota, Dudi $dudi, PeriodePkl $periodePkl, int $schoolId): array
+    {
+        return [
+            'id' => $quota->id,
+            'sekolah_id' => $schoolId,
+            'dudi_id' => $dudi->id,
+            'periode_pkl_id' => $periodePkl->id,
+            'kuota' => $quota->kuota,
+            'dudi' => ['id' => $dudi->id, 'nama_dudi' => $dudi->nama_dudi],
+            'periode_pkl' => ['id' => $periodePkl->id, 'tahun_ajaran' => $periodePkl->tahun_ajaran],
+        ];
     }
 }

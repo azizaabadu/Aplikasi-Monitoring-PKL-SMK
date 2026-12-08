@@ -4,12 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Dudi;
-use App\Models\User;
+use App\Models\DudiSekolah;
+use App\Models\Sekolah;
+use App\Support\DudiDirectoryService;
 use App\Support\TenantContext;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -17,133 +21,142 @@ class DudiController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        $schoolId = $this->schoolId();
+        $search = $request->validate(['search' => ['nullable', 'string', 'max:100']])['search'] ?? null;
         $dudis = Dudi::query()
-            ->whereDoesntHave('cancellationRequests', fn ($query) => $query->where('status', 'dikonfirmasi'))
-            ->with('user:id,name,username,peran,aktif')
-            ->with('users:id,name,username,peran,aktif')
-            ->withCount('penempatans')
-            ->when($request->filled('search'), function ($query) use ($request): void {
-                $query->where('nama_dudi', 'like', '%'.$request->string('search')->toString().'%');
-            })
+            ->with(['kemitraanSekolah' => fn ($query) => $query->where('sekolah_id', $schoolId)])
+            ->when($search, fn (Builder $query, string $term) => $query->where(function (Builder $query) use ($term): void {
+                $query->where('nama_dudi', 'like', '%'.$term.'%')
+                    ->orWhere('alamat', 'like', '%'.$term.'%')
+                    ->orWhere('nomor_identitas_usaha', 'like', '%'.$term.'%');
+            }))
             ->orderBy('nama_dudi')
             ->paginate(20);
 
-        return response()->json($dudis);
+        return response()->json($dudis->through(fn (Dudi $dudi): array => $this->publicProfile($dudi, $schoolId)));
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, DudiDirectoryService $directory): JsonResponse|RedirectResponse
     {
-        $data = $this->validatedData($request);
-        $dudi = DB::transaction(function () use ($data, $request): Dudi {
-            $dudi = Dudi::create(array_merge(Arr::except($data, ['user_ids']), ['aktif' => false]));
-            $dudi->dibuat_oleh_sekolah_id = app(TenantContext::class)->sekolahId();
-            $dudi->save();
-            $this->syncAccounts($dudi, $data);
-            $dudi->partnershipRequests()->create([
-                'requested_by' => $request->user()->id,
-                'status' => 'menunggu',
-                'requested_at' => now(),
+        $data = $request->validate([
+            'nama_dudi' => ['required', 'string', 'max:255'],
+            'nomor_identitas_usaha' => ['nullable', 'string', 'max:255', Rule::unique('dudis', 'nomor_identitas_usaha')],
+            'bidang_usaha' => ['nullable', 'string', 'max:255'],
+            'alamat' => ['required', 'string', 'max:5000'],
+            'pimpinan' => ['required', 'string', 'max:255'],
+            'kontak' => ['nullable', 'string', 'max:50'],
+            'jurusan' => ['nullable', 'string', 'max:100'],
+            'username' => ['required', 'string', 'max:100', 'alpha_dash', Rule::unique('users', 'username')],
+            'password' => ['nullable', 'string', 'min:12', 'max:255'],
+        ]);
+        $data['nomor_identitas_usaha'] = $directory->normalizeIdentity((string) ($data['nomor_identitas_usaha'] ?? '')) ?: null;
+        if ($data['nomor_identitas_usaha'] !== null && Dudi::query()->where('nomor_identitas_usaha', $data['nomor_identitas_usaha'])->exists()) {
+            throw ValidationException::withMessages(['nomor_identitas_usaha' => 'Nomor identitas usaha sudah dipakai. Pilih DUDI yang sudah terdaftar.']);
+        }
+
+        $similar = $directory->similarProfiles($data['nama_dudi'], $data['alamat']);
+        if ($similar->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'nama_dudi' => 'Ada DUDI dengan nama atau alamat yang mirip. Pilih DUDI dari menu Mitra DUDI untuk mengajukan kemitraan.',
             ]);
+        }
 
-            return $dudi;
-        });
+        $password = $data['password'] ?? Str::random(20);
+        $created = $directory->createForSchool([
+            'name' => $data['pimpinan'],
+            'username' => $data['username'],
+            'password' => $password,
+            'nama_dudi' => $data['nama_dudi'],
+            'nomor_identitas_usaha' => $data['nomor_identitas_usaha'] ?? null,
+            'bidang_usaha' => $data['bidang_usaha'] ?? null,
+            'alamat' => $data['alamat'],
+            'pimpinan' => $data['pimpinan'],
+            'kontak' => $data['kontak'] ?? null,
+            'jurusan' => $data['jurusan'] ?? null,
+            'kuota' => null,
+        ], $this->schoolId());
 
-        return response()->json($dudi->load(['user:id,name,username,peran,aktif', 'users:id,name,username,peran,aktif', 'latestPartnershipRequest']), 201);
+        if (! $request->expectsJson()) {
+            return to_route('admin.dudi-mou')->with('status', 'Profil dan akun DUDI berhasil dibuat.');
+        }
+
+        return response()->json([
+            'dudi' => $this->publicProfile($created['dudi'], $this->schoolId()),
+            'credentials' => ['username' => $created['user']->username, 'password' => $password],
+        ], 201);
     }
 
     public function show(Dudi $dudi): JsonResponse
     {
-        return response()->json($dudi->load(['user:id,name,username,peran,aktif', 'users:id,name,username,peran,aktif']));
+        return response()->json($this->publicProfile($dudi, $this->schoolId()));
     }
 
-    public function update(Request $request, Dudi $dudi): JsonResponse
+    public function update(Request $request, Dudi $dudi, DudiDirectoryService $directory): JsonResponse|RedirectResponse
     {
-        abort_unless((int) $dudi->dibuat_oleh_sekolah_id === (int) app(TenantContext::class)->sekolahId(), 404);
-        $data = $this->validatedData($request, $dudi);
-        DB::transaction(function () use ($data, $dudi): void {
-            $dudi->update(Arr::except($data, ['user_ids']));
-            $this->syncAccounts($dudi, $data);
-        });
-
-        return response()->json($dudi->refresh()->load(['user:id,name,username,peran,aktif', 'users:id,name,username,peran,aktif']));
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function validatedData(Request $request, ?Dudi $dudi = null): array
-    {
-        $uniqueAccount = Rule::unique('dudis', 'user_id');
-        $required = $dudi === null ? 'required' : 'sometimes';
-
-        if ($dudi !== null) {
-            $uniqueAccount->ignore($dudi->id);
-        }
-
+        $schoolId = $this->schoolId();
+        $this->authorizeOwner($dudi, $schoolId);
         $data = $request->validate([
-            'nama_dudi' => [$required, 'string', 'max:255'],
+            'nama_dudi' => ['required', 'string', 'max:255'],
+            'nomor_identitas_usaha' => ['nullable', 'string', 'max:255', Rule::unique('dudis', 'nomor_identitas_usaha')->ignore($dudi->id)],
             'bidang_usaha' => ['nullable', 'string', 'max:255'],
-            'alamat' => [$required, 'string', 'max:5000'],
+            'alamat' => ['required', 'string', 'max:5000'],
             'pimpinan' => ['nullable', 'string', 'max:255'],
             'kontak' => ['nullable', 'string', 'max:50'],
             'jurusan' => ['nullable', 'string', 'max:100'],
-            'kuota' => [$required, 'integer', 'min:0'],
-            'user_id' => [
-                'nullable',
-                Rule::exists('users', 'id')->where('peran', 'pembimbing_dudi')->where('aktif', true),
-                $uniqueAccount,
-            ],
-            'user_ids' => ['sometimes', 'array'],
-            'user_ids.*' => [
-                'integer',
-                'distinct',
-                Rule::exists('users', 'id')->where('peran', 'pembimbing_dudi')->where('aktif', true),
-            ],
         ]);
-
-        $userIds = collect($data['user_ids'] ?? [])
-            ->when(! empty($data['user_id']), fn ($ids) => $ids->push((int) $data['user_id']))
-            ->unique()
-            ->values();
-
-        if ($userIds->isNotEmpty()) {
-            $accountQuery = User::query()
-                ->whereIn('id', $userIds)
-                ->whereHas('dudiProfiles', function ($query) use ($dudi): void {
-                    if ($dudi !== null) {
-                        $query->where('dudis.id', '<>', $dudi->id);
-                    }
-                });
-
-            if ($accountQuery->exists()) {
-                throw ValidationException::withMessages([
-                    'user_ids' => 'Setiap akun pembimbing hanya dapat terhubung ke satu mitra DUDI.',
-                ]);
-            }
+        $data['nomor_identitas_usaha'] = $directory->normalizeIdentity((string) ($data['nomor_identitas_usaha'] ?? '')) ?: null;
+        if ($data['nomor_identitas_usaha'] !== null && Dudi::query()
+            ->where('nomor_identitas_usaha', $data['nomor_identitas_usaha'])
+            ->where('id', '<>', $dudi->id)
+            ->exists()) {
+            throw ValidationException::withMessages(['nomor_identitas_usaha' => 'Nomor identitas usaha sudah dipakai oleh DUDI lain.']);
+        }
+        $similar = $directory->similarProfiles($data['nama_dudi'], $data['alamat'])
+            ->reject(fn (Dudi $candidate): bool => $candidate->is($dudi));
+        if ($similar->isNotEmpty()) {
+            throw ValidationException::withMessages(['nama_dudi' => 'Nama atau alamat mirip dengan DUDI lain. Periksa direktori sebelum menyimpan.']);
         }
 
-        return $data;
+        DB::transaction(function () use ($data, $dudi, $directory): void {
+            $dudi->fill($data);
+            $dudi->forceFill(['nama_normalisasi' => $directory->normalizeName($data['nama_dudi'])])->save();
+        });
+
+        if (! $request->expectsJson()) {
+            return to_route('admin.dudi-mou')->with('status', 'Profil DUDI diperbarui.');
+        }
+
+        return response()->json($this->publicProfile($dudi->refresh(), $schoolId));
     }
 
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    private function syncAccounts(Dudi $dudi, array $data): void
+    private function authorizeOwner(Dudi $dudi, int $schoolId): void
     {
-        if (array_key_exists('user_ids', $data)) {
-            $userIds = collect($data['user_ids'])
-                ->when(! empty($data['user_id']), fn ($ids) => $ids->push((int) $data['user_id']))
-                ->unique()
-                ->values()
-                ->all();
+        abort_unless((int) $dudi->dibuat_oleh_sekolah_id === $schoolId, 403);
+        abort_unless(Sekolah::query()->whereKey($schoolId)->where('aktif', true)->exists(), 403);
+    }
 
-            $dudi->users()->sync($userIds);
+    private function schoolId(): int
+    {
+        $schoolId = app(TenantContext::class)->sekolahId();
+        abort_if($schoolId === null, 403);
 
-            return;
-        }
+        return $schoolId;
+    }
 
-        if (! empty($data['user_id'])) {
-            $dudi->users()->syncWithoutDetaching([(int) $data['user_id']]);
-        }
+    /** @return array<string, mixed> */
+    private function publicProfile(Dudi $dudi, int $schoolId): array
+    {
+        $partnership = DudiSekolah::query()->where('dudi_id', $dudi->id)->where('sekolah_id', $schoolId)->first();
+
+        return [
+            'id' => $dudi->id,
+            'nama_dudi' => $dudi->nama_dudi,
+            'nomor_identitas_usaha' => $dudi->nomor_identitas_usaha,
+            'bidang_usaha' => $dudi->bidang_usaha,
+            'alamat' => $dudi->alamat,
+            'kontak' => $dudi->kontak,
+            'aktif' => $dudi->aktif,
+            'kemitraan_sekolah' => $partnership?->only(['status', 'tanggal']),
+        ];
     }
 }
