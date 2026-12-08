@@ -96,6 +96,10 @@
     </div>
   </div>
 
+  @if ($totalSiswa === 0 && $periodeAktif === null && $rekapJurusan->isEmpty())
+    <p class="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">Belum ada data PKL di sekolah ini; atur periode dan jurusan, lalu tambahkan akun melalui Manajemen Akun.</p>
+  @endif
+
   <!-- 4 KPI Utama Sesuai PRD 5.8 -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
     <!-- Penempatan Disetujui -->
@@ -227,7 +231,7 @@
             <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center"><i class="fa-solid fa-building"></i></span>
             <div>
               <div class="font-extrabold text-slate-900">Kelola Mitra &amp; Kuota</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">64 mitra &bull; Kuota per jurusan &amp; akun DUDI</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">{{ $totalDudi }} mitra aktif &bull; Kuota per jurusan &amp; akun DUDI</div>
             </div>
           </div>
           <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>

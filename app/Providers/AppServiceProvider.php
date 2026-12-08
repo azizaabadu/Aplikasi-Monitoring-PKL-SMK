@@ -203,6 +203,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with('jumlahPemberitahuanBelumDibaca', $unreadCount);
             $view->with('dudiNavigationCounts', $dudiNavigationCounts);
             $view->with('dashboardNavigationCounts', $dashboardNavigationCounts);
+            $view->with('sekolahAdmin', $user?->peran === 'admin' ? $user->sekolah : null);
         });
     }
 }

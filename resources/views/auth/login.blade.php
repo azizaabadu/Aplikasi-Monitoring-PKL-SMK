@@ -173,13 +173,12 @@
                     </button>
                 </form>
 
-                <!-- Registrasi Admin Pertama (Hanya muncul jika $canRegisterAdmin & peran admin dipilih) -->
                 @if ($canRegisterAdmin)
                     <template id="admin-registration-tab-template">
                         <div id="admin-registration-tab" class="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 flex items-center justify-between gap-3">
                             <div>
                                 <div class="text-xs font-bold text-slate-800">Belum memiliki akun Admin PKL?</div>
-                                <div class="text-[11px] text-slate-500">Daftarkan akun administrator pertama sekolah</div>
+                                <div class="text-[11px] text-slate-500">Daftarkan sekolah dan akun admin</div>
                             </div>
                             <a href="{{ route('register') }}" class="shrink-0 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-800 shadow-2xs transition flex items-center gap-1.5">
                                 <span>Daftar</span>

@@ -20,9 +20,7 @@ class AuthenticatedSessionController extends Controller
     {
         return view('auth.login', [
             'roles' => User::ROLES,
-            'canRegisterAdmin' => config('auth.admin_registration_code') !== null
-                && config('auth.admin_registration_code') !== ''
-                && ! User::query()->where('peran', 'admin')->exists(),
+            'canRegisterAdmin' => filled(config('auth.admin_registration_code')),
         ]);
     }
 

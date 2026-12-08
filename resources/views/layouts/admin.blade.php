@@ -107,8 +107,8 @@
             <i class="fa-solid fa-graduation-cap"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-[11px] font-bold text-white truncate">SMK Negeri Teladan</div>
-            <div class="text-[9px] text-slate-300/80 truncate">NPSN: 10403982 &bull; Terakreditasi</div>
+            <div class="text-[11px] font-bold text-white truncate">{{ $sekolahAdmin?->nama_sekolah ?? 'Sekolah belum diatur' }}</div>
+            <div class="text-[9px] text-slate-300/80 truncate">NPSN: {{ $sekolahAdmin?->npsn ?? '—' }}</div>
           </div>
         </div>
 
