@@ -234,4 +234,24 @@ class KepsekDashboardTest extends TestCase
             ->assertSeeText('Kuota terisi: 0 / 0')
             ->assertSeeText('Belum ada logbook terkirim pada periode ini.');
     }
+
+    public function test_head_can_open_every_dashboard_page_without_an_active_period(): void
+    {
+        $head = User::factory()->create(['peran' => 'kepala_sekolah']);
+        $student = Siswa::factory()->create();
+        $this->actingAs($head);
+
+        foreach ([
+            route('kepsek.dashboard'),
+            route('kepsek.penempatan'),
+            route('kepsek.monitoring'),
+            route('kepsek.feedback'),
+            route('kepsek.penilaian'),
+            route('kepsek.mitra'),
+            route('kepsek.pengaturan'),
+            route('kepsek.siswa', $student),
+        ] as $url) {
+            $this->get($url)->assertOk();
+        }
+    }
 }
