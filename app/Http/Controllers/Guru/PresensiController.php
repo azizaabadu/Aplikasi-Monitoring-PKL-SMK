@@ -51,7 +51,9 @@ class PresensiController extends Controller
             'siswa_id' => [
                 'required',
                 'integer',
-                Rule::exists('siswas', 'id')->where('guru_id', $guru->id),
+                Rule::exists('siswas', 'id')
+                    ->where('sekolah_id', $request->user()->sekolah_id)
+                    ->where('guru_id', $guru->id),
             ],
             'tanggal' => ['required', 'date'],
             'kondisi_siswa' => ['required', 'string', 'min:5', 'max:3000'],

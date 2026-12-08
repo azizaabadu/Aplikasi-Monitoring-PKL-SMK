@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Dudi;
 use App\Models\DudiKuota;
+use App\Models\DudiSekolah;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use Illuminate\Http\JsonResponse;
@@ -16,6 +17,7 @@ class DudiKuotaController extends Controller
 {
     public function show(Dudi $dudi, PeriodePkl $periodePkl): JsonResponse
     {
+        $this->ensureActivePartnership($dudi);
         $quota = DudiKuota::query()
             ->where('dudi_id', $dudi->id)
             ->where('periode_pkl_id', $periodePkl->id)
@@ -26,6 +28,7 @@ class DudiKuotaController extends Controller
 
     public function update(Request $request, Dudi $dudi, PeriodePkl $periodePkl): JsonResponse
     {
+        $this->ensureActivePartnership($dudi);
         $data = $request->validate([
             'kuota' => ['required', 'integer', 'min:0', 'max:65535'],
         ]);
@@ -70,5 +73,13 @@ class DudiKuotaController extends Controller
         });
 
         return response()->json($quota->load(['dudi:id,nama_dudi', 'periodePkl:id,tahun_ajaran']));
+    }
+
+    private function ensureActivePartnership(Dudi $dudi): void
+    {
+        abort_unless(DudiSekolah::query()
+            ->where('dudi_id', $dudi->id)
+            ->where('status', 'aktif')
+            ->exists(), 404);
     }
 }

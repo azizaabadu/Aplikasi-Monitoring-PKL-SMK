@@ -237,6 +237,7 @@ class DashboardController extends Controller
                 'nullable',
                 'integer',
                 Rule::exists('penempatans', 'periode_pkl_id')
+                    ->where('sekolah_id', $request->user()->sekolah_id)
                     ->where('siswa_id', $siswa->id)
                     ->where('status', 'disetujui'),
             ],

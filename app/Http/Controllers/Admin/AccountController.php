@@ -8,6 +8,7 @@ use App\Models\Guru;
 use App\Models\OrangTua;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Support\TenantContext;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -29,7 +30,7 @@ class AccountController extends Controller
             'q' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $users = User::query()
+        $users = User::diSekolah()
             ->with(['siswa', 'guru', 'dudi', 'orangTua.siswa'])
             ->when($filters['peran'] ?? null, fn (Builder $query, string $role) => $query->where('peran', $role))
             ->when($filters['q'] ?? null, fn (Builder $query, string $search) => $query->where(function (Builder $query) use ($search): void {
@@ -69,6 +70,8 @@ class AccountController extends Controller
                 'peran' => $role,
                 'aktif' => true,
             ]);
+            $user->sekolah_id = $role === 'pembimbing_dudi' ? null : app(TenantContext::class)->sekolahId();
+            $user->save();
 
             $this->saveProfile($user, $role, $data);
 
@@ -80,6 +83,7 @@ class AccountController extends Controller
 
     public function edit(User $user): View
     {
+        $user = User::diSekolah()->findOrFail($user->id);
         $user->load(['siswa', 'guru', 'dudi', 'orangTua']);
 
         return view('admin.accounts.form', $this->formData($user));
@@ -87,6 +91,7 @@ class AccountController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
+        $user = User::diSekolah()->findOrFail($user->id);
         abort_if($request->input('peran') !== null && $request->input('peran') !== $user->peran, 403);
 
         $data = $request->validate($this->accountRules($user->peran, $user));
@@ -105,6 +110,7 @@ class AccountController extends Controller
 
     public function resetPassword(User $user): RedirectResponse
     {
+        $user = User::diSekolah()->findOrFail($user->id);
         $password = Str::random(20);
 
         $user->update([
@@ -117,6 +123,7 @@ class AccountController extends Controller
 
     public function updateStatus(Request $request, User $user): RedirectResponse
     {
+        $user = User::diSekolah()->findOrFail($user->id);
         $data = $request->validate([
             'aktif' => ['required', 'boolean'],
         ]);
@@ -127,10 +134,10 @@ class AccountController extends Controller
         }
 
         DB::transaction(function () use ($isActive, $user): void {
-            $lockedUser = User::query()->lockForUpdate()->findOrFail($user->id);
+            $lockedUser = User::diSekolah()->lockForUpdate()->findOrFail($user->id);
 
             if (! $isActive && $lockedUser->peran === 'admin' && $lockedUser->aktif) {
-                $activeAdminCount = User::query()->where('peran', 'admin')->where('aktif', true)->count();
+                $activeAdminCount = User::diSekolah()->where('peran', 'admin')->where('aktif', true)->count();
 
                 abort_if($activeAdminCount <= 1, 422, 'Setidaknya satu akun admin aktif harus dipertahankan.');
             }
@@ -161,6 +168,7 @@ class AccountController extends Controller
      */
     private function accountRules(string $role, ?User $user = null): array
     {
+        $sekolahId = app(TenantContext::class)->sekolahId();
         $rules = [
             'name' => ['required', 'string', 'max:255'],
             'username' => [
@@ -180,12 +188,11 @@ class AccountController extends Controller
                 'jurusan' => ['required', 'string', 'max:255'],
                 'alamat' => ['nullable', 'string', 'max:5000'],
                 'kontak' => ['nullable', 'string', 'max:255'],
-                'guru_id' => ['nullable', 'integer', Rule::exists('gurus', 'id')],
-                'dudi_id' => ['nullable', 'integer', Rule::exists('dudis', 'id')],
+                'guru_id' => ['nullable', 'integer', Rule::exists('gurus', 'id')->where('sekolah_id', $sekolahId)],
             ],
             'orang_tua' => [
                 'siswa_ids' => ['required', 'array', 'min:1'],
-                'siswa_ids.*' => ['required', 'integer', 'distinct', Rule::exists('siswas', 'id')],
+                'siswa_ids.*' => ['required', 'integer', 'distinct', Rule::exists('siswas', 'id')->where('sekolah_id', $sekolahId)],
                 'nama_ayah' => ['nullable', 'string', 'max:255'],
                 'nama_ibu' => ['nullable', 'string', 'max:255'],
                 'nama_wali' => ['nullable', 'string', 'max:255'],
@@ -224,7 +231,6 @@ class AccountController extends Controller
                 'alamat' => $data['alamat'] ?? null,
                 'kontak' => $data['kontak'] ?? null,
                 'guru_id' => $data['guru_id'] ?? null,
-                'dudi_id' => $data['dudi_id'] ?? null,
             ])->save();
 
             return;
@@ -266,6 +272,9 @@ class AccountController extends Controller
 
         if ($role === 'pembimbing_dudi') {
             $profile = $user->dudi ?? new Dudi;
+            if (! $profile->exists) {
+                $profile->dibuat_oleh_sekolah_id = app(TenantContext::class)->sekolahId();
+            }
             $profile->fill([
                 'user_id' => $user->id,
                 'nama_dudi' => $data['nama_dudi'],

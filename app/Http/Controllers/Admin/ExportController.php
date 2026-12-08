@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Absensi;
 use App\Models\Dudi;
 use App\Models\DudiKuota;
+use App\Models\DudiSekolah;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Models\Siswa;
+use App\Support\TenantContext;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExportController extends Controller
@@ -18,6 +20,10 @@ class ExportController extends Controller
         $period = $this->activePeriod();
         $placements = Penempatan::query()->where('periode_pkl_id', $period?->id);
         $attendance = Absensi::query()->whereDate('tanggal', today());
+        $activeDudiIds = DudiSekolah::query()
+            ->where('sekolah_id', app(TenantContext::class)->sekolahId())
+            ->where('status', 'aktif')
+            ->select('dudi_id');
         if ($period !== null) {
             $attendance->whereHas('siswa.penempatans', fn ($query) => $query->where('periode_pkl_id', $period->id)->where('status', 'disetujui'));
         }
@@ -27,7 +33,7 @@ class ExportController extends Controller
             ['Jumlah Siswa', Siswa::query()->count()],
             ['Penempatan Disetujui', (clone $placements)->where('status', 'disetujui')->count()],
             ['Penempatan Menunggu', (clone $placements)->where('status', 'menunggu_persetujuan')->count()],
-            ['Mitra DUDI Aktif', Dudi::query()->where('aktif', true)->count()],
+            ['Mitra DUDI Aktif', Dudi::query()->where('aktif', true)->whereIn('id', $activeDudiIds)->count()],
             ['Total Kuota DUDI', $period ? DudiKuota::query()->where('periode_pkl_id', $period->id)->sum('kuota') : 0],
             ['Hadir Hari Ini', (clone $attendance)->where('status', 'Hadir')->count()],
             ['Izin / Sakit Hari Ini', (clone $attendance)->whereIn('status', ['Izin', 'Sakit'])->count()],
@@ -41,7 +47,7 @@ class ExportController extends Controller
     {
         $period = $this->activePeriod();
         $students = Siswa::query()
-            ->with(['guru:id,nama,nip', 'dudi:id,nama_dudi', 'penempatans' => fn ($query) => $query
+            ->with(['guru:id,nama,nip', 'penempatans' => fn ($query) => $query
                 ->when($period !== null, fn ($placementQuery) => $placementQuery->where('periode_pkl_id', $period->id))
                 ->with(['dudi:id,nama_dudi', 'periodePkl:id,tahun_ajaran'])])
             ->orderBy('nama')
@@ -55,7 +61,7 @@ class ExportController extends Controller
                 $siswa->nama,
                 $siswa->kelas,
                 $siswa->jurusan,
-                $placement?->dudi?->nama_dudi ?? $siswa->dudi?->nama_dudi ?? '',
+                $placement?->dudi?->nama_dudi ?? '',
                 $siswa->guru?->nama ?? '',
                 $siswa->guru?->nip ?? '',
                 $placement?->status ?? 'Belum ditempatkan',

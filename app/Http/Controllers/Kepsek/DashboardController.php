@@ -6,10 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Absensi;
 use App\Models\Dudi;
 use App\Models\DudiFeedback;
+use App\Models\DudiKuota;
+use App\Models\DudiSekolah;
 use App\Models\Jurusan;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Models\Siswa;
+use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -35,8 +38,15 @@ class DashboardController extends Controller
         $penempatanMenunggu = Penempatan::where('status', 'menunggu_persetujuan')->count();
         $siswaBelumPenempatan = max(0, $totalSiswa - $totalPenempatan);
 
-        $totalDudi = Dudi::where('aktif', true)->count();
-        $totalKuotaDudi = Dudi::where('aktif', true)->sum('kuota');
+        $activeDudiIds = DudiSekolah::query()
+            ->where('sekolah_id', app(TenantContext::class)->sekolahId())
+            ->where('status', 'aktif')
+            ->select('dudi_id');
+        $totalDudi = Dudi::query()->where('aktif', true)->whereIn('id', $activeDudiIds)->count();
+        $totalKuotaDudi = DudiKuota::query()
+            ->whereIn('dudi_id', $activeDudiIds)
+            ->when($periodeAktif !== null, fn ($query) => $query->where('periode_pkl_id', $periodeAktif->id))
+            ->sum('kuota');
 
         // Rekapitulasi Presensi Hari Ini (PRD K1)
         $today = now()->toDateString();
@@ -138,7 +148,6 @@ class DashboardController extends Controller
                         'status' => 'disetujui',
                         'disetujui_pada' => now(),
                     ]);
-                    $penempatan->siswa?->update(['dudi_id' => $penempatan->dudi_id]);
                 }
             });
 
@@ -155,7 +164,6 @@ class DashboardController extends Controller
                     'status' => 'disetujui',
                     'disetujui_pada' => now(),
                 ]);
-                $penempatan->siswa?->update(['dudi_id' => $penempatan->dudi_id]);
             });
 
             return back()->with('status', "Penempatan siswa {$penempatan->siswa?->nama} di {$penempatan->dudi?->nama_dudi} berhasil disahkan.");
@@ -244,14 +252,19 @@ class DashboardController extends Controller
      */
     public function mitra(Request $request): View
     {
-        $dudis = Dudi::withCount('siswas')
+        $activeDudiIds = DudiSekolah::query()
+            ->where('sekolah_id', app(TenantContext::class)->sekolahId())
+            ->where('status', 'aktif')
+            ->select('dudi_id');
+        $dudis = Dudi::withCount('penempatans')
+            ->whereIn('id', $activeDudiIds)
             ->orderBy('nama_dudi')
             ->paginate(12);
 
         $stats = [
-            'total_mitra' => Dudi::count(),
-            'mitra_aktif' => Dudi::where('aktif', true)->count(),
-            'total_daya_tampung' => Dudi::where('aktif', true)->sum('kuota'),
+            'total_mitra' => Dudi::whereIn('id', $activeDudiIds)->count(),
+            'mitra_aktif' => Dudi::where('aktif', true)->whereIn('id', $activeDudiIds)->count(),
+            'total_daya_tampung' => DudiKuota::whereIn('dudi_id', $activeDudiIds)->sum('kuota'),
             'total_terisi' => Penempatan::count(),
         ];
 

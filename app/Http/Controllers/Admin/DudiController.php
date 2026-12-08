@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Dudi;
 use App\Models\User;
+use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -35,6 +36,8 @@ class DudiController extends Controller
         $data = $this->validatedData($request);
         $dudi = DB::transaction(function () use ($data, $request): Dudi {
             $dudi = Dudi::create(array_merge(Arr::except($data, ['user_ids']), ['aktif' => false]));
+            $dudi->dibuat_oleh_sekolah_id = app(TenantContext::class)->sekolahId();
+            $dudi->save();
             $this->syncAccounts($dudi, $data);
             $dudi->partnershipRequests()->create([
                 'requested_by' => $request->user()->id,
@@ -55,6 +58,7 @@ class DudiController extends Controller
 
     public function update(Request $request, Dudi $dudi): JsonResponse
     {
+        abort_unless((int) $dudi->dibuat_oleh_sekolah_id === (int) app(TenantContext::class)->sekolahId(), 404);
         $data = $this->validatedData($request, $dudi);
         DB::transaction(function () use ($data, $dudi): void {
             $dudi->update(Arr::except($data, ['user_ids']));

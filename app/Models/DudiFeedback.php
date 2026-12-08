@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToSekolah;
 use Database\Factories\DudiFeedbackFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class DudiFeedback extends Model
 {
     /** @use HasFactory<DudiFeedbackFactory> */
-    use HasFactory;
+    use BelongsToSekolah, HasFactory;
 
     protected $fillable = [
         'dudi_id',

@@ -14,6 +14,8 @@ class Dudi extends Model
 {
     use HasFactory;
 
+    protected $hidden = ['user_id', 'dibuat_oleh_sekolah_id', 'user', 'users'];
+
     protected $fillable = [
         'user_id',
         'nama_dudi',

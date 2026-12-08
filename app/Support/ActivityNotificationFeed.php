@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Models\Absensi;
-use App\Models\Dudi;
 use App\Models\DudiFeedback;
 use App\Models\Guru;
 use App\Models\Jurnal;
@@ -15,7 +14,6 @@ use App\Models\SertifikatDudi;
 use App\Models\Siswa;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -173,7 +171,14 @@ class ActivityNotificationFeed
             if (in_array($user->peran, ['guru', 'siswa'], true)) {
                 $feedbackQuery->whereIn('siswa_id', clone $studentIds);
             } elseif ($user->peran === 'pembimbing_dudi') {
-                $feedbackQuery->whereIn('dudi_id', $this->dudiIdsFor($user))
+                $dudiIds = $this->dudiIdsFor($user);
+                $feedbackQuery->whereIn('dudi_id', $dudiIds)
+                    ->whereExists(fn ($partnership) => $partnership->selectRaw('1')
+                        ->from('dudi_sekolah')
+                        ->whereColumn('dudi_sekolah.sekolah_id', 'dudi_feedback.sekolah_id')
+                        ->whereColumn('dudi_sekolah.dudi_id', 'dudi_feedback.dudi_id')
+                        ->whereIn('dudi_sekolah.dudi_id', $dudiIds)
+                        ->where('dudi_sekolah.status', 'aktif'))
                     ->whereNotNull('ditindaklanjuti_oleh');
             }
 
@@ -235,7 +240,7 @@ class ActivityNotificationFeed
             ->latest('updated_at');
 
         if ($user->peran === 'pembimbing_dudi') {
-            $placementQuery->whereIn('dudi_id', $this->dudiIdsFor($user))
+            $placementQuery->forDudis($this->dudiIdsFor($user))
                 ->where('status', '!=', 'menunggu_dudi');
         }
 
@@ -384,19 +389,24 @@ class ActivityNotificationFeed
 
         return match ($user->peran) {
             'guru' => $query->where('guru_id', Guru::query()->where('user_id', $user->id)->value('id') ?? 0)->select('id'),
-            'pembimbing_dudi' => $query->whereHas('penempatans', fn (Builder $placementQuery) => $placementQuery
-                ->whereIn('dudi_id', $this->dudiIdsFor($user))
-                ->where('status', 'disetujui'))->select('id'),
+            'pembimbing_dudi' => $query->forDudis($this->dudiIdsFor($user))->select('id'),
             'siswa' => $query->where('user_id', $user->id)->select('id'),
             'orang_tua' => $query->whereIn('id', OrangTua::query()->where('user_id', $user->id)->select('siswa_id'))->select('id'),
             default => $query->select('id'),
         };
     }
 
-    /** @return Builder<Dudi> */
-    private function dudiIdsFor(User $user): BelongsToMany
+    /** @return array<int, int> */
+    private function dudiIdsFor(User $user): array
     {
-        return $user->dudiProfiles()->where('dudis.aktif', true)->select('dudis.id');
+        $dudiIds = $user->dudiProfiles()->where('dudis.aktif', true)->pluck('dudis.id')->map(fn ($id): int => (int) $id);
+        $directDudiId = $user->dudi()->where('aktif', true)->value('id');
+
+        if ($directDudiId !== null) {
+            $dudiIds->push((int) $directDudiId);
+        }
+
+        return $dudiIds->unique()->values()->all();
     }
 
     /** @return array{id: string, key: string, title: string, detail: string, url: string, time: Carbon} */

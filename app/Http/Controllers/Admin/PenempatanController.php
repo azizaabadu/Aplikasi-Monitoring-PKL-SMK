@@ -5,15 +5,18 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Dudi;
 use App\Models\DudiKuota;
+use App\Models\DudiSekolah;
 use App\Models\Guru;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Models\PilihanMitra;
 use App\Models\Siswa;
+use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -50,7 +53,9 @@ class PenempatanController extends Controller
             : Siswa::query()->count();
         $penempatanMenunggu = $penempatans->whereIn('status', ['menunggu_dudi', 'menunggu_persetujuan'])->count();
         $penempatanDisetujui = $penempatans->where('status', 'disetujui')->count();
-        $dudis = Dudi::query()->availableForPlacement()->orderBy('nama_dudi')->get(['id', 'nama_dudi']);
+        $dudis = Dudi::query()->availableForPlacement()
+            ->whereIn('id', DudiSekolah::query()->where('sekolah_id', app(TenantContext::class)->sekolahId())->where('status', 'aktif')->select('dudi_id'))
+            ->orderBy('nama_dudi')->get(['id', 'nama_dudi']);
         $gurus = Guru::query()->orderBy('nama')->get(['id', 'nama', 'nip']);
 
         return view('admin.manajemen-siswa', compact(
@@ -90,8 +95,8 @@ class PenempatanController extends Controller
         }
 
         $data = $request->validate([
-            'siswa_id' => ['required', 'integer', 'exists:siswas,id'],
-            'dudi_id' => ['required', 'integer', 'exists:dudis,id'],
+            'siswa_id' => ['required', 'integer', Rule::exists('siswas', 'id')->where('sekolah_id', app(TenantContext::class)->sekolahId())],
+            'dudi_id' => ['required', 'integer', Rule::exists('dudi_sekolah', 'dudi_id')->where('sekolah_id', app(TenantContext::class)->sekolahId())->where('status', 'aktif')],
             'hari_kerja' => ['sometimes', 'array', 'min:1', 'max:7'],
             'hari_kerja.*' => ['required', 'integer', 'between:1,7', 'distinct'],
         ]);
@@ -127,7 +132,9 @@ class PenempatanController extends Controller
                 ]);
             }
 
-            $dudi = Dudi::query()->availableForPlacement()->whereKey($data['dudi_id'])->first();
+            $dudi = Dudi::query()->availableForPlacement()
+                ->whereIn('id', DudiSekolah::query()->where('sekolah_id', app(TenantContext::class)->sekolahId())->where('status', 'aktif')->select('dudi_id'))
+                ->whereKey($data['dudi_id'])->first();
 
             if ($dudi === null) {
                 throw ValidationException::withMessages([
@@ -178,8 +185,8 @@ class PenempatanController extends Controller
     {
         $data = $request->validate([
             'siswa_ids' => ['required', 'array', 'min:1', 'max:1000'],
-            'siswa_ids.*' => ['required', 'integer', 'distinct', 'exists:siswas,id'],
-            'guru_id' => ['required', 'integer', 'exists:gurus,id'],
+            'siswa_ids.*' => ['required', 'integer', 'distinct', Rule::exists('siswas', 'id')->where('sekolah_id', app(TenantContext::class)->sekolahId())],
+            'guru_id' => ['required', 'integer', Rule::exists('gurus', 'id')->where('sekolah_id', app(TenantContext::class)->sekolahId())],
         ]);
         $updated = Siswa::query()->whereIn('id', $data['siswa_ids'])->update(['guru_id' => $data['guru_id']]);
 
@@ -190,11 +197,13 @@ class PenempatanController extends Controller
     {
         $data = $request->validate([
             'siswa_ids' => ['required', 'array', 'min:1', 'max:1000'],
-            'siswa_ids.*' => ['required', 'integer', 'distinct', 'exists:siswas,id'],
-            'dudi_id' => ['required', 'integer', 'exists:dudis,id'],
+            'siswa_ids.*' => ['required', 'integer', 'distinct', Rule::exists('siswas', 'id')->where('sekolah_id', app(TenantContext::class)->sekolahId())],
+            'dudi_id' => ['required', 'integer', Rule::exists('dudi_sekolah', 'dudi_id')->where('sekolah_id', app(TenantContext::class)->sekolahId())->where('status', 'aktif')],
             'alasan' => ['required', 'string', 'min:5', 'max:1000'],
         ]);
-        $dudi = Dudi::query()->availableForPlacement()->whereKey($data['dudi_id'])->first();
+        $dudi = Dudi::query()->availableForPlacement()
+            ->whereIn('id', DudiSekolah::query()->where('sekolah_id', app(TenantContext::class)->sekolahId())->where('status', 'aktif')->select('dudi_id'))
+            ->whereKey($data['dudi_id'])->first();
         if ($dudi === null) {
             throw ValidationException::withMessages(['dudi_id' => 'Pilih DUDI yang aktif.']);
         }
@@ -206,7 +215,6 @@ class PenempatanController extends Controller
         DB::transaction(function () use ($data, $dudi, $periode, $request): void {
             $siswas = Siswa::query()->whereIn('id', $data['siswa_ids'])->lockForUpdate()->get();
             foreach ($siswas as $siswa) {
-                $siswa->update(['dudi_id' => $dudi->id]);
                 Penempatan::query()->updateOrCreate(
                     ['siswa_id' => $siswa->id, 'periode_pkl_id' => $periode->id],
                     [

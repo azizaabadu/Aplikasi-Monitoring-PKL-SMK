@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Absensi;
 use App\Models\Dudi;
 use App\Models\DudiKuota;
+use App\Models\DudiSekolah;
 use App\Models\Jurnal;
 use App\Models\Jurusan;
 use App\Models\Pemberitahuan;
@@ -13,6 +14,7 @@ use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Support\TenantContext;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -38,7 +40,11 @@ class DashboardController extends Controller
         $penempatanDisetujui = (clone $penempatans)->where('status', 'disetujui')->count();
         $penempatanMenunggu = (clone $penempatans)->where('status', 'menunggu_persetujuan')->count();
         $totalSiswa = Siswa::query()->count();
-        $totalDudi = Dudi::query()->where('aktif', true)->count();
+        $activeDudiIds = DudiSekolah::query()
+            ->where('sekolah_id', app(TenantContext::class)->sekolahId())
+            ->where('status', 'aktif')
+            ->select('dudi_id');
+        $totalDudi = Dudi::query()->where('aktif', true)->whereIn('id', $activeDudiIds)->count();
         $totalKuotaDudi = $periodeAktif
             ? DudiKuota::query()->where('periode_pkl_id', $periodeAktif->id)->sum('kuota')
             : 0;
@@ -82,9 +88,9 @@ class DashboardController extends Controller
             ];
         });
 
-        $totalAccounts = User::query()->count();
-        $activeAccounts = User::query()->where('aktif', true)->count();
-        $inactiveAccounts = User::query()->where('aktif', false)->count();
+        $totalAccounts = User::diSekolah()->count();
+        $activeAccounts = User::diSekolah()->where('aktif', true)->count();
+        $inactiveAccounts = User::diSekolah()->where('aktif', false)->count();
 
         return view('admin.dashboard', compact(
             'periodeAktif',

@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToSekolah;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RubrikPenilaian extends Model
 {
+    use BelongsToSekolah;
+
     public const COMPONENTS = [
         'nilai_teknis' => 'Nilai teknis',
         'nilai_non_teknis' => 'Nilai nonteknis',

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Sekolah;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,6 +48,21 @@ class AuthenticatedSessionController extends Controller
             'peran' => $credentials['peran'],
             'aktif' => true,
         ])) {
+            return back()
+                ->withInput($request->only('peran', 'username'))
+                ->with('error', self::INVALID_CREDENTIALS);
+        }
+
+        $user = $request->user();
+
+        if ($user->peran !== 'pembimbing_dudi' && ($user->sekolah_id === null || ! Sekolah::query()
+            ->whereKey($user->sekolah_id)
+            ->where('aktif', true)
+            ->exists())) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
             return back()
                 ->withInput($request->only('peran', 'username'))
                 ->with('error', self::INVALID_CREDENTIALS);

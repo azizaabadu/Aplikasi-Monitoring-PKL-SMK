@@ -29,9 +29,11 @@ use App\Http\Controllers\Siswa\CheckinController as SiswaCheckinController;
 use App\Http\Controllers\Siswa\DashboardController as SiswaDashboardController;
 use App\Http\Controllers\Siswa\LogbookController as SiswaLogbookController;
 use App\Http\Controllers\Siswa\PilihanMitraController;
+use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SetCurrentAcademicYear;
 use App\Models\Dudi;
 use App\Models\PeriodePkl;
+use App\Support\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -51,7 +53,7 @@ Route::post('/register', [RegisteredUserController::class, 'store'])
     ->middleware('throttle:admin-registration')
     ->name('register.store');
 
-Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sekolah,kepsek,admin'])->group(function (): void {
+Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sekolah,kepsek,admin'])->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::get('/cari', [DashboardToolsController::class, 'search'])->name('search');
     Route::get('/notifikasi', [DashboardToolsController::class, 'notifications'])->name('notifications');
@@ -203,6 +205,9 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::get('/periode/{periodePkl}/dudis', function (PeriodePkl $periodePkl) {
             $dudis = Dudi::query()
                 ->availableForPlacement()
+                ->whereHas('kemitraanSekolah', fn ($query) => $query
+                    ->where('sekolah_id', app(TenantContext::class)->sekolahId())
+                    ->where('status', 'aktif'))
                 ->whereHas('kuotas', fn ($query) => $query
                     ->where('periode_pkl_id', $periodePkl->id)
                     ->where('kuota', '>', 0))

@@ -8,6 +8,7 @@ use App\Models\Guru;
 use App\Models\OrangTua;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Support\TenantContext;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,7 +22,7 @@ class UserController extends Controller
 
     public function index(): JsonResponse
     {
-        $users = User::query()
+        $users = User::diSekolah()
             ->select(['id', 'name', 'username', 'email', 'peran', 'aktif', 'created_at'])
             ->orderBy('name')
             ->paginate(25);
@@ -43,12 +44,15 @@ class UserController extends Controller
         unset($data['password_confirmation']);
 
         $user = User::create($data);
+        $user->sekolah_id = $user->peran === 'pembimbing_dudi' ? null : app(TenantContext::class)->sekolahId();
+        $user->save();
 
         return response()->json($user->only(['id', 'name', 'username', 'email', 'peran', 'aktif']), 201);
     }
 
     public function update(Request $request, User $user): JsonResponse
     {
+        $user = User::diSekolah()->findOrFail($user->id);
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'username' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('users', 'username')->ignore($user->id)],
@@ -73,7 +77,7 @@ class UserController extends Controller
         $demotingAdmin = $user->peran === 'admin' && isset($data['peran']) && $data['peran'] !== 'admin';
 
         if ($user->peran === 'admin' && ($deactivatingUser || $demotingAdmin) && $user->aktif) {
-            $activeAdmins = User::query()->where('peran', 'admin')->where('aktif', true)->count();
+            $activeAdmins = User::diSekolah()->where('peran', 'admin')->where('aktif', true)->count();
 
             if ($activeAdmins <= 1) {
                 return response()->json(['message' => 'Setidaknya satu administrator aktif harus dipertahankan.'], 422);
@@ -87,6 +91,9 @@ class UserController extends Controller
 
     public function linkProfile(Request $request, User $user): JsonResponse
     {
+        $user = $user->peran === 'pembimbing_dudi' && $user->sekolah_id === null
+            ? User::query()->where('peran', 'pembimbing_dudi')->whereNull('sekolah_id')->findOrFail($user->id)
+            : User::diSekolah()->findOrFail($user->id);
         $data = $request->validate([
             'profile_type' => ['required', Rule::in(['siswa', 'guru', 'pembimbing_dudi', 'orang_tua'])],
             'profile_id' => ['required', 'integer'],
@@ -108,7 +115,10 @@ class UserController extends Controller
         $profileId = $data['profile_id'];
 
         DB::transaction(function () use ($profileClass, $profileId, $user): void {
-            User::query()->lockForUpdate()->findOrFail($user->id);
+            $userQuery = $user->peran === 'pembimbing_dudi' && $user->sekolah_id === null
+                ? User::query()->where('peran', 'pembimbing_dudi')->whereNull('sekolah_id')
+                : User::diSekolah();
+            $userQuery->lockForUpdate()->findOrFail($user->id);
 
             /** @var Model $profile */
             $profile = $profileClass::query()->lockForUpdate()->findOrFail($profileId);

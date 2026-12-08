@@ -7,6 +7,7 @@ use App\Models\DudiFeedback;
 use App\Models\Jurnal;
 use App\Models\OrangTua;
 use App\Models\Pemberitahuan;
+use App\Models\Penempatan;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Support\ActivityNotificationFeed;
@@ -88,12 +89,24 @@ class DashboardToolsController extends Controller
         ]));
 
         if (in_array($user->peran, ['guru', 'pembimbing_dudi', 'admin', 'kepala_sekolah', 'kepsek'], true)) {
-            $feedbackMatches = DudiFeedback::query()
+            $feedbackQuery = DudiFeedback::query()
                 ->whereIn('siswa_id', (clone $students)->select('id'))
                 ->where(function ($query) use ($pattern): void {
                     $query->where('judul', 'like', $pattern)->orWhere('deskripsi', 'like', $pattern);
-                })
-                ->with('siswa:id,nama')
+                });
+
+            if ($user->peran === 'pembimbing_dudi') {
+                $dudiIds = $this->dudiIdsFor($user);
+                $feedbackQuery->whereIn('dudi_id', $dudiIds)
+                    ->whereExists(fn ($partnership) => $partnership->selectRaw('1')
+                        ->from('dudi_sekolah')
+                        ->whereColumn('dudi_sekolah.sekolah_id', 'dudi_feedback.sekolah_id')
+                        ->whereColumn('dudi_sekolah.dudi_id', 'dudi_feedback.dudi_id')
+                        ->whereIn('dudi_sekolah.dudi_id', $dudiIds)
+                        ->where('dudi_sekolah.status', 'aktif'));
+            }
+
+            $feedbackMatches = $feedbackQuery->with('siswa:id,nama')
                 ->latest()
                 ->take(20)
                 ->get();
@@ -118,12 +131,21 @@ class DashboardToolsController extends Controller
         $user = $request->user();
         $notifications = collect();
         $targetRole = $user->peran === 'kepsek' ? 'kepala_sekolah' : $user->peran;
-        $announcements = Pemberitahuan::query()
+        $announcementQuery = Pemberitahuan::query()
             ->terbit()
             ->where(fn ($query) => $query->whereNull('target_peran')->orWhere('target_peran', $targetRole))
-            ->latest('published_at')
-            ->take(20)
-            ->get();
+            ->latest('published_at');
+
+        if ($user->peran === 'pembimbing_dudi') {
+            $dudiIds = $this->dudiIdsFor($user);
+            $announcementQuery->whereExists(fn ($partnership) => $partnership->selectRaw('1')
+                ->from('dudi_sekolah')
+                ->whereColumn('dudi_sekolah.sekolah_id', 'pemberitahuan.sekolah_id')
+                ->whereIn('dudi_sekolah.dudi_id', $dudiIds)
+                ->where('dudi_sekolah.status', 'aktif'));
+        }
+
+        $announcements = $announcementQuery->take(20)->get();
 
         if ($announcements->isNotEmpty()) {
             DB::table('pemberitahuan_dibaca')->upsert(
@@ -154,8 +176,9 @@ class DashboardToolsController extends Controller
             ]);
         }
 
-        if ($user->peran === 'pembimbing_dudi' && ($dudi = $user->dudiProfiles()->where('dudis.aktif', true)->first())) {
-            $pendingPlacements = $dudi->penempatans()
+        if ($user->peran === 'pembimbing_dudi') {
+            $pendingPlacements = Penempatan::query()
+                ->forDudis($this->dudiIdsFor($user))
                 ->where('status', 'menunggu_dudi')
                 ->with(['siswa:id,nama', 'periodePkl:id,tahun_ajaran'])
                 ->latest()
@@ -219,11 +242,24 @@ class DashboardToolsController extends Controller
 
         return match ($user->peran) {
             'guru' => $query->where('guru_id', $user->guru?->id ?? 0),
-            'pembimbing_dudi' => $query->where('dudi_id', $user->dudi?->id ?? 0),
+            'pembimbing_dudi' => $query->forDudis($this->dudiIdsFor($user)),
             'siswa' => $query->where('user_id', $user->id),
             'orang_tua' => $query->whereIn('id', OrangTua::query()->where('user_id', $user->id)->select('siswa_id')),
             default => $query,
         };
+    }
+
+    /** @return array<int, int> */
+    private function dudiIdsFor(User $user): array
+    {
+        $dudiIds = $user->dudiProfiles()->where('dudis.aktif', true)->pluck('dudis.id')->map(fn ($id): int => (int) $id);
+        $directDudiId = $user->dudi()->where('aktif', true)->value('id');
+
+        if ($directDudiId !== null) {
+            $dudiIds->push((int) $directDudiId);
+        }
+
+        return $dudiIds->unique()->values()->all();
     }
 
     private function layoutFor(string $role): string

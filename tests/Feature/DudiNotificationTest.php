@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Absensi;
 use App\Models\Dudi;
+use App\Models\DudiSekolah;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Models\User;
+use App\Support\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -20,6 +22,7 @@ class DudiNotificationTest extends TestCase
         $this->freezeTime();
 
         $dudi = Dudi::factory()->create(['aktif' => true]);
+        $this->createActivePartnership($dudi);
         $user = User::factory()->create(['peran' => 'pembimbing_dudi']);
         $dudi->users()->attach($user);
         $period = PeriodePkl::factory()->create([
@@ -106,6 +109,7 @@ class DudiNotificationTest extends TestCase
         $this->freezeTime();
 
         $dudi = Dudi::factory()->create(['aktif' => true]);
+        $this->createActivePartnership($dudi);
         $user = User::factory()->create(['peran' => 'pembimbing_dudi']);
         $dudi->users()->attach($user);
         $period = PeriodePkl::factory()->create([
@@ -149,6 +153,7 @@ class DudiNotificationTest extends TestCase
         $this->freezeTime();
 
         $dudi = Dudi::factory()->create(['aktif' => true]);
+        $this->createActivePartnership($dudi);
         $user = User::factory()->create(['peran' => 'pembimbing_dudi']);
         $dudi->users()->attach($user);
         $period = PeriodePkl::factory()->create([
@@ -193,5 +198,18 @@ class DudiNotificationTest extends TestCase
             ->assertOk()
             ->assertDontSee('data-dudi-menu-count="penempatan"', false)
             ->assertDontSee('data-dudi-menu-count="logbook"', false);
+    }
+
+    private function createActivePartnership(Dudi $dudi): void
+    {
+        $schoolId = app(TenantContext::class)->sekolahId();
+
+        DudiSekolah::query()->create([
+            'sekolah_id' => $schoolId,
+            'dudi_id' => $dudi->id,
+            'status' => 'aktif',
+            'tanggal' => today()->toDateString(),
+            'dibuat_oleh' => $schoolId,
+        ]);
     }
 }

@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToSekolah;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Guru extends Model
 {
+    use BelongsToSekolah;
+
     protected $fillable = ['user_id', 'nip', 'nama', 'kontak', 'sekolah_id'];
 
     public function user(): BelongsTo

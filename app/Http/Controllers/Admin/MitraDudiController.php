@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Dudi;
 use App\Models\DudiKuota;
+use App\Models\DudiSekolah;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Models\User;
+use App\Support\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
@@ -115,6 +117,8 @@ class MitraDudiController extends Controller
                 'kuota' => $data['kuota'],
                 'aktif' => false,
             ]);
+            $dudi->dibuat_oleh_sekolah_id = app(TenantContext::class)->sekolahId();
+            $dudi->save();
 
             $dudi->kuotas()->create([
                 'periode_pkl_id' => $periodePkl->id,
@@ -133,6 +137,10 @@ class MitraDudiController extends Controller
 
     public function requestCancellation(Request $request, Dudi $dudi): RedirectResponse
     {
+        abort_unless(DudiSekolah::query()
+            ->where('dudi_id', $dudi->id)
+            ->where('status', 'aktif')
+            ->exists(), 404);
         $data = $request->validate([
             'reason' => ['required', 'string', 'min:5', 'max:1000'],
         ]);
