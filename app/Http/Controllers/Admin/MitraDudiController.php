@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -92,12 +93,19 @@ class MitraDudiController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'nama_dudi' => ['required', 'string', 'max:255'],
+            'nama_dudi' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('dudis', 'nama_dudi'),
+            ],
             'bidang_usaha' => ['required', 'string', 'max:255'],
             'alamat' => ['required', 'string', 'max:5000'],
             'kontak' => ['required', 'string', 'max:50'],
             'jurusan' => ['required', 'string', 'max:100'],
             'kuota' => ['required', 'integer', 'between:1,65535'],
+        ], [
+            'nama_dudi.unique' => 'Nama perusahaan ini sudah terdaftar sebagai mitra DUDI.',
         ]);
         $periodePkl = $this->activePeriod();
 
