@@ -33,8 +33,10 @@
                     @if ($penempatan?->periodePkl)
                         <span>·</span>
                         <span class="text-slate-500">
-                            Periode: {{ $penempatan->periodePkl->tanggal_mulai->translatedFormat('d M Y') }} – {{ $penempatan->periodePkl->tanggal_selesai->translatedFormat('d M Y') }}
+                            Masa magang: {{ $penempatan->periodePkl->tanggal_mulai->translatedFormat('d M Y') }} – {{ $penempatan->periodePkl->tanggal_selesai->translatedFormat('d M Y') }}
                         </span>
+                        <span>·</span>
+                        <span class="text-slate-500">Hari kerja: {{ collect($penempatan->hari_kerja ?? [1, 2, 3, 4, 5])->map(fn ($hari) => $namaHariMagang[$hari] ?? null)->filter()->implode(', ') }}</span>
                     @endif
                 </div>
             </div>
@@ -124,7 +126,7 @@
                         @elseif ($anak['nilai_dirilis'])
                             <p class="mt-2 text-sm text-sky-950">Belum ada nilai tersimpan untuk periode ini.</p>
                         @else
-                            <p class="mt-2 text-sm text-sky-950">Nilai ditampilkan setelah periode PKL dinyatakan selesai.</p>
+                            <p class="mt-2 text-sm text-sky-950">Nilai ditampilkan setelah admin sekolah merilis hasil periode PKL.</p>
                         @endif
                         <span class="mt-3 inline-flex items-center gap-2 text-sm font-extrabold text-sky-950 underline decoration-sky-300 underline-offset-4">
                             Detail penilaian <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
