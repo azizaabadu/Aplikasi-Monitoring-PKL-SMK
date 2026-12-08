@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Jurusan;
 use App\Models\Sekolah;
 use App\Models\Siswa;
 use App\Models\User;
@@ -234,6 +235,7 @@ class AuthAndAdminAccountsTest extends TestCase
     public function test_admin_can_create_an_account_with_its_student_profile(): void
     {
         $admin = User::factory()->create(['peran' => 'admin']);
+        Jurusan::query()->create(['nama_jurusan' => 'PPLG', 'sekolah_id' => $admin->sekolah_id]);
 
         $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
         $this->get(route('admin.accounts.index'))->assertOk();

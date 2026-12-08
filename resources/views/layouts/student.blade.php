@@ -63,8 +63,10 @@
       <!-- Footer Sidebar (Info Sekolah & Tombol Keluar) -->
       <div class="p-6 space-y-4 border-t border-slate-800 bg-[#0A1527] shrink-0">
         <div class="text-xs">
-          <div class="font-extrabold text-white">SMK Negeri 1 Batam</div>
-          <div class="text-[10px] text-slate-400">NPSN: 10403982 • Terakreditasi</div>
+          @if ($sekolahAktif)
+            <div class="font-extrabold text-white">{{ $sekolahAktif->nama_sekolah }}</div>
+            <div class="text-[10px] text-slate-400">NPSN: {{ $sekolahAktif->npsn }}</div>
+          @endif
         </div>
         <form action="{{ route('logout') }}" method="POST">
           @csrf
@@ -107,11 +109,11 @@
           <!-- Profil Pengguna / Siswa -->
           <a href="{{ route('siswa.penempatan') }}" class="flex items-center gap-2.5 pl-2 py-1 rounded-xl hover:bg-slate-50 transition border border-transparent hover:border-slate-200">
             <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-600 to-[#0F1E38] text-white font-black text-xs flex items-center justify-center shadow-sm">
-              RP
+              {{ strtoupper(substr(auth()->user()->name ?? 'S', 0, 1)) }}
             </div>
             <div class="hidden md:block text-left">
-              <div class="text-xs font-extrabold text-slate-900 leading-tight">Rizky Pratama</div>
-              <div class="text-[10px] font-bold text-sky-700">Siswa PPLG</div>
+              <div class="text-xs font-extrabold text-slate-900 leading-tight">{{ auth()->user()->name ?? 'Siswa' }}</div>
+              <div class="text-[10px] font-bold text-sky-700">{{ auth()->user()?->siswa?->jurusan ?? 'Siswa' }}</div>
             </div>
           </a>
 

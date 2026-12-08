@@ -207,7 +207,7 @@
                     @forelse ($recentPenempatans as $pen)
                         <tr class="hover:bg-slate-50/50 transition">
                             <td class="py-3.5 px-4 font-bold text-slate-900">{{ $pen->siswa->nama ?? 'Siswa' }}</td>
-                            <td class="py-3.5 px-4 font-semibold text-slate-600">{{ $pen->siswa->jurusan ?? 'PPLG' }}</td>
+                            <td class="py-3.5 px-4 font-semibold text-slate-600">{{ $pen->siswa->jurusan ?? 'Belum diatur' }}</td>
                             <td class="py-3.5 px-4 font-medium text-slate-800">{{ $pen->dudi->nama_dudi ?? 'Mitra DUDI' }}</td>
                             <td class="py-3.5 px-4">
                                 @if ($pen->status === 'disetujui')

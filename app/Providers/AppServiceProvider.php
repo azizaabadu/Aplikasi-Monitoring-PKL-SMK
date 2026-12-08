@@ -203,7 +203,21 @@ class AppServiceProvider extends ServiceProvider
             $view->with('jumlahPemberitahuanBelumDibaca', $unreadCount);
             $view->with('dudiNavigationCounts', $dudiNavigationCounts);
             $view->with('dashboardNavigationCounts', $dashboardNavigationCounts);
-            $view->with('sekolahAdmin', $user?->peran === 'admin' ? $user->sekolah : null);
+            $view->with('sekolahAktif', $user?->peran === 'pembimbing_dudi' ? null : $user?->sekolah);
+        });
+
+        View::composer('siswa.penempatan', function (ViewInstance $view): void {
+            $user = Auth::user();
+            $siswa = $user?->siswa;
+            $penempatan = $siswa?->penempatans()
+                ->with('periodePkl')
+                ->where('status', 'disetujui')
+                ->orderByDesc('id')
+                ->first();
+
+            $view->with('siswa', $siswa);
+            $view->with('penempatan', $penempatan);
+            $view->with('sekolahAktif', $user?->peran === 'pembimbing_dudi' ? null : $user?->sekolah);
         });
     }
 }

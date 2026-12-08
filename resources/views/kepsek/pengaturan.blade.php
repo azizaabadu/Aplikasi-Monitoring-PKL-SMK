@@ -68,7 +68,7 @@
                 </div>
                 <div>
                     <span class="text-[10px] font-bold text-slate-400 uppercase block">Email Resmi</span>
-                    <span class="font-medium text-slate-700">{{ $user->email ?? 'kepala.sekolah@smkn1batam.sch.id' }}</span>
+                    <span class="font-medium text-slate-700">{{ $user->email ?? 'Email belum diatur' }}</span>
                 </div>
                 <div>
                     <span class="text-[10px] font-bold text-slate-400 uppercase block">Peran Sistem</span>

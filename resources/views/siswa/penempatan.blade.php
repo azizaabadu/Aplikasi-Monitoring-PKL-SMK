@@ -67,14 +67,14 @@
           </div>
           <div class="space-y-1 flex-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-lg font-extrabold text-slate-900">Rizky Pratama</h2>
-              <span class="px-2.5 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-extrabold">Kelas XII PPLG 1</span>
+              <h2 class="text-lg font-extrabold text-slate-900">{{ $siswa?->nama ?? auth()->user()?->name }}</h2>
+              <span class="px-2.5 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-extrabold">{{ $siswa?->kelas ?? 'Kelas belum diatur' }}</span>
             </div>
-            <div class="text-xs text-slate-500 font-medium">SMK Negeri 1 Batam • Rekayasa Perangkat Lunak & Gim</div>
+            <div class="text-xs text-slate-500 font-medium">{{ $sekolahAktif?->nama_sekolah }} • NPSN: {{ $sekolahAktif?->npsn }} • {{ $siswa?->jurusan }}</div>
             <div class="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-slate-600">
-              <span>NIS / NISN: <strong class="text-slate-900">0058291823</strong></span>
+              <span>NIS: <strong class="text-slate-900">{{ $siswa?->nis ?? 'Belum tersedia' }}</strong></span>
               <span>•</span>
-              <span>Periode: <strong class="text-sky-700">2026/2027</strong></span>
+              <span>Periode: <strong class="text-sky-700">{{ $penempatan?->periodePkl?->tahun_ajaran ?? 'Belum ditentukan' }}</strong></span>
             </div>
           </div>
         </div>
@@ -84,14 +84,14 @@
             <div class="text-[10px] font-bold text-slate-400 uppercase">Email / Akun Siswa</div>
             <div class="text-xs font-bold text-slate-800 mt-1 flex items-center gap-1.5 truncate">
               <i class="fa-regular fa-envelope text-sky-600"></i>
-              <span class="truncate">rizky.pratama@smkn1batam.sch.id</span>
+              <span class="truncate">{{ $siswa?->user?->email ?? 'Email belum tersedia' }}</span>
             </div>
           </div>
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
             <div class="text-[10px] font-bold text-slate-400 uppercase">No. Telepon / WhatsApp</div>
             <div class="text-xs font-bold text-slate-800 mt-1 flex items-center gap-1.5">
               <i class="fa-brands fa-whatsapp text-emerald-600"></i>
-              <span>+62 813-7281-9921</span>
+              <span>{{ $siswa?->kontak ?? 'Kontak belum tersedia' }}</span>
             </div>
           </div>
         </div>
@@ -121,16 +121,16 @@
               SW
             </div>
             <div>
-              <div class="text-sm font-extrabold text-slate-900">Dra. Sri Wahyuni, M.Pd</div>
-              <div class="text-[11px] text-slate-500">NIP. 19780312 200312 2 004</div>
-              <div class="text-[11px] text-sky-700 font-semibold mt-0.5">Koordinator Kurikulum Vokasi RPL</div>
+              <div class="text-sm font-extrabold text-slate-900">{{ $siswa?->guru?->nama ?? 'Guru pembimbing belum ditentukan' }}</div>
+              @if ($siswa?->guru?->nip)<div class="text-[11px] text-slate-500">NIP. {{ $siswa->guru->nip }}</div>@endif
+              <div class="text-[11px] text-sky-700 font-semibold mt-0.5">Guru Pembimbing PKL</div>
             </div>
           </div>
           <div class="flex items-center gap-2">
             <a href="https://wa.me/628120000000" target="_blank" title="Hubungi via WhatsApp" class="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center transition">
               <i class="fa-brands fa-whatsapp text-sm"></i>
             </a>
-            <a href="mailto:sri.wahyuni@smkn1batam.sch.id" title="Kirim Email" class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center transition">
+            <a href="mailto:{{ $siswa?->guru?->user?->email ?? '' }}" title="Kirim Email" class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center transition">
               <i class="fa-regular fa-envelope text-sm"></i>
             </a>
             <button onclick="alert('Menampilkan jadwal kunjungan monitoring guru (K3)...')" class="px-3 py-2 rounded-xl bg-[#0F1E38] hover:bg-[#1E3A6D] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
@@ -340,7 +340,7 @@
             <i class="fa-solid fa-users text-sky-600"></i>
             Rekan Satu Mitra Penempatan (3 Siswa)
           </h3>
-          <span class="text-[11px] font-semibold text-slate-500">Jurusan PPLG</span>
+          <span class="text-[11px] font-semibold text-slate-500">{{ $siswa?->jurusan }}</span>
         </div>
 
         <div class="space-y-2.5 text-xs">
@@ -348,7 +348,7 @@
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-full bg-[#0F1E38] text-white font-bold flex items-center justify-center text-[11px]">RP</div>
               <div>
-                <div class="font-extrabold text-slate-900">Rizky Pratama <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[9px]">Anda</span></div>
+                <div class="font-extrabold text-slate-900">{{ $siswa?->nama ?? auth()->user()?->name }} <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[9px]">Anda</span></div>
                 <div class="text-[11px] text-slate-500">Divisi Backend & Database Intern</div>
               </div>
             </div>

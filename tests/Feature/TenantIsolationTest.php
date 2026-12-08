@@ -118,6 +118,7 @@ class TenantIsolationTest extends TestCase
 
         Jurusan::query()->create(['nama_jurusan' => 'Data A', 'sekolah_id' => $schoolA->id]);
         Jurusan::query()->create(['nama_jurusan' => 'Data B', 'sekolah_id' => $schoolB->id]);
+        Jurusan::query()->create(['nama_jurusan' => 'RPL', 'sekolah_id' => $schoolA->id]);
         PeriodePkl::factory()->create(['tahun_ajaran' => 'A', 'sekolah_id' => $schoolA->id]);
         PeriodePkl::factory()->create(['tahun_ajaran' => 'B', 'sekolah_id' => $schoolB->id]);
 
@@ -125,7 +126,7 @@ class TenantIsolationTest extends TestCase
 
         Jurusan::query()->create(['nama_jurusan' => 'Milik A', 'sekolah_id' => $schoolB->id]);
         PeriodePkl::factory()->create(['tahun_ajaran' => 'C', 'sekolah_id' => $schoolB->id]);
-        $this->assertSame(['Data A', 'Milik A'], Jurusan::query()->orderBy('nama_jurusan')->pluck('nama_jurusan')->all());
+        $this->assertSame(['Data A', 'Milik A', 'RPL'], Jurusan::query()->orderBy('nama_jurusan')->pluck('nama_jurusan')->all());
         $this->assertSame(2, PeriodePkl::query()->count());
         $this->assertSame((int) $schoolA->id, Jurusan::query()->where('nama_jurusan', 'Milik A')->value('sekolah_id'));
 

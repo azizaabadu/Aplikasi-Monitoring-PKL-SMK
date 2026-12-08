@@ -83,8 +83,10 @@
       <!-- Footer Sidebar (Info Sekolah & Tombol Keluar) -->
       <div class="p-6 space-y-4 border-t border-slate-800 bg-[#0A1527] shrink-0">
         <div class="text-xs">
-          <div class="font-extrabold text-white">SMK Negeri 1 Batam</div>
-          <div class="text-[10px] text-slate-400">NPSN: 10403982 • Terakreditasi</div>
+          @if ($sekolahAktif)
+            <div class="font-extrabold text-white">{{ $sekolahAktif->nama_sekolah }}</div>
+            <div class="text-[10px] text-slate-400">NPSN: {{ $sekolahAktif->npsn }}</div>
+          @endif
         </div>
         <form action="{{ route('logout') }}" method="POST">
           @csrf
@@ -107,7 +109,7 @@
             <i class="fa-solid fa-bars text-sm"></i>
           </button>
           <div>
-            <span class="text-xs font-black tracking-wider text-slate-900 uppercase">SMK NEGERI 1 BATAM</span>
+            <span class="text-xs font-black tracking-wider text-slate-900 uppercase">{{ $sekolahAktif?->nama_sekolah ?? 'Sekolah belum diatur' }}</span>
             <span class="hidden sm:inline-block ml-2 text-[10px] font-bold text-slate-400">| Panel Kepala Sekolah</span>
           </div>
         </div>

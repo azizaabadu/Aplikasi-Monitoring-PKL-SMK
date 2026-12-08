@@ -107,8 +107,8 @@
             <i class="fa-solid fa-graduation-cap"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-[11px] font-bold text-white truncate">{{ $sekolahAdmin?->nama_sekolah ?? 'Sekolah belum diatur' }}</div>
-            <div class="text-[9px] text-slate-300/80 truncate">NPSN: {{ $sekolahAdmin?->npsn ?? '—' }}</div>
+            <div class="text-[11px] font-bold text-white truncate">{{ $sekolahAktif?->nama_sekolah ?? 'Sekolah belum diatur' }}</div>
+            <div class="text-[9px] text-slate-300/80 truncate">NPSN: {{ $sekolahAktif?->npsn ?? '—' }}</div>
           </div>
         </div>
 

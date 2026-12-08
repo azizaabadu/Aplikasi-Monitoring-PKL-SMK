@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Dudi;
+use App\Models\DudiSekolah;
 use App\Models\Guru;
+use App\Models\Jurusan;
 use App\Models\OrangTua;
 use App\Models\Siswa;
 use App\Models\User;
@@ -28,11 +30,13 @@ class AccountController extends Controller
         $filters = $request->validate([
             'peran' => ['nullable', Rule::in(array_keys(User::ROLES))],
             'q' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::in(['aktif', 'nonaktif'])],
         ]);
 
-        $users = User::diSekolah()
-            ->with(['siswa', 'guru', 'dudi', 'orangTua.siswa'])
+        $users = $this->accountsForCurrentSchool()
+            ->with(['siswa', 'guru', 'dudi', 'dudiProfiles', 'orangTua.siswa'])
             ->when($filters['peran'] ?? null, fn (Builder $query, string $role) => $query->where('peran', $role))
+            ->when($filters['status'] ?? null, fn (Builder $query, string $status) => $query->where('aktif', $status === 'aktif'))
             ->when($filters['q'] ?? null, fn (Builder $query, string $search) => $query->where(function (Builder $query) use ($search): void {
                 $query->where('name', 'like', '%'.$search.'%')
                     ->orWhere('username', 'like', '%'.$search.'%');
@@ -83,16 +87,22 @@ class AccountController extends Controller
 
     public function edit(User $user): View
     {
-        $user = User::diSekolah()->findOrFail($user->id);
-        $user->load(['siswa', 'guru', 'dudi', 'orangTua']);
+        $user = $this->accountsForCurrentSchool()->findOrFail($user->id);
+        $user->load(['siswa', 'guru', 'dudi', 'dudiProfiles', 'orangTua']);
 
         return view('admin.accounts.form', $this->formData($user));
     }
 
     public function update(Request $request, User $user): RedirectResponse
     {
-        $user = User::diSekolah()->findOrFail($user->id);
-        abort_if($request->input('peran') !== null && $request->input('peran') !== $user->peran, 403);
+        $user = $this->accountsForCurrentSchool()->findOrFail($user->id);
+        if ($request->input('peran') !== null && $request->input('peran') !== $user->peran) {
+            if ($user->is($request->user())) {
+                return back()->with('error', 'Peran akun sendiri tidak dapat diubah. Minta admin lain mengelola akun ini.');
+            }
+
+            abort(403);
+        }
 
         $data = $request->validate($this->accountRules($user->peran, $user));
 
@@ -110,7 +120,7 @@ class AccountController extends Controller
 
     public function resetPassword(User $user): RedirectResponse
     {
-        $user = User::diSekolah()->findOrFail($user->id);
+        $user = $this->accountsForCurrentSchool()->findOrFail($user->id);
         $password = Str::random(20);
 
         $user->update([
@@ -123,27 +133,35 @@ class AccountController extends Controller
 
     public function updateStatus(Request $request, User $user): RedirectResponse
     {
-        $user = User::diSekolah()->findOrFail($user->id);
+        $user = $this->accountsForCurrentSchool()->findOrFail($user->id);
         $data = $request->validate([
             'aktif' => ['required', 'boolean'],
         ]);
         $isActive = filter_var($data['aktif'], FILTER_VALIDATE_BOOLEAN);
 
         if (! $isActive && $user->is($request->user())) {
-            return back()->with('error', 'Akun yang sedang digunakan tidak dapat dinonaktifkan.');
+            return back()->with('error', 'Akun yang sedang digunakan tidak dapat dinonaktifkan. Minta admin lain mengelola akun ini.');
         }
 
-        DB::transaction(function () use ($isActive, $user): void {
-            $lockedUser = User::diSekolah()->lockForUpdate()->findOrFail($user->id);
+        $error = DB::transaction(function () use ($isActive, $user): ?string {
+            $lockedUser = $this->accountsForCurrentSchool()->lockForUpdate()->findOrFail($user->id);
 
             if (! $isActive && $lockedUser->peran === 'admin' && $lockedUser->aktif) {
-                $activeAdminCount = User::diSekolah()->where('peran', 'admin')->where('aktif', true)->count();
+                $activeAdmins = $this->accountsForCurrentSchool()->where('peran', 'admin')->where('aktif', true)->orderBy('id')->lockForUpdate()->get(['id']);
 
-                abort_if($activeAdminCount <= 1, 422, 'Setidaknya satu akun admin aktif harus dipertahankan.');
+                if ($activeAdmins->count() <= 1) {
+                    return 'Admin aktif terakhir tidak dapat dinonaktifkan. Aktifkan admin lain terlebih dahulu.';
+                }
             }
 
             $lockedUser->update(['aktif' => $isActive]);
+
+            return null;
         });
+
+        if ($error !== null) {
+            return back()->with('error', $error);
+        }
 
         return redirect()->route('admin.accounts.index')->with('status', $isActive ? 'Akun diaktifkan.' : 'Akun dinonaktifkan.');
     }
@@ -157,10 +175,31 @@ class AccountController extends Controller
             'user' => $user,
             'roles' => User::ROLES,
             'studentOptions' => Siswa::query()->orderBy('nama')->get(['id', 'nama', 'nis', 'kelas']),
-            'teacherOptions' => Guru::query()->orderBy('nama')->get(['id', 'nama', 'nip']),
-            'dudiOptions' => Dudi::query()->orderBy('nama_dudi')->get(['id', 'nama_dudi', 'aktif']),
+            'teacherOptions' => Guru::query()->whereHas('user', fn (Builder $query) => $query->where('aktif', true))->orderBy('nama')->get(['id', 'nama', 'nip']),
+            'jurusanOptions' => Jurusan::query()->orderBy('nama_jurusan')->get(['id', 'nama_jurusan']),
+            'dudiOptions' => Dudi::query()
+                ->where('aktif', true)
+                ->whereHas('kemitraanSekolah', fn (Builder $query) => $query->where('sekolah_id', app(TenantContext::class)->sekolahId())->where('status', 'aktif'))
+                ->orderBy('nama_dudi')
+                ->get(['id', 'nama_dudi']),
             'linkedStudentIds' => $user?->orangTua->pluck('siswa_id')->all() ?? [],
         ];
+    }
+
+    private function accountsForCurrentSchool(): Builder
+    {
+        $sekolahId = app(TenantContext::class)->sekolahId();
+
+        return User::query()->where(function (Builder $query) use ($sekolahId): void {
+            $query->where('sekolah_id', $sekolahId)
+                ->orWhere(function (Builder $dudiAccounts) use ($sekolahId): void {
+                    $dudiAccounts->where('peran', 'pembimbing_dudi')
+                        ->whereNull('sekolah_id')
+                        ->whereHas('dudiProfiles.kemitraanSekolah', fn (Builder $partnership) => $partnership
+                            ->where('sekolah_id', $sekolahId)
+                            ->where('status', 'aktif'));
+                });
+        });
     }
 
     /**
@@ -185,10 +224,20 @@ class AccountController extends Controller
             'siswa' => [
                 'nis' => ['required', 'string', 'max:255', Rule::unique('siswas', 'nis')->ignore($user?->siswa?->id)],
                 'kelas' => ['required', 'string', 'max:255'],
-                'jurusan' => ['required', 'string', 'max:255'],
+                'jurusan' => ['required', 'string', 'max:255', Rule::exists('jurusan', 'nama_jurusan')->where('sekolah_id', $sekolahId)],
                 'alamat' => ['nullable', 'string', 'max:5000'],
                 'kontak' => ['nullable', 'string', 'max:255'],
-                'guru_id' => ['nullable', 'integer', Rule::exists('gurus', 'id')->where('sekolah_id', $sekolahId)],
+                'guru_id' => [
+                    'nullable',
+                    'integer',
+                    Rule::exists('gurus', 'id')->where('sekolah_id', $sekolahId),
+                    function (string $attribute, mixed $value, \Closure $fail) use ($sekolahId): void {
+                        if ($value !== null && ! Guru::query()->whereKey($value)->where('sekolah_id', $sekolahId)->whereHas('user', fn (Builder $query) => $query->where('aktif', true))->exists()) {
+                            $fail('Pilih guru pembimbing aktif dari sekolah ini.');
+                        }
+                    },
+                ],
+                'dudi_id' => ['prohibited'],
             ],
             'orang_tua' => [
                 'siswa_ids' => ['required', 'array', 'min:1'],
@@ -204,11 +253,22 @@ class AccountController extends Controller
                 'kontak' => ['nullable', 'string', 'max:255'],
             ],
             'pembimbing_dudi' => [
-                'nama_dudi' => ['required', 'string', 'max:255'],
-                'alamat' => ['required', 'string', 'max:5000'],
-                'pimpinan' => ['nullable', 'string', 'max:255'],
-                'kontak' => ['nullable', 'string', 'max:255'],
-                'kuota' => ['required', 'integer', 'min:0'],
+                'dudi_id' => [
+                    'required',
+                    'integer',
+                    Rule::exists('dudis', 'id')->where('aktif', true),
+                    function (string $attribute, mixed $value, \Closure $fail) use ($sekolahId): void {
+                        $isActivePartner = DudiSekolah::query()
+                            ->where('sekolah_id', $sekolahId)
+                            ->where('dudi_id', $value)
+                            ->where('status', 'aktif')
+                            ->exists();
+
+                        if (! $isActivePartner) {
+                            $fail('Pilih DUDI yang menjadi mitra aktif sekolah ini.');
+                        }
+                    },
+                ],
             ],
             'admin', 'kepala_sekolah' => [],
             default => throw new \InvalidArgumentException('Role akun tidak dikenal.'),
@@ -271,19 +331,12 @@ class AccountController extends Controller
         }
 
         if ($role === 'pembimbing_dudi') {
-            $profile = $user->dudi ?? new Dudi;
-            if (! $profile->exists) {
-                $profile->dibuat_oleh_sekolah_id = app(TenantContext::class)->sekolahId();
+            $dudi = Dudi::query()->findOrFail($data['dudi_id']);
+            $user->dudiProfiles()->sync([$dudi->id]);
+
+            if ($dudi->user_id === null) {
+                $dudi->update(['user_id' => $user->id]);
             }
-            $profile->fill([
-                'user_id' => $user->id,
-                'nama_dudi' => $data['nama_dudi'],
-                'alamat' => $data['alamat'],
-                'pimpinan' => $data['pimpinan'] ?? $data['name'],
-                'kontak' => $data['kontak'] ?? null,
-                'kuota' => $data['kuota'],
-                'aktif' => true,
-            ])->save();
         }
     }
 

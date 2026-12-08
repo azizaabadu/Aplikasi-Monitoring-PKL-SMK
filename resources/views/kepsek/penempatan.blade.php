@@ -121,7 +121,7 @@
                                 <span class="text-[10px] text-slate-500 font-medium">NIS: {{ $pen->siswa->nis ?? '-' }} • Kelas {{ $pen->siswa->kelas ?? 'XII' }}</span>
                             </td>
                             <td class="py-3.5 px-4">
-                                <span class="font-bold text-slate-800">{{ $pen->siswa->jurusan ?? 'PPLG' }}</span>
+                                <span class="font-bold text-slate-800">{{ $pen->siswa->jurusan ?? 'Belum diatur' }}</span>
                             </td>
                             <td class="py-3.5 px-4">
                                 <span class="font-extrabold text-slate-900 block">{{ $pen->dudi->nama_dudi ?? 'Mitra DUDI' }}</span>

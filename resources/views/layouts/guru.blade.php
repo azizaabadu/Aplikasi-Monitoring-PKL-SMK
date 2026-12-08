@@ -62,8 +62,10 @@
             <!-- Footer Sidebar & Logout -->
             <div class="shrink-0 p-4 border-t border-slate-800 space-y-3">
                 <div class="px-2 text-[11px] text-slate-400">
-                    <div class="font-bold text-slate-300">SMK Negeri 1 Batam</div>
-                    <div>NPSN: 10403902 • Terekred</div>
+                    @if ($sekolahAktif)
+                        <div class="font-bold text-slate-300">{{ $sekolahAktif->nama_sekolah }}</div>
+                        <div>NPSN: {{ $sekolahAktif->npsn }}</div>
+                    @endif
                 </div>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
@@ -96,7 +98,7 @@
                     <div class="flex items-center gap-3 border-l pl-4 border-slate-200">
                         <div class="text-right">
                             <div class="text-xs font-black text-slate-900">{{ auth()->user()->name ?? 'Guru Pembimbing' }}</div>
-                            <div class="text-[10px] text-slate-400">Guru PPLG</div>
+                            <div class="text-[10px] text-slate-400">Guru Pembimbing</div>
                         </div>
                         <div class="w-9 h-9 rounded-full bg-sky-100 text-sky-700 font-bold flex items-center justify-center text-xs">
                             {{ substr(auth()->user()->name ?? 'G', 0, 1) }}

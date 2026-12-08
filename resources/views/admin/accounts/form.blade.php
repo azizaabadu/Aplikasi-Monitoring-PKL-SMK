@@ -61,7 +61,7 @@
                     <div>
                         <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
                             <label for="password" class="text-sm font-semibold text-slate-700">Password</label>
-                            <button type="button" id="generatePassword" class="text-xs font-bold text-sky-800 hover:underline">Buat password acak</button>
+                            <button type="button" id="generatePassword" class="text-xs font-bold text-sky-800 hover:underline focus:outline-none focus:ring-2 focus:ring-sky-700 focus:ring-offset-2">Buat password acak</button>
                         </div>
                         <input id="password" name="password" type="text" minlength="8" maxlength="255" required autocomplete="new-password" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 font-mono text-sm text-slate-900 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100">
                         <p class="mt-1 text-xs text-slate-500">Password akan ditampilkan sekali setelah akun dibuat.</p>
@@ -73,7 +73,7 @@
             <section class="space-y-4">
                 <h2 class="border-b border-slate-200 pb-3 text-sm font-bold text-slate-900">Data profil</h2>
 
-                <fieldset data-role-fields="siswa" class="space-y-4">
+                <fieldset data-role-fields="siswa" @if($selectedRole !== 'siswa') hidden @endif class="space-y-4">
                     <legend class="sr-only">Profil siswa</legend>
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div>
@@ -88,12 +88,17 @@
                         </div>
                         <div>
                             <label for="jurusan" class="mb-1 block text-sm font-semibold text-slate-700">Jurusan</label>
-                            <input id="jurusan" name="jurusan" value="{{ old('jurusan', $user?->siswa?->jurusan) }}" maxlength="255" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100">
+                            <select id="jurusan" name="jurusan" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100">
+                                <option value="">Pilih jurusan</option>
+                                @foreach ($jurusanOptions as $jurusan)
+                                    <option value="{{ $jurusan->nama_jurusan }}" @selected(old('jurusan', $user?->siswa?->jurusan) === $jurusan->nama_jurusan)>{{ $jurusan->nama_jurusan }}</option>
+                                @endforeach
+                            </select>
                             @error('jurusan')<p class="mt-1 text-xs text-rose-700">{{ $message }}</p>@enderror
                         </div>
                         <div>
                             <label for="kontak_siswa" class="mb-1 block text-sm font-semibold text-slate-700">Kontak siswa</label>
-                            <input id="kontak_siswa" name="kontak" value="{{ old('kontak', $user?->siswa?->kontak) }}" maxlength="255" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100">
+                            <input id="kontak_siswa" name="kontak" type="tel" inputmode="tel" autocomplete="tel" value="{{ old('kontak', $user?->siswa?->kontak) }}" maxlength="255" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100">
                         </div>
                         <div>
                             <label for="guru_id" class="mb-1 block text-sm font-semibold text-slate-700">Guru pembimbing</label>
@@ -104,15 +109,6 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div>
-                            <label for="dudi_id" class="mb-1 block text-sm font-semibold text-slate-700">DUDI</label>
-                            <select id="dudi_id" name="dudi_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100">
-                                <option value="">Belum ditentukan</option>
-                                @foreach ($dudiOptions as $dudi)
-                                    <option value="{{ $dudi->id }}" @selected((string) old('dudi_id', $user?->siswa?->dudi_id) === (string) $dudi->id)>{{ $dudi->nama_dudi }}{{ $dudi->aktif ? '' : ' · Nonaktif' }}</option>
-                                @endforeach
-                            </select>
-                        </div>
                     </div>
                     <div>
                         <label for="alamat_siswa" class="mb-1 block text-sm font-semibold text-slate-700">Alamat</label>
@@ -120,7 +116,7 @@
                     </div>
                 </fieldset>
 
-                <fieldset data-role-fields="orang_tua" class="space-y-4">
+                <fieldset data-role-fields="orang_tua" @if($selectedRole !== 'orang_tua') hidden @endif class="space-y-4">
                     <legend class="sr-only">Profil orang tua atau wali</legend>
                     <div>
                         <label for="siswa_ids" class="mb-1 block text-sm font-semibold text-slate-700">Siswa yang terhubung</label>
@@ -134,39 +130,42 @@
                         @error('siswa_ids.*')<p class="mt-1 text-xs text-rose-700">{{ $message }}</p>@enderror
                     </div>
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <div><label for="nama_ayah" class="mb-1 block text-sm font-semibold text-slate-700">Nama ayah</label><input id="nama_ayah" name="nama_ayah" value="{{ old('nama_ayah', $user?->orangTua->first()?->nama_ayah) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"></div>
-                        <div><label for="nama_ibu" class="mb-1 block text-sm font-semibold text-slate-700">Nama ibu</label><input id="nama_ibu" name="nama_ibu" value="{{ old('nama_ibu', $user?->orangTua->first()?->nama_ibu) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"></div>
-                        <div><label for="nama_wali" class="mb-1 block text-sm font-semibold text-slate-700">Nama wali</label><input id="nama_wali" name="nama_wali" value="{{ old('nama_wali', $user?->orangTua->first()?->nama_wali) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"></div>
-                        <div><label for="kontak_wali" class="mb-1 block text-sm font-semibold text-slate-700">Kontak</label><input id="kontak_wali" name="kontak" value="{{ old('kontak', $user?->orangTua->first()?->kontak) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"></div>
+                        <div><label for="nama_ayah" class="mb-1 block text-sm font-semibold text-slate-700">Nama ayah</label><input id="nama_ayah" name="nama_ayah" value="{{ old('nama_ayah', $user?->orangTua->first()?->nama_ayah) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100"></div>
+                        <div><label for="nama_ibu" class="mb-1 block text-sm font-semibold text-slate-700">Nama ibu</label><input id="nama_ibu" name="nama_ibu" value="{{ old('nama_ibu', $user?->orangTua->first()?->nama_ibu) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100"></div>
+                        <div><label for="nama_wali" class="mb-1 block text-sm font-semibold text-slate-700">Nama wali</label><input id="nama_wali" name="nama_wali" value="{{ old('nama_wali', $user?->orangTua->first()?->nama_wali) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100"></div>
+                        <div><label for="kontak_wali" class="mb-1 block text-sm font-semibold text-slate-700">Kontak</label><input id="kontak_wali" name="kontak" value="{{ old('kontak', $user?->orangTua->first()?->kontak) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100"></div>
                     </div>
-                    <div><label for="alamat_wali" class="mb-1 block text-sm font-semibold text-slate-700">Alamat</label><textarea id="alamat_wali" name="alamat" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm">{{ old('alamat', $user?->orangTua->first()?->alamat) }}</textarea></div>
+                    <div><label for="alamat_wali" class="mb-1 block text-sm font-semibold text-slate-700">Alamat</label><textarea id="alamat_wali" name="alamat" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100">{{ old('alamat', $user?->orangTua->first()?->alamat) }}</textarea></div>
                 </fieldset>
 
-                <fieldset data-role-fields="guru" class="grid gap-4 sm:grid-cols-2">
+                <fieldset data-role-fields="guru" @if($selectedRole !== 'guru') hidden @endif class="grid gap-4 sm:grid-cols-2">
                     <legend class="sr-only">Profil guru pembimbing</legend>
-                    <div><label for="nip" class="mb-1 block text-sm font-semibold text-slate-700">NIP (opsional)</label><input id="nip" name="nip" value="{{ old('nip', $user?->guru?->nip) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"></div>
-                    <div><label for="kontak_guru" class="mb-1 block text-sm font-semibold text-slate-700">Kontak</label><input id="kontak_guru" name="kontak" value="{{ old('kontak', $user?->guru?->kontak) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"></div>
+                    <div><label for="nip" class="mb-1 block text-sm font-semibold text-slate-700">NIP (opsional)</label><input id="nip" name="nip" value="{{ old('nip', $user?->guru?->nip) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100"></div>
+                    <div><label for="kontak_guru" class="mb-1 block text-sm font-semibold text-slate-700">Kontak</label><input id="kontak_guru" name="kontak" value="{{ old('kontak', $user?->guru?->kontak) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100"></div>
                 </fieldset>
 
-                <fieldset data-role-fields="pembimbing_dudi" class="space-y-4">
-                    <legend class="sr-only">Profil DUDI</legend>
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div><label for="nama_dudi" class="mb-1 block text-sm font-semibold text-slate-700">Nama DUDI</label><input id="nama_dudi" name="nama_dudi" value="{{ old('nama_dudi', $user?->dudi?->nama_dudi) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"></div>
-                        <div><label for="pimpinan" class="mb-1 block text-sm font-semibold text-slate-700">Nama pimpinan atau pembimbing</label><input id="pimpinan" name="pimpinan" value="{{ old('pimpinan', $user?->dudi?->pimpinan) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"></div>
-                        <div><label for="kontak_dudi" class="mb-1 block text-sm font-semibold text-slate-700">Kontak DUDI</label><input id="kontak_dudi" name="kontak" value="{{ old('kontak', $user?->dudi?->kontak) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"></div>
-                        <div><label for="kuota" class="mb-1 block text-sm font-semibold text-slate-700">Kuota siswa</label><input id="kuota" name="kuota" type="number" min="0" value="{{ old('kuota', $user?->dudi?->kuota ?? 0) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"></div>
+                <fieldset data-role-fields="pembimbing_dudi" @if($selectedRole !== 'pembimbing_dudi') hidden @endif class="space-y-4">
+                    <legend class="sr-only">Profil pembimbing DUDI</legend>
+                    <div>
+                        <label for="dudi_id" class="mb-1 block text-sm font-semibold text-slate-700">Mitra DUDI</label>
+                        <select id="dudi_id" name="dudi_id" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100">
+                            <option value="">Pilih mitra aktif</option>
+                            @foreach ($dudiOptions as $dudi)
+                                <option value="{{ $dudi->id }}" @selected((string) old('dudi_id', $user?->dudiProfiles->first()?->id) === (string) $dudi->id)>{{ $dudi->nama_dudi }}</option>
+                            @endforeach
+                        </select>
+                        @error('dudi_id')<p class="mt-1 text-xs text-rose-700">{{ $message }}</p>@enderror
                     </div>
-                    <div><label for="alamat_dudi" class="mb-1 block text-sm font-semibold text-slate-700">Alamat DUDI</label><textarea id="alamat_dudi" name="alamat" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm">{{ old('alamat', $user?->dudi?->alamat) }}</textarea></div>
                 </fieldset>
 
-                <fieldset data-role-fields="admin kepala_sekolah" class="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
+                <fieldset data-role-fields="admin kepala_sekolah" @if(!in_array($selectedRole, ['admin', 'kepala_sekolah'], true)) hidden @endif class="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
                     Profil tambahan tidak diperlukan untuk role ini.
                 </fieldset>
             </section>
 
             <div class="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-5">
-                <a href="{{ route('admin.accounts.index') }}" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Batal</a>
-                <button type="submit" class="rounded-lg bg-[#13294B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1E3F73]">{{ $user ? 'Simpan Perubahan' : 'Buat Akun' }}</button>
+                <a href="{{ route('admin.accounts.index') }}" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-700 focus:ring-offset-2">Batal</a>
+                <button type="submit" class="rounded-lg bg-[#13294B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1E3F73] focus:outline-none focus:ring-2 focus:ring-sky-700 focus:ring-offset-2">{{ $user ? 'Simpan Perubahan' : 'Buat Akun' }}</button>
             </div>
         </form>
     </div>
@@ -182,7 +181,19 @@
                 const visible = panel.dataset.roleFields.split(' ').includes(role);
                 panel.hidden = !visible;
                 panel.querySelectorAll('input, select, textarea').forEach((field) => {
-                    field.disabled = !visible;
+                    if (!field.dataset.originalName && field.name) {
+                        field.dataset.originalName = field.name;
+                    }
+                    if (!field.dataset.originalRequired && field.required) {
+                        field.dataset.originalRequired = 'true';
+                    }
+                    if (visible) {
+                        field.name = field.dataset.originalName;
+                        field.required = field.dataset.originalRequired === 'true';
+                    } else {
+                        field.removeAttribute('name');
+                        field.required = false;
+                    }
                 });
             });
         }

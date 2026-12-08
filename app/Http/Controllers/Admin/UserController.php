@@ -70,23 +70,33 @@ class UserController extends Controller
 
         $deactivatingUser = array_key_exists('aktif', $data) && ! filter_var($data['aktif'], FILTER_VALIDATE_BOOLEAN);
 
-        if ($user->is($request->user()) && ($deactivatingUser || ($data['peran'] ?? 'admin') !== 'admin')) {
-            return response()->json(['message' => 'Akun administrator yang sedang digunakan tidak dapat dinonaktifkan atau mengganti peran sendiri.'], 422);
+        if ($user->is($request->user()) && ($deactivatingUser || (isset($data['peran']) && $data['peran'] !== $user->peran))) {
+            return response()->json(['message' => 'Akun yang sedang digunakan tidak dapat dinonaktifkan atau berganti peran. Minta admin lain mengelola akun ini.'], 422);
         }
 
         $demotingAdmin = $user->peran === 'admin' && isset($data['peran']) && $data['peran'] !== 'admin';
 
-        if ($user->peran === 'admin' && ($deactivatingUser || $demotingAdmin) && $user->aktif) {
-            $activeAdmins = User::diSekolah()->where('peran', 'admin')->where('aktif', true)->count();
+        $updatedUser = DB::transaction(function () use ($data, $deactivatingUser, $demotingAdmin, $user): User|false {
+            $lockedUser = User::diSekolah()->lockForUpdate()->findOrFail($user->id);
 
-            if ($activeAdmins <= 1) {
-                return response()->json(['message' => 'Setidaknya satu administrator aktif harus dipertahankan.'], 422);
+            if ($lockedUser->peran === 'admin' && ($deactivatingUser || $demotingAdmin) && $lockedUser->aktif) {
+                $activeAdmins = User::diSekolah()->where('peran', 'admin')->where('aktif', true)->orderBy('id')->lockForUpdate()->get(['id']);
+
+                if ($activeAdmins->count() <= 1) {
+                    return false;
+                }
             }
+
+            $lockedUser->update($data);
+
+            return $lockedUser->refresh();
+        });
+
+        if ($updatedUser === false) {
+            return response()->json(['message' => 'Admin aktif terakhir tidak dapat dinonaktifkan atau diturunkan perannya. Aktifkan admin lain terlebih dahulu.'], 422);
         }
 
-        $user->update($data);
-
-        return response()->json($user->refresh()->only(['id', 'name', 'username', 'email', 'peran', 'aktif']));
+        return response()->json($updatedUser->only(['id', 'name', 'username', 'email', 'peran', 'aktif']));
     }
 
     public function linkProfile(Request $request, User $user): JsonResponse

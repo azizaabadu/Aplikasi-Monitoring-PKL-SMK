@@ -70,7 +70,12 @@
   <div class="p-4 border-t border-white/10 space-y-3">
     <div class="flex items-center gap-2.5 text-xs text-slate-300 bg-white/5 px-3 py-2.5 rounded-xl">
       <i class="fa-solid fa-school text-sky-400"></i>
-      <span class="font-semibold truncate">SMK Negeri 1 Batam</span>
+      @if ($sekolahAktif)
+        <span class="min-w-0">
+          <span class="block font-semibold truncate">{{ $sekolahAktif->nama_sekolah }}</span>
+          <span class="block text-[10px] text-slate-400">NPSN: {{ $sekolahAktif->npsn }}</span>
+        </span>
+      @endif
     </div>
 
     <!-- Tombol Keluar / Logout -->
