@@ -19,6 +19,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -226,8 +227,15 @@ class DashboardController extends Controller
                 $penempatansMenunggu = Penempatan::query()
                     ->where('periode_pkl_id', $periodeAktif->id)
                     ->where('status', 'menunggu_persetujuan')
+                    ->with('siswa:id,guru_id')
                     ->lockForUpdate()
                     ->get();
+
+                if ($penempatansMenunggu->contains(fn (Penempatan $penempatan): bool => $penempatan->siswa?->guru_id === null)) {
+                    throw ValidationException::withMessages([
+                        'guru_pembimbing' => 'Tetapkan guru pembimbing untuk setiap siswa sebelum mengesahkan seluruh penempatan.',
+                    ]);
+                }
 
                 foreach ($penempatansMenunggu as $penempatan) {
                     $statusSebelum = $penempatan->status;
@@ -254,9 +262,14 @@ class DashboardController extends Controller
         if ($penempatanId) {
             $penempatan = Penempatan::query()
                 ->where('periode_pkl_id', $periodeAktif->id)
+                ->with('siswa:id,guru_id')
                 ->findOrFail($penempatanId);
 
             abort_unless($penempatan->status === 'menunggu_persetujuan', 409);
+
+            if ($penempatan->siswa?->guru_id === null) {
+                return back()->with('error', 'Tetapkan guru pembimbing untuk siswa ini sebelum mengesahkan penempatan.');
+            }
 
             DB::transaction(function () use ($penempatan, $request): void {
                 $lockedPlacement = Penempatan::query()

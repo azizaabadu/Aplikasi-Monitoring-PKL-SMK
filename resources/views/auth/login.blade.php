@@ -11,83 +11,89 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        @keyframes breath-left {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes breath-right {
+            0%, 100% { transform: translateY(-3px); }
+            50% { transform: translateY(3px); }
+        }
+
+        @keyframes typing-hand-a {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-2.5px); }
+        }
+
+        @keyframes typing-hand-b {
+            0%, 100% { transform: translateY(-2.5px); }
+            50% { transform: translateY(0px); }
+        }
+
+        @keyframes screen-glow {
+            0%, 100% { opacity: 0.75; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes ambient-float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(2.5deg); }
+        }
+
+        .char-3d-left {
+            animation: breath-left 4s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center bottom;
+        }
+
+        .char-3d-right {
+            animation: breath-right 4.3s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center bottom;
+        }
+
+        .hand-a {
+            animation: typing-hand-a 0.55s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .hand-b {
+            animation: typing-hand-b 0.55s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .screen-glow {
+            animation: screen-glow 2.4s ease-in-out infinite;
+        }
+
+        .ambient-float {
+            animation: ambient-float 4.8s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .char-3d-left,
+            .char-3d-right,
+            .hand-a,
+            .hand-b,
+            .screen-glow,
+            .ambient-float {
+                animation: none;
+            }
+        }
     </style>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-900 antialiased flex items-center justify-center p-4 sm:p-6">
-    <div class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-2 border border-slate-200/80">
-
-        <!-- PANEL KIRI: Branding PKL.ID -->
-        <section class="bg-gradient-to-br from-[#061833] via-[#0B254B] to-[#081C3A] text-white p-7 sm:p-10 flex flex-col justify-between relative overflow-hidden min-h-[420px] lg:min-h-[640px]">
-            <div class="absolute -left-24 -top-24 w-72 h-72 bg-sky-500/15 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute -right-24 -bottom-24 w-72 h-72 bg-blue-600/15 rounded-full blur-3xl pointer-events-none"></div>
-
-            <!-- Badge Atas -->
-            <div class="relative z-10">
-                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-semibold tracking-wider uppercase text-slate-200 backdrop-blur-sm">
-                    <i class="fa-solid fa-shield-halved text-sky-300 text-xs" aria-hidden="true"></i>
-                    KEMENTERIAN PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI
-                </span>
-            </div>
-
-            <!-- Logo & Judul Tengah -->
-            <div class="relative z-10 my-auto py-10 flex flex-col items-center text-center">
-                <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl bg-white shadow-2xl shadow-slate-950/50 flex flex-col items-center justify-center p-5 mb-7 ring-1 ring-white/40">
-                    <svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-28 sm:h-28" aria-hidden="true">
-                        <defs>
-                            <linearGradient id="pklBlueA" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#38BDF8" />
-                                <stop offset="100%" stop-color="#1E40AF" />
-                            </linearGradient>
-                            <linearGradient id="pklBlueB" x1="100%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="#1D4ED8" />
-                                <stop offset="100%" stop-color="#0F172A" />
-                            </linearGradient>
-                        </defs>
-                        <rect x="30" y="30" width="60" height="60" rx="10" transform="rotate(45 60 60)" fill="none" stroke="url(#pklBlueA)" stroke-width="9" />
-                        <rect x="40" y="40" width="40" height="40" rx="7" transform="rotate(45 60 60)" fill="none" stroke="url(#pklBlueB)" stroke-width="7" />
-                        <path d="M22 60 L44 38 M76 82 L98 60 M60 22 L82 44 M38 76 L60 98" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" opacity="0.7" />
-                        <text x="60" y="66" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="900" font-size="22" fill="#0F2444" letter-spacing="1">PKL</text>
-                    </svg>
-                    <span class="text-[7px] font-bold tracking-[0.18em] text-slate-400 uppercase mt-1">INNOVATION THROUGH GEOMETRY</span>
-                </div>
-
-                <h2 class="text-3xl font-extrabold tracking-tight text-white">PKL.ID</h2>
-
-                <span class="inline-flex items-center gap-2 mt-3 px-4 py-1.5 rounded-full bg-sky-400/15 border border-sky-400/25 text-sky-300 text-[11px] font-bold tracking-[0.14em] uppercase">
-                    <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-                    PLATFORM VOKASI NASIONAL
-                </span>
-
-                <p class="mt-4 text-xs sm:text-sm text-slate-300 max-w-sm leading-relaxed">
-                    Menghubungkan Sekolah Menengah Kejuruan dengan Dunia Usaha dan Dunia Industri secara terintegrasi.
-                </p>
-            </div>
-
-            <!-- Footer Kiri -->
-            <div class="relative z-10 pt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400 font-medium">
-                <span>Sistem Informasi Terpadu</span>
-                <span>Republik Indonesia</span>
-            </div>
-        </section>
+<body class="flex min-h-screen items-center justify-center bg-slate-100 p-4 text-slate-900 antialiased sm:p-6">
+    <div class="grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white shadow-2xl lg:min-h-[620px] lg:grid-cols-2">
 
         <!-- PANEL KANAN: Form Masuk -->
-        <section class="bg-white p-6 sm:p-10 lg:px-12 lg:py-9 flex flex-col justify-between">
+        <section class="order-2 flex flex-col justify-between bg-white p-6 sm:p-10 lg:order-2 lg:px-12 lg:py-11">
             <div class="max-w-md w-full mx-auto space-y-5 my-auto">
-
-                <!-- Header Brand Mini -->
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 shadow-xs flex items-center justify-center shrink-0">
-                        <svg viewBox="0 0 64 64" class="w-7 h-7" aria-hidden="true">
-                            <rect x="16" y="16" width="32" height="32" rx="6" transform="rotate(45 32 32)" fill="none" stroke="#1E40AF" stroke-width="5" />
-                            <text x="32" y="36" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="900" font-size="11" fill="#0F2444">PKL</text>
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="text-sm font-extrabold text-slate-900 leading-none">PKL.ID</div>
-                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">SISTEM INFORMASI PKL NASIONAL</div>
-                    </div>
-                </div>
-
                 <!-- Judul Sambutan -->
                 <div class="space-y-1.5 pt-1">
                     <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Selamat Datang Kembali!</h1>
@@ -173,7 +179,7 @@
                     </button>
                 </form>
 
-                <!-- Registrasi Admin Pertama (Hanya muncul jika $canRegisterAdmin & peran admin dipilih) -->
+                <!-- Registrasi Admin Pertama -->
                 @if ($canRegisterAdmin)
                     <template id="admin-registration-tab-template">
                         <div id="admin-registration-tab" class="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 flex items-center justify-between gap-3">
@@ -202,7 +208,6 @@
                         </p>
                     </div>
                 </div>
-
             </div>
 
             <!-- Footer Kanan -->
@@ -218,6 +223,209 @@
                     <span>&bull;</span>
                     <span>Pusat Bantuan</span>
                 </div>
+            </div>
+        </section>
+
+        <!-- PANEL KIRI: Logo di Kiri Atas + Animasi 3D Realistis Siswa & Siswi SMK -->
+        <section aria-label="Portal Monitoring Vokasi untuk siswa SMK" class="relative order-1 flex min-h-[380px] flex-col justify-between overflow-hidden bg-gradient-to-b from-[#08264E] via-[#0E437A] to-[#0A5FA0] p-6 text-white sm:p-8 lg:order-1 lg:min-h-[620px]">
+            <!-- Cahaya Latar -->
+            <div class="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rounded-full bg-sky-300/15 blur-3xl"></div>
+            <div class="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-cyan-400/20 blur-3xl"></div>
+
+            <!-- Logo di Kiri Atas -->
+            <div class="relative z-10 flex items-center justify-start">
+                @include('layouts.partials.brand', ['href' => route('login'), 'caption' => 'Portal Monitoring Vokasi'])
+            </div>
+
+            <!-- Animasi 3D Proporsi Remaja SMK -->
+            <div class="relative z-10 my-auto flex flex-col items-center justify-center py-2 text-center">
+                <svg viewBox="0 0 480 350" role="img" aria-labelledby="smk-3d-title smk-3d-desc" class="w-full max-w-[385px] drop-shadow-2xl">
+                    <title id="smk-3d-title">Animasi 3D siswa dan siswi SMK dengan laptop</title>
+                    <desc id="smk-3d-desc">Ilustrasi 3D berproporsi remaja siswa laki-laki dan siswi SMK berseragam putih abu-abu bekerja dengan laptop di meja.</desc>
+                    <defs>
+                        <!-- Shading Kulit 3D -->
+                        <linearGradient id="skin3d" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#F7C5A3" />
+                            <stop offset="65%" stop-color="#E5A57E" />
+                            <stop offset="100%" stop-color="#C8825B" />
+                        </linearGradient>
+
+                        <!-- Shading Kemeja Putih 3D -->
+                        <linearGradient id="shirt3d" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#FFFFFF" />
+                            <stop offset="70%" stop-color="#E2E8F0" />
+                            <stop offset="100%" stop-color="#CBD5E1" />
+                        </linearGradient>
+
+                        <!-- Shading Seragam Abu-abu / Gelap 3D -->
+                        <linearGradient id="uniform3d" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#475569" />
+                            <stop offset="55%" stop-color="#334155" />
+                            <stop offset="100%" stop-color="#1E293B" />
+                        </linearGradient>
+
+                        <!-- Shading Rambut Gelap 3D -->
+                        <linearGradient id="hair3d" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#334155" />
+                            <stop offset="50%" stop-color="#1E293B" />
+                            <stop offset="100%" stop-color="#0F172A" />
+                        </linearGradient>
+
+                        <!-- Shading Laptop Metal & Layar -->
+                        <linearGradient id="laptopBody3d" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#F1F5F9" />
+                            <stop offset="55%" stop-color="#CBD5E1" />
+                            <stop offset="100%" stop-color="#64748B" />
+                        </linearGradient>
+
+                        <linearGradient id="screen3d" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#38BDF8" />
+                            <stop offset="100%" stop-color="#0369A1" />
+                        </linearGradient>
+
+                        <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#04152B" stop-opacity="0.55" />
+                            <stop offset="100%" stop-color="#04152B" stop-opacity="0" />
+                        </radialGradient>
+                    </defs>
+
+                    <!-- Lingkaran & Bayangan 3D -->
+                    <circle cx="240" cy="178" r="136" fill="#1E4E79" fill-opacity="0.38" />
+                    <ellipse cx="240" cy="316" rx="160" ry="18" fill="url(#floorShadow)" />
+
+                    <!-- Elemen Ikon Melayang -->
+                    <g class="ambient-float">
+                        <rect x="44" y="68" width="42" height="42" rx="12" fill="#133354" stroke="#7DD3FC" stroke-opacity="0.35" stroke-width="1.2" />
+                        <path d="M60 85l-5 4 5 4M70 85l5 4-5 4M67 82l-4 14" fill="none" stroke="#E0F2FE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </g>
+                    <g class="ambient-float" style="animation-delay: -1.4s">
+                        <rect x="394" y="80" width="42" height="42" rx="12" fill="#133354" stroke="#7DD3FC" stroke-opacity="0.35" stroke-width="1.2" />
+                        <rect x="406" y="92" width="18" height="18" rx="3" fill="none" stroke="#E0F2FE" stroke-width="1.9" />
+                        <path d="M411 88v4M419 88v4M411 110v4M419 110v4" stroke="#E0F2FE" stroke-width="1.9" stroke-linecap="round" />
+                    </g>
+
+                    <!-- KARAKTER KIRI: Siswa SMK Laki-laki (Proporsi Remaja) -->
+                    <g class="char-3d-left">
+                        <!-- Celana Panjang Seragam SMK -->
+                        <path d="M126 226h74l6 82h-25l-6-48-6 48h-25z" fill="url(#uniform3d)" />
+                        <!-- Sabuk -->
+                        <rect x="126" y="223" width="74" height="6" rx="2" fill="#0F172A" />
+                        <rect x="158" y="222" width="10" height="8" rx="1.5" fill="#E2E8F0" />
+
+                        <!-- Torso Kemeja Putih Seragam SMK (Bahu Lebih Lebar & Proporsional) -->
+                        <path d="M112 162c12-10 30-14 51-14s39 4 51 14l8 63H104z" fill="url(#shirt3d)" />
+                        <!-- Bayangan Sisi Kanan Torso -->
+                        <path d="M188 150c11 3 19 8 26 12l8 63h-22z" fill="#94A3B8" opacity="0.28" />
+
+                        <!-- Kerah & Dasi SMK -->
+                        <polygon points="151,148 163,163 175,148" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1" />
+                        <polygon points="160,161 166,161 168,196 163,202 158,196" fill="#334155" />
+                        <!-- Badge Saku -->
+                        <rect x="178" y="176" width="14" height="15" rx="2" fill="#F1F5F9" stroke="#64748B" stroke-width="1" />
+                        <circle cx="185" cy="183.5" r="2.8" fill="#0284C7" />
+
+                        <!-- Leher & Kepala Proporsional Remaja -->
+                        <rect x="154" y="128" width="18" height="20" rx="7" fill="url(#skin3d)" />
+                        <path d="M137 94c0-18 11-30 26-30s26 12 26 30v14c0 17-11 28-26 28s-26-11-26-28z" fill="url(#skin3d)" />
+
+                        <!-- Rambut Remaja Bervolume 3D -->
+                        <path d="M134 92c-1-22 12-36 31-36 20 0 32 13 30 34-8-9-18-13-29-11-9 2-17 8-24 17-5-2-8-3-8-4z" fill="url(#hair3d)" />
+                        <path d="M144 65c8-5 19-6 28-2" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" opacity="0.55" />
+
+                        <!-- Mata & Ekspresi Tenang -->
+                        <ellipse cx="152" cy="100" rx="2.8" ry="3.4" fill="#0F172A" />
+                        <ellipse cx="174" cy="100" rx="2.8" ry="3.4" fill="#0F172A" />
+                        <circle cx="153" cy="99" r="1" fill="#FFFFFF" />
+                        <circle cx="175" cy="99" r="1" fill="#FFFFFF" />
+                        <path d="M147 92c3-2 6-2 9 0M170 92c3-2 6-2 9 0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" />
+                        <path d="M158 114c3.5 3.2 7.5 3.2 11 0" fill="none" stroke="#9A3412" stroke-width="2" stroke-linecap="round" />
+
+                        <!-- Lengan & Tangan Mengetik di Laptop -->
+                        <path d="M112 166l-14 42 22 9 14-35" fill="url(#shirt3d)" />
+                        <path d="M214 166l14 42-22 9-14-35" fill="url(#shirt3d)" />
+                        <circle cx="112" cy="216" r="7.5" fill="url(#skin3d)" class="hand-a" />
+                        <circle cx="212" cy="216" r="7.5" fill="url(#skin3d)" class="hand-b" />
+                    </g>
+
+                    <!-- KARAKTER KANAN: Siswi SMK (Proporsi Remaja) -->
+                    <g class="char-3d-right">
+                        <!-- Rambut Panjang Terurai 3D -->
+                        <path d="M286 98c0-25 16-41 38-41s38 16 38 41v112c0 8-6 14-14 14h-48c-8 0-14-6-14-14z" fill="url(#hair3d)" />
+
+                        <!-- Rok Seragam SMK 3D -->
+                        <path d="M292 226h64l8 64h-80z" fill="url(#uniform3d)" />
+                        <line x1="324" y1="226" x2="324" y2="290" stroke="#0F172A" stroke-width="1.6" />
+                        <path d="M294 290v18h11v-18M343 290v18h11v-18" fill="url(#skin3d)" />
+
+                        <!-- Torso Kemeja Putih Seragam SMK -->
+                        <path d="M280 164c11-10 27-14 44-14s33 4 44 14l8 62h-104z" fill="url(#shirt3d)" />
+                        <path d="M348 152c10 3 17 8 22 12l8 62h-20z" fill="#94A3B8" opacity="0.25" />
+
+                        <!-- Kerah & Dasi SMK -->
+                        <polygon points="313,150 324,164 335,150" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1" />
+                        <polygon points="321,163 327,163 329,196 324,202 319,196" fill="#475569" />
+                        <!-- Badge Saku -->
+                        <rect x="338" y="176" width="13" height="14" rx="2" fill="#F1F5F9" stroke="#64748B" stroke-width="1" />
+                        <circle cx="344.5" cy="183" r="2.6" fill="#0284C7" />
+
+                        <!-- Leher & Kepala Proporsional Remaja -->
+                        <rect x="315" y="129" width="18" height="20" rx="7" fill="url(#skin3d)" />
+                        <path d="M299 96c0-18 11-29 25-29s25 11 25 29v13c0 17-11 28-25 28s-25-11-25-28z" fill="url(#skin3d)" />
+
+                        <!-- Poni & Rambut Depan 3D -->
+                        <path d="M296 95c1-21 13-35 30-35 17 0 28 12 27 31-8-8-18-12-28-10-10 2-19 8-29 14z" fill="url(#hair3d)" />
+                        <path d="M306 67c8-4 18-5 26-2" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" opacity="0.5" />
+
+                        <!-- Mata & Senyum -->
+                        <ellipse cx="313" cy="101" rx="2.8" ry="3.4" fill="#0F172A" />
+                        <ellipse cx="335" cy="101" rx="2.8" ry="3.4" fill="#0F172A" />
+                        <circle cx="314" cy="100" r="1" fill="#FFFFFF" />
+                        <circle cx="336" cy="100" r="1" fill="#FFFFFF" />
+                        <path d="M308 93c3-2 6-2 9 0M331 93c3-2 6-2 9 0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" />
+                        <path d="M319 115c3.5 3 7.5 3 11 0" fill="none" stroke="#BE123C" stroke-width="2" stroke-linecap="round" />
+
+                        <!-- Lengan & Tangan Mengoperasikan Laptop -->
+                        <path d="M280 168l-14 40 22 9 14-34" fill="url(#shirt3d)" />
+                        <path d="M368 168l14 40-22 9-14-34" fill="url(#shirt3d)" />
+                        <circle cx="272" cy="216" r="7.5" fill="url(#skin3d)" class="hand-b" />
+                        <circle cx="372" cy="216" r="7.5" fill="url(#skin3d)" class="hand-a" />
+                    </g>
+
+                    <!-- LAPTOP 3D DI ATAS MEJA -->
+                    <g>
+                        <!-- Laptop Kiri -->
+                        <polygon points="104,174 196,174 190,224 98,224" fill="url(#laptopBody3d)" />
+                        <polygon points="110,180 190,180 185,218 105,218" fill="url(#screen3d)" class="screen-glow" />
+                        <polyline points="118,205 132,193 146,199 168,186" fill="none" stroke="#E0F2FE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <polygon points="94,224 194,224 202,232 86,232" fill="#CBD5E1" />
+
+                        <!-- Laptop Kanan -->
+                        <polygon points="284,174 376,174 382,224 290,224" fill="url(#laptopBody3d)" />
+                        <polygon points="290,180 370,180 375,218 295,218" fill="url(#screen3d)" class="screen-glow" style="animation-delay: -1.1s" />
+                        <rect x="304" y="190" width="28" height="4" rx="2" fill="#E0F2FE" fill-opacity="0.85" />
+                        <rect x="304" y="199" width="44" height="4" rx="2" fill="#BAE6FD" fill-opacity="0.7" />
+                        <polygon points="278,224 378,224 394,232 286,232" fill="#CBD5E1" />
+                    </g>
+
+                    <!-- MEJA 3D DENGAN TEBAL PERMUKAAN -->
+                    <rect x="24" y="232" width="432" height="10" rx="4" fill="#E2E8F0" />
+                    <rect x="24" y="241" width="432" height="6" rx="2" fill="#64748B" />
+                </svg>
+
+                <!-- Badge & Judul Bawah -->
+                <div class="relative z-10 mt-1 max-w-sm">
+                    <span class="inline-flex items-center gap-2 rounded-full border border-sky-200/25 bg-[#1B4A77]/80 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-sky-100 backdrop-blur-sm">
+                        <span class="h-1.5 w-1.5 rounded-full bg-cyan-300"></span> SMK Teknologi &amp; Industri
+                    </span>
+                    <h2 class="mt-3 text-xl font-extrabold tracking-tight text-white sm:text-2xl">Belajar, Berkarya, Siap Melangkah</h2>
+                    <p class="mt-1.5 text-xs leading-relaxed text-sky-100/90 sm:text-sm">Pantau perjalanan praktik kerja lapanganmu dalam satu portal.</p>
+                </div>
+            </div>
+
+            <!-- Footer Kiri -->
+            <div class="relative z-10 flex items-center justify-between border-t border-white/15 pt-3.5 text-[10px] font-medium text-sky-100/75">
+                <span>Portal Monitoring Vokasi</span>
+                <span>PKL.ID</span>
             </div>
         </section>
 

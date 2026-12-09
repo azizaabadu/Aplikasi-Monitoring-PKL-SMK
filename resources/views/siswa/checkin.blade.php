@@ -343,7 +343,7 @@
         <i class="fa-solid fa-list-check text-sky-600"></i>
         Riwayat Presensi & Kondisi Harian Siswa
       </h3>
-      <span class="text-xs font-bold text-slate-500">{{ $attendance->count() }} Catatan Tersimpan</span>
+      <span class="text-xs font-bold text-slate-500">{{ $totalDays }} Catatan Tersimpan</span>
     </div>
 
     <div class="overflow-x-auto">
@@ -360,7 +360,7 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 text-slate-700">
-          @forelse ($attendance as $record)
+          @forelse ($attendanceHistory as $record)
             <tr class="hover:bg-slate-50/60 transition">
               <td class="py-3.5 px-4 font-bold text-slate-900">
                 {{ \Illuminate\Support\Carbon::parse($record->tanggal)->translatedFormat('d M Y') }}
@@ -409,6 +409,66 @@
           @endforelse
         </tbody>
       </table>
+    </div>
+
+    <div class="flex flex-col gap-3 border-t border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <p class="text-xs text-slate-500">
+        Menampilkan {{ $attendanceHistory->firstItem() ?? 0 }}–{{ $attendanceHistory->lastItem() ?? 0 }} dari {{ $attendanceHistory->total() }} catatan
+      </p>
+      @if ($attendanceHistory->total() > 0)
+        @php
+          $currentPage = $attendanceHistory->currentPage();
+          $lastPage = $attendanceHistory->lastPage();
+          $startPage = max(1, $currentPage - 3);
+          $endPage = min($lastPage, $startPage + 6);
+          $startPage = max(1, $endPage - 6);
+        @endphp
+        <nav aria-label="Navigasi halaman riwayat presensi" class="max-w-full overflow-x-auto">
+          <div class="inline-flex overflow-hidden rounded-xl bg-slate-800 shadow-sm">
+            @if ($attendanceHistory->onFirstPage())
+              <span aria-disabled="true" aria-label="Halaman sebelumnya" class="inline-flex h-12 w-12 shrink-0 items-center justify-center text-slate-500">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+              </span>
+            @else
+              <a href="{{ $attendanceHistory->previousPageUrl() }}" rel="prev" aria-label="Halaman sebelumnya" class="inline-flex h-12 w-12 shrink-0 items-center justify-center text-slate-300 transition hover:bg-slate-700 hover:text-white">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+              </a>
+            @endif
+
+            @if ($startPage > 1)
+              <a href="{{ $attendanceHistory->url(1) }}" class="inline-flex h-12 min-w-12 shrink-0 items-center justify-center border-l border-white/10 px-4 text-sm font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">1</a>
+              @if ($startPage > 2)
+                <span aria-hidden="true" class="inline-flex h-12 min-w-10 shrink-0 items-center justify-center border-l border-white/10 px-3 text-sm text-slate-400">…</span>
+              @endif
+            @endif
+
+            @for ($page = $startPage; $page <= $endPage; $page++)
+              @if ($page === $currentPage)
+                <span aria-current="page" class="inline-flex h-12 min-w-12 shrink-0 items-center justify-center border-l border-white/10 bg-slate-700 px-4 text-sm font-extrabold text-white">{{ $page }}</span>
+              @else
+                <a href="{{ $attendanceHistory->url($page) }}" aria-label="Buka halaman {{ $page }}" class="inline-flex h-12 min-w-12 shrink-0 items-center justify-center border-l border-white/10 px-4 text-sm font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">{{ $page }}</a>
+              @endif
+            @endfor
+
+            @if ($endPage < $lastPage)
+              @if ($endPage < $lastPage - 1)
+                <span aria-hidden="true" class="inline-flex h-12 min-w-10 shrink-0 items-center justify-center border-l border-white/10 px-3 text-sm text-slate-400">…</span>
+              @endif
+              <a href="{{ $attendanceHistory->url($lastPage) }}" aria-label="Buka halaman {{ $lastPage }}" class="inline-flex h-12 min-w-12 shrink-0 items-center justify-center border-l border-white/10 px-4 text-sm font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">{{ $lastPage }}</a>
+            @endif
+
+            @if ($attendanceHistory->hasMorePages())
+              <a href="{{ $attendanceHistory->nextPageUrl() }}" rel="next" aria-label="Halaman berikutnya" class="inline-flex h-12 w-12 shrink-0 items-center justify-center border-l border-white/10 text-slate-300 transition hover:bg-slate-700 hover:text-white">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </a>
+            @else
+              <span aria-disabled="true" aria-label="Halaman berikutnya" class="inline-flex h-12 w-12 shrink-0 items-center justify-center border-l border-white/10 text-slate-500">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </span>
+            @endif
+          </div>
+        </nav>
+      @endif
     </div>
   </div>
 

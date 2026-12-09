@@ -19,7 +19,7 @@
     <div class="flex flex-wrap items-center gap-2.5 text-[11px]">
       <span id="badgeMasaPengajuan" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-extrabold">
         <i class="fa-solid fa-lock-open text-[9px]"></i>
-        <span>Masa Pengajuan Pilihan Mitra: DIBUKA</span>
+        <span>{{ $periodePkl ? 'Periode penempatan: '.ucfirst($periodePkl->status) : 'Belum ada periode PKL aktif' }}</span>
       </span>
       <a href="{{ route('admin.periode-pkl.page') }}" class="px-3 py-1 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[10px] font-extrabold transition">Atur Periode</a>
     </div>
@@ -36,7 +36,7 @@
           Kelola Periode &amp; Penempatan Siswa PKL
         </h1>
         <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-          Atur masa pengajuan pilihan mitra siswa (maks. 3 pilihan), bagi penempatan siswa sesuai kuota jurusan, dan tetapkan guru pembimbing sebelum persetujuan akhir Kepala Sekolah.
+          Gunakan preferensi siswa sebagai bahan pertimbangan. Admin menetapkan DUDI dan guru pembimbing berdasarkan jurusan serta kuota; DUDI merespons, lalu Kepala Sekolah mengesahkan.
         </p>
       </div>
     </div>
@@ -69,11 +69,11 @@
 
     <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-2.5">
       <div class="flex items-start justify-between gap-2">
-        <span class="text-[11px] font-bold text-slate-500">Menunggu Kepala Sekolah</span>
+        <span class="text-[11px] font-bold text-slate-500">Menunggu persetujuan</span>
         <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-sm"><i class="fa-solid fa-building-circle-exclamation"></i></span>
       </div>
       <div class="text-3xl font-black text-amber-500">{{ $penempatanMenunggu }}</div>
-      <div class="text-[11px] text-slate-500">Pengajuan penempatan menunggu persetujuan</div>
+      <div class="text-[11px] text-slate-500">Menunggu DUDI atau Kepala Sekolah</div>
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-2.5">
@@ -114,7 +114,8 @@
       <select id="siswaStatusSelect" onchange="filterSiswaTable()" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700">
         <option value="">Semua Status</option>
         <option value="Belum ditempatkan">Belum ditempatkan</option>
-        <option value="menunggu persetujuan">Menunggu persetujuan</option>
+        <option value="menunggu dudi">Menunggu DUDI</option>
+        <option value="menunggu persetujuan">Menunggu Kepala Sekolah</option>
         <option value="disetujui">Disetujui</option>
       </select>
     </div>
@@ -152,7 +153,7 @@
           <tr class="bg-slate-50/90 border-b border-slate-200/80 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
             <th class="py-3 pl-4 pr-2 w-8">#</th>
             <th class="py-3 px-3">SISWA &amp; JURUSAN</th>
-            <th class="py-3 px-3">PILIHAN MITRA SISWA (T2)</th>
+            <th class="py-3 px-3">PREFERENSI SISWA (ACUAN)</th>
             <th class="py-3 px-3">MITRA PENEMPATAN</th>
             <th class="py-3 px-3">GURU PEMBIMBING</th>
             <th class="py-3 px-3">STATUS PENEMPATAN</th>
@@ -204,7 +205,7 @@
           <select id="inputSiswaId" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" {{ !$periodePkl || $siswas->isEmpty() ? 'disabled' : '' }}>
             <option value="">{{ !$periodePkl ? 'Belum ada periode PKL aktif' : ($siswas->isEmpty() ? 'Semua siswa sudah ditempatkan' : 'Pilih siswa') }}</option>
             @foreach ($siswas as $siswaItem)
-              <option value="{{ $siswaItem->id }}" data-search="{{ strtolower($siswaItem->nama.' '.$siswaItem->nis.' '.$siswaItem->kelas.' '.$siswaItem->jurusan) }}" data-mitra-ids="{{ $siswaItem->pilihanMitras->pluck('dudi_id')->implode(',') }}">{{ $siswaItem->nama }} — {{ $siswaItem->nis }} ({{ $siswaItem->kelas }} {{ $siswaItem->jurusan }})</option>
+              <option value="{{ $siswaItem->id }}" data-search="{{ strtolower($siswaItem->nama.' '.$siswaItem->nis.' '.$siswaItem->kelas.' '.$siswaItem->jurusan) }}" data-jurusan="{{ $siswaItem->jurusan }}">{{ $siswaItem->nama }} — {{ $siswaItem->nis }} ({{ $siswaItem->kelas }} {{ $siswaItem->jurusan }})</option>
             @endforeach
           </select>
         </div>
@@ -213,9 +214,22 @@
           <select id="inputMitraSiswa" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" {{ $dudis->isEmpty() ? 'disabled' : '' }}>
             <option value="">Pilih mitra</option>
             @foreach ($dudis as $dudiItem)
-              <option value="{{ $dudiItem->id }}">{{ $dudiItem->nama_dudi }}</option>
+              @php($quota = $dudiItem->kuotas->first())
+              @php($remainingCapacity = $quota ? max(0, (int) $quota->kuota - (int) $dudiItem->jumlah_ditempatkan) : 0)
+              <option value="{{ $dudiItem->id }}" data-jurusan="{{ $dudiItem->jurusan }}" @disabled(! $quota || $remainingCapacity === 0)>{{ $dudiItem->nama_dudi }} · {{ $quota ? $remainingCapacity.' sisa kuota' : 'kuota belum diatur' }}</option>
             @endforeach
           </select>
+        </div>
+        <div>
+          <label for="inputGuruPembimbing" class="block font-bold text-slate-700 mb-1">Guru Pembimbing</label>
+          <select id="inputGuruPembimbing" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" {{ $gurus->isEmpty() ? 'disabled' : '' }}>
+            <option value="">Pilih guru pembimbing</option>
+            @foreach ($gurus as $guru)<option value="{{ $guru->id }}">{{ $guru->nama }}{{ $guru->nip ? ' · NIP '.$guru->nip : '' }}</option>@endforeach
+          </select>
+        </div>
+        <div>
+          <label for="alasanPenempatan" class="block font-bold text-slate-700 mb-1">Alasan jika berbeda dari preferensi siswa</label>
+          <textarea id="alasanPenempatan" rows="2" minlength="5" maxlength="1000" placeholder="Wajib diisi jika DUDI tujuan tidak ada dalam preferensi siswa" class="w-full px-3 py-2 border border-slate-200 rounded-xl"></textarea>
         </div>
         <div>
           <fieldset>
@@ -256,6 +270,7 @@
         <div>
           <label class="block font-bold text-slate-700 mb-1">Alasan Perubahan (tersimpan di catatan penempatan)</label>
           <textarea name="alasan" rows="2" required minlength="5" placeholder="Jelaskan alasan perubahan mitra..." class="w-full px-3 py-2 border border-slate-200 rounded-xl"></textarea>
+          <p class="mt-1 text-[10px] text-slate-500">Perubahan akan menunggu persetujuan DUDI, lalu Kepala Sekolah.</p>
         </div>
         <div class="flex justify-end gap-2">
           <button type="button" onclick="closeModal('modalPindahMitra')" class="px-3.5 py-2 rounded-xl border border-slate-200 font-bold">Batal</button>

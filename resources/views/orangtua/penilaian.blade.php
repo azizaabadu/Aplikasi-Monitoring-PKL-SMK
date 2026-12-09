@@ -36,7 +36,7 @@
 
             @if (! $anak['nilai_dirilis'])
                 <p class="rounded-xl bg-amber-50 p-4 text-xs leading-relaxed text-amber-900">
-                    Nilai ditampilkan setelah admin merilis penilaian kepada siswa dan orang tua.
+                    Nilai akan tampil setelah admin sekolah merilis hasil periode PKL.
                 </p>
             @elseif ($assessments->isEmpty())
                 <p class="rounded-xl bg-slate-50 p-4 text-xs text-slate-700">Belum ada penilaian yang tersimpan untuk periode ini.</p>
@@ -71,9 +71,7 @@
                         </article>
                     @endforeach
                 </div>
-                @if ($anak['nilai_akhir'] !== null)
-                    <p class="rounded-xl bg-sky-50 p-4 text-xs font-bold text-sky-950">Nilai akhir: {{ number_format($anak['nilai_akhir'], 2, ',', '.') }} (rata-rata komponen teknis dan nonteknis yang sudah diisi).</p>
-                @endif
+                <p class="rounded-xl bg-sky-50 p-4 text-sm font-black text-sky-900">Nilai akhir berbobot: {{ $anak['nilai_akhir'] !== null ? number_format($anak['nilai_akhir'], 2, ',', '.') : 'Belum lengkap' }}</p>
             @endif
         </section>
     @empty

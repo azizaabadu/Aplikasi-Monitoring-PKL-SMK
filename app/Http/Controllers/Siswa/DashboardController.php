@@ -7,9 +7,13 @@ use App\Models\Absensi;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
+use App\Models\SertifikatDudi;
 use App\Models\Siswa;
+use App\Support\PenilaianFinalCalculator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -27,16 +31,63 @@ class DashboardController extends Controller
                 default => 4,
             })
             ->first();
+        $penempatanDalamProses = $siswa?->penempatans
+            ->whereIn('status', ['menunggu_dudi', 'menunggu_persetujuan'])
+            ->sortByDesc('id')
+            ->first();
 
-        return view('siswa.penempatan-data', compact('siswa', 'penempatan'));
+        return view('siswa.penempatan-data', compact('siswa', 'penempatan', 'penempatanDalamProses'));
     }
 
-    public function penilaian(Request $request): View
+    public function penilaian(Request $request, PenilaianFinalCalculator $calculator): View
     {
+        $siswa = $request->user()->siswa()->with('dudi')->first();
+        $placement = $siswa?->penempatans()
+            ->where('status', 'disetujui')
+            ->with('periodePkl')
+            ->latest('id')
+            ->first();
+        $periodePkl = $placement?->periodePkl;
+        $nilaiDirilis = $periodePkl?->nilai_dirilis_at !== null;
+        $penilaians = $nilaiDirilis
+            ? $siswa->penilaians()->where('periode_pkl_id', $periodePkl->id)->get()
+            : collect();
+        $nilaiAkhir = $nilaiDirilis ? $calculator->calculate($siswa, $periodePkl, $penilaians) : null;
+
+        return view('siswa.penilaian', compact('siswa', 'penilaians', 'periodePkl', 'nilaiDirilis', 'nilaiAkhir'));
+    }
+
+    public function pengaturan(Request $request): View
+    {
+
+        return view('siswa.pengaturan', ['user' => $request->user()]);
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ], [
+            'current_password.current_password' => 'Kata sandi saat ini tidak sesuai.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
+            'password.min' => 'Kata sandi baru minimal 8 karakter.',
+        ]);
+
+        $request->user()->update(['password' => Hash::make($validated['password'])]);
+
+        return to_route('siswa.pengaturan')->with('status', 'Kata sandi berhasil diperbarui.');
+
         $siswa = $request->user()->siswa()->with(['penilaians', 'dudi'])->first();
         $penilaians = $siswa?->penilaians ?? collect();
+        $sertifikats = SertifikatDudi::query()
+            ->where('siswa_id', $siswa?->id ?? 0)
+            ->with(['siswa:id,nama,nis', 'dudi:id,nama_dudi'])
+            ->latest()
+            ->paginate(6, ['*'], 'sertifikat_page');
 
-        return view('siswa.penilaian', compact('siswa', 'penilaians'));
+        return view('siswa.penilaian', compact('siswa', 'penilaians', 'sertifikats'));
+
     }
 
     public function __invoke(Request $request): View|RedirectResponse

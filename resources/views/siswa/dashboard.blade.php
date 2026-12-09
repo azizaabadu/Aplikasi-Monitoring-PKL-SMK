@@ -6,62 +6,35 @@
 <div class="space-y-4">
   @include('shared.partials.attendance-alerts')
 
-  <!-- 1. STATUS RINGKAS & PRESENSI HARI INI -->
-  <section class="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-      
-      <!-- Informasi ringkas tanpa card pembungkus -->
-      <div class="space-y-3 lg:col-span-8">
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+    <div class="space-y-4 lg:col-span-8">
+      <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="space-y-3">
         <p class="bg-gradient-to-r from-[#0F1E38] to-sky-500 bg-clip-text text-3xl font-bold leading-tight text-transparent">Selamat datang, {{ $siswa->nama ?? 'Siswa' }}.</p>
         <span class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold {{ $penempatanAktif ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-800' }}">
           <span class="h-2 w-2 rounded-full {{ $penempatanAktif ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
           {{ $penempatanAktif?->periodePkl?->status === 'berjalan' ? 'PKL sedang berjalan' : ($penempatanAktif ? 'Penempatan disetujui' : 'Penempatan belum aktif') }}
         </span>
 
-        <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-700">
-          <div class="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5">
-            <i class="fa-solid fa-calendar-days text-sky-600"></i>
-            <span>{{ $periodeAktif->tahun_ajaran ?? 'Tahun Ajaran Aktif' }}</span>
-          </div>
-          <div class="flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-emerald-700">
-            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-            <span>Tingkat Presensi: {{ $attendanceRate }}%</span>
-          </div>
-          <div class="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5">
-            <i class="fa-solid fa-book text-sky-600"></i>
-            <span>Logbook: {{ $approvedLogbooks }} Disetujui</span>
-          </div>
         </div>
 
-        @if ($todayLogbook)
-          <div class="flex items-center gap-1.5 text-[11px] font-medium text-emerald-700">
-            <i class="fa-solid fa-circle-check"></i>
-            <span>Logbook hari ini: <strong>{{ $todayLogbook->is_draft ? 'Draf Disimpan' : ($todayLogbook->status === 'Disetujui' ? 'Disetujui Pembimbing' : 'Menunggu Pengesahan') }}</strong></span>
-          </div>
-        @else
-          <div class="flex items-center gap-1.5 text-[11px] font-medium text-amber-700">
-            <i class="fa-solid fa-clock"></i>
-            <span>Anda belum mengisi logbook aktivitas untuk hari ini.</span>
-          </div>
-        @endif
-
-        <!-- Statistik ditempatkan di bawah ringkasan agar tidak menyisakan area kosong -->
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div class="space-y-1 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+          <div class="flex min-h-28 flex-col justify-between rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 shadow-sm">
             <div class="text-[10px] font-bold uppercase text-slate-400">Tingkat Hadir</div>
             <div class="text-xl font-black text-slate-900">{{ $attendanceRate }}%</div>
             <div class="text-[10px] font-bold text-emerald-600">{{ $presentCount }} Hari Hadir</div>
           </div>
-          <div class="space-y-1 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+          <div class="flex min-h-28 flex-col justify-between rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 shadow-sm">
             <div class="text-[10px] font-bold uppercase text-slate-400">Total Presensi</div>
             <div class="text-xl font-black text-slate-900">{{ $totalCheckins }}</div>
             <div class="text-[10px] font-medium text-slate-500">Hari tercatat</div>
           </div>
-          <div class="space-y-1 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+          <div class="flex min-h-28 flex-col justify-between rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 shadow-sm">
             <div class="text-[10px] font-bold uppercase text-slate-400">Logbook Sah</div>
             <div class="text-xl font-black text-emerald-700">{{ $approvedLogbooks }}</div>
             <div class="text-[10px] font-medium text-slate-500">Disetujui DUDI</div>
           </div>
-          <div class="space-y-1 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+          <div class="flex min-h-28 flex-col justify-between rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 shadow-sm">
             <div class="text-[10px] font-bold uppercase text-slate-400">Pending Review</div>
             <div class="text-xl font-black text-amber-700">{{ $pendingLogbooks }}</div>
             <div class="text-[10px] font-medium text-slate-500">Menunggu respon</div>
@@ -69,64 +42,11 @@
         </div>
       </div>
 
-      <!-- Card Presensi Hari Ini tetap ditampilkan -->
-      <div class="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-4">
-        <div class="flex items-center justify-between">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Presensi Hari Ini</span>
-          @if ($todayCheckin)
-            <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-black tracking-wide text-emerald-800">
-              Hadir • {{ substr($todayCheckin->jam_masuk, 0, 5) }} WIB
-            </span>
-          @else
-            <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-black tracking-wide text-amber-800">
-              Belum Check-in
-            </span>
-          @endif
-        </div>
-
-        @if ($todayCheckin)
-          <div class="space-y-1 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-            <div class="flex items-center justify-between">
-              <span class="text-slate-600">Status kehadiran:</span>
-              <span class="font-extrabold text-slate-900">{{ $todayCheckin->status }}</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-slate-600">Status:</span>
-              <span class="font-bold text-emerald-700">{{ $todayCheckin->status }}</span>
-            </div>
-          </div>
-          <a href="{{ route('siswa.checkin') }}" class="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-900 transition hover:bg-slate-200">
-            <i class="fa-solid fa-pen-to-square"></i>
-            <span>Perbarui Status Presensi</span>
-          </a>
-        @else
-          <a href="{{ route('siswa.checkin') }}" class="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-3.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-sky-700">
-            <i class="fa-solid fa-user-check text-sm"></i>
-            <span>Check-in Mandiri Sekarang</span>
-          </a>
-        @endif
-
-        <div class="flex items-center justify-between border-t border-slate-200 pt-2 text-[11px] text-slate-600">
-          <a href="{{ route('siswa.logbook') }}" class="flex items-center gap-1.5 font-bold text-sky-700 hover:underline">
-            <i class="fa-solid fa-book-journal-whills"></i>
-            <span>{{ $todayLogbook ? 'Lihat Logbook Hari Ini' : 'Tulis Logbook Hari Ini' }}</span>
-          </a>
-          <a href="{{ route('siswa.checkin') }}" class="text-slate-600 hover:underline">
-            Riwayat Presensi &rsaquo;
-          </a>
-        </div>
-      </div>
-  </section>
-
-  <!-- 2. GRID UTAMA: IKHTISAR KEHADIRAN (KIRI) & INFORMASI PEMBIMBING (KANAN) -->
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-    
-    <!-- Bagian Kiri (8 Kolom): Ikhtisar Kehadiran & Jurnal Terbaru -->
-    <div class="lg:col-span-8 space-y-4">
+    <div class="space-y-4">
       
       <!-- Tabel Jurnal Harian Terakhir -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+      <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5">
           <div>
             <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
               <i class="fa-solid fa-clock-rotate-left text-sky-600"></i>
@@ -193,8 +113,8 @@
       </div>
 
       <!-- Info Kontak Pembimbing Sekolah & DUDI -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="flex h-full flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
           <div class="flex items-center justify-between">
             <span class="text-[10px] font-bold text-sky-600 uppercase tracking-wider">Sekolah (SMK)</span>
             <i class="fa-solid fa-school text-slate-400"></i>
@@ -216,7 +136,7 @@
           @endif
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3">
+        <div class="flex h-full flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
           <div class="flex items-center justify-between">
             <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Mitra Industri (DUDI)</span>
             <i class="fa-solid fa-building text-slate-400"></i>
@@ -240,12 +160,83 @@
       </div>
 
     </div>
+    </div>
+    <aside class="space-y-4 lg:col-span-4">
+      <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Presensi Hari Ini</span>
+          @if ($todayCheckin)
+            <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-black tracking-wide text-emerald-800">
+              Hadir • {{ substr($todayCheckin->jam_masuk, 0, 5) }} WIB
+            </span>
+          @else
+            <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-black tracking-wide text-amber-800">
+              Belum Check-in
+            </span>
+          @endif
+        </div>
 
-    <!-- Bagian Kanan (4 Kolom): Profil Penempatan -->
-    <div class="lg:col-span-4 space-y-4 lg:-mt-[57px]">
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="col-span-2 flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700">
+            <i class="fa-solid fa-calendar-days text-sky-600" aria-hidden="true"></i>
+            <span class="font-semibold">Tahun Ajaran</span>
+            <span class="ml-auto font-bold">{{ $periodeAktif->tahun_ajaran ?? 'Belum ditentukan' }}</span>
+          </div>
+          <div class="flex min-w-0 items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-800">
+            <i class="fa-solid fa-circle-check shrink-0" aria-hidden="true"></i>
+            <span class="min-w-0"><span class="block text-[10px] font-semibold text-emerald-700">Tingkat presensi</span><strong class="block text-sm">{{ $attendanceRate }}%</strong></span>
+          </div>
+          <div class="flex min-w-0 items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-sky-800">
+            <i class="fa-solid fa-book shrink-0" aria-hidden="true"></i>
+            <span class="min-w-0"><span class="block text-[10px] font-semibold text-sky-700">Logbook disetujui</span><strong class="block text-sm">{{ $approvedLogbooks }}</strong></span>
+          </div>
+        </div>
+
+        @if ($todayLogbook)
+          <div class="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] leading-relaxed text-emerald-800">
+            <i class="fa-solid fa-circle-check mt-0.5 shrink-0" aria-hidden="true"></i>
+            <span>Logbook hari ini: <strong>{{ $todayLogbook->is_draft ? 'Draf disimpan' : ($todayLogbook->status === 'Disetujui' ? 'Disetujui pembimbing' : 'Menunggu pengesahan') }}</strong></span>
+          </div>
+        @else
+          <div class="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-800">
+            <i class="fa-solid fa-clock mt-0.5 shrink-0" aria-hidden="true"></i>
+            <span>Anda belum mengisi logbook aktivitas hari ini.</span>
+          </div>
+        @endif
+
+        @if ($todayCheckin)
+          <div class="space-y-1 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600">Status:</span>
+              <span class="font-bold text-emerald-700">{{ $todayCheckin->status }}</span>
+            </div>
+          </div>
+          <a href="{{ route('siswa.checkin') }}" class="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-900 transition hover:bg-slate-200">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span>Perbarui Status Presensi</span>
+          </a>
+        @else
+          <a href="{{ route('siswa.checkin') }}" class="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-3.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-sky-700">
+            <i class="fa-solid fa-user-check text-sm"></i>
+            <span>Check-in Mandiri Sekarang</span>
+          </a>
+        @endif
+
+        <div class="flex items-center justify-between border-t border-slate-200 pt-2 text-[11px] text-slate-600">
+          <a href="{{ route('siswa.logbook') }}" class="flex items-center gap-1.5 font-bold text-sky-700 hover:underline">
+            <i class="fa-solid fa-book-journal-whills"></i>
+            <span>{{ $todayLogbook ? 'Lihat Logbook Hari Ini' : 'Tulis Logbook Hari Ini' }}</span>
+          </a>
+          <a href="{{ route('siswa.checkin') }}" class="text-slate-600 hover:underline">
+            Riwayat Presensi &rsaquo;
+          </a>
+        </div>
+      </div>
+
+    <div class="space-y-4">
       
       <!-- Kartu Ringkasan Penempatan -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3">
+      <div class="flex h-full flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
         <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
           <i class="fa-solid fa-briefcase text-sky-600"></i>
           Profil Penempatan
@@ -300,8 +291,7 @@
       </div>
 
     </div>
-
+    </aside>
   </div>
-
 </div>
 @endsection

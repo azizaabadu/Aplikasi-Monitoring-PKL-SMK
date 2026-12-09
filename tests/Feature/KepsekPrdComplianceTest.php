@@ -6,6 +6,7 @@ use App\Models\Absensi;
 use App\Models\Dudi;
 use App\Models\DudiFeedback;
 use App\Models\DudiKuota;
+use App\Models\Guru;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
 use App\Models\Penilaian;
@@ -38,6 +39,12 @@ class KepsekPrdComplianceTest extends TestCase
             'periode_pkl_id' => $activePeriod->id,
             'status' => 'menunggu_persetujuan',
         ]);
+        $guruUser = User::factory()->create(['peran' => 'guru']);
+        $guru = Guru::query()->create([
+            'user_id' => $guruUser->id,
+            'nama' => 'Guru Pembimbing',
+        ]);
+        $activePlacement->siswa->update(['guru_id' => $guru->id]);
         $oldPlacement = Penempatan::factory()->create([
             'periode_pkl_id' => $oldPeriod->id,
             'status' => 'menunggu_persetujuan',
@@ -321,8 +328,24 @@ class KepsekPrdComplianceTest extends TestCase
             'tanggal_selesai' => today()->addDays(10)->toDateString(),
         ]);
         $oldDudi = Dudi::factory()->create(['nama_dudi' => 'Mitra Sebelumnya']);
-        $newDudi = Dudi::factory()->create(['nama_dudi' => 'Mitra Pengganti']);
-        $student = Siswa::factory()->create();
+        $newDudi = Dudi::factory()->create([
+            'nama_dudi' => 'Mitra Pengganti',
+            'jurusan' => 'RPL',
+        ]);
+        $guruUser = User::factory()->create(['peran' => 'guru']);
+        $guru = Guru::query()->create([
+            'user_id' => $guruUser->id,
+            'nama' => 'Guru Penguji',
+        ]);
+        $student = Siswa::factory()->create([
+            'jurusan' => 'RPL',
+            'guru_id' => $guru->id,
+        ]);
+        DudiKuota::factory()->create([
+            'dudi_id' => $newDudi->id,
+            'periode_pkl_id' => $period->id,
+            'kuota' => 10,
+        ]);
         $placement = Penempatan::factory()->create([
             'siswa_id' => $student->id,
             'periode_pkl_id' => $period->id,

@@ -134,7 +134,7 @@
                         @elseif ($anak['nilai_dirilis'])
                             <p class="mt-2 text-sm text-sky-950">Belum ada nilai tersimpan untuk periode ini.</p>
                         @else
-                            <p class="mt-2 text-sm text-sky-950">Nilai ditampilkan setelah admin merilis penilaian.</p>
+                            <p class="mt-2 text-sm text-sky-950">Nilai ditampilkan setelah admin sekolah merilis hasil periode PKL.</p>
                         @endif
                         <span class="mt-3 inline-flex items-center gap-2 text-sm font-extrabold text-sky-950 underline decoration-sky-300 underline-offset-4">
                             Detail penilaian <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>

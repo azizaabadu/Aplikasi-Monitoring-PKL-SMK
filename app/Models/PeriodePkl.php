@@ -21,6 +21,8 @@ class PeriodePkl extends Model
         'buka_pengajuan',
         'maks_pilihan_mitra',
         'batas_hari_logbook_terlambat',
+        'nilai_dirilis_at',
+        'nilai_dirilis_oleh',
     ];
 
     protected function casts(): array
@@ -30,6 +32,7 @@ class PeriodePkl extends Model
             'tanggal_selesai' => 'date',
             'buka_pengajuan' => 'boolean',
             'nilai_dirilis' => 'boolean',
+            'nilai_dirilis_at' => 'datetime',
         ];
     }
 

@@ -6,6 +6,7 @@ use App\Models\Absensi;
 use App\Models\Dudi;
 use App\Models\DudiKuota;
 use App\Models\DudiProfileHistory;
+use App\Models\Guru;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
 use App\Models\Penilaian;
@@ -154,9 +155,11 @@ class DudiWorkflowTest extends TestCase
     public function test_admin_can_reassign_a_student_after_dudi_rejection(): void
     {
         $admin = User::factory()->create(['peran' => 'admin']);
-        $dudi = Dudi::factory()->create();
+        $dudi = Dudi::factory()->create(['jurusan' => 'RPL']);
         $periode = PeriodePkl::factory()->create(['status' => 'pengajuan']);
-        $siswa = Siswa::factory()->create();
+        $guruUser = User::factory()->create(['peran' => 'guru']);
+        $guru = Guru::query()->create(['user_id' => $guruUser->id, 'nama' => 'Guru Penguji']);
+        $siswa = Siswa::factory()->create(['jurusan' => $dudi->jurusan]);
         DudiKuota::factory()->create([
             'dudi_id' => $dudi->id,
             'periode_pkl_id' => $periode->id,
@@ -177,7 +180,7 @@ class DudiWorkflowTest extends TestCase
 
         $response = $this->actingAs($admin)->postJson(
             route('admin.penempatan.store', $periode),
-            ['siswa_id' => $siswa->id, 'dudi_id' => $dudi->id]
+            ['siswa_id' => $siswa->id, 'dudi_id' => $dudi->id, 'guru_id' => $guru->id]
         );
 
         $response->assertCreated()->assertJsonPath('status', 'menunggu_dudi');
