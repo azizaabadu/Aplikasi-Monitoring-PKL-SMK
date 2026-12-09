@@ -8,6 +8,7 @@ use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Models\Siswa;
 use App\Support\PenilaianFinalCalculator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -21,7 +22,9 @@ class LaporanController extends Controller
         $penempatan = $siswa ? $this->approvedPlacement($siswa) : null;
         $periodePkl = $penempatan?->periodePkl;
         $logbooks = $siswa && $periodePkl
-            ? $this->approvedLogbooks($siswa, $periodePkl)
+            ? $this->approvedLogbooksQuery($siswa, $periodePkl)
+                ->paginate(5, ['*'], 'riwayat_page')
+                ->withQueryString()
             : collect();
         $nilaiDirilis = $periodePkl?->nilai_dirilis_at !== null;
         $penilaians = $nilaiDirilis && $siswa
@@ -104,13 +107,18 @@ class LaporanController extends Controller
      */
     private function approvedLogbooks(Siswa $siswa, PeriodePkl $periodePkl): Collection
     {
+        return $this->approvedLogbooksQuery($siswa, $periodePkl)->get();
+    }
+
+    private function approvedLogbooksQuery(Siswa $siswa, PeriodePkl $periodePkl): Builder
+    {
         return Jurnal::query()
             ->where('siswa_id', $siswa->id)
             ->where('is_draft', false)
             ->where('status', 'Disetujui')
             ->whereBetween('tanggal', [$periodePkl->tanggal_mulai, $periodePkl->tanggal_selesai])
-            ->orderBy('tanggal')
-            ->get();
+            ->orderByDesc('tanggal')
+            ->orderByDesc('created_at');
     }
 
     /**

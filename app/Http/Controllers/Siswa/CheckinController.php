@@ -8,10 +8,13 @@ use App\Models\Siswa;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class CheckinController extends Controller
 {
+    private const GEOFENCE_RADIUS_METERS = 5;
+
     public function index(Request $request): View
     {
         $user = $request->user();
@@ -26,6 +29,10 @@ class CheckinController extends Controller
 
         $penempatanAktif = $siswa?->penempatans
             ->first(fn ($penempatan): bool => $penempatan->status === 'disetujui' && $penempatan->periodePkl?->status === 'berjalan');
+        $officeLocation = $penempatanAktif
+            ? DB::table('dudi_locations')->where('dudi_id', $penempatanAktif->dudi_id)->first()
+            : null;
+        $radiusMeters = self::GEOFENCE_RADIUS_METERS;
         $hariKerja = $penempatanAktif?->hari_kerja ?? [1, 2, 3, 4, 5];
         $isHariKerja = in_array(now()->dayOfWeekIso, $hariKerja, true);
 
@@ -94,6 +101,8 @@ class CheckinController extends Controller
         return view('siswa.checkin', compact(
             'siswa',
             'penempatanAktif',
+            'officeLocation',
+            'radiusMeters',
             'todayCheckin',
             'attendanceHistory',
             'attendanceDays',
