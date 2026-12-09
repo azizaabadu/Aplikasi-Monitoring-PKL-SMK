@@ -167,5 +167,20 @@
             </table>
         </div>
     </div>
+
+    <section aria-labelledby="sertifikat-dudi" class="space-y-4">
+        <div>
+            <h2 id="sertifikat-dudi" class="text-lg font-black text-slate-900">Sertifikat dari DUDI</h2>
+            <p class="mt-1 text-xs text-slate-500">Sertifikat digital untuk siswa bimbingan Anda.</p>
+        </div>
+        <div class="grid gap-4 xl:grid-cols-2">
+            @forelse ($sertifikats as $certificate)
+                @include('shared.partials.sertifikat-card', ['certificate' => $certificate])
+            @empty
+                <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500 xl:col-span-2">Belum ada sertifikat DUDI untuk siswa bimbingan Anda.</div>
+            @endforelse
+        </div>
+        {{ $sertifikats->links() }}
+    </section>
 </div>
 @endsection

@@ -9,7 +9,11 @@ use App\Models\Guru;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
 use App\Models\Penilaian;
+
 use App\Models\PeriodePkl;
+
+use App\Models\SertifikatDudi;
+
 use App\Models\Siswa;
 use App\Support\PenilaianFinalCalculator;
 use Illuminate\Http\RedirectResponse;
@@ -263,7 +267,17 @@ class DashboardController extends Controller
                 : null);
         });
 
+
         return view('guru.penilaian', compact('guru', 'siswas', 'periodeOptions', 'periodePkl'));
+
+        $sertifikats = SertifikatDudi::query()
+            ->whereHas('siswa', fn ($query) => $query->where('guru_id', $guru->id))
+            ->with(['siswa:id,nama,nis', 'dudi:id,nama_dudi'])
+            ->latest()
+            ->paginate(6, ['*'], 'sertifikat_page');
+
+        return view('guru.penilaian', compact('guru', 'siswas', 'sertifikats'));
+
     }
 
     /**

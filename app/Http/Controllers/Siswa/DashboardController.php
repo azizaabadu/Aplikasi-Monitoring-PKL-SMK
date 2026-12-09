@@ -7,6 +7,7 @@ use App\Models\Absensi;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
+use App\Models\SertifikatDudi;
 use App\Models\Siswa;
 use App\Support\PenilaianFinalCalculator;
 use Illuminate\Http\RedirectResponse;
@@ -58,6 +59,7 @@ class DashboardController extends Controller
 
     public function pengaturan(Request $request): View
     {
+
         return view('siswa.pengaturan', ['user' => $request->user()]);
     }
 
@@ -75,6 +77,17 @@ class DashboardController extends Controller
         $request->user()->update(['password' => Hash::make($validated['password'])]);
 
         return to_route('siswa.pengaturan')->with('status', 'Kata sandi berhasil diperbarui.');
+
+        $siswa = $request->user()->siswa()->with(['penilaians', 'dudi'])->first();
+        $penilaians = $siswa?->penilaians ?? collect();
+        $sertifikats = SertifikatDudi::query()
+            ->where('siswa_id', $siswa?->id ?? 0)
+            ->with(['siswa:id,nama,nis', 'dudi:id,nama_dudi'])
+            ->latest()
+            ->paginate(6, ['*'], 'sertifikat_page');
+
+        return view('siswa.penilaian', compact('siswa', 'penilaians', 'sertifikats'));
+
     }
 
     public function __invoke(Request $request): View|RedirectResponse

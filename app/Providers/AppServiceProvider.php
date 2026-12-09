@@ -84,10 +84,9 @@ class AppServiceProvider extends ServiceProvider
                         'attendance' => $menuTypeCounts['attendance'] ?? 0,
                         'logbook' => $menuTypeCounts['journal'] ?? 0,
                         'feedback' => $menuTypeCounts['feedback'] ?? 0,
-                        'assessment' => $menuTypeCounts['assessment'] ?? 0,
+                        'assessment' => ($menuTypeCounts['assessment'] ?? 0) + ($menuTypeCounts['certificate'] ?? 0),
                         'placement' => $menuTypeCounts['placement'] ?? 0,
                         'monitoring' => $menuTypeCounts['visit'] ?? 0,
-                        'certificate' => $menuTypeCounts['certificate'] ?? 0,
                     ];
                 }
 
