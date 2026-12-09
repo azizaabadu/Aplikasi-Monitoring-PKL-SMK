@@ -9,6 +9,7 @@ const pageModules = new Map([
     ['/dudi/penilaian', () => import('./pages/dudi/dashboard.js')],
     ['/dudi/pengaturan', () => import('./pages/dudi/dashboard.js')],
     ['/siswa/logbook', () => import('./pages/siswa/logbook.js')],
+    ['/siswa/checkin', () => import('./pages/siswa/student-geofence.js')],
 ]);
 
 const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';

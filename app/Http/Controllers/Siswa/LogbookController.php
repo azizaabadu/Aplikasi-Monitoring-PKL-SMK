@@ -28,16 +28,6 @@ class LogbookController extends Controller
             ->where('user_id', $user->id)
             ->with(['dudi', 'guru.user'])
             ->first();
-        $activePlacement = $siswa?->penempatans()
-            ->with('dudi:id,nama_dudi,alamat')
-            ->where('status', 'disetujui')
-            ->whereHas('periodePkl', fn ($query) => $query->where('status', 'berjalan'))
-            ->first();
-        $officeLocation = $activePlacement
-            ? DB::table('dudi_locations')->where('dudi_id', $activePlacement->dudi_id)->first()
-            : null;
-        $radiusMeters = self::GEOFENCE_RADIUS_METERS;
-
         if (! $siswa) {
             session()->flash('warning', 'Akun Anda belum terhubung dengan data profil siswa. Silakan hubungi Administrator sekolah.');
         }
@@ -71,7 +61,7 @@ class LogbookController extends Controller
         $todayLogbook = $allLogbooks->firstWhere('tanggal', $today);
 
         return view('siswa.logbook', compact(
-            'siswa', 'activePlacement', 'officeLocation', 'radiusMeters', 'logbooks', 'stats', 'todayLogbook', 'statusFilter'
+            'siswa', 'logbooks', 'stats', 'todayLogbook', 'statusFilter'
         ));
     }
 
