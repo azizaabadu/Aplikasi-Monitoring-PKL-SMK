@@ -14,13 +14,14 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
     /**
-     * Dashboard Eksekutif Kepala Sekolah (PRD Bagian 5.8)
+     * Dashboard Eksekutif Kepala Sekolah (PRD Bagian 5.8, K2, U2)
      */
     public function dashboard(Request $request): View
     {
@@ -36,7 +37,18 @@ class DashboardController extends Controller
         $siswaBelumPenempatan = max(0, $totalSiswa - $totalPenempatan);
 
         $totalDudi = Dudi::where('aktif', true)->count();
-        $totalKuotaDudi = Dudi::where('aktif', true)->sum('kuota');
+
+        $kuotaPeriodeMap = $periodeAktif
+            ? DB::table('dudi_kuotas')
+                ->where('periode_pkl_id', $periodeAktif->id)
+                ->pluck('kuota', 'dudi_id')
+            : collect();
+
+        $totalKuotaDudi = (int) Dudi::where('aktif', true)
+            ->get(['id', 'kuota'])
+            ->sum(fn ($dudi) => (int) ($kuotaPeriodeMap[$dudi->id] ?? $dudi->kuota));
+
+        $kuotaTerisi = Penempatan::whereIn('status', ['disetujui', 'menunggu_persetujuan', 'menunggu_dudi'])->count();
 
         // Rekapitulasi Presensi Hari Ini (PRD K1)
         $today = now()->toDateString();
@@ -45,11 +57,55 @@ class DashboardController extends Controller
         $izinToday = $todayAbsensis->where('status', 'Izin')->count();
         $sakitToday = $todayAbsensis->where('status', 'Sakit')->count();
 
-        // Siswa yang melaporkan kendala atau sakit hari ini (PRD K1 monitoring)
+        // Siswa yang melaporkan kendala atau kurang sehat hari ini (PRD K1 monitoring)
         $kendalaToday = Absensi::with(['siswa.dudi', 'siswa.guru'])
             ->where('tanggal', $today)
             ->whereIn('kondisi', ['kurang_sehat', 'ada_kendala'])
             ->get();
+
+        // Kepatuhan Jurnal/Logbook Hari Ini (tabel `jurnals`)
+        $logbookTerisiHariIni = (int) DB::table('jurnals')
+            ->whereDate('tanggal', $today)
+            ->where('is_draft', 0)
+            ->distinct()
+            ->count('siswa_id');
+
+        $kepatuhanLogbookPersen = $penempatanDisetujui > 0
+            ? min(100, (int) round(($logbookTerisiHariIni / $penempatanDisetujui) * 100))
+            : 0;
+
+        // Rekap Pelanggaran per Tingkat & Pelanggaran Baru (tabel `dudi_feedback`)
+        $pelanggaranList = DudiFeedback::query()
+            ->with(['siswa.dudi', 'dudi'])
+            ->whereRaw('LOWER(kategori) = ?', ['pelanggaran'])
+            ->latest()
+            ->get();
+
+        $pelanggaranRingan = $pelanggaranList->filter(fn ($item) => strtolower((string) $item->tingkat) === 'ringan')->count();
+        $pelanggaranSedang = $pelanggaranList->filter(fn ($item) => strtolower((string) $item->tingkat) === 'sedang')->count();
+        $pelanggaranBerat = $pelanggaranList->filter(fn ($item) => strtolower((string) $item->tingkat) === 'berat')->count();
+        $pelanggaranBaruCount = $pelanggaranList->filter(fn ($item) => strtolower((string) $item->status) === 'baru')->count();
+
+        // Daftar Siswa Butuh Perhatian Khusus (PRD K2 & U2)
+        $siswaPerluPerhatian = collect();
+
+        foreach ($kendalaToday as $absen) {
+            $siswaPerluPerhatian->push([
+                'nama' => $absen->siswa->nama ?? 'Siswa',
+                'label' => $absen->kondisi === 'ada_kendala' ? 'Ada Kendala' : 'Kurang Sehat',
+                'mitra' => $absen->siswa->dudi->nama_dudi ?? 'Mitra PKL',
+                'catatan' => $absen->catatan ?: 'Dilaporkan pada presensi hari ini',
+            ]);
+        }
+
+        foreach ($pelanggaranList->filter(fn ($item) => strtolower((string) $item->tingkat) === 'berat') as $langgar) {
+            $siswaPerluPerhatian->push([
+                'nama' => $langgar->siswa->nama ?? 'Siswa',
+                'label' => 'Pelanggaran Berat',
+                'mitra' => $langgar->dudi->nama_dudi ?? ($langgar->siswa->dudi->nama_dudi ?? 'Mitra PKL'),
+                'catatan' => Str::limit($langgar->deskripsi ?: $langgar->judul, 70),
+            ]);
+        }
 
         // Rekap per jurusan
         $jurusanList = Jurusan::all();
@@ -80,11 +136,19 @@ class DashboardController extends Controller
             'siswaBelumPenempatan',
             'totalDudi',
             'totalKuotaDudi',
+            'kuotaTerisi',
             'todayAbsensis',
             'hadirToday',
             'izinToday',
             'sakitToday',
             'kendalaToday',
+            'logbookTerisiHariIni',
+            'kepatuhanLogbookPersen',
+            'pelanggaranRingan',
+            'pelanggaranSedang',
+            'pelanggaranBerat',
+            'pelanggaranBaruCount',
+            'siswaPerluPerhatian',
             'rekapJurusan',
             'recentPenempatans'
         ));
@@ -96,7 +160,7 @@ class DashboardController extends Controller
     public function penempatan(Request $request): View
     {
         $jurusanFilter = $request->query('jurusan');
-        $statusFilter = $request->query('status'); // semua, disetujui, menunggu_persetujuan
+        $statusFilter = $request->query('status');
 
         $query = Penempatan::with(['siswa.guru', 'dudi', 'periodePkl']);
 
@@ -127,7 +191,7 @@ class DashboardController extends Controller
     public function setujuiPenempatan(Request $request): RedirectResponse
     {
         $penempatanId = $request->input('penempatan_id');
-        $action = $request->input('action'); // 'single' atau 'all'
+        $action = $request->input('action');
 
         if ($action === 'all') {
             $penempatansMenunggu = Penempatan::where('status', 'menunggu_persetujuan')->get();
