@@ -26,6 +26,12 @@
       <span>Beranda / Dashboard</span>
     </a>
 
+    <a href="{{ route('admin.accounts.index') }}"
+       class="flex items-center gap-3.5 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.accounts.*') ? 'bg-[#0284C7] text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+      <i class="fa-solid fa-users-gear w-4 text-center text-sm"></i>
+      <span>Manajemen Akun</span>
+    </a>
+
     <a href="{{ route('admin.dudi-mou') }}"
        class="flex items-center gap-3.5 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.dudi-mou') ? 'bg-[#0284C7] text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
       <i class="fa-solid fa-building w-4 text-center text-sm"></i>
@@ -50,8 +56,8 @@
       <span>Kelola Penilaian &amp; Rekap</span>
     </a>
 
-    <a href="{{ route('admin.pengaturan') }}"
-       class="flex items-center gap-3.5 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.pengaturan') ? 'bg-[#0284C7] text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+    <a href="{{ route('admin.pengaturan-akun') }}"
+       class="flex items-center gap-3.5 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.pengaturan-akun') ? 'bg-[#0284C7] text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
       <i class="fa-solid fa-gear w-4 text-center text-sm"></i>
       <span>Pengaturan &amp; Log Audit</span>
     </a>

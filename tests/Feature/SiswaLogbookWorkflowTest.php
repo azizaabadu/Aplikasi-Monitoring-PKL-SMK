@@ -2,10 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\Dudi;
 use App\Models\Jurnal;
+use App\Models\Penempatan;
+use App\Models\PeriodePkl;
 use App\Models\Siswa;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class SiswaLogbookWorkflowTest extends TestCase
@@ -16,6 +20,25 @@ class SiswaLogbookWorkflowTest extends TestCase
     {
         $user = User::factory()->create(['peran' => 'siswa']);
         $siswa = Siswa::factory()->create(['user_id' => $user->id]);
+        $dudi = Dudi::factory()->create();
+        $periode = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => today()->subMonth()->toDateString(),
+            'tanggal_selesai' => today()->addMonth()->toDateString(),
+        ]);
+        Penempatan::factory()->create([
+            'siswa_id' => $siswa->id,
+            'periode_pkl_id' => $periode->id,
+            'dudi_id' => $dudi->id,
+            'status' => 'disetujui',
+        ]);
+        DB::table('dudi_locations')->insert([
+            'dudi_id' => $dudi->id,
+            'latitude' => 1.3000000,
+            'longitude' => 103.8000000,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
         $jurnal = Jurnal::query()->create([
             'siswa_id' => $siswa->id,
             'tanggal' => today()->toDateString(),
@@ -48,6 +71,25 @@ class SiswaLogbookWorkflowTest extends TestCase
     {
         $user = User::factory()->create(['peran' => 'siswa']);
         $siswa = Siswa::factory()->create(['user_id' => $user->id]);
+        $dudi = Dudi::factory()->create();
+        $periode = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => today()->subMonth()->toDateString(),
+            'tanggal_selesai' => today()->addMonth()->toDateString(),
+        ]);
+        Penempatan::factory()->create([
+            'siswa_id' => $siswa->id,
+            'periode_pkl_id' => $periode->id,
+            'dudi_id' => $dudi->id,
+            'status' => 'disetujui',
+        ]);
+        DB::table('dudi_locations')->insert([
+            'dudi_id' => $dudi->id,
+            'latitude' => 1.3000000,
+            'longitude' => 103.8000000,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
         $jurnal = Jurnal::query()->create([
             'siswa_id' => $siswa->id,
             'tanggal' => today()->toDateString(),
@@ -65,6 +107,10 @@ class SiswaLogbookWorkflowTest extends TestCase
                 'jam_selesai' => '11:00',
                 'kegiatan' => 'Kegiatan sudah diperbaiki dan dikirim ulang.',
                 'action' => 'submit',
+                'latitude' => 1.3000000,
+                'longitude' => 103.8000000,
+                'accuracy_meters' => 4,
+                'location_checked_at' => now()->timestamp,
             ])
             ->assertRedirect(route('siswa.logbook'));
 

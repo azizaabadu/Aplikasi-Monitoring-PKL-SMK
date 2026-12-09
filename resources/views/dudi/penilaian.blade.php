@@ -13,15 +13,18 @@
         <section class="space-y-4">
             @forelse ($siswas as $siswa)
                 @php($assessment = $siswa->penilaians->first())
+                @php($placement = $siswa->penempatans->first())
+                @php($nilaiTerkunci = $placement?->nilai_terkunci_at !== null || $periodePkl?->nilai_dirilis_at !== null)
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div><h2 class="text-sm font-extrabold text-slate-900">{{ $siswa->nama ?: $siswa->user?->name }}</h2><p class="mt-1 text-xs text-slate-500">{{ $siswa->nis }} · {{ $siswa->kelas }} · {{ $siswa->jurusan }}</p></div>
-                        <span class="rounded-full px-3 py-1 text-[10px] font-bold {{ $assessment ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">{{ $assessment ? 'Sudah dinilai' : 'Belum dinilai' }}</span>
+                        <span class="rounded-full px-3 py-1 text-[10px] font-bold {{ $nilaiTerkunci ? 'bg-slate-100 text-slate-700' : ($assessment ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') }}">{{ $nilaiTerkunci ? 'Nilai terkunci' : ($assessment ? 'Sudah dinilai' : 'Belum dinilai') }}</span>
                     </div>
+                    @if ($nilaiTerkunci)<p class="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">Nilai terkunci oleh guru atau sudah dirilis sekolah.</p>@endif
                     <form method="POST" action="{{ route('dudi.penilaian.update', $siswa) }}" data-disable-on-submit class="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                         @csrf @method('PUT')
-                        <div><label for="teknis-{{ $siswa->id }}" class="mb-1.5 block text-[11px] font-bold text-slate-700">Nilai teknis</label><input id="teknis-{{ $siswa->id }}" name="nilai_teknis" type="number" min="0" max="100" step="1" required value="{{ old('nilai_teknis', $assessment?->nilai_teknis) }}" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"></div>
-                        <div><label for="nonteknis-{{ $siswa->id }}" class="mb-1.5 block text-[11px] font-bold text-slate-700">Nilai nonteknis</label><input id="nonteknis-{{ $siswa->id }}" name="nilai_non_teknis" type="number" min="0" max="100" step="1" required value="{{ old('nilai_non_teknis', $assessment?->nilai_non_teknis) }}" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"></div>
+                        <div><label for="teknis-{{ $siswa->id }}" class="mb-1.5 block text-[11px] font-bold text-slate-700">Nilai teknis</label><input id="teknis-{{ $siswa->id }}" name="nilai_teknis" type="number" min="0" max="100" step="1" required value="{{ old('nilai_teknis', $assessment?->nilai_teknis) }}" @disabled($nilaiTerkunci) class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm disabled:bg-slate-100"></div>
+                        <div><label for="nonteknis-{{ $siswa->id }}" class="mb-1.5 block text-[11px] font-bold text-slate-700">Nilai nonteknis</label><input id="nonteknis-{{ $siswa->id }}" name="nilai_non_teknis" type="number" min="0" max="100" step="1" required value="{{ old('nilai_non_teknis', $assessment?->nilai_non_teknis) }}" @disabled($nilaiTerkunci) class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm disabled:bg-slate-100"></div>
                         <div class="grid gap-3 md:col-span-2 xl:col-span-4 md:grid-cols-2">
                             @foreach ($komponenRubrik as $component => $label)
                                 <section class="rounded-xl border border-sky-100 bg-sky-50/60 p-3" aria-label="Rubrik {{ strtolower($label) }}">
@@ -36,8 +39,8 @@
                                 </section>
                             @endforeach
                         </div>
-                        <div class="md:col-span-2"><label for="catatan-{{ $siswa->id }}" class="mb-1.5 block text-[11px] font-bold text-slate-700">Catatan pembimbing <span class="font-normal text-slate-400">(opsional)</span></label><input id="catatan-{{ $siswa->id }}" name="catatan" maxlength="2000" value="{{ old('catatan', $assessment?->catatan) }}" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" placeholder="Catatan perkembangan dan saran untuk siswa"></div>
-                        <div class="md:col-span-2 xl:col-span-4"><button type="submit" class="rounded-xl bg-[#0F1E38] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-sky-800"><i class="fa-solid fa-floppy-disk mr-1.5" aria-hidden="true"></i>{{ $assessment ? 'Perbarui penilaian' : 'Simpan penilaian' }}</button></div>
+                        <div class="md:col-span-2"><label for="catatan-{{ $siswa->id }}" class="mb-1.5 block text-[11px] font-bold text-slate-700">Catatan pembimbing <span class="font-normal text-slate-400">(opsional)</span></label><input id="catatan-{{ $siswa->id }}" name="catatan" maxlength="2000" value="{{ old('catatan', $assessment?->catatan) }}" @disabled($nilaiTerkunci) class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm disabled:bg-slate-100" placeholder="Catatan perkembangan dan saran untuk siswa"></div>
+                        @if (! $nilaiTerkunci)<div class="md:col-span-2 xl:col-span-4"><button type="submit" class="rounded-xl bg-[#0F1E38] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-sky-800"><i class="fa-solid fa-floppy-disk mr-1.5" aria-hidden="true"></i>{{ $assessment ? 'Perbarui penilaian' : 'Simpan penilaian' }}</button></div>@endif
                     </form>
                 </article>
             @empty

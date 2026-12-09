@@ -87,11 +87,20 @@ class ParentPortalTest extends TestCase
             $this->get(route($routeName))
                 ->assertOk()
                 ->assertSee('Anak Terhubung')
-                ->assertDontSee('Anak Tidak Terhubung');
+                ->assertDontSee('Anak Tidak Terhubung')
+                ->assertDontSee('periodeDesktop')
+                ->assertDontSee('periodeMobile');
         }
 
         $this->get(route('orangtua.dashboard'))
-            ->assertSee('50%', false);
+            ->assertSee('50%', false)
+            ->assertSee('Masa magang:')
+            ->assertSee('Hari kerja:')
+            ->assertSee('href="'.route('orangtua.kehadiran').'" aria-label="Lihat detail presensi Anak Terhubung"', false)
+            ->assertSee('href="'.route('orangtua.logbook').'" aria-label="Lihat detail logbook Anak Terhubung"', false)
+            ->assertSee('href="'.route('orangtua.kehadiran').'" aria-label="Lihat riwayat presensi Anak Terhubung"', false)
+            ->assertSee('href="'.route('orangtua.penilaian').'" aria-label="Lihat detail penilaian Anak Terhubung"', false)
+            ->assertDontSee('Aktivitas terbaru');
 
         $this->get(route('orangtua.kehadiran'))
             ->assertSee('08:05')
@@ -102,6 +111,196 @@ class ParentPortalTest extends TestCase
             ->assertDontSee('Isi jurnal yang masih menunggu')
             ->assertDontSee('Isi draf internal')
             ->assertDontSee('Catatan pembimbing internal');
+    }
+
+    public function test_parent_can_browse_attendance_records_by_month_and_year(): void
+    {
+        ['parent' => $parent, 'student' => $student] = $this->createParentWithStudent();
+        $today = today();
+        $previousMonth = $today->copy()->subMonth()->startOfMonth();
+        $period = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => $previousMonth->toDateString(),
+            'tanggal_selesai' => $today->copy()->endOfMonth()->toDateString(),
+        ]);
+        $dudi = Dudi::factory()->create();
+        Penempatan::factory()->create([
+            'siswa_id' => $student->id,
+            'periode_pkl_id' => $period->id,
+            'dudi_id' => $dudi->id,
+            'status' => 'disetujui',
+            'hari_kerja' => [1, 2, 3, 4, 5],
+        ]);
+        Absensi::query()->create([
+            'siswa_id' => $student->id,
+            'tanggal' => $previousMonth->copy()->day(15)->toDateString(),
+            'jam_masuk' => '08:15:00',
+            'status' => 'Hadir',
+        ]);
+        Absensi::query()->create([
+            'siswa_id' => $student->id,
+            'tanggal' => $today->toDateString(),
+            'jam_masuk' => '09:20:00',
+            'status' => 'Alfa',
+        ]);
+        $previousMonthAttendanceDate = $previousMonth->copy()->day(15);
+        $missingWorkday = $previousMonth->copy()->startOfMonth();
+
+        while ($missingWorkday->dayOfWeekIso > 5 || $missingWorkday->day === 15) {
+            $missingWorkday->addDay();
+        }
+
+        $nonWorkday = $previousMonth->copy()->startOfMonth();
+
+        while ($nonWorkday->dayOfWeekIso < 6) {
+            $nonWorkday->addDay();
+        }
+
+        $this->actingAs($parent)
+            ->get(route('orangtua.kehadiran', ['bulan' => $previousMonth->format('Y-m')]))
+            ->assertOk()
+            ->assertSee('value="'.$previousMonth->format('Y-m').'"', false)
+            ->assertSee('08:15')
+            ->assertDontSee('09:20')
+            ->assertDontSee('status-presensi-hari-ini');
+
+        $this->get(route('orangtua.kehadiran', [
+            'bulan' => $previousMonth->format('Y-m'),
+            'tanggal' => $previousMonthAttendanceDate->toDateString(),
+        ]))
+            ->assertOk()
+            ->assertSee('href="'.e(route('orangtua.kehadiran', [
+                'bulan' => $previousMonth->format('Y-m'),
+                'tanggal' => $previousMonthAttendanceDate->toDateString(),
+            ])).'"', false)
+            ->assertSee('aria-current="date"', false)
+            ->assertSee('Status: Hadir')
+            ->assertSee('08:15');
+
+        $this->get(route('orangtua.kehadiran', [
+            'bulan' => $previousMonth->format('Y-m'),
+            'tanggal' => $missingWorkday->toDateString(),
+        ]))
+            ->assertOk()
+            ->assertSee('Belum check-in')
+            ->assertSee('Belum ada check-in tercatat pada jadwal hari kerja ini.')
+            ->assertDontSee('Status: Alfa');
+
+        $this->get(route('orangtua.kehadiran', [
+            'bulan' => $previousMonth->format('Y-m'),
+            'tanggal' => $nonWorkday->toDateString(),
+        ]))
+            ->assertOk()
+            ->assertSee('Bukan hari kerja')
+            ->assertSee('Tanggal ini bukan jadwal masuk PKL ananda.');
+
+        $this->get(route('orangtua.kehadiran', ['bulan' => $today->format('Y-m')]))
+            ->assertOk()
+            ->assertSee('09:20')
+            ->assertDontSee('08:15')
+            ->assertSee('status-presensi-hari-ini');
+    }
+
+    public function test_parent_cannot_browse_attendance_outside_the_selected_period(): void
+    {
+        ['parent' => $parent] = $this->createParentWithStudent();
+        $periodStart = today()->copy()->subMonths(2)->startOfMonth();
+        PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => $periodStart->toDateString(),
+            'tanggal_selesai' => today()->copy()->endOfMonth()->toDateString(),
+        ]);
+
+        $this->actingAs($parent)
+            ->from(route('orangtua.kehadiran'))
+            ->get(route('orangtua.kehadiran', ['bulan' => today()->copy()->subMonths(3)->format('Y-m')]))
+            ->assertRedirect(route('orangtua.kehadiran'))
+            ->assertSessionHasErrors('bulan');
+    }
+
+    public function test_parent_sees_today_as_pending_until_checkin_is_recorded(): void
+    {
+        ['parent' => $parent, 'student' => $student] = $this->createParentWithStudent();
+        $period = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => today()->toDateString(),
+            'tanggal_selesai' => today()->copy()->addMonth()->toDateString(),
+        ]);
+        Penempatan::factory()->create([
+            'siswa_id' => $student->id,
+            'periode_pkl_id' => $period->id,
+            'dudi_id' => Dudi::factory()->create()->id,
+            'status' => 'disetujui',
+            'hari_kerja' => [1, 2, 3, 4, 5, 6, 7],
+        ]);
+
+        $this->actingAs($parent)
+            ->get(route('orangtua.kehadiran', [
+                'bulan' => today()->format('Y-m'),
+                'tanggal' => today()->toDateString(),
+            ]))
+            ->assertOk()
+            ->assertSee('Menunggu check-in hari ini')
+            ->assertSee('Check-in hari ini belum tercatat. Status hari ini belum otomatis ditetapkan sebagai Alfa.');
+    }
+
+    public function test_parent_notification_badge_counts_new_updates_and_clears_after_opening_notifications(): void
+    {
+        $this->freezeTime();
+        ['parent' => $parent, 'student' => $student] = $this->createParentWithStudent();
+        $unlinkedStudent = Siswa::factory()->create(['nama' => 'Siswa Tidak Tertaut Notifikasi']);
+
+        Absensi::query()->create([
+            'siswa_id' => $student->id,
+            'tanggal' => today()->toDateString(),
+            'status' => 'Hadir',
+        ]);
+        Absensi::query()->create([
+            'siswa_id' => $unlinkedStudent->id,
+            'tanggal' => today()->toDateString(),
+            'status' => 'Alfa',
+        ]);
+
+        $badgeResponse = $this->actingAs($parent)
+            ->get(route('orangtua.dashboard'));
+
+        $badgeResponse
+            ->assertOk()
+            ->assertSee('Buka notifikasi, 1 pemberitahuan belum dibaca');
+        $this->assertMatchesRegularExpression(
+            '/<span[^>]*bg-rose-600[^>]*aria-hidden="true">\s*1\s*<\/span>/',
+            $badgeResponse->getContent()
+        );
+
+        Jurnal::query()->create([
+            'siswa_id' => $student->id,
+            'tanggal' => today()->toDateString(),
+            'kegiatan' => 'Kegiatan logbook yang disetujui',
+            'status' => 'Disetujui',
+            'is_draft' => false,
+        ]);
+        Jurnal::query()->create([
+            'siswa_id' => $unlinkedStudent->id,
+            'tanggal' => today()->toDateString(),
+            'kegiatan' => 'Logbook milik siswa lain yang tidak boleh tampil',
+            'status' => 'Disetujui',
+            'is_draft' => false,
+        ]);
+
+        $this->get(route('orangtua.dashboard'))
+            ->assertSee('Buka notifikasi, 2 pemberitahuan belum dibaca');
+
+        $this->get(route('notifications'))
+            ->assertOk()
+            ->assertSee('Presensi tercatat: Hadir')
+            ->assertSee('Logbook disetujui')
+            ->assertSee('Kegiatan logbook yang disetujui')
+            ->assertDontSee('Siswa Tidak Tertaut Notifikasi')
+            ->assertDontSee('Logbook milik siswa lain yang tidak boleh tampil')
+            ->assertSee('Buka notifikasi, 0 pemberitahuan belum dibaca');
+
+        $this->get(route('orangtua.dashboard'))
+            ->assertSee('Buka notifikasi, 0 pemberitahuan belum dibaca');
     }
 
     public function test_parent_sees_only_feedback_allowed_by_category_and_follow_up_status(): void
@@ -175,6 +374,7 @@ class ParentPortalTest extends TestCase
             'status' => 'selesai',
             'tanggal_mulai' => today()->subMonths(6)->toDateString(),
             'tanggal_selesai' => today()->subMonths(3)->toDateString(),
+            'nilai_dirilis_at' => now(),
         ]);
         Penilaian::query()->create([
             'siswa_id' => $student->id,

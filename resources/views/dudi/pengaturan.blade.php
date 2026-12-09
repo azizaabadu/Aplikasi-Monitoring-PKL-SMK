@@ -5,6 +5,8 @@
 @section('content')
     <div class="mx-auto max-w-5xl space-y-5">
         <div><p class="text-xs font-semibold text-slate-500">DUDI <span class="px-1">/</span> Pengaturan</p><h1 class="mt-1 text-2xl font-black text-slate-900">Pengaturan Akun &amp; Mitra</h1><p class="mt-1 text-sm text-slate-500">Perbarui profil pembimbing, informasi tempat PKL, dan keamanan akun.</p></div>
+        @if (session('status'))<div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">{{ session('status') }}</div>@endif
+        @if ($errors->any())<div role="alert" class="space-y-1 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">@foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
 
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="mb-5 flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><i class="fa-solid fa-building-user" aria-hidden="true"></i></span><div><h2 class="text-sm font-black text-slate-900">Profil pembimbing dan mitra</h2><p class="text-xs text-slate-500">Informasi ini digunakan di portal PKL.</p></div></div>
@@ -16,6 +18,32 @@
                 <div><label for="kontak" class="mb-1.5 block text-xs font-bold text-slate-700">Kontak mitra <span class="font-normal text-slate-400">(opsional)</span></label><input id="kontak" name="kontak" value="{{ old('kontak', $dudi->kontak) }}" maxlength="50" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"></div>
                 <div class="sm:col-span-2"><label for="alamat" class="mb-1.5 block text-xs font-bold text-slate-700">Alamat mitra</label><textarea id="alamat" name="alamat" required maxlength="5000" rows="3" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm">{{ old('alamat', $dudi->alamat) }}</textarea></div>
                 <div class="sm:col-span-2"><button type="submit" class="rounded-xl bg-[#0F1E38] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-sky-800"><i class="fa-solid fa-floppy-disk mr-1.5" aria-hidden="true"></i>Simpan profil</button></div>
+            </form>
+        </section>
+
+        <section class="rounded-2xl border border-sky-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="mb-4 flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i></span><div><h2 class="text-sm font-black text-slate-900">Titik kantor untuk radar jurnal</h2><p class="text-xs text-slate-500">Simpan titik ini saat Anda berada di kantor DUDI. Jurnal siswa dibatasi dalam radius maksimal 5 meter.</p></div></div>
+            @if ($officeLocation)
+                <p class="mb-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
+                    Titik kantor tersimpan: {{ number_format((float) $officeLocation->latitude, 6) }}, {{ number_format((float) $officeLocation->longitude, 6) }}
+                    @if ($officeLocation->accuracy_meters !== null)
+                        · Akurasi GPS ±{{ number_format((float) $officeLocation->accuracy_meters, 0) }} m
+                    @endif
+                </p>
+            @else
+                <p class="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">Titik kantor belum disimpan. Siswa belum dapat mengirim jurnal sampai titik ini ditetapkan.</p>
+            @endif
+            <form id="office-location-form" method="POST" action="{{ route('dudi.pengaturan.lokasi') }}" class="space-y-3">
+                @csrf @method('PUT')
+                <input type="hidden" name="latitude" id="office-latitude" required>
+                <input type="hidden" name="longitude" id="office-longitude" required>
+                <input type="hidden" name="accuracy_meters" id="office-accuracy">
+                <p id="office-location-status" role="status" class="text-xs text-slate-600">Ambil koordinat dari perangkat saat berada tepat di kantor DUDI.</p>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" id="capture-office-location" class="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs font-bold text-sky-800 hover:bg-sky-100"><i class="fa-solid fa-crosshairs mr-1.5" aria-hidden="true"></i>Ambil titik kantor</button>
+                    <button type="submit" id="save-office-location" disabled class="cursor-not-allowed rounded-xl bg-[#0F1E38] px-4 py-2.5 text-xs font-extrabold text-white opacity-50"><i class="fa-solid fa-floppy-disk mr-1.5" aria-hidden="true"></i>Simpan titik kantor</button>
+                </div>
+                <p class="text-[10px] text-slate-500">Izinkan akses lokasi di browser. GPS paling baik digunakan di perangkat seluler dan halaman HTTPS.</p>
             </form>
         </section>
 

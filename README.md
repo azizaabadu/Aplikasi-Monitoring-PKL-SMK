@@ -56,3 +56,7 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Membuat akun admin pertama
+
+Sebelum menjalankan aplikasi, isi `ADMIN_REGISTRATION_CODE` di file `.env` dengan kode rahasia yang kuat. Buka `/register` untuk membuat akun admin pertama menggunakan kode tersebut. Setelah akun admin dibuat, registrasi awal ditutup. Admin berikutnya dibuat melalui menu **Manajemen Akun**.

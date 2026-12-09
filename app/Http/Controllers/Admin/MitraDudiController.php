@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -47,7 +48,7 @@ class MitraDudiController extends Controller
                     return;
                 }
 
-                $query->where('periode_pkl_id', $activePeriodId);
+                $query->where('periode_pkl_id', $activePeriodId)->where('status', '<>', 'ditolak');
             }])
             ->withCount(['penempatans as periode_penempatan_aktif_count' => function (Builder $query) use ($activePeriodId): void {
                 if ($activePeriodId === null) {
@@ -73,7 +74,7 @@ class MitraDudiController extends Controller
             : DudiKuota::query()->where('periode_pkl_id', $activePeriodId)->sum('kuota');
         $totalTerisi = $activePeriodId === null
             ? 0
-            : Penempatan::query()->where('periode_pkl_id', $activePeriodId)->count();
+            : Penempatan::query()->where('periode_pkl_id', $activePeriodId)->where('status', '<>', 'ditolak')->count();
         $persentaseTerisi = $totalKuota > 0 ? min(100, round($totalTerisi / $totalKuota * 100, 1)) : 0;
 
         return view('admin.dudi-mou', compact(
@@ -92,12 +93,19 @@ class MitraDudiController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'nama_dudi' => ['required', 'string', 'max:255'],
+            'nama_dudi' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('dudis', 'nama_dudi'),
+            ],
             'bidang_usaha' => ['required', 'string', 'max:255'],
             'alamat' => ['required', 'string', 'max:5000'],
             'kontak' => ['required', 'string', 'max:50'],
             'jurusan' => ['required', 'string', 'max:100'],
             'kuota' => ['required', 'integer', 'between:1,65535'],
+        ], [
+            'nama_dudi.unique' => 'Nama perusahaan ini sudah terdaftar sebagai mitra DUDI.',
         ]);
         $periodePkl = $this->activePeriod();
 

@@ -6,7 +6,7 @@
 <div class="space-y-6">
     <div>
         <h1 class="text-xl font-black text-slate-900">Laporan &amp; Rekapitulasi Pembimbingan</h1>
-        <p class="text-xs text-slate-500">Pusat unduh arsip logbook, rekap kehadiran, berita acara kunjungan, dan leger nilai siswa bimbingan.</p>
+        <p class="text-xs text-slate-500">Data pada laporan diperbarui langsung dari catatan terbaru siswa bimbingan Anda.</p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -17,7 +17,8 @@
                     <i class="fa-solid fa-file-pdf"></i>
                 </div>
                 <h3 class="font-black text-sm text-slate-900">Arsip Logbook Disahkan (PDF)</h3>
-                <p class="text-xs text-slate-500">Mencetak logbook harian siswa bimbingan yang sudah disahkan oleh pembimbing DUDI.</p>
+                <p class="text-xs text-slate-500">Arsip yang sudah disahkan pembimbing DUDI.</p>
+                <p class="text-xs font-bold text-sky-800">{{ number_format($summary['logbooks']) }} logbook · {{ number_format($summary['students']) }} siswa bimbingan</p>
             </div>
             <a href="{{ route('guru.laporan.logbook') }}" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shrink-0 transition">
                 Unduh PDF
@@ -31,7 +32,8 @@
                     <i class="fa-solid fa-file-excel"></i>
                 </div>
                 <h3 class="font-black text-sm text-slate-900">Rekap Nilai Akhir Per Jurusan (Excel)</h3>
-                <p class="text-xs text-slate-500">Berisi rincian komponen nilai DUDI dan sekolah dalam format CSV yang dapat dibuka di Excel.</p>
+                <p class="text-xs text-slate-500">Nilai DUDI dan guru sesuai periode PKL aktif, dikelompokkan per jurusan.</p>
+                <p class="text-xs font-bold text-emerald-800">{{ number_format($summary['grades']) }} siswa dalam rekap</p>
             </div>
             <a href="{{ route('guru.laporan.nilai') }}" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shrink-0 transition">Unduh CSV Excel</a>
         </div>
@@ -43,7 +45,8 @@
                     <i class="fa-solid fa-clipboard-check"></i>
                 </div>
                 <h3 class="font-black text-sm text-slate-900">Catatan Kunjungan Monitoring</h3>
-                <p class="text-xs text-slate-500">Rekapitulasi catatan pembinaan dan hasil kunjungan guru ke lokasi industri.</p>
+                <p class="text-xs text-slate-500">Kondisi siswa, kondisi tempat, dan tindak lanjut setiap kunjungan.</p>
+                <p class="text-xs font-bold text-indigo-800">{{ number_format($summary['visits']) }} catatan kunjungan</p>
             </div>
             <a href="{{ route('guru.laporan.kunjungan') }}" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold shrink-0 transition">
                 Cetak Rekap
@@ -57,7 +60,8 @@
                     <i class="fa-solid fa-calendar-check"></i>
                 </div>
                 <h3 class="font-black text-sm text-slate-900">Rekapitulasi Kehadiran &amp; Check-in</h3>
-                <p class="text-xs text-slate-500">Akumulasi total kehadiran, sakit, izin, dan catatan kedisiplinan siswa bimbingan.</p>
+                <p class="text-xs text-slate-500">Rincian harian status, jam masuk, dan lokasi check-in siswa bimbingan.</p>
+                <p class="text-xs font-bold text-amber-800">{{ number_format($summary['attendance']) }} catatan kehadiran</p>
             </div>
             <a href="{{ route('guru.laporan.kehadiran') }}" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shrink-0 transition">
                 Unduh Rekap

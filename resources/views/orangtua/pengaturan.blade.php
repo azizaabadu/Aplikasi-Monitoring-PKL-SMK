@@ -3,7 +3,7 @@
 @section('title', 'Pengaturan Akun Orang Tua - Portal Orang Tua')
 
 @section('content')
-<div class="mx-auto max-w-5xl space-y-6">
+<div class="mx-auto max-w-5xl space-y-4">
     <section>
         <p class="text-xs font-semibold text-slate-500">
             <a href="{{ route('orangtua.dashboard') }}" class="hover:text-sky-700">Beranda</a>

@@ -7,7 +7,7 @@
         <div>
             <p class="text-xs font-semibold text-slate-500">Admin <span class="px-1">/</span> Manajemen Akun DUDI</p>
             <h1 class="mt-1 text-2xl font-black text-slate-900">Akun Pembimbing DUDI</h1>
-            <p class="mt-1 text-sm text-slate-500">Hubungkan akun pembimbing yang sudah terdaftar ke mitra aktif atau pengajuan kerja sama.</p>
+            <p class="mt-1 text-sm text-slate-500">Buat akun pembimbing baru atau hubungkan akun DUDI yang sudah terdaftar ke mitra.</p>
         </div>
 
         @if (session('status'))
@@ -18,6 +18,53 @@
                 <ul class="list-inside list-disc">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
             </div>
         @endif
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="mb-4">
+                <h2 class="text-base font-extrabold text-slate-900">Buat Akun Pembimbing DUDI</h2>
+                <p class="mt-1 text-xs text-slate-500">Akun akan langsung aktif dan terhubung ke mitra yang dipilih.</p>
+            </div>
+
+            @if ($availableDudis->isEmpty())
+                <p class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">Belum ada mitra DUDI aktif. Tambahkan mitra terlebih dahulu sebelum membuat akun pembimbing.</p>
+            @else
+                <form method="POST" action="{{ route('admin.dudi-accounts.store') }}" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" data-disable-on-submit>
+                    @csrf
+                    <div class="space-y-1">
+                        <label for="dudi_id" class="block text-xs font-bold text-slate-700">Mitra DUDI</label>
+                        <select id="dudi_id" name="dudi_id" required class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm">
+                            <option value="">Pilih mitra</option>
+                            @foreach ($availableDudis as $availableDudi)
+                                <option value="{{ $availableDudi->id }}" @selected(old('dudi_id') == $availableDudi->id)>{{ $availableDudi->nama_dudi }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label for="name" class="block text-xs font-bold text-slate-700">Nama Pembimbing</label>
+                        <input id="name" name="name" type="text" value="{{ old('name') }}" required maxlength="255" autocomplete="name" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm" placeholder="Nama lengkap">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="username" class="block text-xs font-bold text-slate-700">Username</label>
+                        <input id="username" name="username" type="text" value="{{ old('username') }}" required maxlength="255" autocomplete="username" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm" placeholder="Username untuk login">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="email" class="block text-xs font-bold text-slate-700">Email</label>
+                        <input id="email" name="email" type="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm" placeholder="nama@perusahaan.com">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="password" class="block text-xs font-bold text-slate-700">Password</label>
+                        <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm" placeholder="Minimal 8 karakter">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="password_confirmation" class="block text-xs font-bold text-slate-700">Konfirmasi Password</label>
+                        <input id="password_confirmation" name="password_confirmation" type="password" required minlength="8" autocomplete="new-password" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm" placeholder="Ulangi password">
+                    </div>
+                    <div class="flex justify-end sm:col-span-2 lg:col-span-3">
+                        <button type="submit" @disabled($availableDudis->isEmpty()) class="rounded-lg bg-[#13294B] px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-50">Buat Akun DUDI</button>
+                    </div>
+                </form>
+            @endif
+        </section>
 
         <section class="space-y-4">
             @forelse ($dudis as $dudi)
@@ -63,7 +110,6 @@
                             <button type="submit" class="rounded-lg bg-[#13294B] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-sky-800">Hubungkan akun</button>
                         </form>
                     @endif
-
                 </article>
             @empty
                 <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center text-sm text-slate-500">Belum ada data mitra DUDI.</div>

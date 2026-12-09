@@ -1,195 +1,469 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Masuk — PKL.ID Platform Vokasi Nasional</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk - PKL.ID Platform Vokasi Nasional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        @keyframes breath-left {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes breath-right {
+            0%, 100% { transform: translateY(-3px); }
+            50% { transform: translateY(3px); }
+        }
+
+        @keyframes typing-hand-a {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-2.5px); }
+        }
+
+        @keyframes typing-hand-b {
+            0%, 100% { transform: translateY(-2.5px); }
+            50% { transform: translateY(0px); }
+        }
+
+        @keyframes screen-glow {
+            0%, 100% { opacity: 0.75; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes ambient-float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(2.5deg); }
+        }
+
+        .char-3d-left {
+            animation: breath-left 4s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center bottom;
+        }
+
+        .char-3d-right {
+            animation: breath-right 4.3s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center bottom;
+        }
+
+        .hand-a {
+            animation: typing-hand-a 0.55s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .hand-b {
+            animation: typing-hand-b 0.55s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .screen-glow {
+            animation: screen-glow 2.4s ease-in-out infinite;
+        }
+
+        .ambient-float {
+            animation: ambient-float 4.8s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .char-3d-left,
+            .char-3d-right,
+            .hand-a,
+            .hand-b,
+            .screen-glow,
+            .ambient-float {
+                animation: none;
+            }
+        }
+    </style>
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex items-center justify-center p-4">
+<body class="flex min-h-screen items-center justify-center bg-slate-100 p-4 text-slate-900 antialiased sm:p-6">
+    <div class="grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white shadow-2xl lg:min-h-[620px] lg:grid-cols-2">
 
-  <!-- Kontainer Utama -->
-  <div class="w-full max-w-4xl bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col lg:flex-row border border-slate-200/80">
+        <!-- PANEL KANAN: Form Masuk -->
+        <section class="order-2 flex flex-col justify-between bg-white p-6 sm:p-10 lg:order-2 lg:px-12 lg:py-11">
+            <div class="max-w-md w-full mx-auto space-y-5 my-auto">
+                <!-- Judul Sambutan -->
+                <div class="space-y-1.5 pt-1">
+                    <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Selamat Datang Kembali!</h1>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Masuk ke portal PKL SMK untuk mengakses presensi, logbook, dan lembar penilaian berkala.
+                    </p>
+                </div>
 
-    <!-- SISI KIRI: Branding PKL.ID -->
-    <div class="lg:w-5/12 bg-gradient-to-br from-[#0F1E38] via-[#172B4D] to-[#1E3A6D] text-white p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
-      <div class="absolute -right-20 -top-20 w-60 h-60 bg-sky-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                <!-- Alert Status / Error -->
+                @if (session('error'))
+                    <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800 flex items-center gap-2.5">
+                        <i class="fa-solid fa-circle-exclamation text-rose-600 shrink-0" aria-hidden="true"></i>
+                        <span>{{ session('error') }}</span>
+                    </div>
+                @endif
+                @if ($errors->any())
+                    <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800 flex items-center gap-2.5">
+                        <i class="fa-solid fa-circle-exclamation text-rose-600 shrink-0" aria-hidden="true"></i>
+                        <span>Role, username, atau password salah</span>
+                    </div>
+                @endif
+                @if (session('status'))
+                    <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800 flex items-center gap-2.5">
+                        <i class="fa-solid fa-circle-check text-emerald-600 shrink-0" aria-hidden="true"></i>
+                        <span>{{ session('status') }}</span>
+                    </div>
+                @endif
 
-      <!-- Header Badge -->
-      <div class="relative z-10">
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[9px] sm:text-[10px] font-semibold tracking-wider uppercase backdrop-blur-md">
-          <svg class="w-3 h-3 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-          Kemendikbudristek RI
-        </span>
-      </div>
+                <!-- Form Login -->
+                <form action="{{ route('login.store') }}" method="POST" class="space-y-4">
+                    @csrf
 
-      <!-- Logo yang sama dengan dashboard -->
-      <div class="relative z-10 my-auto py-6 flex flex-col items-center text-center">
-        <div class="mb-4 flex h-28 w-28 items-center justify-center rounded-3xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-xl shadow-sky-950/30 ring-1 ring-white/20 sm:h-32 sm:w-32">
-          <i class="fa-solid fa-graduation-cap text-5xl sm:text-6xl" aria-hidden="true"></i>
-        </div>
-        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">PKL.ID</h2>
-        <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-sky-400/20 text-sky-300 text-[10px] font-bold tracking-widest uppercase border border-sky-400/30">
-          Platform Vokasi Nasional
-        </span>
-      </div>
+                    <!-- Pilih Peran -->
+                    <div>
+                        <label for="peran" class="block text-xs font-bold text-slate-700 mb-1.5">Masuk Sebagai / Peran Akun</label>
+                        <div class="relative">
+                            <i class="fa-regular fa-id-badge text-slate-400 text-sm absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                            <select id="peran" name="peran" required class="w-full appearance-none rounded-xl border border-slate-200 bg-white pl-10 pr-9 py-2.5 text-xs font-semibold text-slate-800 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-500/15 transition">
+                                @foreach ($roles as $role => $label)
+                                    <option value="{{ $role }}" @selected(old('peran', 'siswa') === $role)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            <i class="fa-solid fa-chevron-down text-slate-400 text-[10px] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                        </div>
+                    </div>
 
-      <!-- Footer Keterangan -->
-      <div class="relative z-10 pt-3 border-t border-white/10 text-[11px] text-slate-300 leading-snug">
-        Menghubungkan SMK dengan Dunia Usaha & Industri secara terintegrasi.
-      </div>
+                    <!-- Username / NISN / NIP -->
+                    <div>
+                        <label for="username" class="block text-xs font-bold text-slate-700 mb-1.5">NISN / NIP / Username</label>
+                        <div class="relative">
+                            <i class="fa-regular fa-circle-user text-slate-400 text-sm absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                            <input id="username" name="username" type="text" value="{{ old('username') }}" maxlength="255" autocomplete="username" placeholder="Contoh: 0058291823" required class="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-500/15 transition">
+                        </div>
+                    </div>
+
+                    <!-- Kata Sandi -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="password" class="block text-xs font-bold text-slate-700">Kata Sandi</label>
+                            <a href="#kendala-kredensial" class="text-[11px] font-semibold text-sky-600 hover:underline">Lupa Kata Sandi?</a>
+                        </div>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••••••" required class="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-10 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-500/15 transition">
+                            <button type="button" id="togglePasswordBtn" aria-label="Tampilkan atau sembunyikan kata sandi" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
+                                <i id="togglePasswordIcon" class="fa-regular fa-eye text-sm" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ingat Saya -->
+                    <div class="flex items-center pt-0.5">
+                        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                            <input type="checkbox" name="remember" class="w-4 h-4 rounded border-slate-300 text-[#0F2444] focus:ring-sky-500">
+                            <span class="text-xs font-medium text-slate-600">Ingat sesi saya di perangkat ini</span>
+                        </label>
+                    </div>
+
+                    <!-- Tombol Masuk -->
+                    <button type="submit" class="w-full py-3 rounded-xl bg-[#0F2444] hover:bg-[#17335E] text-white text-xs font-bold shadow-md shadow-slate-900/10 transition flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2">
+                        <span>Masuk ke Dashboard</span>
+                        <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
+                    </button>
+                </form>
+
+                <!-- Registrasi Admin Pertama -->
+                @if ($canRegisterAdmin)
+                    <template id="admin-registration-tab-template">
+                        <div id="admin-registration-tab" class="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="text-xs font-bold text-slate-800">Belum memiliki akun Admin PKL?</div>
+                                <div class="text-[11px] text-slate-500">Daftarkan akun administrator pertama sekolah</div>
+                            </div>
+                            <a href="{{ route('register') }}" class="shrink-0 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-800 shadow-2xs transition flex items-center gap-1.5">
+                                <span>Daftar</span>
+                                <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </template>
+                    <div id="admin-registration-tab-slot"></div>
+                @endif
+
+                <!-- Info Kendala Kredensial -->
+                <div id="kendala-kredensial" class="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3.5 flex items-start gap-3">
+                    <div class="w-6 h-6 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5 text-xs">
+                        <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
+                    </div>
+                    <div class="space-y-0.5">
+                        <div class="text-xs font-bold text-slate-800">Kendala Kredensial?</div>
+                        <p class="text-[11px] text-slate-500 leading-relaxed">
+                            Hubungi Staf Administrasi / Kurikulum Sekolah Anda untuk verifikasi nomor induk dan pemulihan akun.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Kanan -->
+            <div class="max-w-md w-full mx-auto pt-6 mt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
+                <div>
+                    <div class="font-semibold text-slate-500">&copy; {{ date('Y') }} PKL.ID</div>
+                    <div>Kemendikbudristek RI</div>
+                </div>
+                <div class="flex items-center gap-2 text-slate-400">
+                    <span>Privasi</span>
+                    <span>&bull;</span>
+                    <span>Ketentuan Layanan</span>
+                    <span>&bull;</span>
+                    <span>Pusat Bantuan</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANEL KIRI: Logo di Kiri Atas + Animasi 3D Realistis Siswa & Siswi SMK -->
+        <section aria-label="Portal Monitoring Vokasi untuk siswa SMK" class="relative order-1 flex min-h-[380px] flex-col justify-between overflow-hidden bg-gradient-to-b from-[#08264E] via-[#0E437A] to-[#0A5FA0] p-6 text-white sm:p-8 lg:order-1 lg:min-h-[620px]">
+            <!-- Cahaya Latar -->
+            <div class="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rounded-full bg-sky-300/15 blur-3xl"></div>
+            <div class="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-cyan-400/20 blur-3xl"></div>
+
+            <!-- Logo di Kiri Atas -->
+            <div class="relative z-10 flex items-center justify-start">
+                @include('layouts.partials.brand', ['href' => route('login'), 'caption' => 'Portal Monitoring Vokasi'])
+            </div>
+
+            <!-- Animasi 3D Proporsi Remaja SMK -->
+            <div class="relative z-10 my-auto flex flex-col items-center justify-center py-2 text-center">
+                <svg viewBox="0 0 480 350" role="img" aria-labelledby="smk-3d-title smk-3d-desc" class="w-full max-w-[385px] drop-shadow-2xl">
+                    <title id="smk-3d-title">Animasi 3D siswa dan siswi SMK dengan laptop</title>
+                    <desc id="smk-3d-desc">Ilustrasi 3D berproporsi remaja siswa laki-laki dan siswi SMK berseragam putih abu-abu bekerja dengan laptop di meja.</desc>
+                    <defs>
+                        <!-- Shading Kulit 3D -->
+                        <linearGradient id="skin3d" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#F7C5A3" />
+                            <stop offset="65%" stop-color="#E5A57E" />
+                            <stop offset="100%" stop-color="#C8825B" />
+                        </linearGradient>
+
+                        <!-- Shading Kemeja Putih 3D -->
+                        <linearGradient id="shirt3d" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#FFFFFF" />
+                            <stop offset="70%" stop-color="#E2E8F0" />
+                            <stop offset="100%" stop-color="#CBD5E1" />
+                        </linearGradient>
+
+                        <!-- Shading Seragam Abu-abu / Gelap 3D -->
+                        <linearGradient id="uniform3d" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#475569" />
+                            <stop offset="55%" stop-color="#334155" />
+                            <stop offset="100%" stop-color="#1E293B" />
+                        </linearGradient>
+
+                        <!-- Shading Rambut Gelap 3D -->
+                        <linearGradient id="hair3d" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#334155" />
+                            <stop offset="50%" stop-color="#1E293B" />
+                            <stop offset="100%" stop-color="#0F172A" />
+                        </linearGradient>
+
+                        <!-- Shading Laptop Metal & Layar -->
+                        <linearGradient id="laptopBody3d" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#F1F5F9" />
+                            <stop offset="55%" stop-color="#CBD5E1" />
+                            <stop offset="100%" stop-color="#64748B" />
+                        </linearGradient>
+
+                        <linearGradient id="screen3d" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#38BDF8" />
+                            <stop offset="100%" stop-color="#0369A1" />
+                        </linearGradient>
+
+                        <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#04152B" stop-opacity="0.55" />
+                            <stop offset="100%" stop-color="#04152B" stop-opacity="0" />
+                        </radialGradient>
+                    </defs>
+
+                    <!-- Lingkaran & Bayangan 3D -->
+                    <circle cx="240" cy="178" r="136" fill="#1E4E79" fill-opacity="0.38" />
+                    <ellipse cx="240" cy="316" rx="160" ry="18" fill="url(#floorShadow)" />
+
+                    <!-- Elemen Ikon Melayang -->
+                    <g class="ambient-float">
+                        <rect x="44" y="68" width="42" height="42" rx="12" fill="#133354" stroke="#7DD3FC" stroke-opacity="0.35" stroke-width="1.2" />
+                        <path d="M60 85l-5 4 5 4M70 85l5 4-5 4M67 82l-4 14" fill="none" stroke="#E0F2FE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </g>
+                    <g class="ambient-float" style="animation-delay: -1.4s">
+                        <rect x="394" y="80" width="42" height="42" rx="12" fill="#133354" stroke="#7DD3FC" stroke-opacity="0.35" stroke-width="1.2" />
+                        <rect x="406" y="92" width="18" height="18" rx="3" fill="none" stroke="#E0F2FE" stroke-width="1.9" />
+                        <path d="M411 88v4M419 88v4M411 110v4M419 110v4" stroke="#E0F2FE" stroke-width="1.9" stroke-linecap="round" />
+                    </g>
+
+                    <!-- KARAKTER KIRI: Siswa SMK Laki-laki (Proporsi Remaja) -->
+                    <g class="char-3d-left">
+                        <!-- Celana Panjang Seragam SMK -->
+                        <path d="M126 226h74l6 82h-25l-6-48-6 48h-25z" fill="url(#uniform3d)" />
+                        <!-- Sabuk -->
+                        <rect x="126" y="223" width="74" height="6" rx="2" fill="#0F172A" />
+                        <rect x="158" y="222" width="10" height="8" rx="1.5" fill="#E2E8F0" />
+
+                        <!-- Torso Kemeja Putih Seragam SMK (Bahu Lebih Lebar & Proporsional) -->
+                        <path d="M112 162c12-10 30-14 51-14s39 4 51 14l8 63H104z" fill="url(#shirt3d)" />
+                        <!-- Bayangan Sisi Kanan Torso -->
+                        <path d="M188 150c11 3 19 8 26 12l8 63h-22z" fill="#94A3B8" opacity="0.28" />
+
+                        <!-- Kerah & Dasi SMK -->
+                        <polygon points="151,148 163,163 175,148" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1" />
+                        <polygon points="160,161 166,161 168,196 163,202 158,196" fill="#334155" />
+                        <!-- Badge Saku -->
+                        <rect x="178" y="176" width="14" height="15" rx="2" fill="#F1F5F9" stroke="#64748B" stroke-width="1" />
+                        <circle cx="185" cy="183.5" r="2.8" fill="#0284C7" />
+
+                        <!-- Leher & Kepala Proporsional Remaja -->
+                        <rect x="154" y="128" width="18" height="20" rx="7" fill="url(#skin3d)" />
+                        <path d="M137 94c0-18 11-30 26-30s26 12 26 30v14c0 17-11 28-26 28s-26-11-26-28z" fill="url(#skin3d)" />
+
+                        <!-- Rambut Remaja Bervolume 3D -->
+                        <path d="M134 92c-1-22 12-36 31-36 20 0 32 13 30 34-8-9-18-13-29-11-9 2-17 8-24 17-5-2-8-3-8-4z" fill="url(#hair3d)" />
+                        <path d="M144 65c8-5 19-6 28-2" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" opacity="0.55" />
+
+                        <!-- Mata & Ekspresi Tenang -->
+                        <ellipse cx="152" cy="100" rx="2.8" ry="3.4" fill="#0F172A" />
+                        <ellipse cx="174" cy="100" rx="2.8" ry="3.4" fill="#0F172A" />
+                        <circle cx="153" cy="99" r="1" fill="#FFFFFF" />
+                        <circle cx="175" cy="99" r="1" fill="#FFFFFF" />
+                        <path d="M147 92c3-2 6-2 9 0M170 92c3-2 6-2 9 0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" />
+                        <path d="M158 114c3.5 3.2 7.5 3.2 11 0" fill="none" stroke="#9A3412" stroke-width="2" stroke-linecap="round" />
+
+                        <!-- Lengan & Tangan Mengetik di Laptop -->
+                        <path d="M112 166l-14 42 22 9 14-35" fill="url(#shirt3d)" />
+                        <path d="M214 166l14 42-22 9-14-35" fill="url(#shirt3d)" />
+                        <circle cx="112" cy="216" r="7.5" fill="url(#skin3d)" class="hand-a" />
+                        <circle cx="212" cy="216" r="7.5" fill="url(#skin3d)" class="hand-b" />
+                    </g>
+
+                    <!-- KARAKTER KANAN: Siswi SMK (Proporsi Remaja) -->
+                    <g class="char-3d-right">
+                        <!-- Rambut Panjang Terurai 3D -->
+                        <path d="M286 98c0-25 16-41 38-41s38 16 38 41v112c0 8-6 14-14 14h-48c-8 0-14-6-14-14z" fill="url(#hair3d)" />
+
+                        <!-- Rok Seragam SMK 3D -->
+                        <path d="M292 226h64l8 64h-80z" fill="url(#uniform3d)" />
+                        <line x1="324" y1="226" x2="324" y2="290" stroke="#0F172A" stroke-width="1.6" />
+                        <path d="M294 290v18h11v-18M343 290v18h11v-18" fill="url(#skin3d)" />
+
+                        <!-- Torso Kemeja Putih Seragam SMK -->
+                        <path d="M280 164c11-10 27-14 44-14s33 4 44 14l8 62h-104z" fill="url(#shirt3d)" />
+                        <path d="M348 152c10 3 17 8 22 12l8 62h-20z" fill="#94A3B8" opacity="0.25" />
+
+                        <!-- Kerah & Dasi SMK -->
+                        <polygon points="313,150 324,164 335,150" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1" />
+                        <polygon points="321,163 327,163 329,196 324,202 319,196" fill="#475569" />
+                        <!-- Badge Saku -->
+                        <rect x="338" y="176" width="13" height="14" rx="2" fill="#F1F5F9" stroke="#64748B" stroke-width="1" />
+                        <circle cx="344.5" cy="183" r="2.6" fill="#0284C7" />
+
+                        <!-- Leher & Kepala Proporsional Remaja -->
+                        <rect x="315" y="129" width="18" height="20" rx="7" fill="url(#skin3d)" />
+                        <path d="M299 96c0-18 11-29 25-29s25 11 25 29v13c0 17-11 28-25 28s-25-11-25-28z" fill="url(#skin3d)" />
+
+                        <!-- Poni & Rambut Depan 3D -->
+                        <path d="M296 95c1-21 13-35 30-35 17 0 28 12 27 31-8-8-18-12-28-10-10 2-19 8-29 14z" fill="url(#hair3d)" />
+                        <path d="M306 67c8-4 18-5 26-2" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" opacity="0.5" />
+
+                        <!-- Mata & Senyum -->
+                        <ellipse cx="313" cy="101" rx="2.8" ry="3.4" fill="#0F172A" />
+                        <ellipse cx="335" cy="101" rx="2.8" ry="3.4" fill="#0F172A" />
+                        <circle cx="314" cy="100" r="1" fill="#FFFFFF" />
+                        <circle cx="336" cy="100" r="1" fill="#FFFFFF" />
+                        <path d="M308 93c3-2 6-2 9 0M331 93c3-2 6-2 9 0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" />
+                        <path d="M319 115c3.5 3 7.5 3 11 0" fill="none" stroke="#BE123C" stroke-width="2" stroke-linecap="round" />
+
+                        <!-- Lengan & Tangan Mengoperasikan Laptop -->
+                        <path d="M280 168l-14 40 22 9 14-34" fill="url(#shirt3d)" />
+                        <path d="M368 168l14 40-22 9-14-34" fill="url(#shirt3d)" />
+                        <circle cx="272" cy="216" r="7.5" fill="url(#skin3d)" class="hand-b" />
+                        <circle cx="372" cy="216" r="7.5" fill="url(#skin3d)" class="hand-a" />
+                    </g>
+
+                    <!-- LAPTOP 3D DI ATAS MEJA -->
+                    <g>
+                        <!-- Laptop Kiri -->
+                        <polygon points="104,174 196,174 190,224 98,224" fill="url(#laptopBody3d)" />
+                        <polygon points="110,180 190,180 185,218 105,218" fill="url(#screen3d)" class="screen-glow" />
+                        <polyline points="118,205 132,193 146,199 168,186" fill="none" stroke="#E0F2FE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <polygon points="94,224 194,224 202,232 86,232" fill="#CBD5E1" />
+
+                        <!-- Laptop Kanan -->
+                        <polygon points="284,174 376,174 382,224 290,224" fill="url(#laptopBody3d)" />
+                        <polygon points="290,180 370,180 375,218 295,218" fill="url(#screen3d)" class="screen-glow" style="animation-delay: -1.1s" />
+                        <rect x="304" y="190" width="28" height="4" rx="2" fill="#E0F2FE" fill-opacity="0.85" />
+                        <rect x="304" y="199" width="44" height="4" rx="2" fill="#BAE6FD" fill-opacity="0.7" />
+                        <polygon points="278,224 378,224 394,232 286,232" fill="#CBD5E1" />
+                    </g>
+
+                    <!-- MEJA 3D DENGAN TEBAL PERMUKAAN -->
+                    <rect x="24" y="232" width="432" height="10" rx="4" fill="#E2E8F0" />
+                    <rect x="24" y="241" width="432" height="6" rx="2" fill="#64748B" />
+                </svg>
+
+                <!-- Badge & Judul Bawah -->
+                <div class="relative z-10 mt-1 max-w-sm">
+                    <span class="inline-flex items-center gap-2 rounded-full border border-sky-200/25 bg-[#1B4A77]/80 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-sky-100 backdrop-blur-sm">
+                        <span class="h-1.5 w-1.5 rounded-full bg-cyan-300"></span> SMK Teknologi &amp; Industri
+                    </span>
+                    <h2 class="mt-3 text-xl font-extrabold tracking-tight text-white sm:text-2xl">Belajar, Berkarya, Siap Melangkah</h2>
+                    <p class="mt-1.5 text-xs leading-relaxed text-sky-100/90 sm:text-sm">Pantau perjalanan praktik kerja lapanganmu dalam satu portal.</p>
+                </div>
+            </div>
+
+            <!-- Footer Kiri -->
+            <div class="relative z-10 flex items-center justify-between border-t border-white/15 pt-3.5 text-[10px] font-medium text-sky-100/75">
+                <span>Portal Monitoring Vokasi</span>
+                <span>PKL.ID</span>
+            </div>
+        </section>
+
     </div>
 
-    <!-- SISI KANAN: Form Masuk -->
-    <div class="lg:w-7/12 p-6 sm:p-8 lg:p-10 flex flex-col justify-center bg-white">
-      <div class="max-w-sm w-full mx-auto space-y-4">
+    <script>
+        const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+        const passwordInput = document.getElementById('password');
+        const togglePasswordIcon = document.getElementById('togglePasswordIcon');
 
-        <!-- Judul Sambutan -->
-        <div class="space-y-1">
-          <div class="flex items-center gap-2.5">
-            <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow">
-              <i class="fa-solid fa-graduation-cap text-xs" aria-hidden="true"></i>
-            </div>
-            <div>
-              <div class="font-extrabold text-slate-900 text-sm leading-none">PKL.ID</div>
-              <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Sistem Informasi PKL</div>
-            </div>
-          </div>
-          <h1 class="text-xl font-extrabold text-slate-900 tracking-tight pt-2">Selamat Datang Kembali!</h1>
-          <p class="text-[11px] text-slate-500 leading-relaxed">
-            Masuk ke portal PKL SMK untuk mengakses presensi dan logbook harian.
-          </p>
-        </div>
+        if (togglePasswordBtn && passwordInput && togglePasswordIcon) {
+            togglePasswordBtn.addEventListener('click', () => {
+                const isHidden = passwordInput.type === 'password';
+                passwordInput.type = isHidden ? 'text' : 'password';
+                togglePasswordIcon.classList.toggle('fa-eye', !isHidden);
+                togglePasswordIcon.classList.toggle('fa-eye-slash', isHidden);
+            });
+        }
 
-        @php
-          $pesanError = session('error')
-            ?? $errors->first('oauth')
-            ?? $errors->first('username')
-            ?? $errors->first('password')
-            ?? ($errors->any() ? 'Username atau kata sandi salah.' : null);
-        @endphp
+        @if ($canRegisterAdmin)
+        const roleSelect = document.getElementById('peran');
+        const tabSlot = document.getElementById('admin-registration-tab-slot');
+        const tabTemplate = document.getElementById('admin-registration-tab-template');
 
-        @if ($pesanError)
-          <!-- Alert Merah saat login gagal -->
-          <div role="alert" class="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-medium leading-relaxed">
-            <svg class="w-4 h-4 text-rose-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/>
-            </svg>
-            <div>
-              <span class="font-bold block">Login Gagal</span>
-              <span>{{ $pesanError }}</span>
-            </div>
-          </div>
-        @else
-          <!-- Kotak Peringatan Masuk standar (Kuning) -->
-          <div role="note" class="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-medium leading-relaxed">
-            <svg class="w-4 h-4 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/>
-            </svg>
-            <div>
-              <span class="font-bold block">Peringatan Masuk</span>
-              <span>Pastikan username dan kata sandi sesuai. Jika salah atau belum terdaftar, login tidak dapat diproses.</span>
-            </div>
-          </div>
+        function updateAdminRegistrationTab() {
+            const isAdmin = roleSelect.value === 'admin';
+            const tab = document.getElementById('admin-registration-tab');
+
+            if (isAdmin && !tab) {
+                tabSlot.replaceChildren(tabTemplate.content.cloneNode(true));
+            } else if (!isAdmin && tab) {
+                tab.remove();
+            }
+        }
+
+        roleSelect.addEventListener('change', updateAdminRegistrationTab);
+        updateAdminRegistrationTab();
         @endif
-
-        @if (session('status'))
-          <div role="status" class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 text-[11px] font-medium">
-            {{ session('status') }}
-          </div>
-        @endif
-
-        <!-- Form Login Terhubung ke Controller Laravel -->
-        <form action="{{ route('login.store') }}" method="POST" class="space-y-3">
-          @csrf
-          <!-- Pilihan Peran -->
-          <div>
-            <label for="loginPeran" class="block text-[11px] font-bold text-slate-700 mb-1">Masuk Sebagai / Peran Akun</label>
-            <select id="loginPeran" name="peran" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-sky-500 focus:bg-white transition">
-              <option value="siswa" {{ old('peran') == 'siswa' ? 'selected' : '' }}>Siswa SMK (Praktik Kerja Lapangan)</option>
-              <option value="guru" {{ old('peran') == 'guru' ? 'selected' : '' }}>Guru Pembimbing Sekolah</option>
-              <option value="pembimbing_dudi" {{ (old('peran') == 'pembimbing_dudi' || old('peran') == 'dudi') ? 'selected' : '' }}>Pembimbing Lapangan (DUDI)</option>
-              <option value="orang_tua" {{ (old('peran') == 'orang_tua' || old('peran') == 'ortu') ? 'selected' : '' }}>Orang Tua / Wali Siswa</option>
-              <option value="kepsek" {{ old('peran') == 'kepsek' ? 'selected' : '' }}>Kepala Sekolah</option>
-              <option value="admin" {{ old('peran') == 'admin' ? 'selected' : '' }}>Admin PKL / Tata Usaha</option>
-            </select>
-          </div>
-
-          <!-- NISN / Username -->
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">NISN / NIP / Username</label>
-            <div class="relative">
-              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-              <input type="text" name="username" value="{{ old('username') }}" placeholder="Contoh: siswa2" required class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-9 pr-3 py-2.5 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-sky-500 focus:bg-white transition" />
-            </div>
-          </div>
-
-          <!-- Kata Sandi -->
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="text-[11px] font-bold text-slate-700">Kata Sandi</label>
-              <a href="#" class="text-[11px] font-semibold text-sky-600 hover:underline">Lupa?</a>
-            </div>
-            <div class="relative">
-              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002-2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-              <input type="password" name="password" placeholder="••••••••••••" required class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-9 pr-3 py-2.5 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-sky-500 focus:bg-white transition" />
-            </div>
-          </div>
-
-          <!-- Ingat Saya -->
-          <div class="flex items-center pt-0.5">
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" name="remember" class="w-3.5 h-3.5 rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
-              <span class="text-[11px] font-medium text-slate-600">Ingat sesi saya di perangkat ini</span>
-            </label>
-          </div>
-
-          <!-- Tombol Masuk -->
-          <button type="submit" class="w-full py-3 rounded-xl bg-[#172B4D] hover:bg-[#1E3A6D] text-white text-xs font-bold shadow transition flex items-center justify-center gap-2 mt-1">
-            <span>Masuk ke Dashboard</span>
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-          </button>
-        </form>
-
-        <!-- Divider -->
-        <div class="relative flex py-1 items-center">
-          <div class="flex-grow border-t border-slate-200"></div>
-          <span class="flex-shrink mx-3 text-[9px] font-bold uppercase tracking-wider text-slate-400">Atau masuk dengan</span>
-          <div class="flex-grow border-t border-slate-200"></div>
-        </div>
-
-        <!-- Login Alternatif -->
-        <div class="grid grid-cols-2 gap-2">
-          <a href="{{ route('oauth.redirect', ['provider' => 'google']) }}"
-             onclick="this.href = '{{ route('oauth.redirect', ['provider' => 'google']) }}?peran=' + encodeURIComponent(document.getElementById('loginPeran')?.value || 'siswa')"
-             class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700 transition shadow-sm">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.18v3.15C3.15 21.32 7.23 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.61H1.18C.43 8.13 0 9.87 0 11.7s.43 3.57 1.18 5.09l4.09-3.15z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.23 0 3.15 2.68 1.18 6.61l4.09 3.15c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
-            Google
-          </a>
-          <a href="{{ route('oauth.redirect', ['provider' => 'belajarid']) }}"
-             onclick="this.href = '{{ route('oauth.redirect', ['provider' => 'belajarid']) }}?peran=' + encodeURIComponent(document.getElementById('loginPeran')?.value || 'siswa')"
-             class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700 transition shadow-sm">
-            <span class="w-3.5 h-3.5 rounded-full bg-sky-600 text-white font-bold flex items-center justify-center text-[9px]">B</span>
-            Belajar.id
-          </a>
-        </div>
-
-        <!-- Belum punya akun -->
-        <div class="text-center pt-1">
-          <p class="text-[11px] text-slate-500">
-            Belum punya akun?
-            <a href="{{ route('register') }}" class="font-bold text-sky-600 hover:underline">Daftar siswa baru</a>
-          </p>
-        </div>
-
-      </div>
-    </div>
-
-  </div>
+    </script>
 </body>
 </html>

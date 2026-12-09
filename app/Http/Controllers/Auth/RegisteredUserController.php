@@ -4,23 +4,31 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\Guru;
+use App\Models\OrangTua;
 use App\Models\Siswa;
 use App\Models\User;
-use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
 {
-    public function create(): View
+    public function create(Request $request): View|RedirectResponse
     {
+        $this->rejectNonAdminRole($request);
+
+        if ($request->user() !== null) {
+            abort_unless($request->user()->peran === 'admin', 403);
+
+            return redirect()->route('admin.dashboard');
+        }
+
+        if (! $this->registrationIsAvailable()) {
+            return redirect()->route('login')->with('status', 'Registrasi admin pertama sudah ditutup.');
+        }
+
         return view('auth.register');
     }
 
@@ -47,6 +55,9 @@ class RegisteredUserController extends Controller
             ],
             'jurusan' => ['required_if:peran,siswa', 'nullable', 'string', 'max:100'],
             'kelas' => ['required_if:peran,siswa', 'nullable', 'string', 'max:100'],
+
+            // Khusus orang tua
+            'nisn_anak' => ['nullable', 'string', 'max:20'],
 
             // Khusus guru & kepala sekolah
             'nip' => ['required_if:peran,guru,kepala_sekolah', 'nullable', 'string', 'max:30'],
@@ -105,6 +116,18 @@ class RegisteredUserController extends Controller
                         'kontak' => $kontak,
                     ]);
                 }
+            } elseif ($peran === 'orang_tua') {
+                $siswaAnak = ! empty($validated['nisn_anak'])
+                    ? Siswa::where('nis', $validated['nisn_anak'])->first()
+                    : null;
+
+                OrangTua::create([
+                    'user_id' => $newUser->id,
+                    'siswa_id' => $siswaAnak?->id,
+                    'nama_wali' => $validated['nama'],
+                    'kontak' => $kontak,
+                    'alamat' => $validated['alamat'] ?? null,
+                ]);
             } elseif ($peran === 'guru') {
                 Guru::create([
                     'user_id' => $newUser->id,
@@ -118,13 +141,10 @@ class RegisteredUserController extends Controller
         });
 
         event(new Registered($user));
-        $statusMessage = $peran === 'orang_tua'
-            ? "Akun {$user->username} berhasil dibuat. Silakan hubungi admin sekolah untuk memverifikasi dan menghubungkan profil ananda."
-            : "Akun {$user->username} berhasil dibuat. Silakan login untuk melanjutkan.";
 
         return redirect()
             ->route('login')
             ->withInput(['username' => $user->username, 'peran' => $user->peran])
-            ->with('status', $statusMessage);
+            ->with('status', "Akun {$user->username} berhasil dibuat. Silakan login untuk melanjutkan.");
     }
 }

@@ -36,13 +36,21 @@ class CheckinController extends Controller
             ->first() : null;
 
         $monthStart = now()->startOfMonth();
-        $attendance = $siswa ? Absensi::query()
+        $attendanceThisMonth = $siswa ? Absensi::query()
             ->where('siswa_id', $siswa->id)
+            ->whereBetween('tanggal', [$monthStart->toDateString(), $monthStart->copy()->endOfMonth()->toDateString()])
             ->orderByDesc('tanggal')
             ->get() : collect();
+        $attendanceQuery = Absensi::query()->where('siswa_id', $siswa?->id ?? 0);
+        $presentCount = (clone $attendanceQuery)->where('status', 'Hadir')->count();
+        $permitCount = (clone $attendanceQuery)->whereIn('status', ['Izin', 'Sakit'])->count();
+        $totalDays = (clone $attendanceQuery)->count();
+        $attendanceHistory = (clone $attendanceQuery)
+            ->orderByDesc('tanggal')
+            ->paginate(10, ['*'], 'presensi_page');
 
         // Kalender
-        $attendanceByDate = $attendance->keyBy(
+        $attendanceByDate = $attendanceThisMonth->keyBy(
             fn (Absensi $r): string => Carbon::parse($r->tanggal)->toDateString()
         );
         $attendanceDays = array_fill(0, $monthStart->dayOfWeekIso - 1, null);
@@ -65,9 +73,6 @@ class CheckinController extends Controller
             $attendanceDays[] = null;
         }
 
-        $presentCount = $attendance->where('status', 'Hadir')->count();
-        $permitCount = $attendance->whereIn('status', ['Izin', 'Sakit'])->count();
-        $totalDays = $attendance->count();
         $expectedWorkdays = 0;
         $startDate = $penempatanAktif?->periodePkl?->tanggal_mulai;
         $endDate = $penempatanAktif?->periodePkl?->tanggal_selesai;
@@ -90,7 +95,7 @@ class CheckinController extends Controller
             'siswa',
             'penempatanAktif',
             'todayCheckin',
-            'attendance',
+            'attendanceHistory',
             'attendanceDays',
             'presentCount',
             'permitCount',

@@ -6,26 +6,36 @@ use App\Http\Controllers\Controller;
 use App\Models\Absensi;
 use App\Models\Dudi;
 use App\Models\DudiKuota;
+use App\Models\Guru;
 use App\Models\Jurnal;
 use App\Models\Jurusan;
+use App\Models\KunjunganMonitoring;
 use App\Models\Pemberitahuan;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Models\Siswa;
+use App\Models\User;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
     public function __invoke(): View
     {
+        return $this->index();
+    }
+
+    public function index(): View
+    {
         $periodeAktif = PeriodePkl::query()
             ->whereIn('status', ['berjalan', 'pengajuan'])
             ->orderByRaw("CASE WHEN status = 'berjalan' THEN 0 ELSE 1 END")
             ->latest('tanggal_mulai')
             ->first() ?? PeriodePkl::query()->latest('tanggal_mulai')->first();
+
         $penempatans = $periodeAktif
             ? Penempatan::query()->where('periode_pkl_id', $periodeAktif->id)
             : Penempatan::query()->whereRaw('1 = 0');
+
         $totalPenempatan = (clone $penempatans)->count();
         $penempatanDisetujui = (clone $penempatans)->where('status', 'disetujui')->count();
         $penempatanMenunggu = (clone $penempatans)->where('status', 'menunggu_persetujuan')->count();
@@ -34,6 +44,7 @@ class DashboardController extends Controller
         $totalKuotaDudi = $periodeAktif
             ? DudiKuota::query()->where('periode_pkl_id', $periodeAktif->id)->sum('kuota')
             : 0;
+
         $todayAbsensis = Absensi::query()->whereDate('tanggal', today());
         if ($periodeAktif) {
             $todayAbsensis->whereHas('siswa.penempatans', fn ($query) => $query
@@ -42,6 +53,7 @@ class DashboardController extends Controller
         }
         $hadirToday = (clone $todayAbsensis)->where('status', 'Hadir')->count();
         $izinSakitToday = (clone $todayAbsensis)->whereIn('status', ['Izin', 'Sakit'])->count();
+
         $logbookQuery = Jurnal::query()->whereDate('tanggal', today())->where('is_draft', false);
         if ($periodeAktif) {
             $logbookQuery->whereHas('siswa.penempatans', fn ($query) => $query
@@ -72,6 +84,10 @@ class DashboardController extends Controller
             ];
         });
 
+        $totalAccounts = User::query()->count();
+        $activeAccounts = User::query()->where('aktif', true)->count();
+        $inactiveAccounts = User::query()->where('aktif', false)->count();
+
         return view('admin.dashboard', compact(
             'periodeAktif',
             'totalSiswa',
@@ -86,7 +102,66 @@ class DashboardController extends Controller
             'kendalaToday',
             'needsAttention',
             'pemberitahuan',
-            'rekapJurusan'
+            'rekapJurusan',
+            'totalAccounts',
+            'activeAccounts',
+            'inactiveAccounts'
+        ));
+    }
+
+    public function monitoringPembimbing(): View
+    {
+        $periodeAktif = PeriodePkl::query()
+            ->where('status', 'berjalan')
+            ->latest('tanggal_mulai')
+            ->first();
+        $activePlacement = fn ($query) => $query
+            ->where('status', 'disetujui')
+            ->when($periodeAktif !== null, fn ($placementQuery) => $placementQuery->where('periode_pkl_id', $periodeAktif->id));
+        $gurus = Guru::query()
+            ->with('user:id,name,aktif')
+            ->withCount(['siswas as siswa_bimbingan_count' => fn ($query) => $query->whereHas('penempatans', $activePlacement)])
+            ->orderBy('nama')
+            ->get();
+        $kunjunganQuery = KunjunganMonitoring::query()
+            ->with(['guru:id,nama,nip', 'siswa:id,nama,kelas,jurusan', 'dudi:id,nama_dudi'])
+            ->when($periodeAktif !== null, fn ($query) => $query->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery
+                ->where('periode_pkl_id', $periodeAktif->id)
+                ->where('status', 'disetujui')))
+            ->latest('tanggal');
+        $kunjunganCount = (clone $kunjunganQuery)->count();
+        $kunjungans = $kunjunganQuery->paginate(15);
+        $siswaAktif = Siswa::query()
+            ->whereHas('penempatans', $activePlacement)
+            ->with([
+                'penempatans' => fn ($query) => $query
+                    ->where('status', 'disetujui')
+                    ->when($periodeAktif !== null, fn ($placementQuery) => $placementQuery->where('periode_pkl_id', $periodeAktif->id))
+                    ->with('periodePkl')
+                    ->latest('id'),
+                'absensis' => fn ($query) => $query->whereDate('tanggal', today()),
+            ])
+            ->get();
+        $siswaAktifCount = $siswaAktif->count();
+        $siswaBelumCheckin = $siswaAktif->filter(function (Siswa $siswa): bool {
+            $placement = $siswa->penempatans->first();
+
+            return $placement !== null
+                && $placement->periodePkl?->tanggal_mulai?->lte(today())
+                && $placement->periodePkl?->tanggal_selesai?->gte(today())
+                && in_array(today()->dayOfWeekIso, $placement->hari_kerja ?? [1, 2, 3, 4, 5], true)
+                && $siswa->absensis->isEmpty();
+        })->count();
+        $siswaAdaKendala = $siswaAktif->filter(fn (Siswa $siswa): bool => $siswa->absensis->contains(fn ($attendance): bool => in_array($attendance->kondisi, ['kurang_sehat', 'ada_kendala'], true)))->count();
+
+        return view('admin.monitoring-pembimbing', compact(
+            'periodeAktif',
+            'gurus',
+            'kunjungans',
+            'kunjunganCount',
+            'siswaBelumCheckin',
+            'siswaAdaKendala',
+            'siswaAktifCount'
         ));
     }
 }

@@ -42,6 +42,19 @@
                         @if ($logbook->kendala)<div><p class="font-bold text-slate-500">Kendala</p><p class="mt-1 leading-relaxed text-slate-800">{{ $logbook->kendala }}</p></div>@endif
                         <div><p class="font-bold text-slate-500">Waktu</p><p class="mt-1 text-slate-800">{{ $logbook->jam_mulai ?: '—' }} – {{ $logbook->jam_selesai ?: '—' }}</p></div>
                     </div>
+                    @if ($logbook->foto)
+                        <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                            <p class="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">Bukti dokumentasi pekerjaan</p>
+                            <a href="{{ route('dudi.logbook.foto', $logbook) }}" target="_blank" rel="noopener noreferrer" class="inline-block max-w-full overflow-hidden rounded-lg border border-slate-200 bg-white">
+                                <img src="{{ route('dudi.logbook.foto', $logbook) }}" alt="Foto bukti logbook {{ $logbook->siswa?->nama ?? 'siswa' }}" class="max-h-80 max-w-full object-contain" loading="lazy">
+                            </a>
+                            <a href="{{ route('dudi.logbook.foto', $logbook) }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 hover:underline">
+                                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>Lihat gambar ukuran penuh
+                            </a>
+                        </div>
+                    @else
+                        <p class="mt-3 text-[11px] text-slate-500">Siswa tidak melampirkan foto bukti.</p>
+                    @endif
                     @if ($logbook->catatan_pembimbing && $logbook->status === 'Ditolak')
                         <p class="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800"><strong>Catatan revisi sebelumnya:</strong> {{ $logbook->catatan_pembimbing }}</p>
                     @endif

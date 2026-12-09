@@ -8,6 +8,7 @@ use App\Models\DudiKuota;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -24,7 +25,7 @@ class DudiKuotaController extends Controller
         return response()->json($quota->load(['dudi:id,nama_dudi', 'periodePkl:id,tahun_ajaran']));
     }
 
-    public function update(Request $request, Dudi $dudi, PeriodePkl $periodePkl): JsonResponse
+    public function update(Request $request, Dudi $dudi, PeriodePkl $periodePkl): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
             'kuota' => ['required', 'integer', 'min:0', 'max:65535'],
@@ -48,6 +49,7 @@ class DudiKuotaController extends Controller
             $currentPlacements = Penempatan::query()
                 ->where('dudi_id', $lockedDudi->id)
                 ->where('periode_pkl_id', $periodePkl->id)
+                ->where('status', '<>', 'ditolak')
                 ->count();
 
             if ($data['kuota'] < $currentPlacements) {
@@ -69,6 +71,10 @@ class DudiKuotaController extends Controller
             return $quota->refresh();
         });
 
-        return response()->json($quota->load(['dudi:id,nama_dudi', 'periodePkl:id,tahun_ajaran']));
+        if ($request->expectsJson()) {
+            return response()->json($quota->load(['dudi:id,nama_dudi', 'periodePkl:id,tahun_ajaran']));
+        }
+
+        return to_route('admin.dudi-mou')->with('status', 'Kuota '.$dudi->nama_dudi.' pada periode '.$periodePkl->tahun_ajaran.' berhasil diperbarui.');
     }
 }

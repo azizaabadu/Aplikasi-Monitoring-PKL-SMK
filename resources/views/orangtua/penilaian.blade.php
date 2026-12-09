@@ -3,10 +3,13 @@
 @section('title', 'Penilaian PKL Ananda - Portal Orang Tua')
 
 @section('content')
-<div class="mx-auto max-w-6xl space-y-6">
+<div class="mx-auto max-w-6xl space-y-4">
     <section class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <p class="text-xs font-semibold text-slate-500">Beranda <span class="px-1">/</span> Evaluasi & Nilai</p>
+            <p class="text-xs font-semibold text-slate-500">
+                <a href="{{ route('orangtua.dashboard') }}" class="hover:text-sky-700">Beranda</a>
+                <span class="px-1">/</span> Evaluasi & Nilai
+            </p>
             <h1 class="mt-1 text-xl font-black text-slate-950 sm:text-2xl">Penilaian PKL Ananda</h1>
             <p class="mt-1 text-xs text-slate-600">Periode {{ $periodeAktif?->tahun_ajaran ?? 'belum tersedia' }}</p>
         </div>
@@ -27,13 +30,13 @@
                     <p class="mt-1 text-xs text-slate-600">{{ $siswa->kelas }} · {{ $siswa->jurusan }} · {{ $anak['dudi']?->nama_dudi ?? 'Belum ada penempatan yang disetujui' }}</p>
                 </div>
                 <span class="rounded-full px-3 py-1 text-[10px] font-bold {{ $anak['nilai_dirilis'] ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
-                    {{ $anak['nilai_dirilis'] ? 'Periode selesai' : 'Nilai belum dirilis' }}
+                    {{ $anak['nilai_dirilis'] ? 'Nilai dirilis' : 'Nilai belum dirilis' }}
                 </span>
             </div>
 
             @if (! $anak['nilai_dirilis'])
                 <p class="rounded-xl bg-amber-50 p-4 text-xs leading-relaxed text-amber-900">
-                    Nilai ditampilkan setelah periode PKL dinyatakan selesai oleh sekolah.
+                    Nilai akan tampil setelah admin sekolah merilis hasil periode PKL.
                 </p>
             @elseif ($assessments->isEmpty())
                 <p class="rounded-xl bg-slate-50 p-4 text-xs text-slate-700">Belum ada penilaian yang tersimpan untuk periode ini.</p>
@@ -68,7 +71,7 @@
                         </article>
                     @endforeach
                 </div>
-                <p class="text-[11px] leading-relaxed text-slate-500">Komponen nilai ditampilkan sesuai catatan masing-masing penilai; halaman ini tidak menghitung nilai akhir berbobot.</p>
+                <p class="rounded-xl bg-sky-50 p-4 text-sm font-black text-sky-900">Nilai akhir berbobot: {{ $anak['nilai_akhir'] !== null ? number_format($anak['nilai_akhir'], 2, ',', '.') : 'Belum lengkap' }}</p>
             @endif
         </section>
     @empty
