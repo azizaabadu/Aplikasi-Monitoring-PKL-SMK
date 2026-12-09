@@ -21,12 +21,6 @@
                 </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3">
-                <a href="{{ route('kepsek.penempatan') }}" class="flex items-center gap-2 rounded-xl bg-sky-400 px-4 py-3 text-xs font-black text-slate-950 shadow-lg shadow-sky-400/20 transition hover:bg-sky-300">
-                    <i class="fa-solid fa-stamp"></i>
-                    <span>Pengesahan Penempatan (T6)</span>
-                </a>
-            </div>
         </div>
     </div>
 
@@ -188,9 +182,6 @@
                 </h3>
                 <p class="text-xs text-slate-500 mt-0.5">Penetapan siswa ke mitra industri PKL.</p>
             </div>
-            <a href="{{ route('kepsek.penempatan') }}" class="text-xs font-bold text-amber-600 hover:underline">
-                Lihat Semua Penempatan &rsaquo;
-            </a>
         </div>
 
         <div class="overflow-x-auto">

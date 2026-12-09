@@ -58,6 +58,42 @@
     </div>
   @endif
 
+  <section id="student-geofence-radar" data-office-latitude="{{ $officeLocation?->latitude }}" data-office-longitude="{{ $officeLocation?->longitude }}" data-radius-meters="{{ $radiusMeters }}" class="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:grid-cols-2 lg:p-6">
+    <div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="flex items-center gap-2 text-sm font-extrabold text-slate-900"><i class="fa-solid fa-location-dot text-sky-700" aria-hidden="true"></i>Geofence &amp; Radar Posisi Siswa</h2>
+        <span id="gps-accuracy" class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">Akurasi GPS ± — meter</span>
+      </div>
+      <div class="relative mt-4 flex min-h-56 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 p-4">
+        <span id="geofence-zone-status" class="absolute right-3 top-3 z-10 rounded-full bg-slate-500 px-3 py-1 text-[11px] font-extrabold text-white">Lokasi belum diperiksa</span>
+        <div class="relative flex h-44 w-44 items-center justify-center rounded-full border-2 border-sky-500/40 bg-sky-300/20">
+          <div class="absolute h-32 w-32 rounded-full border border-sky-500/30 bg-sky-300/20"></div>
+          <div class="absolute h-20 w-20 rounded-full border border-sky-500/20 bg-sky-300/20"></div>
+          <span class="relative z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[#0F1E38] text-white shadow-lg"><i class="fa-solid fa-building" aria-hidden="true"></i></span>
+          <span id="student-radar-marker" class="absolute left-1/2 top-1/2 z-20 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-emerald-500 shadow ring-4 ring-emerald-500/20"></span>
+        </div>
+        <span class="absolute bottom-3 left-3 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">Radius kerja: maks. {{ $radiusMeters }} meter</span>
+      </div>
+      <p id="geofence-message" role="status" class="mt-3 text-xs text-slate-600">Periksa lokasi saat berada di kantor DUDI sebelum mengisi presensi Hadir.</p>
+      @error('latitude')
+        <p role="alert" class="mt-2 text-[11px] font-medium text-rose-600">{{ $message }}</p>
+      @enderror
+      <button id="scan-student-location" type="button" class="mt-3 rounded-xl bg-[#0F1E38] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-sky-800"><i class="fa-solid fa-satellite-dish mr-1.5" aria-hidden="true"></i>Periksa lokasi saya</button>
+    </div>
+    <div class="space-y-3 rounded-2xl bg-indigo-50 p-4 text-sm">
+      <div class="flex flex-wrap items-start justify-between gap-2"><span class="text-slate-500">Titik koordinat terbaca</span><strong id="geofence-coordinates" class="text-right text-slate-900">Belum terbaca</strong></div>
+      <div class="flex flex-wrap items-start justify-between gap-2"><span class="text-slate-500">Jarak ke pusat DUDI</span><strong id="geofence-distance" class="text-right text-slate-900">—</strong></div>
+      <div class="space-y-1 border-t border-indigo-100 pt-3">
+        <span class="block text-xs text-slate-500">Mitra PKL</span>
+        <strong class="block text-sm text-slate-900">{{ $penempatanAktif?->dudi?->nama_dudi ?? 'Penempatan aktif belum tersedia' }}</strong>
+        <span class="block text-xs leading-relaxed text-slate-600">{{ $penempatanAktif?->dudi?->alamat ?? 'Alamat kantor belum tersedia.' }}</span>
+      </div>
+      @if (! $officeLocation)
+        <p class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">Titik koordinat kantor DUDI belum disetel pembimbing. Presensi Hadir dapat dilakukan setelah titik kantor disimpan melalui menu Pengaturan DUDI.</p>
+      @endif
+    </div>
+  </section>
+
   <!-- 2 KARTU UTAMA: FORM CHECK-IN & INFORMASI MITRA PENEMPATAN -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
@@ -85,11 +121,7 @@
             </span>
             <span class="text-xs font-bold text-emerald-800">Jam Masuk: {{ substr($todayCheckin->jam_masuk, 0, 5) }} WIB</span>
           </div>
-          <div class="grid grid-cols-2 gap-3 pt-2 text-xs">
-            <div class="bg-white/80 p-3 rounded-xl border border-emerald-100">
-              <span class="text-[10px] text-slate-500 uppercase font-bold block">Status Kehadiran</span>
-              <span class="text-sm font-extrabold text-slate-900">{{ $todayCheckin->status }}</span>
-            </div>
+          <div class="grid grid-cols-1 gap-3 pt-2 text-xs">
             <div class="bg-white/80 p-3 rounded-xl border border-emerald-100">
               <span class="text-[10px] text-slate-500 uppercase font-bold block">Kondisi Fisik / Lapangan</span>
               <span class="text-sm font-extrabold text-slate-900">
@@ -109,12 +141,21 @@
               {{ $todayCheckin->catatan }}
             </div>
           @endif
+          @if ($todayCheckin->foto_selifie)
+            <a href="{{ route('siswa.checkin.foto', $todayCheckin) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-bold text-sky-700 hover:underline">
+              <i class="fa-solid fa-image" aria-hidden="true"></i>Lihat foto selfie presensi
+            </a>
+          @endif
         </div>
       @endif
 
       <!-- Form Pengisian / Pembaruan Presensi -->
-      <form action="{{ route('siswa.checkin.store') }}" method="POST" class="space-y-4 {{ !$isHariKerja ? 'opacity-50 pointer-events-none' : '' }}">
+      <form id="student-checkin-form" action="{{ route('siswa.checkin.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4 {{ !$isHariKerja ? 'opacity-50 pointer-events-none' : '' }}">
         @csrf
+        <input type="hidden" name="latitude">
+        <input type="hidden" name="longitude">
+        <input type="hidden" name="accuracy_meters">
+        <input type="hidden" name="location_checked_at">
 
         <div class="space-y-1.5">
           <label class="block text-xs font-bold text-slate-800">1. Status Kehadiran Hari Ini</label>
@@ -183,6 +224,33 @@
             <p class="text-[11px] text-rose-600 font-medium">{{ $message }}</p>
           @enderror
         </div>
+
+        <section class="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4" aria-labelledby="selfie-title">
+          <div>
+            <h3 id="selfie-title" class="text-xs font-extrabold text-slate-900"><i class="fa-solid fa-camera mr-1.5 text-sky-700" aria-hidden="true"></i>Foto Selfie Presensi</h3>
+            <p id="selfie-help" class="mt-1 text-[10px] leading-relaxed text-slate-500">Foto wajib untuk status Hadir. Aktifkan kamera, lalu ambil foto sebelum menyimpan presensi.</p>
+          </div>
+          <div class="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-900">
+            <video id="attendance-camera" class="hidden aspect-video w-full object-cover" autoplay playsinline muted></video>
+            <img id="attendance-selfie-preview" class="hidden aspect-video w-full object-cover" alt="Pratinjau foto selfie presensi">
+            <div id="attendance-camera-placeholder" class="flex aspect-video flex-col items-center justify-center gap-2 px-4 text-center text-white/80">
+              <i class="fa-solid fa-camera text-2xl" aria-hidden="true"></i>
+              <span class="text-xs">Kamera belum aktif. Tekan tombol Aktifkan kamera.</span>
+            </div>
+          </div>
+          <canvas id="attendance-camera-canvas" class="hidden"></canvas>
+          <input id="attendance-selfie-file" type="file" name="foto_selifie" accept="image/jpeg,image/png" capture="user" class="hidden">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="start-attendance-camera" type="button" class="rounded-xl bg-[#0F1E38] px-3.5 py-2.5 text-[11px] font-bold text-white transition hover:bg-sky-800"><i class="fa-solid fa-video mr-1.5" aria-hidden="true"></i>Aktifkan kamera</button>
+            <button id="capture-attendance-selfie" type="button" disabled class="cursor-not-allowed rounded-xl bg-sky-100 px-3.5 py-2.5 text-[11px] font-bold text-sky-400"><i class="fa-solid fa-camera mr-1.5" aria-hidden="true"></i>Ambil foto</button>
+            <button id="retake-attendance-selfie" type="button" class="hidden rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100"><i class="fa-solid fa-rotate-right mr-1.5" aria-hidden="true"></i>Ulangi</button>
+            <button id="choose-attendance-selfie" type="button" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100"><i class="fa-regular fa-image mr-1.5" aria-hidden="true"></i>Pilih foto</button>
+            <span id="attendance-selfie-status" role="status" class="text-[10px] text-slate-500">Belum ada foto yang diambil.</span>
+          </div>
+          @error('foto_selifie')
+            <p class="text-[11px] font-medium text-rose-600">{{ $message }}</p>
+          @enderror
+        </section>
 
         <button type="submit" class="w-full py-3 px-4 rounded-xl bg-[#0F1E38] hover:bg-[#1E3A6D] text-white text-xs font-bold shadow-md transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-paper-plane text-sky-400"></i>
@@ -408,45 +476,45 @@
           $startPage = max(1, $endPage - 6);
         @endphp
         <nav aria-label="Navigasi halaman riwayat presensi" class="max-w-full overflow-x-auto">
-          <div class="inline-flex overflow-hidden rounded-xl bg-slate-800 shadow-sm">
+          <div class="inline-flex overflow-hidden rounded-lg bg-slate-800 shadow-sm">
             @if ($attendanceHistory->onFirstPage())
-              <span aria-disabled="true" aria-label="Halaman sebelumnya" class="inline-flex h-12 w-12 shrink-0 items-center justify-center text-slate-500">
+              <span aria-disabled="true" aria-label="Halaman sebelumnya" class="inline-flex h-9 w-9 shrink-0 items-center justify-center text-xs text-slate-500">
                 <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
               </span>
             @else
-              <a href="{{ $attendanceHistory->previousPageUrl() }}" rel="prev" aria-label="Halaman sebelumnya" class="inline-flex h-12 w-12 shrink-0 items-center justify-center text-slate-300 transition hover:bg-slate-700 hover:text-white">
+              <a href="{{ $attendanceHistory->previousPageUrl() }}" rel="prev" aria-label="Halaman sebelumnya" class="inline-flex h-9 w-9 shrink-0 items-center justify-center text-xs text-slate-300 transition hover:bg-slate-700 hover:text-white">
                 <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
               </a>
             @endif
 
             @if ($startPage > 1)
-              <a href="{{ $attendanceHistory->url(1) }}" class="inline-flex h-12 min-w-12 shrink-0 items-center justify-center border-l border-white/10 px-4 text-sm font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">1</a>
+              <a href="{{ $attendanceHistory->url(1) }}" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">1</a>
               @if ($startPage > 2)
-                <span aria-hidden="true" class="inline-flex h-12 min-w-10 shrink-0 items-center justify-center border-l border-white/10 px-3 text-sm text-slate-400">…</span>
+                <span aria-hidden="true" class="inline-flex h-9 min-w-8 shrink-0 items-center justify-center border-l border-white/10 px-2 text-xs text-slate-400">…</span>
               @endif
             @endif
 
             @for ($page = $startPage; $page <= $endPage; $page++)
               @if ($page === $currentPage)
-                <span aria-current="page" class="inline-flex h-12 min-w-12 shrink-0 items-center justify-center border-l border-white/10 bg-slate-700 px-4 text-sm font-extrabold text-white">{{ $page }}</span>
+                <span aria-current="page" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 bg-slate-700 px-3 text-xs font-extrabold text-white">{{ $page }}</span>
               @else
-                <a href="{{ $attendanceHistory->url($page) }}" aria-label="Buka halaman {{ $page }}" class="inline-flex h-12 min-w-12 shrink-0 items-center justify-center border-l border-white/10 px-4 text-sm font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">{{ $page }}</a>
+                <a href="{{ $attendanceHistory->url($page) }}" aria-label="Buka halaman {{ $page }}" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">{{ $page }}</a>
               @endif
             @endfor
 
             @if ($endPage < $lastPage)
               @if ($endPage < $lastPage - 1)
-                <span aria-hidden="true" class="inline-flex h-12 min-w-10 shrink-0 items-center justify-center border-l border-white/10 px-3 text-sm text-slate-400">…</span>
+                <span aria-hidden="true" class="inline-flex h-9 min-w-8 shrink-0 items-center justify-center border-l border-white/10 px-2 text-xs text-slate-400">…</span>
               @endif
-              <a href="{{ $attendanceHistory->url($lastPage) }}" aria-label="Buka halaman {{ $lastPage }}" class="inline-flex h-12 min-w-12 shrink-0 items-center justify-center border-l border-white/10 px-4 text-sm font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">{{ $lastPage }}</a>
+              <a href="{{ $attendanceHistory->url($lastPage) }}" aria-label="Buka halaman {{ $lastPage }}" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">{{ $lastPage }}</a>
             @endif
 
             @if ($attendanceHistory->hasMorePages())
-              <a href="{{ $attendanceHistory->nextPageUrl() }}" rel="next" aria-label="Halaman berikutnya" class="inline-flex h-12 w-12 shrink-0 items-center justify-center border-l border-white/10 text-slate-300 transition hover:bg-slate-700 hover:text-white">
+              <a href="{{ $attendanceHistory->nextPageUrl() }}" rel="next" aria-label="Halaman berikutnya" class="inline-flex h-9 w-9 shrink-0 items-center justify-center border-l border-white/10 text-xs text-slate-300 transition hover:bg-slate-700 hover:text-white">
                 <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
               </a>
             @else
-              <span aria-disabled="true" aria-label="Halaman berikutnya" class="inline-flex h-12 w-12 shrink-0 items-center justify-center border-l border-white/10 text-slate-500">
+              <span aria-disabled="true" aria-label="Halaman berikutnya" class="inline-flex h-9 w-9 shrink-0 items-center justify-center border-l border-white/10 text-xs text-slate-500">
                 <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
               </span>
             @endif

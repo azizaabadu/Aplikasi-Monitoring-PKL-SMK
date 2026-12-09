@@ -13,10 +13,10 @@
             <div>
                 <p class="text-xs font-semibold text-slate-500">
                     <a href="{{ route('orangtua.dashboard') }}" class="hover:text-sky-700">Beranda</a>
-                    <span class="px-1">/</span> Jurnal & Logbook
+                    <span class="px-1">/</span> Logbook
                 </p>
                 <h1 class="mt-1 text-xl font-black text-slate-950 sm:text-2xl">Logbook {{ $siswa->nama }}</h1>
-                <p class="mt-1 text-xs text-slate-600">Periode {{ $periodeAktif?->tahun_ajaran ?? 'belum tersedia' }} · hanya jurnal yang disetujui pembimbing.</p>
+                <p class="mt-1 text-xs text-slate-600">Periode {{ $periodeAktif?->tahun_ajaran ?? 'belum tersedia' }} · hanya logbook yang disetujui pembimbing.</p>
             </div>
             <button type="button" onclick="window.print()" class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
                 <i class="fa-solid fa-print" aria-hidden="true"></i> Cetak halaman
@@ -46,8 +46,8 @@
         <div class="grid gap-6 lg:grid-cols-3">
             <section class="space-y-4 lg:col-span-2">
                 <div>
-                    <h2 class="text-sm font-extrabold text-slate-950">Jurnal yang disetujui</h2>
-                    <p class="mt-1 text-xs text-slate-600">Draf, catatan yang ditolak, dan catatan internal pembimbing tidak ditampilkan.</p>
+                    <h2 class="text-sm font-extrabold text-slate-950">Logbook yang disetujui</h2>
+                    <p class="mt-1 text-xs text-slate-600">Draf, logbook yang ditolak, dan catatan internal pembimbing tidak ditampilkan.</p>
                 </div>
                 @forelse ($anak['recent_journals'] as $journal)
                     <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -70,7 +70,7 @@
                     </article>
                 @empty
                     <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-                        <p class="text-xs font-bold text-slate-800">Belum ada jurnal yang disetujui pada periode ini.</p>
+                        <p class="text-xs font-bold text-slate-800">Belum ada logbook yang disetujui pada periode ini.</p>
                     </div>
                 @endforelse
             </section>

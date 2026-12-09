@@ -1,6 +1,6 @@
 @extends('layouts.guru')
 
-@section('title', 'Jurnal & Logbook Siswa - PKL.ID')
+@section('title', 'Logbook Siswa - PKL.ID')
 
 @section('content')
 <div class="space-y-6">
@@ -35,7 +35,7 @@
 
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <h1 class="text-xl font-black text-slate-900">Jurnal &amp; Logbook Siswa Bimbingan</h1>
+            <h1 class="text-xl font-black text-slate-900">Logbook Siswa Bimbingan</h1>
             <p class="text-xs text-slate-500">Pantau pengisian kegiatan harian siswa bimbingan Anda, tinjau status pengesahan DUDI, dan berikan komentar pembinaan sesuai PRD L4.</p>
         </div>
         <div class="px-3.5 py-2 bg-indigo-50 border border-indigo-200 text-indigo-700 rounded-xl text-xs font-bold">

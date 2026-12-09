@@ -39,11 +39,11 @@
             @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['attendance'] ?? 0, 'menu' => 'attendance'])
           </a>
           <a href="{{ route('siswa.logbook') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('siswa.logbook') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
-            <i class="fa-solid fa-book-open w-4 text-center"></i> Jurnal & Logbook
+            <i class="fa-solid fa-book-open w-4 text-center"></i> Logbook PKL
             @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['logbook'] ?? 0, 'menu' => 'logbook'])
           </a>
           <a href="{{ route('siswa.penempatan') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('siswa.penempatan') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
-            <i class="fa-solid fa-building w-4 text-center"></i> Data Siswa & DUDI
+            <i class="fa-solid fa-building w-4 text-center"></i> Penempatan PKL
             @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['placement'] ?? 0, 'menu' => 'placement'])
           </a>
           <a href="{{ route('siswa.penilaian') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('siswa.penilaian', 'sertifikat.index') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">

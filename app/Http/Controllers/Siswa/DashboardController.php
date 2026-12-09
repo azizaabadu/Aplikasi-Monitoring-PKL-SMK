@@ -53,8 +53,15 @@ class DashboardController extends Controller
             ? $siswa->penilaians()->where('periode_pkl_id', $periodePkl->id)->get()
             : collect();
         $nilaiAkhir = $nilaiDirilis ? $calculator->calculate($siswa, $periodePkl, $penilaians) : null;
+        $sertifikats = SertifikatDudi::query()
+            ->where('siswa_id', $siswa?->id ?? 0)
+            ->with(['siswa:id,nama,nis', 'dudi:id,nama_dudi'])
+            ->latest()
+            ->paginate(6, ['*'], 'sertifikat_page');
 
-        return view('siswa.penilaian', compact('siswa', 'penilaians', 'periodePkl', 'nilaiDirilis', 'nilaiAkhir'));
+        return view('siswa.penilaian', compact(
+            'siswa', 'penilaians', 'periodePkl', 'nilaiDirilis', 'nilaiAkhir', 'sertifikats'
+        ));
     }
 
     public function pengaturan(Request $request): View
@@ -77,17 +84,6 @@ class DashboardController extends Controller
         $request->user()->update(['password' => Hash::make($validated['password'])]);
 
         return to_route('siswa.pengaturan')->with('status', 'Kata sandi berhasil diperbarui.');
-
-        $siswa = $request->user()->siswa()->with(['penilaians', 'dudi'])->first();
-        $penilaians = $siswa?->penilaians ?? collect();
-        $sertifikats = SertifikatDudi::query()
-            ->where('siswa_id', $siswa?->id ?? 0)
-            ->with(['siswa:id,nama,nis', 'dudi:id,nama_dudi'])
-            ->latest()
-            ->paginate(6, ['*'], 'sertifikat_page');
-
-        return view('siswa.penilaian', compact('siswa', 'penilaians', 'sertifikats'));
-
     }
 
     public function __invoke(Request $request): View|RedirectResponse

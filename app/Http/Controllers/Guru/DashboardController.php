@@ -138,30 +138,7 @@ class DashboardController extends Controller
             ->with('dudi:id,nama_dudi,alamat,kontak')
             ->orderBy('nama')
             ->get();
-        $feedbackQuery = DudiFeedback::query()
-            ->whereHas('siswa', fn ($query) => $query->where('guru_id', $guru->id));
-        $newFeedbackCount = (clone $feedbackQuery)->where('status', 'baru')->count();
-        $feedbacks = (clone $feedbackQuery)
-            ->with(['siswa:id,nama,kelas,jurusan,dudi_id', 'dudi:id,nama_dudi'])
-            ->latest()
-            ->paginate(10);
-
-        return view('guru.siswa-dudi', compact('guru', 'siswas', 'feedbacks', 'newFeedbackCount'));
-    }
-
-    public function markDudiFeedbackRead(Request $request, DudiFeedback $feedback): RedirectResponse
-    {
-        $guru = Guru::query()->where('user_id', $request->user()->id)->first();
-
-        if (! $guru || (int) $feedback->siswa?->guru_id !== (int) $guru->id) {
-            abort(403, 'Umpan balik ini bukan untuk siswa bimbingan Anda.');
-        }
-
-        if ($feedback->status === 'baru') {
-            $feedback->update(['status' => 'dibaca']);
-        }
-
-        return to_route('guru.siswa-dudi')->with('status', 'Umpan balik DUDI ditandai sudah dibaca.');
+        return view('guru.siswa-dudi', compact('guru', 'siswas'));
     }
 
     /**
