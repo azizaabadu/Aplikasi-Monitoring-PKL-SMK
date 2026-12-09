@@ -96,6 +96,7 @@ class KepsekDashboardTest extends TestCase
             'tanggal' => today()->toDateString(),
             'status' => 'Hadir',
             'kondisi' => 'baik',
+            'ada_kendala' => true,
         ]);
         Absensi::query()->create([
             'siswa_id' => $secondApprovedStudent->id,
@@ -196,6 +197,7 @@ class KepsekDashboardTest extends TestCase
             ->assertSeeText('Ringan')
             ->assertSeeText('0')
             ->assertSeeText('Kendala aktif untuk diperhatikan')
+            ->assertSeeText('Ada kendala lapangan')
             ->assertDontSeeText('Kendala dari periode lama')
             ->assertDontSeeText('Kendala dari penempatan ditolak')
             ->assertDontSeeText('Logbook dari penempatan ditolak')

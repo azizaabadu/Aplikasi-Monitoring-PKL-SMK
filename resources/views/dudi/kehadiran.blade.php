@@ -42,7 +42,7 @@
                             <td class="px-4 py-3 font-bold text-slate-800">{{ $attendance->siswa?->nama ?: 'Siswa' }}<span class="block text-[10px] font-normal text-slate-500">{{ $attendance->siswa?->nis }} · {{ $attendance->siswa?->kelas }}</span></td>
                             <td class="px-4 py-3">@include('shared.partials.attendance-timeliness', ['attendance' => $attendance, 'placements' => $attendance->siswa?->penempatans ?? collect()])</td>
                             <td class="px-4 py-3">{{ $attendance->status }}</td>
-                            <td class="px-4 py-3">{{ $attendance->kondisi ?: '—' }}</td>
+                            <td class="px-4 py-3">@include('shared.partials.attendance-condition', ['attendance' => $attendance])</td>
                             <td class="px-4 py-3">{{ $attendance->lokasi ?: '—' }}</td>
                         </tr>
                     @empty

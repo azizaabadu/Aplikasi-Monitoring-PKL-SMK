@@ -40,7 +40,7 @@ class CheckinWorkflowTest extends TestCase
         $this->assertDatabaseCount('absensis', 0);
     }
 
-    public function test_student_can_submit_checkin_for_an_active_placement(): void
+    public function test_student_can_report_a_field_issue_while_unwell_for_an_active_placement(): void
     {
         $studentUser = User::factory()->create(['peran' => 'siswa']);
         $dudi = Dudi::factory()->create();
@@ -65,7 +65,8 @@ class CheckinWorkflowTest extends TestCase
             ->from(route('siswa.checkin'))
             ->post(route('siswa.checkin.store'), [
                 'status' => 'Hadir',
-                'kondisi' => 'baik',
+                'kondisi' => 'kurang_sehat',
+                'ada_kendala' => '1',
                 'catatan' => 'Memulai kegiatan praktik.',
             ]);
 
@@ -73,10 +74,16 @@ class CheckinWorkflowTest extends TestCase
         $this->assertDatabaseHas('absensis', [
             'siswa_id' => $student->id,
             'status' => 'Hadir',
-            'kondisi' => 'baik',
+            'kondisi' => 'kurang_sehat',
+            'ada_kendala' => true,
             'catatan' => 'Memulai kegiatan praktik.',
             'lokasi' => $dudi->nama_dudi,
         ]);
+        $this->actingAs($studentUser)
+            ->get(route('siswa.checkin'))
+            ->assertOk()
+            ->assertSeeText('Kurang Sehat')
+            ->assertSeeText('Ada kendala lapangan');
         $this->assertSame(
             1,
             Absensi::query()

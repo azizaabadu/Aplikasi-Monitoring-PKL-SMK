@@ -59,7 +59,7 @@
         <p class="mt-2 text-xs text-slate-700">
             @if ($todayCheckin)
                 Hari ini: {{ $todayCheckin->status }}
-                · Kondisi: {{ ucfirst(str_replace('_', ' ', $todayCheckin->kondisi ?? 'belum dilaporkan')) }}
+                · Kondisi: @include('shared.partials.attendance-condition', ['attendance' => $todayCheckin])
             @else
                 Belum ada check-in hari ini.
             @endif

@@ -62,10 +62,9 @@
                     <div class="bg-white p-4 rounded-xl border border-rose-100 shadow-xs space-y-2 text-xs">
                         <div class="flex items-center justify-between">
                             <span class="font-extrabold text-slate-900">{{ $item->siswa->nama ?? 'Siswa' }}</span>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-extrabold {{ $item->status === 'Sakit' || $item->kondisi === 'kurang_sehat' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800' }}">
-                                {{ $item->status === 'Sakit' ? 'Sakit' : ucfirst(str_replace('_', ' ', $item->kondisi)) }}
-                            </span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-extrabold {{ $item->status === 'Sakit' || $item->status === 'Izin' ? 'bg-amber-100 text-amber-800' : ($item->status === 'Hadir' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800') }}">{{ $item->status }}</span>
                         </div>
+                        <p>@include('shared.partials.attendance-condition', ['attendance' => $item])</p>
                         <p class="text-slate-600 text-[11px] font-medium leading-relaxed">
                             <strong>Mitra:</strong> {{ $item->siswa->dudi->nama_dudi ?? '-' }}<br>
                             <strong>Guru Pembimbing:</strong> {{ $item->siswa->guru->nama ?? '-' }}<br>
@@ -125,15 +124,7 @@
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 font-semibold">
-                                @if ($record->status === 'Sakit')
-                                    <span class="text-amber-700">Sakit</span>
-                                @elseif ($record->kondisi === 'baik')
-                                    <span class="text-emerald-700">Baik</span>
-                                @elseif ($record->kondisi === 'kurang_sehat')
-                                    <span class="text-amber-700">Kurang Sehat</span>
-                                @else
-                                    <span class="text-rose-700">Ada Kendala</span>
-                                @endif
+                                @include('shared.partials.attendance-condition', ['attendance' => $record])
                             </td>
                             <td class="py-3.5 px-4 text-slate-500 max-w-xs truncate">{{ $record->catatan ?? '-' }}</td>
                         </tr>

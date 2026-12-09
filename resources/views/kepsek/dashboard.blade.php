@@ -199,10 +199,9 @@
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
                         <div class="flex items-center justify-between font-bold">
                             <a href="{{ route('kepsek.siswa', $absen->siswa) }}" class="text-slate-900 hover:text-sky-700 hover:underline">{{ $absen->siswa->nama ?? 'Siswa' }}</a>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-extrabold {{ $absen->status === 'Sakit' || $absen->kondisi === 'kurang_sehat' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800' }}">
-                                {{ $absen->status === 'Sakit' ? 'Sakit' : ucfirst(str_replace('_', ' ', $absen->kondisi)) }}
-                            </span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-extrabold {{ $absen->status === 'Sakit' || $absen->status === 'Izin' ? 'bg-amber-100 text-amber-800' : ($absen->status === 'Hadir' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800') }}">{{ $absen->status }}</span>
                         </div>
+                        <p>@include('shared.partials.attendance-condition', ['attendance' => $absen])</p>
                         <p class="text-[11px] text-slate-500">{{ $absen->siswa->dudi->nama_dudi ?? 'Mitra PKL' }} • Catatan: {{ $absen->catatan ?? '-' }}</p>
                     </div>
                 @empty

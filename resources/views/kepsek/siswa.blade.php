@@ -73,7 +73,7 @@
                 <article class="rounded-xl border border-slate-200 p-4 text-xs">
                     <div class="flex flex-wrap justify-between gap-2">
                         <time class="font-semibold text-slate-600">{{ $absensi->tanggal?->translatedFormat('d M Y') }}</time>
-                        <span class="font-bold text-slate-800">{{ $absensi->status }} · {{ ucfirst(str_replace('_', ' ', $absensi->kondisi ?? 'belum dilaporkan')) }}</span>
+                        <span class="font-bold text-slate-800">{{ $absensi->status }} · @include('shared.partials.attendance-condition', ['attendance' => $absensi])</span>
                     </div>
                     @if ($absensi->jam_masuk)<p class="mt-1 text-slate-600">Jam masuk: {{ substr($absensi->jam_masuk, 0, 5) }}</p>@endif
                     @if ($absensi->catatan)<p class="mt-1 text-slate-700">{{ $absensi->catatan }}</p>@endif

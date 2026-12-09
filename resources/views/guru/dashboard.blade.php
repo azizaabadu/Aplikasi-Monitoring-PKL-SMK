@@ -101,7 +101,13 @@
                 @forelse ($needsAttention as $absensi)
                     <article class="rounded-xl border border-amber-200 bg-amber-50 p-4">
                         <p class="font-bold text-slate-950">{{ $absensi->siswa?->nama ?? 'Siswa' }} · {{ $absensi->status }}</p>
-                        <p class="mt-1 text-sm leading-relaxed text-slate-700">{{ $absensi->catatan ?: ucfirst(str_replace('_', ' ', $absensi->kondisi ?? 'Perlu ditindaklanjuti')) }}</p>
+                        <p class="mt-1 text-sm leading-relaxed text-slate-700">
+                            @if ($absensi->catatan)
+                                {{ $absensi->catatan }}
+                            @else
+                                @include('shared.partials.attendance-condition', ['attendance' => $absensi])
+                            @endif
+                        </p>
                         <p class="mt-2 text-xs text-slate-600">{{ $absensi->siswa?->dudi?->nama_dudi ?? 'Mitra belum terhubung' }}</p>
                     </article>
                 @empty

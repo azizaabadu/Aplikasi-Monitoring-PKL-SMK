@@ -71,7 +71,7 @@
                     </h2>
                     <p class="mt-1 text-xs text-slate-700">
                         @if ($todayCheckin)
-                            Dicatat pukul {{ $todayCheckin->jam_masuk ? substr($todayCheckin->jam_masuk, 0, 5).' WIB' : '—' }} · Kondisi: {{ ucfirst(str_replace('_', ' ', $todayCheckin->kondisi ?? 'belum dilaporkan')) }}
+                            Dicatat pukul {{ $todayCheckin->jam_masuk ? substr($todayCheckin->jam_masuk, 0, 5).' WIB' : '—' }} · Kondisi: @include('shared.partials.attendance-condition', ['attendance' => $todayCheckin])
                         @else
                             Belum ada catatan presensi hari ini pada periode terpilih.
                         @endif

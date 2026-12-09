@@ -78,7 +78,8 @@ class DashboardController extends Controller
                 ->where('status', 'disetujui'))
             ->where(fn ($query) => $query
                 ->where('status', 'Sakit')
-                ->orWhereIn('kondisi', ['kurang_sehat', 'ada_kendala']))
+                ->orWhereIn('kondisi', ['kurang_sehat', 'ada_kendala'])
+                ->orWhere('ada_kendala', true))
             ->get();
 
         $studentCountsByMajor = Siswa::query()
@@ -322,7 +323,8 @@ class DashboardController extends Controller
             ->with(['siswa.dudi', 'siswa.guru'])
             ->where(fn ($query) => $query
                 ->where('status', 'Sakit')
-                ->orWhereIn('kondisi', ['kurang_sehat', 'ada_kendala']))
+                ->orWhereIn('kondisi', ['kurang_sehat', 'ada_kendala'])
+                ->orWhere('ada_kendala', true))
             ->get();
 
         $stats = [

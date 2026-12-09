@@ -94,7 +94,8 @@ class DashboardController extends Controller
             ->whereDate('tanggal', $today)
             ->where(function ($query): void {
                 $query->whereIn('status', ['Izin', 'Sakit', 'Alfa'])
-                    ->orWhereIn('kondisi', ['kurang_sehat', 'ada_kendala']);
+                    ->orWhereIn('kondisi', ['kurang_sehat', 'ada_kendala'])
+                    ->orWhere('ada_kendala', true);
             })
             ->with(['siswa:id,nama,nis,dudi_id', 'siswa.dudi:id,nama_dudi'])
             ->latest('updated_at')

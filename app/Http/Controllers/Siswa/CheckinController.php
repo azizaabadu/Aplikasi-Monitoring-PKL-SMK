@@ -122,11 +122,12 @@ class CheckinController extends Controller
     {
         $validated = $request->validate([
             'status' => ['required', 'in:Hadir,Izin,Sakit'],
-            'kondisi' => ['required', 'in:baik,kurang_sehat,ada_kendala'],
+            'kondisi' => ['required', 'in:baik,kurang_sehat'],
+            'ada_kendala' => ['sometimes', 'boolean'],
             'catatan' => ['nullable', 'string', 'max:500'],
         ], [
             'status.required' => 'Pilih status kehadiran Anda hari ini.',
-            'kondisi.required' => 'Pilih kondisi fisik/keadaan Anda hari ini.',
+            'kondisi.required' => 'Pilih kondisi kesehatan Anda hari ini.',
         ]);
 
         $user = $request->user();
@@ -161,6 +162,7 @@ class CheckinController extends Controller
             'jam_pulang' => $validated['status'] === 'Hadir' ? $attendance->jam_pulang : null,
             'status' => $validated['status'],
             'kondisi' => $validated['kondisi'],
+            'ada_kendala' => (bool) ($validated['ada_kendala'] ?? false),
             'catatan' => $validated['catatan'] ?? null,
             'lokasi' => $penempatanAktif?->dudi?->nama_dudi ?? $siswa->dudi?->nama_dudi ?? 'Lokasi PKL',
         ]);

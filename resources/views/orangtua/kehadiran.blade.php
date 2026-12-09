@@ -66,7 +66,7 @@
                 @if ($todayCheckin)
                     <p class="mt-1 text-xs text-slate-700">
                         {{ $todayCheckin->jam_masuk ? 'Dicatat pukul '.substr($todayCheckin->jam_masuk, 0, 5) : 'Waktu masuk tidak tercatat' }}
-                        · Kondisi: {{ $todayCheckin->kondisi ? ucfirst(str_replace('_', ' ', $todayCheckin->kondisi)) : 'Tidak dilaporkan' }}
+                        · Kondisi: @include('shared.partials.attendance-condition', ['attendance' => $todayCheckin])
                     </p>
                 @else
                     <p class="mt-1 text-xs text-slate-600">Tidak ada catatan presensi hari ini dalam periode yang dipilih.</p>
@@ -109,7 +109,7 @@
                                     <td class="px-3 py-3 text-slate-700">{{ $attendance->jam_masuk ? substr($attendance->jam_masuk, 0, 5) : '—' }}</td>
                                     <td class="px-3 py-3">@include('shared.partials.attendance-timeliness', ['attendance' => $attendance, 'placements' => $anak['student']->penempatans])</td>
                                     <td class="px-3 py-3"><span class="rounded-full px-2.5 py-1 text-[10px] font-bold {{ $statusClass }}">{{ $attendance->status }}</span></td>
-                                    <td class="px-3 py-3 text-slate-700">{{ $attendance->kondisi ? ucfirst(str_replace('_', ' ', $attendance->kondisi)) : '—' }}</td>
+                                    <td class="px-3 py-3 text-slate-700">@include('shared.partials.attendance-condition', ['attendance' => $attendance])</td>
                                 </tr>
                             @empty
                                 <tr>
@@ -204,7 +204,7 @@
                             <p class="mt-2 text-xs font-bold text-slate-900">Status: {{ $anak['selected_day_attendance']->status }}</p>
                             <p class="mt-1 text-xs text-slate-700">
                                 Jam masuk: {{ $anak['selected_day_attendance']->jam_masuk ? substr($anak['selected_day_attendance']->jam_masuk, 0, 5) : 'Tidak tercatat' }}
-                                · Kondisi: {{ $anak['selected_day_attendance']->kondisi ? ucfirst(str_replace('_', ' ', $anak['selected_day_attendance']->kondisi)) : 'Tidak dilaporkan' }}
+                                · Kondisi: @include('shared.partials.attendance-condition', ['attendance' => $anak['selected_day_attendance']])
                             </p>
                         @else
                             @if ($anak['selected_date_is_workday'])

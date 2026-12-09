@@ -54,7 +54,7 @@
                     <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600">Belum check-in</span>
                   @endif
                 </td>
-                <td class="px-4 py-3">{{ $absensiHariIni?->kondisi ? ucfirst(str_replace('_', ' ', $absensiHariIni->kondisi)) : '—' }}</td>
+                <td class="px-4 py-3">@if ($absensiHariIni) @include('shared.partials.attendance-condition', ['attendance' => $absensiHariIni]) @else — @endif</td>
                 <td class="max-w-56 px-4 py-3 text-slate-600">{{ $absensiHariIni?->catatan ?? '—' }}</td>
               </tr>
             @empty

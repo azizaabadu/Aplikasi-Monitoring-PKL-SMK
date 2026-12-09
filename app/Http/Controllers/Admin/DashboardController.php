@@ -152,7 +152,10 @@ class DashboardController extends Controller
                 && in_array(today()->dayOfWeekIso, $placement->hari_kerja ?? [1, 2, 3, 4, 5], true)
                 && $siswa->absensis->isEmpty();
         })->count();
-        $siswaAdaKendala = $siswaAktif->filter(fn (Siswa $siswa): bool => $siswa->absensis->contains(fn ($attendance): bool => in_array($attendance->kondisi, ['kurang_sehat', 'ada_kendala'], true)))->count();
+        $siswaAdaKendala = $siswaAktif->filter(fn (Siswa $siswa): bool => $siswa->absensis->contains(
+            fn ($attendance): bool => in_array($attendance->kondisi, ['kurang_sehat', 'ada_kendala'], true)
+                || $attendance->ada_kendala,
+        ))->count();
 
         return view('admin.monitoring-pembimbing', compact(
             'periodeAktif',
