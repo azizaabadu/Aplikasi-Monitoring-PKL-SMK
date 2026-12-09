@@ -59,7 +59,13 @@ class DashboardController extends Controller
             ->latest()
             ->paginate(6, ['*'], 'sertifikat_page');
 
+
+        return view('siswa.penilaian', compact(
+            'siswa', 'penilaians', 'periodePkl', 'nilaiDirilis', 'nilaiAkhir', 'sertifikats'
+        ));
+
         return view('siswa.penilaian', compact('siswa', 'penilaians', 'periodePkl', 'nilaiDirilis', 'nilaiAkhir', 'sertifikats'));
+
     }
 
     public function pengaturan(Request $request): View

@@ -46,7 +46,7 @@
                         @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['attendance'] ?? 0, 'menu' => 'attendance'])
                     </a>
 
-                    <!-- 3. Jurnal & Logbook Aktivitas -->
+                    <!-- 3. Logbook Aktivitas -->
                     <a href="{{ route('orangtua.logbook') }}"
                        @if (request()->routeIs('orangtua.logbook')) aria-current="page" @endif
                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.logbook') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">

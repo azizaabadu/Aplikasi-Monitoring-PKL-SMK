@@ -40,14 +40,6 @@
                     @endif
                 </div>
             </div>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('orangtua.kehadiran') }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
-                    <i class="fa-regular fa-calendar-check text-sky-600" aria-hidden="true"></i> Presensi
-                </a>
-                <a href="{{ route('orangtua.logbook') }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
-                    <i class="fa-solid fa-book-open text-sky-600" aria-hidden="true"></i> Logbook
-                </a>
-            </div>
         </div>
 
         <section aria-labelledby="status-hari-ini" class="rounded-2xl border p-5 sm:p-6 {{ $todayCheckin ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50' }}">
@@ -69,9 +61,6 @@
                         @endif
                     </p>
                 </div>
-                <a href="{{ route('orangtua.kehadiran') }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0F1E38] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#1E3A6D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">
-                    Lihat kehadiran <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                </a>
             </div>
         </section>
 
@@ -114,22 +103,16 @@
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <p class="text-sm font-semibold text-sky-950">Nilai PKL</p>
-                        @if ($anak['nilai_dirilis'] && $anak['assessments']->isNotEmpty())
-                            <div class="mt-2 space-y-1">
-                                @foreach ($anak['assessments'] as $assessment)
-                                    <p class="text-sm text-sky-950">
-                                        {{ $assessment->penilai === 'Industri' ? 'DUDI' : 'Guru' }}:
-                                        teknis {{ $assessment->nilai_teknis }} · nonteknis {{ $assessment->nilai_non_teknis }}
-                                    </p>
-                                @endforeach
-                            </div>
+                        @if ($anak['nilai_dirilis'] && $anak['nilai_akhir'] !== null)
+                            <p class="mt-2 text-2xl font-black text-sky-950">{{ number_format($anak['nilai_akhir'], 2, ',', '.') }} <span class="text-xs font-semibold text-sky-700">/ 100</span></p>
+                            <p class="mt-1 text-xs text-sky-800">Nilai akhir periode PKL</p>
                         @elseif ($anak['nilai_dirilis'])
-                            <p class="mt-2 text-sm text-sky-950">Belum ada nilai tersimpan untuk periode ini.</p>
+                            <p class="mt-2 text-sm text-sky-950">Nilai akhir belum lengkap.</p>
                         @else
                             <p class="mt-2 text-sm text-sky-950">Nilai ditampilkan setelah admin sekolah merilis hasil periode PKL.</p>
                         @endif
                         <span class="mt-3 inline-flex items-center gap-2 text-sm font-extrabold text-sky-950 underline decoration-sky-300 underline-offset-4">
-                            Detail penilaian <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            Lihat rincian penilaian <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                         </span>
                     </div>
                     <i class="fa-solid fa-arrow-up-right-from-square mt-1 text-sm text-sky-700 opacity-70 transition group-hover:opacity-100" aria-hidden="true"></i>

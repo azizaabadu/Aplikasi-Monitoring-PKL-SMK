@@ -22,7 +22,7 @@
         </section>
 
         <section class="rounded-2xl border border-sky-200 bg-white p-5 shadow-sm sm:p-6">
-            <div class="mb-4 flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i></span><div><h2 class="text-sm font-black text-slate-900">Titik kantor untuk radar jurnal</h2><p class="text-xs text-slate-500">Simpan titik ini saat Anda berada di kantor DUDI. Jurnal siswa dibatasi dalam radius maksimal 5 meter.</p></div></div>
+            <div class="mb-4 flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i></span><div><h2 class="text-sm font-black text-slate-900">Titik kantor untuk geofence presensi</h2><p class="text-xs text-slate-500">Simpan titik ini saat berada di kantor DUDI. Presensi hadir siswa hanya dapat dikirim dalam radius maksimal 5 meter.</p></div></div>
             @if ($officeLocation)
                 <p class="mb-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
                     Titik kantor tersimpan: {{ number_format((float) $officeLocation->latitude, 6) }}, {{ number_format((float) $officeLocation->longitude, 6) }}
@@ -31,7 +31,7 @@
                     @endif
                 </p>
             @else
-                <p class="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">Titik kantor belum disimpan. Siswa belum dapat mengirim jurnal sampai titik ini ditetapkan.</p>
+                <p class="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">Titik kantor belum disimpan. Siswa belum dapat mengirim presensi hadir sampai titik ini ditetapkan.</p>
             @endif
             <form id="office-location-form" method="POST" action="{{ route('dudi.pengaturan.lokasi') }}" class="space-y-3">
                 @csrf @method('PUT')
