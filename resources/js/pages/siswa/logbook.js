@@ -25,3 +25,9 @@ function openCreateModal() {
 
 Object.assign(window, { openCreateModal, closeCreateModal, openEditModal, closeEditModal });
 
+
+
+
+import './student-geofence.js';
+
+

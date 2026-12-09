@@ -342,6 +342,39 @@
 
   </div>
 
+  <section id="student-geofence-radar" data-office-latitude="{{ $officeLocation?->latitude }}" data-office-longitude="{{ $officeLocation?->longitude }}" data-radius-meters="{{ $radiusMeters }}" class="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:grid-cols-2 lg:p-6">
+    <div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="flex items-center gap-2 text-sm font-extrabold text-slate-900"><i class="fa-solid fa-location-dot text-sky-700" aria-hidden="true"></i>Geofence &amp; Radar Posisi Siswa</h2>
+        <span id="gps-accuracy" class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">Akurasi GPS ± — meter</span>
+      </div>
+      <div class="relative mt-4 flex min-h-56 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 p-4">
+        <span id="geofence-zone-status" class="absolute right-3 top-3 z-10 rounded-full bg-slate-500 px-3 py-1 text-[11px] font-extrabold text-white">Lokasi belum diperiksa</span>
+        <div class="relative flex h-44 w-44 items-center justify-center rounded-full border-2 border-sky-500/40 bg-sky-300/20">
+          <div class="absolute h-32 w-32 rounded-full border border-sky-500/30 bg-sky-300/20"></div>
+          <div class="absolute h-20 w-20 rounded-full border border-sky-500/20 bg-sky-300/20"></div>
+          <span class="relative z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[#0F1E38] text-white shadow-lg"><i class="fa-solid fa-building" aria-hidden="true"></i></span>
+          <span id="student-radar-marker" class="absolute left-1/2 top-1/2 z-20 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-emerald-500 shadow ring-4 ring-emerald-500/20"></span>
+        </div>
+        <span class="absolute bottom-3 left-3 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">Radius kerja: maks. {{ $radiusMeters }} meter</span>
+      </div>
+      <p id="geofence-message" role="status" class="mt-3 text-xs text-slate-600">Tekan “Periksa lokasi saya” saat berada di kantor DUDI.</p>
+      <button id="scan-student-location" type="button" class="mt-3 rounded-xl bg-[#0F1E38] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-sky-800"><i class="fa-solid fa-satellite-dish mr-1.5" aria-hidden="true"></i>Periksa lokasi saya</button>
+    </div>
+    <div class="space-y-3 rounded-2xl bg-indigo-50 p-4 text-sm">
+      <div class="flex flex-wrap items-start justify-between gap-2"><span class="text-slate-500">Titik koordinat terbaca</span><strong id="geofence-coordinates" class="text-right text-slate-900">Belum terbaca</strong></div>
+      <div class="flex flex-wrap items-start justify-between gap-2"><span class="text-slate-500">Jarak ke pusat DUDI</span><strong id="geofence-distance" class="text-right text-slate-900">—</strong></div>
+      <div class="space-y-1 border-t border-indigo-100 pt-3">
+        <span class="block text-xs text-slate-500">Mitra PKL</span>
+        <strong class="block text-sm text-slate-900">{{ $penempatanAktif?->dudi?->nama_dudi ?? 'Penempatan aktif belum tersedia' }}</strong>
+        <span class="block text-xs leading-relaxed text-slate-600">{{ $penempatanAktif?->dudi?->alamat ?? 'Alamat kantor belum tersedia.' }}</span>
+      </div>
+      @if (! $officeLocation)
+        <p class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">Titik koordinat kantor belum disetel pembimbing DUDI. Hubungi pembimbing agar mengaturnya di menu Pengaturan.</p>
+      @endif
+    </div>
+  </section>
+
   <!-- 4 KARTU STATISTIK RINGKASAN KEHADIRAN -->
   <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
     <!-- Tingkat Kehadiran -->

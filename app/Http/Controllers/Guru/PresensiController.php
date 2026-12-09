@@ -21,22 +21,29 @@ class PresensiController extends Controller
             abort(403, 'Profil guru pembimbing tidak ditemukan.');
         }
 
-        $siswas = Siswa::query()
+        $presensiSiswas = Siswa::query()
             ->where('guru_id', $guru->id)
             ->with([
                 'dudi:id,nama_dudi',
                 'absensis' => fn ($query) => $query->whereDate('tanggal', today()),
             ])
             ->orderBy('nama')
-            ->get();
+            ->paginate(5, ['*'], 'presensi_page')
+            ->withQueryString();
+        $siswas = Siswa::query()
+            ->where('guru_id', $guru->id)
+            ->with('dudi:id,nama_dudi')
+            ->orderBy('nama')
+            ->get(['id', 'guru_id', 'nama', 'dudi_id']);
         $kunjungans = KunjunganMonitoring::query()
             ->where('guru_id', $guru->id)
             ->with(['siswa:id,nama,kelas,jurusan,dudi_id', 'dudi:id,nama_dudi'])
             ->orderByDesc('tanggal')
             ->orderByDesc('created_at')
-            ->paginate(10);
+            ->paginate(10, ['*'], 'kunjungan_page')
+            ->withQueryString();
 
-        return view('guru.presensi', compact('guru', 'siswas', 'kunjungans'));
+        return view('guru.presensi', compact('guru', 'siswas', 'presensiSiswas', 'kunjungans'));
     }
 
     public function store(Request $request): RedirectResponse

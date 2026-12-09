@@ -9,7 +9,11 @@
             <p class="text-sm font-bold text-sky-200">Ringkasan bimbingan</p>
             <h1 class="mt-1 text-2xl font-extrabold">Dashboard Guru Pembimbing</h1>
             <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-200">Pantau presensi dan catatan magang siswa bimbingan dari data yang mereka kirim.</p>
+
             <span class="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white">
+
+            <a href="{{ route('guru.feedback') }}" class="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/20">
+
                 Umpan balik DUDI <span class="rounded-full bg-rose-500 px-2 py-0.5 text-[10px]">{{ $newDudiFeedbackCount }} baru</span>
             </span>
         </div>
