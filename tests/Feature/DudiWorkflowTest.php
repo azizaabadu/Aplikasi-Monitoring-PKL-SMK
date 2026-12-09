@@ -31,7 +31,7 @@ class DudiWorkflowTest extends TestCase
 
         $response = $this->actingAs($user)
             ->from(route('dudi.penempatan'))
-            ->post(route('dudi.penempatan.accept', $placement));
+            ->post(route('dudi.penempatan.accept', $placement), $this->schedulePayload());
 
         $response->assertRedirect(route('dudi.penempatan'));
         $this->assertDatabaseHas('penempatans', [
@@ -40,6 +40,10 @@ class DudiWorkflowTest extends TestCase
             'catatan_penolakan' => null,
         ]);
         $this->assertNotNull($placement->fresh()->dudi_dikonfirmasi_pada);
+        $this->assertSame([1, 3, 5], $placement->fresh()->hari_kerja);
+        $this->assertSame('08:00', substr($placement->fresh()->jam_masuk, 0, 5));
+        $this->assertSame('17:00', substr($placement->fresh()->jam_pulang, 0, 5));
+        $this->assertSame('Gunakan perlengkapan keselamatan.', $placement->fresh()->catatan_kerja);
     }
 
     public function test_dudi_cannot_decide_another_partners_placement(): void
@@ -51,6 +55,61 @@ class DudiWorkflowTest extends TestCase
             ->post(route('dudi.penempatan.accept', $placement));
 
         $response->assertForbidden();
+        $this->assertDatabaseHas('penempatans', [
+            'id' => $placement->id,
+            'status' => 'menunggu_dudi',
+        ]);
+    }
+
+    public function test_dudi_process_page_shows_the_student_profile_and_hides_other_partners_placements(): void
+    {
+        $ownDudi = Dudi::factory()->create();
+        $ownUser = $this->createDudiUser($ownDudi);
+        $ownPlacement = Penempatan::factory()->create([
+            'dudi_id' => $ownDudi->id,
+            'status' => 'menunggu_dudi',
+        ]);
+        $ownPlacement->siswa()->update([
+            'nis' => '1234567890',
+            'jurusan' => 'RPL',
+            'asal_sekolah' => 'SMK Negeri Contoh',
+        ]);
+        $otherPlacement = Penempatan::factory()->create(['status' => 'menunggu_dudi']);
+
+        $this->actingAs($ownUser)
+            ->get(route('dudi.penempatan.process', $ownPlacement))
+            ->assertOk()
+            ->assertSee('1234567890')
+            ->assertSee('RPL')
+            ->assertSee('SMK Negeri Contoh')
+            ->assertSee('Simpan & Terima Siswa');
+
+        $this->actingAs($ownUser)
+            ->get(route('dudi.penempatan.process', $otherPlacement))
+            ->assertNotFound();
+    }
+
+    public function test_dudi_acceptance_requires_a_complete_valid_work_schedule(): void
+    {
+        $dudi = Dudi::factory()->create();
+        $user = $this->createDudiUser($dudi);
+        $placement = Penempatan::factory()->create([
+            'dudi_id' => $dudi->id,
+            'status' => 'menunggu_dudi',
+        ]);
+
+        $this->actingAs($user)
+            ->from(route('dudi.penempatan.process', $placement))
+            ->post(route('dudi.penempatan.accept', $placement), [
+                'hari_kerja' => [],
+                'jam_masuk' => '17:00',
+                'jam_pulang' => '08:00',
+            ])
+            ->assertSessionHasErrors([
+                'hari_kerja' => 'Pilih minimal satu hari kerja.',
+                'jam_pulang' => 'Jam pulang harus setelah jam masuk.',
+            ]);
+
         $this->assertDatabaseHas('penempatans', [
             'id' => $placement->id,
             'status' => 'menunggu_dudi',
@@ -188,10 +247,10 @@ class DudiWorkflowTest extends TestCase
 
         $dudiUser = $this->createDudiUser($newDudi);
         $this->actingAs($dudiUser)
-            ->post(route('dudi.penempatan.accept', $existingPlacement))
+            ->post(route('dudi.penempatan.accept', $existingPlacement), $this->schedulePayload())
             ->assertRedirect();
         $this->actingAs($dudiUser)
-            ->post(route('dudi.penempatan.accept', $newPlacement))
+            ->post(route('dudi.penempatan.accept', $newPlacement), $this->schedulePayload())
             ->assertRedirect();
 
         $this->actingAs($head)
@@ -323,7 +382,8 @@ class DudiWorkflowTest extends TestCase
             ->assertOk()
             ->assertSee($placement->siswa->nama)
             ->assertSee('Menunggu konfirmasi DUDI')
-            ->assertSee('Alasan penolakan wajib diisi');
+            ->assertSee('Alasan penolakan wajib diisi')
+            ->assertSee('Proses / Setujui Penempatan');
     }
 
     public function test_dudi_feedback_pelanggaran_requires_a_severity(): void
@@ -497,5 +557,18 @@ class DudiWorkflowTest extends TestCase
         $dudi->users()->attach($user);
 
         return $user;
+    }
+
+    /**
+     * @return array{hari_kerja: array<int>, jam_masuk: string, jam_pulang: string, catatan_kerja: string}
+     */
+    private function schedulePayload(): array
+    {
+        return [
+            'hari_kerja' => [1, 3, 5],
+            'jam_masuk' => '08:00',
+            'jam_pulang' => '17:00',
+            'catatan_kerja' => 'Gunakan perlengkapan keselamatan.',
+        ];
     }
 }

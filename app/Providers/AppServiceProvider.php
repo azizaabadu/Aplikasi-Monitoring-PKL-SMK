@@ -3,11 +3,13 @@
 namespace App\Providers;
 
 use App\Models\Absensi;
+use App\Models\AbsensiPeringatan;
 use App\Models\Jurnal;
 use App\Models\Pemberitahuan;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Support\ActivityNotificationFeed;
+use App\Support\AttendanceAlertService;
 use App\Support\ParentNotificationFeed;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -105,6 +107,10 @@ class AppServiceProvider extends ServiceProvider
                 }
 
                 $unreadCount += $activityNotificationFeed->unreadCount($user, $activityNotifications);
+                $unreadCount += AbsensiPeringatan::query()
+                    ->where('user_id', $user->id)
+                    ->whereNull('read_at')
+                    ->count();
 
                 if ($user->peran === 'pembimbing_dudi') {
                     $dudi = $user->dudiProfiles()->where('dudis.aktif', true)->first();
@@ -174,6 +180,19 @@ class AppServiceProvider extends ServiceProvider
             $view->with('jumlahPemberitahuanBelumDibaca', $unreadCount);
             $view->with('dudiNavigationCounts', $dudiNavigationCounts);
             $view->with('dashboardNavigationCounts', $dashboardNavigationCounts);
+        });
+
+        View::composer([
+            'siswa.dashboard',
+            'orangtua.dashboard',
+            'guru.dashboard',
+        ], function (ViewInstance $view): void {
+            $user = Auth::user();
+            $attendanceWarnings = $user !== null
+                ? app(AttendanceAlertService::class)->warningsFor($user)
+                : collect();
+
+            $view->with('attendanceWarnings', $attendanceWarnings);
         });
     }
 }

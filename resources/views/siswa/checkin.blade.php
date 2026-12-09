@@ -85,6 +85,20 @@
             </span>
             <span class="text-xs font-bold text-emerald-800">Jam Masuk: {{ substr($todayCheckin->jam_masuk, 0, 5) }} WIB</span>
           </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span class="font-semibold text-emerald-900">
+              Jam pulang:
+              {{ $todayCheckin->jam_pulang ? substr($todayCheckin->jam_pulang, 0, 5).' WIB' : 'Belum dicatat' }}
+            </span>
+            @if ($todayCheckin->status === 'Hadir' && $todayCheckin->jam_masuk && !$todayCheckin->jam_pulang)
+              <form action="{{ route('siswa.checkin.checkout') }}" method="POST" data-disable-on-submit>
+                @csrf
+                <button type="submit" class="rounded-lg bg-[#0F1E38] px-4 py-2 font-bold text-white transition hover:bg-[#1E3A6D]">
+                  Absen pulang
+                </button>
+              </form>
+            @endif
+          </div>
           <div class="grid grid-cols-2 gap-3 pt-2 text-xs">
             <div class="bg-white/80 p-3 rounded-xl border border-emerald-100">
               <span class="text-[10px] text-slate-500 uppercase font-bold block">Status Kehadiran</span>

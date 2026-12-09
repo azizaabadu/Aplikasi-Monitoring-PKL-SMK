@@ -29,6 +29,7 @@ use App\Http\Controllers\Siswa\CheckinController as SiswaCheckinController;
 use App\Http\Controllers\Siswa\DashboardController as SiswaDashboardController;
 use App\Http\Controllers\Siswa\LogbookController as SiswaLogbookController;
 use App\Http\Controllers\Siswa\PilihanMitraController;
+use App\Http\Middleware\EvaluateAttendanceAlerts;
 use App\Http\Middleware\SetCurrentAcademicYear;
 use App\Models\Dudi;
 use App\Models\PeriodePkl;
@@ -137,7 +138,9 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
 
     // RUTE LENGKAP DASHBOARD & MENU GURU PEMBIMBING (PRD L4, N3, N4)
     Route::prefix('guru')->name('guru.')->middleware('role:guru')->group(function (): void {
-        Route::get('/dashboard', [GuruDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard', [GuruDashboardController::class, 'index'])
+            ->middleware(EvaluateAttendanceAlerts::class)
+            ->name('dashboard');
         Route::get('/presensi', [GuruPresensiController::class, 'index'])->name('presensi');
         Route::post('/presensi', [GuruPresensiController::class, 'store'])->name('presensi.store');
         Route::get('/logbook', [GuruDashboardController::class, 'logbook'])->name('logbook');
@@ -164,6 +167,7 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::post('/sertifikat', [SertifikatDudiController::class, 'store'])->name('sertifikat.store');
         Route::get('/dashboard', [DudiDashboardController::class, 'dashboard'])->name('dashboard');
         Route::get('/penempatan', [DudiDashboardController::class, 'penempatan'])->name('penempatan');
+        Route::get('/penempatan/{penempatan}/proses', [DudiDashboardController::class, 'processPlacement'])->name('penempatan.process');
         Route::post('/penempatan/{penempatan}/terima', [DudiDashboardController::class, 'acceptPlacement'])->name('penempatan.accept');
         Route::post('/penempatan/{penempatan}/tolak', [DudiDashboardController::class, 'rejectPlacement'])->name('penempatan.reject');
         Route::get('/logbook', [DudiDashboardController::class, 'logbook'])->name('logbook');
@@ -185,9 +189,12 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
 
     // RUTE DASHBOARD SISWA
     Route::prefix('siswa')->name('siswa.')->middleware('role:siswa')->group(function (): void {
-        Route::get('/dashboard', SiswaDashboardController::class)->name('dashboard');
+        Route::get('/dashboard', SiswaDashboardController::class)
+            ->middleware(EvaluateAttendanceAlerts::class)
+            ->name('dashboard');
         Route::get('/checkin', [SiswaCheckinController::class, 'index'])->name('checkin');
         Route::post('/checkin', [SiswaCheckinController::class, 'store'])->name('checkin.store');
+        Route::post('/checkin/pulang', [SiswaCheckinController::class, 'checkout'])->name('checkin.checkout');
         Route::get('/logbook', [SiswaLogbookController::class, 'index'])->name('logbook');
         Route::post('/logbook', [SiswaLogbookController::class, 'store'])->name('logbook.store');
         Route::put('/logbook/{jurnal}', [SiswaLogbookController::class, 'update'])->name('logbook.update');
@@ -217,7 +224,9 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
 
     // RUTE DASHBOARD ORANG TUA
     Route::prefix('orangtua')->name('orangtua.')->middleware('role:orang_tua')->group(function (): void {
-        Route::get('/dashboard', [OrangTuaDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard', [OrangTuaDashboardController::class, 'index'])
+            ->middleware(EvaluateAttendanceAlerts::class)
+            ->name('dashboard');
         Route::get('/kehadiran', [OrangTuaDashboardController::class, 'kehadiran'])->name('kehadiran');
         Route::get('/logbook', [OrangTuaDashboardController::class, 'logbook'])->name('logbook');
         Route::get('/penilaian', [OrangTuaDashboardController::class, 'penilaian'])->name('penilaian');

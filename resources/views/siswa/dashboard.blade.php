@@ -4,6 +4,7 @@
 
 @section('content')
 <div class="space-y-4">
+  @include('shared.partials.attendance-alerts')
 
   <!-- 1. STATUS RINGKAS & PRESENSI HARI INI -->
   <section class="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">

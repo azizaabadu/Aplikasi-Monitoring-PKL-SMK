@@ -171,10 +171,7 @@
                             <span class="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-800">Menunggu DUDI</span>
                         </div>
                         <div class="mt-3 flex flex-wrap items-end gap-2">
-                            <form method="POST" action="{{ route('dudi.penempatan.accept', $placement) }}" data-disable-on-submit>
-                                @csrf
-                                <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-2 text-[11px] font-bold text-white hover:bg-emerald-800">Terima penempatan</button>
-                            </form>
+                            <a href="{{ route('dudi.penempatan.process', $placement) }}" class="rounded-lg bg-emerald-700 px-3 py-2 text-[11px] font-bold text-white hover:bg-emerald-800">Proses / Setujui</a>
                             <form method="POST" action="{{ route('dudi.penempatan.reject', $placement) }}" data-disable-on-submit class="flex min-w-0 flex-1 gap-2">
                                 @csrf
                                 <label class="sr-only" for="alasan-{{ $placement->id }}">Alasan penolakan</label>

@@ -4,6 +4,8 @@
 
 @section('content')
 <div class="mx-auto w-full max-w-7xl space-y-4 text-xs">
+    @include('shared.partials.attendance-alerts')
+
     @forelse ($anakAnak as $anak)
         @php
             $siswa = $anak['student'];

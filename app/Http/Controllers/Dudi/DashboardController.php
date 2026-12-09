@@ -265,24 +265,70 @@ class DashboardController extends Controller
         return view('dudi.penempatan', compact('dudi', 'penempatans', 'schoolOptions', 'selectedSchool'));
     }
 
+    public function processPlacement(Request $request, Penempatan $penempatan): View
+    {
+        $dudi = $this->dudiOrFail($request);
+
+        abort_unless((int) $penempatan->dudi_id === (int) $dudi->id, 404);
+        $needsScheduleBackfill = $penempatan->status === 'disetujui'
+            && (empty($penempatan->hari_kerja) || $penempatan->jam_masuk === null || $penempatan->jam_pulang === null);
+        abort_unless($penempatan->status === 'menunggu_dudi' || $needsScheduleBackfill, 409);
+
+        $penempatan->load(['siswa', 'periodePkl']);
+
+        return view('dudi.penempatan-proses', compact('dudi', 'penempatan', 'needsScheduleBackfill'));
+    }
+
     public function acceptPlacement(Request $request, Penempatan $penempatan): RedirectResponse
     {
         $dudi = $this->dudiOrFail($request);
 
         abort_unless((int) $penempatan->dudi_id === (int) $dudi->id, 403);
-        abort_unless($penempatan->status === 'menunggu_dudi', 409);
+        $needsScheduleBackfill = $penempatan->status === 'disetujui'
+            && (empty($penempatan->hari_kerja) || $penempatan->jam_masuk === null || $penempatan->jam_pulang === null);
+        abort_unless($penempatan->status === 'menunggu_dudi' || $needsScheduleBackfill, 409);
 
-        DB::transaction(function () use ($penempatan): void {
+        $data = $request->validate([
+            'hari_kerja' => ['required', 'array', 'min:1'],
+            'hari_kerja.*' => ['required', 'integer', Rule::in([1, 2, 3, 4, 5]), 'distinct'],
+            'jam_masuk' => ['required', 'date_format:H:i'],
+            'jam_pulang' => ['required', 'date_format:H:i', 'after:jam_masuk'],
+            'catatan_kerja' => ['nullable', 'string', 'max:2000'],
+        ], [
+            'hari_kerja.required' => 'Pilih minimal satu hari kerja.',
+            'hari_kerja.min' => 'Pilih minimal satu hari kerja.',
+            'jam_pulang.after' => 'Jam pulang harus setelah jam masuk.',
+        ]);
+
+        $isPendingAcceptance = false;
+        DB::transaction(function () use ($penempatan, $data, &$isPendingAcceptance): void {
             $lockedPlacement = Penempatan::query()->lockForUpdate()->findOrFail($penempatan->id);
-            abort_unless($lockedPlacement->status === 'menunggu_dudi', 409);
-            $lockedPlacement->update([
-                'status' => 'menunggu_persetujuan',
-                'dudi_dikonfirmasi_pada' => now(),
-                'catatan_penolakan' => null,
-            ]);
+            $needsScheduleBackfill = $lockedPlacement->status === 'disetujui'
+                && (empty($lockedPlacement->hari_kerja) || $lockedPlacement->jam_masuk === null || $lockedPlacement->jam_pulang === null);
+            abort_unless($lockedPlacement->status === 'menunggu_dudi' || $needsScheduleBackfill, 409);
+
+            $updates = [
+                'hari_kerja' => array_map('intval', $data['hari_kerja']),
+                'jam_masuk' => $data['jam_masuk'],
+                'jam_pulang' => $data['jam_pulang'],
+                'catatan_kerja' => $data['catatan_kerja'] ?? null,
+            ];
+
+            if ($lockedPlacement->status === 'menunggu_dudi') {
+                $isPendingAcceptance = true;
+                $updates['status'] = 'menunggu_persetujuan';
+                $updates['dudi_dikonfirmasi_pada'] = now();
+                $updates['catatan_penolakan'] = null;
+            }
+
+            $lockedPlacement->update($updates);
         });
 
-        return back()->with('status', 'Penempatan siswa diterima dan diteruskan ke Kepala Sekolah.');
+        $message = $isPendingAcceptance
+            ? 'Jadwal kerja tersimpan. Penempatan diteruskan ke Kepala Sekolah untuk persetujuan akhir.'
+            : 'Jadwal kerja penempatan yang sudah disetujui berhasil dilengkapi.';
+
+        return to_route('dudi.penempatan')->with('status', $message);
     }
 
     public function rejectPlacement(Request $request, Penempatan $penempatan): RedirectResponse

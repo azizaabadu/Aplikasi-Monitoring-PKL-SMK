@@ -85,4 +85,56 @@ class CheckinWorkflowTest extends TestCase
                 ->count()
         );
     }
+
+    public function test_student_can_check_out_without_overwriting_the_original_checkin_time(): void
+    {
+        $this->travelTo('2026-12-07 08:00:00');
+        $studentUser = User::factory()->create(['peran' => 'siswa']);
+        $dudi = Dudi::factory()->create();
+        $student = Siswa::factory()->create([
+            'user_id' => $studentUser->id,
+            'dudi_id' => $dudi->id,
+        ]);
+        $period = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => today()->toDateString(),
+            'tanggal_selesai' => today()->addWeeks(4)->toDateString(),
+        ]);
+        Penempatan::factory()->create([
+            'siswa_id' => $student->id,
+            'periode_pkl_id' => $period->id,
+            'dudi_id' => $dudi->id,
+            'status' => 'disetujui',
+            'hari_kerja' => [1, 2, 3, 4, 5, 6, 7],
+        ]);
+
+        $this->actingAs($studentUser)
+            ->from(route('siswa.checkin'))
+            ->post(route('siswa.checkin.store'), ['status' => 'Hadir', 'kondisi' => 'baik'])
+            ->assertRedirect(route('siswa.checkin'));
+
+        $this->travelTo('2026-12-07 08:03:00');
+        $this->actingAs($studentUser)
+            ->from(route('siswa.checkin'))
+            ->post(route('siswa.checkin.store'), ['status' => 'Hadir', 'kondisi' => 'baik'])
+            ->assertRedirect(route('siswa.checkin'));
+
+        $this->travelTo('2026-12-07 17:30:00');
+        $this->actingAs($studentUser)
+            ->from(route('siswa.checkin'))
+            ->post(route('siswa.checkin.checkout'))
+            ->assertRedirect(route('siswa.checkin'));
+
+        $attendance = Absensi::query()->where('siswa_id', $student->id)->firstOrFail();
+        $this->assertSame('08:00', substr($attendance->jam_masuk, 0, 5));
+        $this->assertSame('17:30', substr($attendance->jam_pulang, 0, 5));
+        $this->assertDatabaseCount('absensis', 1);
+
+        $this->actingAs($studentUser)
+            ->from(route('siswa.checkin'))
+            ->post(route('siswa.checkin.checkout'))
+            ->assertStatus(409);
+
+        $this->assertDatabaseCount('absensis', 1);
+    }
 }

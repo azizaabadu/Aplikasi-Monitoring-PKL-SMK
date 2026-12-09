@@ -4,6 +4,8 @@
 
 @section('content')
 <div class="space-y-4">
+    @include('shared.partials.attendance-alerts')
+
     <section class="flex flex-col justify-between gap-4 rounded-2xl bg-gradient-to-r from-slate-900 to-indigo-950 p-5 text-white shadow-sm sm:flex-row sm:items-center">
         <div>
             <p class="text-sm font-bold text-sky-200">Ringkasan bimbingan</p>

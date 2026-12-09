@@ -8,6 +8,7 @@ use App\Models\Siswa;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class CheckinController extends Controller
@@ -135,20 +136,48 @@ class CheckinController extends Controller
         $today = now()->toDateString();
         $nowTime = now()->format('H:i:s');
 
-        Absensi::updateOrCreate(
-            [
+        $attendance = Absensi::query()
+            ->where('siswa_id', $siswa->id)
+            ->whereDate('tanggal', $today)
+            ->first() ?? new Absensi([
                 'siswa_id' => $siswa->id,
                 'tanggal' => $today,
-            ],
-            [
-                'jam_masuk' => $nowTime,
-                'status' => $validated['status'],
-                'kondisi' => $validated['kondisi'],
-                'catatan' => $validated['catatan'],
-                'lokasi' => $penempatanAktif?->dudi?->nama_dudi ?? $siswa->dudi?->nama_dudi ?? 'Lokasi PKL',
-            ]
-        );
+            ]);
+        $attendance->fill([
+            'jam_masuk' => $validated['status'] === 'Hadir' ? ($attendance->jam_masuk ?? $nowTime) : null,
+            'jam_pulang' => $validated['status'] === 'Hadir' ? $attendance->jam_pulang : null,
+            'status' => $validated['status'],
+            'kondisi' => $validated['kondisi'],
+            'catatan' => $validated['catatan'] ?? null,
+            'lokasi' => $penempatanAktif?->dudi?->nama_dudi ?? $siswa->dudi?->nama_dudi ?? 'Lokasi PKL',
+        ]);
+        $attendance->save();
 
         return back()->with('status', 'Check-in kehadiran dan kondisi hari ini berhasil dicatat.');
+    }
+
+    public function checkout(Request $request): RedirectResponse
+    {
+        $siswa = Siswa::query()->where('user_id', $request->user()->id)->first();
+
+        if ($siswa === null) {
+            return back()->with('error', 'Profil siswa tidak ditemukan atau belum terhubung dengan akun Anda.');
+        }
+
+        DB::transaction(function () use ($siswa): void {
+            $attendance = Absensi::query()
+                ->where('siswa_id', $siswa->id)
+                ->whereDate('tanggal', today())
+                ->lockForUpdate()
+                ->first();
+
+            abort_if($attendance === null, 404, 'Presensi masuk hari ini belum ditemukan.');
+            abort_unless($attendance->status === 'Hadir' && $attendance->jam_masuk !== null, 409);
+            abort_if($attendance->jam_pulang !== null, 409, 'Absen pulang hari ini sudah tercatat.');
+
+            $attendance->update(['jam_pulang' => now()->format('H:i:s')]);
+        });
+
+        return back()->with('status', 'Absen pulang berhasil dicatat.');
     }
 }

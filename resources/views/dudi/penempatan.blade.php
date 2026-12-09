@@ -53,16 +53,18 @@
 
                     @if ($placement->status === 'menunggu_dudi')
                         <div class="mt-4 flex flex-wrap items-end gap-2">
-                            <form method="POST" action="{{ route('dudi.penempatan.accept', $placement) }}" data-disable-on-submit>
-                                @csrf
-                                <button type="submit" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-800">Terima penempatan</button>
-                            </form>
+                            <a href="{{ route('dudi.penempatan.process', $placement) }}" class="inline-flex rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-800">Proses / Setujui Penempatan</a>
                             <form method="POST" action="{{ route('dudi.penempatan.reject', $placement) }}" data-disable-on-submit class="flex min-w-0 flex-1 gap-2">
                                 @csrf
                                 <label class="sr-only" for="alasan-{{ $placement->id }}">Alasan penolakan</label>
                                 <input id="alasan-{{ $placement->id }}" name="catatan_penolakan" required minlength="5" maxlength="2000" class="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-xs" placeholder="Alasan penolakan wajib diisi">
                                 <button type="submit" class="shrink-0 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-rose-700">Tolak</button>
                             </form>
+                        </div>
+                    @elseif ($placement->status === 'disetujui' && (empty($placement->hari_kerja) || $placement->jam_masuk === null || $placement->jam_pulang === null))
+                        <div class="mt-4 flex flex-wrap items-center gap-3">
+                            <p class="text-xs font-semibold text-amber-800">Jadwal kerja belum lengkap; peringatan absensi belum dapat dihitung.</p>
+                            <a href="{{ route('dudi.penempatan.process', $placement) }}" class="inline-flex rounded-xl bg-sky-700 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-sky-800">Lengkapi Jadwal Kerja</a>
                         </div>
                     @endif
                 </article>
