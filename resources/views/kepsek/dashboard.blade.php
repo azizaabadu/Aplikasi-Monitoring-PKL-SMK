@@ -3,233 +3,256 @@
 @section('title', 'Dashboard Eksekutif - Portal Kepala Sekolah')
 
 @section('content')
-<div class="space-y-4">
+@php
+    $kuotaTerisi = $kuotaTerisi ?? $penempatanDisetujui;
+    $persenKuota = ($totalKuotaDudi ?? 0) > 0 ? min(100, round(($kuotaTerisi / $totalKuotaDudi) * 100)) : 0;
 
-    <!-- 1. HERO BANNER EKSEKUTIF -->
-    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0F1E38] via-[#172B4D] to-[#1E3A6D] p-6 text-white shadow-xl sm:p-8">
-        <div class="relative z-10 flex flex-col justify-between gap-4 md:flex-row md:items-center">
-            <div class="space-y-2">
-                <span class="inline-flex items-center gap-2 rounded-full bg-sky-400/20 px-3 py-1 text-xs font-bold text-sky-300 border border-sky-400/30">
-                    <i class="fa-solid fa-shield-halved"></i>
+    $kepatuhanLogbookPersen = $kepatuhanLogbookPersen ?? 0;
+    $pelanggaranBaruCount = $pelanggaranBaruCount ?? 0;
+    $pelanggaranRingan = $pelanggaranRingan ?? 0;
+    $pelanggaranSedang = $pelanggaranSedang ?? 0;
+    $pelanggaranBerat = $pelanggaranBerat ?? 0;
+    $totalPelanggaran = $pelanggaranRingan + $pelanggaranSedang + $pelanggaranBerat;
+    $totalPerluPerhatian = ($kendalaToday->count() ?? 0) + $pelanggaranBaruCount;
+
+    $siswaPerluPerhatian = $siswaPerluPerhatian ?? collect();
+@endphp
+
+<div class="mx-auto w-full max-w-[1600px] space-y-5 text-xs sm:text-sm">
+
+    <!-- 1. HEADER PUTIH BERSIH (Sederhana & Serasi) -->
+    <div class="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 rounded-md bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-700">
+                    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
                     Panel Pimpinan Satuan Pendidikan
                 </span>
-                <h1 class="text-2xl font-black tracking-tight sm:text-3xl">
-                    Selamat Datang, {{ auth()->user()->name ?? 'Bapak Kepala Sekolah' }}
-                </h1>
-                <p class="max-w-2xl text-xs text-slate-300 sm:text-sm leading-relaxed">
-                    Ringkasan eksekutif pemantauan Praktik Kerja Lapangan (PKL) seluruh kompetensi keahlian SMKN 1 Batam periode <strong class="text-white">{{ $periodeAktif->tahun_ajaran ?? config('app.academic_year') }}</strong>.
-                </p>
+                <span class="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                    Periode {{ $periodeAktif->tahun_ajaran ?? config('app.academic_year') }}
+                </span>
             </div>
-
-            <div class="flex flex-wrap items-center gap-3">
-                <a href="{{ route('kepsek.penempatan') }}" class="flex items-center gap-2 rounded-xl bg-sky-400 px-4 py-3 text-xs font-black text-slate-950 shadow-lg shadow-sky-400/20 transition hover:bg-sky-300">
-                    <i class="fa-solid fa-stamp"></i>
-                    <span>Pengesahan Penempatan (T6)</span>
-                </a>
-            </div>
+            <h1 class="text-lg font-black tracking-tight text-slate-900 sm:text-2xl">
+                Selamat Datang, {{ auth()->user()->name ?? 'Bapak Kepala Sekolah' }}
+            </h1>
+            <p class="text-xs text-slate-500">
+                Ringkasan pemantauan PKL seluruh kompetensi keahlian SMKN 1 Batam.
+            </p>
         </div>
+
+        <a href="{{ route('kepsek.penempatan') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F1E38] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#1A335E] shrink-0">
+            <i class="fa-solid fa-stamp text-sky-400" aria-hidden="true"></i>
+            <span>Pengesahan Penempatan (T6)</span>
+        </a>
     </div>
 
     @if (session('status'))
-        <div role="status" class="flex items-center gap-3 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold shadow-sm">
-            <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+        <div role="status" class="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
+            <i class="fa-solid fa-circle-check text-sm text-emerald-600" aria-hidden="true"></i>
             <span>{{ session('status') }}</span>
         </div>
     @endif
 
-    <!-- 2. BANNER ALERT: PERSYARATAN T6 (Jika ada penempatan menunggu persetujuan) -->
     @if ($penempatanMenunggu > 0)
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 shadow-sm">
-            <div class="flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center text-lg shrink-0 shadow-md">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                </div>
-                <div>
-                    <h3 class="text-sm font-extrabold text-slate-900">Perhatian: {{ $penempatanMenunggu }} Penempatan Siswa Menunggu Pengesahan Anda</h3>
-                    <p class="text-xs text-amber-800 mt-0.5">Sesuai PRD Bagian 5 (T6), siswa baru dapat melihat informasi mitra penempatan setelah disetujui secara resmi oleh Kepala Sekolah.</p>
-                </div>
+        <div class="flex flex-col justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-amber-950 sm:flex-row sm:items-center">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-triangle-exclamation text-base text-amber-600 shrink-0" aria-hidden="true"></i>
+                <p class="text-xs font-semibold">
+                    <strong>{{ $penempatanMenunggu }} penempatan</strong> menunggu pengesahan Anda agar tampil ke siswa dan orang tua.
+                </p>
             </div>
-            <a href="{{ route('kepsek.penempatan') }}" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs shadow transition text-center shrink-0">
-                Sahkan Penempatan Sekarang &rsaquo;
+            <a href="{{ route('kepsek.penempatan') }}" class="rounded-xl bg-amber-600 px-3.5 py-2 text-center text-xs font-bold text-white transition hover:bg-amber-700 shrink-0">
+                Sahkan Sekarang &rsaquo;
             </a>
         </div>
     @endif
 
-    <!-- 3. KARTU STATISTIK MAKRO SEKOLAH -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Total Siswa -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
-            <div class="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
+    <!-- 2. 4 KARTU RINGKASAN UTAMA -->
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between text-[11px] font-bold uppercase text-slate-400">
                 <span>Total Siswa PKL</span>
-                <i class="fa-solid fa-users text-sky-600 text-base"></i>
+                <i class="fa-solid fa-users text-sky-600" aria-hidden="true"></i>
             </div>
-            <div class="text-3xl font-black text-slate-900">{{ $totalSiswa }}</div>
-            <div class="text-[11px] text-slate-500 font-medium">Terdaftar pada periode aktif</div>
+            <p class="mt-2 text-2xl font-black text-slate-900">{{ $totalSiswa }}</p>
+            <p class="mt-1 text-[11px] text-slate-500">Resmi: <strong>{{ $penempatanDisetujui }}</strong> · Kepatuhan logbook: <strong>{{ $kepatuhanLogbookPersen }}%</strong></p>
         </div>
 
-        <!-- Penempatan Disetujui -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
-            <div class="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
-                <span>Penempatan Resmi</span>
-                <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between text-[11px] font-bold uppercase text-slate-400">
+                <span>Kuota Mitra Terisi</span>
+                <i class="fa-solid fa-building text-indigo-600" aria-hidden="true"></i>
             </div>
-            <div class="text-3xl font-black text-emerald-700">{{ $penempatanDisetujui }}</div>
-            <div class="text-[11px] text-emerald-700 font-bold">Telah disahkan Kepala Sekolah</div>
+            <p class="mt-2 text-2xl font-black text-slate-900">
+                {{ $kuotaTerisi }} <span class="text-sm font-bold text-slate-400">/ {{ $totalKuotaDudi }}</span>
+            </p>
+            <p class="mt-1 text-[11px] text-slate-500">{{ $persenKuota }}% dari {{ $totalDudi }} mitra aktif</p>
         </div>
 
-        <!-- Mitra DUDI Aktif -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
-            <div class="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
-                <span>Mitra Industri Aktif</span>
-                <i class="fa-solid fa-building text-indigo-600 text-base"></i>
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between text-[11px] font-bold uppercase text-slate-400">
+                <span>Hadir Hari Ini</span>
+                <i class="fa-solid fa-calendar-check text-emerald-600" aria-hidden="true"></i>
             </div>
-            <div class="text-3xl font-black text-slate-900">{{ $totalDudi }}</div>
-            <div class="text-[11px] text-slate-500 font-medium">Total Daya Tampung: {{ $totalKuotaDudi }} Siswa</div>
+            <p class="mt-2 text-2xl font-black text-emerald-700">{{ $hadirToday }}</p>
+            <p class="mt-1 text-[11px] text-slate-500">Izin: {{ $izinToday }} · Sakit: {{ $sakitToday }}</p>
         </div>
 
-        <!-- Kendala Hari Ini -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
-            <div class="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
-                <span>Laporan Kendala Hari Ini</span>
-                <i class="fa-solid fa-triangle-exclamation text-rose-600 text-base"></i>
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between text-[11px] font-bold uppercase text-slate-400">
+                <span>Perlu Perhatian</span>
+                <i class="fa-solid fa-triangle-exclamation text-rose-600" aria-hidden="true"></i>
             </div>
-            <div class="text-3xl font-black {{ $kendalaToday->count() > 0 ? 'text-rose-600' : 'text-slate-900' }}">
-                {{ $kendalaToday->count() }}
-            </div>
-            <div class="text-[11px] text-slate-500 font-medium">Siswa sakit / kendala lapangan</div>
+            <p class="mt-2 text-2xl font-black {{ $totalPerluPerhatian > 0 ? 'text-rose-600' : 'text-slate-900' }}">
+                {{ $totalPerluPerhatian }}
+            </p>
+            <p class="mt-1 text-[11px] text-slate-500">Kendala: {{ $kendalaToday->count() }} · Pelanggaran baru: {{ $pelanggaranBaruCount }}</p>
         </div>
     </div>
 
-    <!-- 4. REKAPITULASI PENEMPATAN PER JURUSAN & KEHADIRAN HARI INI -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-
-        <!-- Kiri (7 Kolom): Sebaran Ketercapaian Penempatan per Jurusan -->
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+    <!-- 3. KETERCAPAIAN PER JURUSAN & RINGKASAN KONDISI / PELANGGARAN -->
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <section class="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-7">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                    <i class="fa-solid fa-chart-column text-amber-600"></i>
-                    Ketercapaian Penempatan per Jurusan
-                </h3>
-                <span class="text-xs text-slate-400 font-bold uppercase">Target 100%</span>
+                <h2 class="text-xs font-extrabold text-slate-900 sm:text-sm">Ketercapaian Penempatan per Jurusan</h2>
+                <span class="text-[11px] font-bold text-slate-400">TARGET 100%</span>
             </div>
 
-            <div class="space-y-4 pt-1">
+            <div class="space-y-4">
                 @forelse ($rekapJurusan as $jur)
+                    @php
+                        $persen = min(100, max(0, (int) ($jur['persen'] ?? 0)));
+                        $widthClass = match (true) {
+                            $persen >= 100 => 'w-full',
+                            $persen >= 75 => 'w-3/4',
+                            $persen >= 50 => 'w-1/2',
+                            $persen >= 25 => 'w-1/4',
+                            $persen > 0 => 'w-1/12',
+                            default => 'w-0',
+                        };
+                    @endphp
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between text-xs">
                             <span class="font-bold text-slate-800">{{ $jur['nama'] }}</span>
-                            <span class="font-extrabold text-slate-900">{{ $jur['ditempatkan'] }} / {{ $jur['total_siswa'] }} Siswa ({{ $jur['persen'] }}%)</span>
+                            <span class="font-bold text-slate-600">{{ $jur['ditempatkan'] }} / {{ $jur['total_siswa'] }} Siswa ({{ $persen }}%)</span>
                         </div>
-                        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
-                            <div class="bg-[#0B1527] h-full rounded-full transition-all duration-300" style="width: {{ min(100, $jur['persen']) }}%"></div>
+                        <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                            <div class="h-full rounded-full bg-[#0F1E38] {{ $widthClass }}"></div>
                         </div>
                     </div>
                 @empty
-                    <p class="text-center py-6 text-xs text-slate-400">Belum ada data jurusan yang tercatat.</p>
+                    <p class="py-6 text-center text-xs text-slate-400">Belum ada data jurusan pada periode ini.</p>
                 @endforelse
             </div>
-        </div>
+        </section>
 
-        <!-- Kanan (5 Kolom): Ringkasan Kehadiran Hari Ini (PRD K1) -->
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+        <section class="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-5">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                    <i class="fa-solid fa-calendar-day text-sky-600"></i>
-                    Presensi Siswa Hari Ini
-                </h3>
-                <span class="text-xs font-bold text-slate-500">{{ now()->translatedFormat('d M Y') }}</span>
+                <h2 class="text-xs font-extrabold text-slate-900 sm:text-sm">Pelanggaran &amp; Perhatian Khusus</h2>
+                <span class="text-[11px] text-slate-400">Total: {{ $totalPelanggaran }}</span>
             </div>
 
-            <div class="grid grid-cols-3 gap-3 text-center">
-                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
-                    <span class="text-[10px] font-bold text-emerald-800 uppercase block">Hadir</span>
-                    <span class="text-2xl font-black text-emerald-700">{{ $hadirToday }}</span>
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+                <div class="rounded-xl bg-amber-50/80 p-2.5">
+                    <span class="block text-[10px] font-bold uppercase text-amber-800">Ringan</span>
+                    <span class="mt-0.5 block text-lg font-black text-amber-900">{{ $pelanggaranRingan }}</span>
                 </div>
-                <div class="p-3 rounded-xl bg-amber-50 border border-amber-100">
-                    <span class="text-[10px] font-bold text-amber-800 uppercase block">Izin</span>
-                    <span class="text-2xl font-black text-amber-700">{{ $izinToday }}</span>
+                <div class="rounded-xl bg-orange-50/80 p-2.5">
+                    <span class="block text-[10px] font-bold uppercase text-orange-800">Sedang</span>
+                    <span class="mt-0.5 block text-lg font-black text-orange-900">{{ $pelanggaranSedang }}</span>
                 </div>
-                <div class="p-3 rounded-xl bg-rose-50 border border-rose-100">
-                    <span class="text-[10px] font-bold text-rose-800 uppercase block">Sakit</span>
-                    <span class="text-2xl font-black text-rose-700">{{ $sakitToday }}</span>
+                <div class="rounded-xl bg-rose-50/80 p-2.5">
+                    <span class="block text-[10px] font-bold uppercase text-rose-800">Berat</span>
+                    <span class="mt-0.5 block text-lg font-black text-rose-900">{{ $pelanggaranBerat }}</span>
                 </div>
             </div>
 
-            <!-- Monitoring Siswa dengan Kendala Lapangan -->
-            <div class="space-y-2 pt-2 border-t border-slate-100">
-                <span class="text-xs font-bold text-slate-700 block">Siswa Butuh Perhatian Khusus:</span>
-                @forelse ($kendalaToday as $absen)
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-                        <div class="flex items-center justify-between font-bold">
-                            <span class="text-slate-900">{{ $absen->siswa->nama ?? 'Siswa' }}</span>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-extrabold {{ $absen->kondisi === 'ada_kendala' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800' }}">
+            <div class="space-y-2 border-t border-slate-100 pt-3">
+                <span class="block text-xs font-bold text-slate-700">Siswa Butuh Perhatian Khusus</span>
+
+                @if ($siswaPerluPerhatian->isNotEmpty())
+                    @foreach ($siswaPerluPerhatian->take(3) as $item)
+                        <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-xs">
+                            <div class="min-w-0">
+                                <p class="truncate font-bold text-slate-900">{{ $item['nama'] ?? 'Siswa' }}</p>
+                                <p class="truncate text-[11px] text-slate-500">{{ $item['catatan'] ?? '-' }}</p>
+                            </div>
+                            <span class="shrink-0 rounded-full bg-rose-100 px-2.5 py-0.5 text-[10px] font-bold text-rose-800">
+                                {{ $item['label'] ?? 'Perlu Cek' }}
+                            </span>
+                        </div>
+                    @endforeach
+                @elseif ($kendalaToday->isNotEmpty())
+                    @foreach ($kendalaToday->take(3) as $absen)
+                        <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-xs">
+                            <div class="min-w-0">
+                                <p class="truncate font-bold text-slate-900">{{ $absen->siswa->nama ?? 'Siswa' }}</p>
+                                <p class="truncate text-[11px] text-slate-500">{{ $absen->catatan ?? 'Perlu tindak lanjut' }}</p>
+                            </div>
+                            <span class="shrink-0 rounded-full bg-rose-100 px-2.5 py-0.5 text-[10px] font-bold text-rose-800">
                                 {{ ucfirst(str_replace('_', ' ', $absen->kondisi)) }}
                             </span>
                         </div>
-                        <p class="text-[11px] text-slate-500">{{ $absen->siswa->dudi->nama_dudi ?? 'Mitra PKL' }} • Catatan: {{ $absen->catatan ?? '-' }}</p>
+                    @endforeach
+                @else
+                    <div class="rounded-xl border border-emerald-200/70 bg-emerald-50/60 px-3.5 py-3 text-center text-xs font-semibold text-emerald-800">
+                        <i class="fa-solid fa-circle-check mr-1 text-emerald-600" aria-hidden="true"></i>
+                        Seluruh siswa dalam kondisi aman dan siap kerja.
                     </div>
-                @empty
-                    <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200 text-center text-xs text-emerald-800 font-semibold">
-                        <i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Seluruh siswa yang hadir hari ini dalam kondisi sehat dan siap kerja.
-                    </div>
-                @endforelse
+                @endif
             </div>
-        </div>
-
+        </section>
     </div>
 
-    <!-- 5. DAFTAR PENETAPAN PENEMPATAN TERAKHIR -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+    <!-- 4. DAFTAR PENEMPATAN TERBARU -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
             <div>
-                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                    <i class="fa-solid fa-list-check text-slate-700"></i>
-                    Daftar Penempatan Terbaru
-                </h3>
-                <p class="text-xs text-slate-500 mt-0.5">Penetapan siswa ke mitra industri PKL.</p>
+                <h2 class="text-xs font-extrabold text-slate-900 sm:text-sm">Daftar Penempatan Terbaru</h2>
+                <p class="mt-0.5 text-[11px] text-slate-500">Penetapan siswa ke mitra industri PKL</p>
             </div>
-            <a href="{{ route('kepsek.penempatan') }}" class="text-xs font-bold text-amber-600 hover:underline">
-                Lihat Semua Penempatan &rsaquo;
+            <a href="{{ route('kepsek.penempatan') }}" class="text-xs font-bold text-sky-700 hover:underline">
+                Lihat Semua &rsaquo;
             </a>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
+            <table class="w-full border-collapse text-left text-xs">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-100 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
-                        <th class="py-3 px-4">Nama Siswa</th>
-                        <th class="py-3 px-4">Jurusan</th>
-                        <th class="py-3 px-4">Mitra DUDI</th>
-                        <th class="py-3 px-4">Status Persetujuan (T6)</th>
+                    <tr class="border-b border-slate-100 bg-slate-50/70 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <th class="px-5 py-3">Nama Siswa</th>
+                        <th class="px-5 py-3">Jurusan</th>
+                        <th class="px-5 py-3">Mitra DUDI</th>
+                        <th class="px-5 py-3 text-right">Status (T6)</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-slate-700">
                     @forelse ($recentPenempatans as $pen)
-                        <tr class="hover:bg-slate-50/50 transition">
-                            <td class="py-3.5 px-4 font-bold text-slate-900">{{ $pen->siswa->nama ?? 'Siswa' }}</td>
-                            <td class="py-3.5 px-4 font-semibold text-slate-600">{{ $pen->siswa->jurusan ?? 'PPLG' }}</td>
-                            <td class="py-3.5 px-4 font-medium text-slate-800">{{ $pen->dudi->nama_dudi ?? 'Mitra DUDI' }}</td>
-                            <td class="py-3.5 px-4">
+                        <tr class="transition hover:bg-slate-50/60">
+                            <td class="px-5 py-3 font-bold text-slate-900">{{ $pen->siswa->nama ?? 'Siswa' }}</td>
+                            <td class="px-5 py-3 text-slate-600">{{ $pen->siswa->jurusan ?? 'PPLG' }}</td>
+                            <td class="px-5 py-3 text-slate-800">{{ $pen->dudi->nama_dudi ?? 'Mitra DUDI' }}</td>
+                            <td class="px-5 py-3 text-right">
                                 @if ($pen->status === 'disetujui')
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                        <i class="fa-solid fa-check text-[9px]"></i> Disahkan Kepala Sekolah
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                                        <i class="fa-solid fa-check text-[9px]" aria-hidden="true"></i> Disahkan
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200">
-                                        <i class="fa-solid fa-clock text-[9px]"></i> Menunggu Persetujuan
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
+                                        <i class="fa-solid fa-clock text-[9px]" aria-hidden="true"></i> Menunggu
                                     </span>
                                 @endif
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="text-center py-8 text-slate-400 font-medium">Belum ada data penempatan.</td>
+                            <td colspan="4" class="px-5 py-8 text-center text-slate-400">Belum ada data penempatan.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-    </div>
+    </section>
 
 </div>
 @endsection
