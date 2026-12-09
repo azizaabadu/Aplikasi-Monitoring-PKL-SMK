@@ -319,6 +319,7 @@ class DudiWorkflowTest extends TestCase
         ]);
         $placement->update(['periode_pkl_id' => $period->id]);
         $journal = Jurnal::query()->create([
+            'sekolah_id' => $placement->sekolah_id,
             'siswa_id' => $placement->siswa_id,
             'tanggal' => today()->toDateString(),
             'kegiatan' => 'Membantu pemeriksaan stok barang.',

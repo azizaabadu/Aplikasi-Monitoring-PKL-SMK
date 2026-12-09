@@ -19,6 +19,19 @@
             <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">{{ session('status') }}</div>
         @endif
 
+        <form method="GET" action="{{ route('dudi.dashboard') }}" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-3">
+            <div>
+                <label for="sekolah_id" class="mb-1 block text-[11px] font-bold text-slate-600">Sekolah mitra</label>
+                <select id="sekolah_id" name="sekolah_id" class="min-w-52 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" onchange="this.form.submit()">
+                    <option value="">Semua sekolah mitra</option>
+                    @foreach ($partnerSchools as $school)
+                        <option value="{{ $school->id }}" @selected($selectedSchoolId === $school->id)>{{ $school->nama_sekolah }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <noscript><button type="submit" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-white">Terapkan</button></noscript>
+        </form>
+
         @if ($pendingPartnershipRequest)
             <section aria-labelledby="partnership-request-title" class="space-y-3 rounded-2xl border border-sky-200 bg-sky-50 p-5 shadow-sm">
                 <div>
@@ -29,7 +42,7 @@
                     <p><span class="font-bold">Bidang usaha:</span> {{ $dudi->bidang_usaha ?? 'Belum diisi' }}</p>
                     <p><span class="font-bold">Kontak:</span> {{ $dudi->kontak ?? 'Belum diisi' }}</p>
                     <p class="sm:col-span-2"><span class="font-bold">Alamat:</span> {{ $dudi->alamat }}</p>
-                    <p><span class="font-bold">Jurusan dan kuota awal:</span> {{ $dudi->jurusan }} · {{ $dudi->kuota }} siswa</p>
+                    <p><span class="font-bold">Sekolah pengaju:</span> {{ $pendingPartnershipRequest->sekolah?->nama_sekolah ?? '—' }}</p>
                     <p><span class="font-bold">Diajukan oleh:</span> {{ $pendingPartnershipRequest->requester?->name ?? 'Admin/tata usaha' }}</p>
                 </div>
                 <p class="text-[11px] text-sky-800">Diajukan {{ $pendingPartnershipRequest->requested_at->translatedFormat('d M Y, H:i') }}. Mitra baru aktif setelah pengajuan diterima.</p>
@@ -52,7 +65,7 @@
                 <form method="POST" action="{{ route('dudi.cancellation.respond', $pendingCancellationRequest) }}" class="flex flex-wrap justify-end gap-2">
                     @csrf
                     <button type="submit" name="response" value="ditolak" onclick="return confirm('Tolak permintaan pembatalan ini? Mitra tetap aktif.')" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50">Tolak permintaan</button>
-                    <button type="submit" name="response" value="dikonfirmasi" onclick="return confirm('Konfirmasi pembatalan? Mitra dan akun pembimbingnya akan dinonaktifkan.')" class="rounded-xl bg-rose-700 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-rose-800">Konfirmasi pembatalan</button>
+                    <button type="submit" name="response" value="dikonfirmasi" onclick="return confirm('Konfirmasi pembatalan kemitraan untuk sekolah ini?')" class="rounded-xl bg-rose-700 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-rose-800">Konfirmasi pembatalan</button>
                 </form>
             </section>
         @endif
@@ -105,7 +118,7 @@
                             <div class="flex flex-wrap items-start justify-between gap-2">
                                 <div>
                                     <p class="text-xs font-extrabold text-slate-900">{{ $logbook->siswa?->nama ?? $logbook->siswa?->user?->name ?? 'Siswa' }}</p>
-                                    <p class="mt-1 text-[10px] text-slate-500">{{ $logbook->tanggal?->translatedFormat('d M Y') }} · {{ $logbook->siswa?->kelas }} {{ $logbook->siswa?->jurusan }}</p>
+                                    <p class="mt-1 text-[10px] text-slate-500">{{ $logbook->sekolah?->nama_sekolah }} · {{ $logbook->tanggal?->translatedFormat('d M Y') }} · {{ $logbook->siswa?->kelas }} {{ $logbook->siswa?->jurusan }}</p>
                                 </div>
                                 <span class="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-800">Menunggu</span>
                             </div>
@@ -131,7 +144,7 @@
                         <div class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                             <div class="min-w-0">
                                 <p class="truncate text-xs font-extrabold text-slate-800">{{ $siswa->nama ?: $siswa->user?->name }}</p>
-                                <p class="mt-1 truncate text-[10px] text-slate-500">{{ $siswa->kelas }} · {{ $siswa->jurusan }}</p>
+                                <p class="mt-1 truncate text-[10px] text-slate-500">{{ $siswa->sekolah?->nama_sekolah }} · {{ $siswa->kelas }} · {{ $siswa->jurusan }}</p>
                             </div>
                             <a href="{{ route('dudi.penilaian') }}" class="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[10px] font-bold text-slate-700 hover:bg-slate-50">Nilai</a>
                         </div>
@@ -161,7 +174,7 @@
                         <div class="flex flex-wrap items-start justify-between gap-2">
                             <div>
                                 <p class="text-xs font-extrabold text-slate-900">{{ $placement->siswa?->nama ?? 'Siswa' }}</p>
-                                <p class="mt-1 text-[10px] text-slate-500">NIS {{ $placement->siswa?->nis ?? '—' }} · {{ $placement->siswa?->kelas ?? '—' }} · Asal sekolah: {{ $placement->siswa?->asal_sekolah ?: 'Belum diisi' }}</p>
+                            <p class="mt-1 text-[10px] text-slate-500">{{ $placement->sekolah?->nama_sekolah }} · NIS {{ $placement->siswa?->nis ?? '—' }} · {{ $placement->siswa?->kelas ?? '—' }}</p>
                             </div>
                             <span class="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-800">Menunggu DUDI</span>
                         </div>
@@ -194,7 +207,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                             <div>
                                 <p class="text-xs font-extrabold text-slate-800">{{ $attendance->siswa?->nama ?? 'Siswa' }}</p>
-                                <p class="mt-1 text-[10px] text-slate-500">{{ $attendance->siswa?->kelas }} · Check-in {{ $attendance->jam_masuk ?: '—' }}</p>
+                                <p class="mt-1 text-[10px] text-slate-500">{{ $attendance->sekolah?->nama_sekolah }} · {{ $attendance->siswa?->kelas }} · Check-in {{ $attendance->jam_masuk ?: '—' }}</p>
                                 @if ($attendance->lokasi)
                                     <p class="mt-1 text-[10px] text-slate-500"><i class="fa-solid fa-location-dot mr-1" aria-hidden="true"></i>{{ $attendance->lokasi }}</p>
                                 @endif

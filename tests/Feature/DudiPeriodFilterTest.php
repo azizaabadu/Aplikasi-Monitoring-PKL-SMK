@@ -8,6 +8,7 @@ use App\Models\DudiSekolah;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
+use App\Models\Sekolah;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Support\TenantContext;
@@ -80,44 +81,59 @@ class DudiPeriodFilterTest extends TestCase
     {
         $dudi = Dudi::factory()->create();
         $user = $this->createDudiUser($dudi);
+        $schoolA = Sekolah::query()->where('npsn', '10403982')->firstOrFail();
+        $schoolB = Sekolah::query()->create(['nama_sekolah' => 'SMK Negeri Dua', 'npsn' => '10403983', 'aktif' => true]);
+        $schoolC = Sekolah::query()->create(['nama_sekolah' => 'SMK Negeri Tiga', 'npsn' => '10403984', 'aktif' => true]);
+        DudiSekolah::query()->create([
+            'sekolah_id' => $schoolB->id,
+            'dudi_id' => $dudi->id,
+            'status' => 'aktif',
+            'tanggal' => today()->toDateString(),
+            'dibuat_oleh' => $schoolB->id,
+        ]);
+        app(TenantContext::class)->setSekolahId(null);
+        $studentA = $this->createStudent($schoolA, 'Siswa Sekolah Utama', 'SMK Negeri Satu');
+        $studentB = $this->createStudent($schoolB, 'Siswa Sekolah Kedua', 'SMK Negeri Dua');
+        $studentC = $this->createStudent($schoolC, 'Siswa Mitra Lain', 'SMK Negeri Tiga');
         $matchingPlacement = Penempatan::factory()->create([
+            'sekolah_id' => $schoolA->id,
+            'siswa_id' => $studentA->id,
             'dudi_id' => $dudi->id,
             'status' => 'menunggu_dudi',
-        ]);
-        $matchingPlacement->siswa()->update([
-            'nama' => 'Siswa Sekolah Utama',
-            'asal_sekolah' => 'SMK Negeri Satu',
         ]);
         $otherPlacement = Penempatan::factory()->create([
+            'sekolah_id' => $schoolB->id,
+            'siswa_id' => $studentB->id,
             'dudi_id' => $dudi->id,
             'status' => 'menunggu_dudi',
         ]);
-        $otherPlacement->siswa()->update([
-            'nama' => 'Siswa Sekolah Kedua',
-            'asal_sekolah' => 'SMK Negeri Dua',
-        ]);
         $foreignPlacement = Penempatan::factory()->create([
+            'sekolah_id' => $schoolC->id,
+            'siswa_id' => $studentC->id,
             'status' => 'menunggu_dudi',
-        ]);
-        $foreignPlacement->siswa()->update([
-            'nama' => 'Siswa Mitra Lain',
-            'asal_sekolah' => 'SMK Negeri Tiga',
         ]);
 
         $this->actingAs($user)
             ->get(route('dudi.dashboard'))
             ->assertOk()
-            ->assertSee('Asal sekolah: SMK Negeri Satu')
+            ->assertSee('SMK Negeri 1 Batam')
             ->assertDontSee('Periode PKL');
 
         $this->actingAs($user)
-            ->get(route('dudi.penempatan', ['asal_sekolah' => 'SMK Negeri Satu']))
+            ->get(route('dudi.penempatan', ['sekolah_id' => $schoolA->id]))
             ->assertOk()
             ->assertSee('Siswa Sekolah Utama')
             ->assertDontSee('Siswa Sekolah Kedua')
             ->assertDontSee('Siswa Mitra Lain')
             ->assertDontSee('Periode PKL')
             ->assertDontSee('name="periode_pkl_id"', false);
+
+        $this->actingAs($user)
+            ->get(route('dudi.penempatan'))
+            ->assertOk()
+            ->assertSee('Siswa Sekolah Utama')
+            ->assertSee('Siswa Sekolah Kedua')
+            ->assertDontSee('Siswa Mitra Lain');
     }
 
     public function test_dudi_logbooks_can_be_sorted_by_submission_time(): void
@@ -281,5 +297,17 @@ class DudiPeriodFilterTest extends TestCase
         $dudi->users()->attach($user);
 
         return $user;
+    }
+
+    private function createStudent(Sekolah $school, string $name, string $origin): Siswa
+    {
+        $user = User::factory()->create(['peran' => 'siswa', 'sekolah_id' => $school->id, 'name' => $name]);
+
+        return Siswa::factory()->create([
+            'sekolah_id' => $school->id,
+            'user_id' => $user->id,
+            'nama' => $name,
+            'asal_sekolah' => $origin,
+        ]);
     }
 }

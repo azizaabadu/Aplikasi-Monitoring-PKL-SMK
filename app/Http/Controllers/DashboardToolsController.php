@@ -180,14 +180,14 @@ class DashboardToolsController extends Controller
             $pendingPlacements = Penempatan::query()
                 ->forDudis($this->dudiIdsFor($user))
                 ->where('status', 'menunggu_dudi')
-                ->with(['siswa:id,nama', 'periodePkl:id,tahun_ajaran'])
+                ->with(['siswa:id,nama', 'periodePkl:id,tahun_ajaran', 'sekolah:id,nama_sekolah'])
                 ->latest()
                 ->take(10)
                 ->get();
             foreach ($pendingPlacements as $placement) {
                 $notifications->push([
                     'title' => 'Penempatan menunggu konfirmasi',
-                    'detail' => ($placement->siswa?->nama ?? 'Siswa').' · '.($placement->periodePkl?->tahun_ajaran ?? 'Periode PKL'),
+                    'detail' => ($placement->sekolah?->nama_sekolah ?? 'Sekolah mitra').' · '.($placement->siswa?->nama ?? 'Siswa').' · '.($placement->periodePkl?->tahun_ajaran ?? 'Periode PKL'),
                     'url' => route('dudi.penempatan'),
                     'time' => $placement->created_at,
                 ]);

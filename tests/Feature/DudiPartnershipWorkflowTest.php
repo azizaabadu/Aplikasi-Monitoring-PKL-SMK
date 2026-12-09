@@ -2,12 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Models\Absensi;
 use App\Models\Dudi;
 use App\Models\DudiCancellationRequest;
+use App\Models\DudiFeedback;
 use App\Models\DudiKuota;
 use App\Models\DudiPartnershipRequest;
 use App\Models\DudiSekolah;
+use App\Models\Jurnal;
 use App\Models\Penempatan;
+use App\Models\Penilaian;
 use App\Models\PeriodePkl;
 use App\Models\Sekolah;
 use App\Models\Siswa;
@@ -358,9 +362,211 @@ class DudiPartnershipWorkflowTest extends TestCase
             ->assertJsonValidationErrors('dudi_id');
     }
 
-    private function createSchool(string $name, string $npsn): Sekolah
+    public function test_dudi_portal_groups_and_filters_records_by_active_partner_school(): void
     {
-        return Sekolah::query()->create(['nama_sekolah' => $name, 'npsn' => $npsn, 'aktif' => true]);
+        $schoolA = $this->defaultSchool();
+        $schoolB = $this->createSchool('SMK Sekolah B', '10403983');
+        $schoolPending = $this->createSchool('SMK Menunggu', '10403984');
+        $schoolCancelled = $this->createSchool('SMK Dibatalkan', '10403985');
+        $schoolInactive = $this->createSchool('SMK Nonaktif', '10403986', false);
+        $dudi = Dudi::factory()->create();
+        $dudiUser = User::factory()->create(['peran' => 'pembimbing_dudi']);
+        $dudi->forceFill(['dibuat_oleh_sekolah_id' => $schoolA->id, 'user_id' => $dudiUser->id])->save();
+        $dudi->users()->attach($dudiUser->id);
+
+        foreach ([
+            [$schoolA, 'aktif'],
+            [$schoolB, 'aktif'],
+            [$schoolPending, 'menunggu'],
+            [$schoolCancelled, 'dibatalkan'],
+            [$schoolInactive, 'aktif'],
+        ] as [$school, $status]) {
+            DudiSekolah::query()->create([
+                'sekolah_id' => $school->id,
+                'dudi_id' => $dudi->id,
+                'status' => $status,
+                'tanggal' => today()->toDateString(),
+                'dibuat_oleh' => $school->id,
+            ]);
+        }
+
+        $records = [];
+        $this->setSchool(null);
+        foreach ([[$schoolA, 'Aktif A'], [$schoolB, 'Aktif B'], [$schoolPending, 'Menunggu'], [$schoolCancelled, 'Dibatalkan'], [$schoolInactive, 'Nonaktif']] as [$school, $label]) {
+            $student = $this->createStudent((int) $school->id, 'Siswa '.$label);
+            $period = PeriodePkl::factory()->create([
+                'sekolah_id' => $school->id,
+                'status' => 'berjalan',
+                'tanggal_mulai' => today()->subDays(5)->toDateString(),
+                'tanggal_selesai' => today()->addDays(5)->toDateString(),
+            ]);
+            $placement = Penempatan::factory()->create([
+                'sekolah_id' => $school->id,
+                'siswa_id' => $student->id,
+                'periode_pkl_id' => $period->id,
+                'dudi_id' => $dudi->id,
+                'status' => 'disetujui',
+            ]);
+            $journal = Jurnal::query()->create([
+                'sekolah_id' => $school->id,
+                'siswa_id' => $student->id,
+                'tanggal' => today()->toDateString(),
+                'kegiatan' => 'Logbook '.$label,
+                'status' => 'Pending',
+                'is_draft' => false,
+            ]);
+            Absensi::query()->create([
+                'sekolah_id' => $school->id,
+                'siswa_id' => $student->id,
+                'tanggal' => today()->toDateString(),
+                'jam_masuk' => '08:00:00',
+                'status' => 'Hadir',
+                'lokasi' => 'Presensi '.$label,
+            ]);
+            Penilaian::query()->create([
+                'sekolah_id' => $school->id,
+                'siswa_id' => $student->id,
+                'periode_pkl_id' => $period->id,
+                'penilai' => 'Industri',
+                'nilai_teknis' => 85,
+                'nilai_non_teknis' => 90,
+            ]);
+            DudiFeedback::query()->create([
+                'sekolah_id' => $school->id,
+                'dudi_id' => $dudi->id,
+                'penempatan_id' => $placement->id,
+                'siswa_id' => $student->id,
+                'ditulis_oleh' => $dudiUser->id,
+                'kategori' => 'Apresiasi',
+                'judul' => 'Umpan balik '.$label,
+                'deskripsi' => 'Catatan untuk memeriksa isolasi sekolah mitra aktif.',
+                'status' => 'baru',
+            ]);
+            $records[$label] = compact('student', 'period', 'placement', 'journal');
+        }
+
+        $this->actingAs($dudiUser)
+            ->get(route('dudi.dashboard'))
+            ->assertOk()
+            ->assertSee('SMK Negeri 1 Batam')
+            ->assertSee('SMK Sekolah B')
+            ->assertSee('Siswa Aktif A')
+            ->assertSee('Siswa Aktif B')
+            ->assertDontSee('Siswa Menunggu')
+            ->assertDontSee('Siswa Dibatalkan')
+            ->assertDontSee('Siswa Nonaktif');
+
+        $routes = [
+            'penempatan' => fn (int $schoolId) => route('dudi.penempatan', ['sekolah_id' => $schoolId]),
+            'logbook' => fn (int $schoolId) => route('dudi.logbook', ['sekolah_id' => $schoolId]),
+            'kehadiran' => fn (int $schoolId) => route('dudi.kehadiran', ['sekolah_id' => $schoolId]),
+            'penilaian' => fn (int $schoolId) => route('dudi.penilaian', ['sekolah_id' => $schoolId]),
+            'feedback' => fn (int $schoolId) => route('dudi.feedback', ['sekolah_id' => $schoolId]),
+        ];
+        $markers = [
+            'penempatan' => ['Siswa Aktif A', 'Siswa Aktif B'],
+            'logbook' => ['Logbook Aktif A', 'Logbook Aktif B'],
+            'kehadiran' => ['Presensi Aktif A', 'Presensi Aktif B'],
+            'penilaian' => ['Siswa Aktif A', 'Siswa Aktif B'],
+            'feedback' => ['Umpan balik Aktif A', 'Umpan balik Aktif B'],
+        ];
+        $hiddenMarkers = [
+            'penempatan' => ['Siswa Menunggu', 'Siswa Dibatalkan', 'Siswa Nonaktif'],
+            'logbook' => ['Logbook Menunggu', 'Logbook Dibatalkan', 'Logbook Nonaktif'],
+            'kehadiran' => ['Presensi Menunggu', 'Presensi Dibatalkan', 'Presensi Nonaktif'],
+            'penilaian' => ['Siswa Menunggu', 'Siswa Dibatalkan', 'Siswa Nonaktif'],
+            'feedback' => ['Umpan balik Menunggu', 'Umpan balik Dibatalkan', 'Umpan balik Nonaktif'],
+        ];
+
+        foreach ($routes as $feature => $route) {
+            $allSchoolsResponse = $this->get(route('dudi.'.($feature === 'penempatan' ? 'penempatan' : $feature)));
+            $allSchoolsResponse->assertOk()->assertSee($markers[$feature][0])->assertSee($markers[$feature][1]);
+            foreach ($hiddenMarkers[$feature] as $hiddenMarker) {
+                $allSchoolsResponse->assertDontSee($hiddenMarker);
+            }
+            $this->get($route((int) $schoolA->id))
+                ->assertOk()
+                ->assertSee($schoolA->nama_sekolah)
+                ->assertSee($markers[$feature][0])
+                ->assertDontSee($markers[$feature][1])
+                ->assertDontSee('SMK Menunggu')
+                ->assertDontSee('SMK Dibatalkan')
+                ->assertDontSee('SMK Nonaktif');
+            $this->get($route((int) $schoolB->id))
+                ->assertOk()
+                ->assertSee($schoolB->nama_sekolah)
+                ->assertSee($markers[$feature][1])
+                ->assertDontSee($markers[$feature][0]);
+        }
+
+        $this->get(route('dudi.penempatan'))
+            ->assertSee('Siswa Aktif A')
+            ->assertSee('Siswa Aktif B')
+            ->assertDontSee('Siswa Dibatalkan');
+    }
+
+    public function test_dudi_cannot_access_or_change_records_from_non_active_partnerships(): void
+    {
+        $schoolA = $this->defaultSchool();
+        $schoolB = $this->createSchool('SMK Dibatalkan', '10403983');
+        $dudi = Dudi::factory()->create();
+        $dudiUser = User::factory()->create(['peran' => 'pembimbing_dudi']);
+        $dudi->forceFill(['dibuat_oleh_sekolah_id' => $schoolA->id, 'user_id' => $dudiUser->id])->save();
+        $dudi->users()->attach($dudiUser->id);
+        DudiSekolah::query()->create([
+            'sekolah_id' => $schoolA->id,
+            'dudi_id' => $dudi->id,
+            'status' => 'aktif',
+            'tanggal' => today()->toDateString(),
+            'dibuat_oleh' => $schoolA->id,
+        ]);
+        DudiSekolah::query()->create([
+            'sekolah_id' => $schoolB->id,
+            'dudi_id' => $dudi->id,
+            'status' => 'dibatalkan',
+            'tanggal' => today()->toDateString(),
+            'dibuat_oleh' => $schoolB->id,
+        ]);
+        $this->setSchool(null);
+        $student = $this->createStudent((int) $schoolB->id, 'Siswa Mitra Terputus');
+        $period = PeriodePkl::factory()->create(['sekolah_id' => $schoolB->id]);
+        $placement = Penempatan::factory()->create([
+            'sekolah_id' => $schoolB->id,
+            'siswa_id' => $student->id,
+            'periode_pkl_id' => $period->id,
+            'dudi_id' => $dudi->id,
+            'status' => 'menunggu_dudi',
+        ]);
+        $journal = Jurnal::query()->create([
+            'sekolah_id' => $schoolB->id,
+            'siswa_id' => $student->id,
+            'tanggal' => today()->toDateString(),
+            'kegiatan' => 'Logbook mitra terputus.',
+            'status' => 'Pending',
+            'is_draft' => false,
+        ]);
+
+        $this->actingAs($dudiUser)
+            ->post(route('dudi.penempatan.accept', $placement))
+            ->assertNotFound();
+        $this->actingAs($dudiUser)
+            ->post(route('dudi.logbook.approve', $journal))
+            ->assertNotFound();
+        $this->actingAs($dudiUser)
+            ->put(route('dudi.penilaian.update', $student), [
+                'nilai_teknis' => 80,
+                'nilai_non_teknis' => 80,
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('penempatans', ['id' => $placement->id, 'status' => 'menunggu_dudi']);
+        $this->assertDatabaseHas('jurnals', ['id' => $journal->id, 'status' => 'Pending']);
+        $this->assertDatabaseMissing('penilaians', ['siswa_id' => $student->id, 'penilai' => 'Industri']);
+    }
+
+    private function createSchool(string $name, string $npsn, bool $active = true): Sekolah
+    {
+        return Sekolah::query()->create(['nama_sekolah' => $name, 'npsn' => $npsn, 'aktif' => $active]);
     }
 
     private function defaultSchool(): Sekolah

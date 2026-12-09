@@ -5,6 +5,19 @@
 @section('content')
     <div class="mx-auto max-w-7xl space-y-5">
         <div><p class="text-xs font-semibold text-slate-500">DUDI <span class="px-1">/</span> Penilaian Lapangan</p><h1 class="mt-1 text-2xl font-black text-slate-900">Penilaian Lapangan</h1><p class="mt-1 text-sm text-slate-500">Isi nilai kompetensi teknis dan nonteknis siswa. Rentang nilai setiap komponen adalah 0–100.</p></div>
+        <form method="GET" action="{{ route('dudi.penilaian') }}" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-3">
+            <div>
+                <label for="sekolah_id" class="mb-1 block text-[11px] font-bold text-slate-600">Sekolah mitra</label>
+                <select id="sekolah_id" name="sekolah_id" class="min-w-52 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
+                    <option value="">Semua sekolah</option>
+                    @foreach ($partnerSchools as $school)
+                        <option value="{{ $school->id }}" @selected($selectedSchoolId === $school->id)>{{ $school->nama_sekolah }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <button type="submit" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-white">Terapkan</button>
+            <a href="{{ route('dudi.penilaian') }}" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">Reset</a>
+        </form>
         <div class="grid gap-4 sm:grid-cols-2">
             <div class="rounded-2xl border border-slate-200 bg-white p-4"><p class="text-xs font-bold text-slate-500">Siswa dalam daftar</p><p class="mt-2 text-2xl font-black text-slate-900">{{ $siswas->total() }}</p></div>
             <div class="rounded-2xl border border-slate-200 bg-white p-4"><p class="text-xs font-bold text-slate-500">Sudah dinilai pihak industri</p><p class="mt-2 text-2xl font-black text-sky-700">{{ $siswas->getCollection()->filter(fn ($siswa) => $siswa->penilaians->isNotEmpty())->count() }}<span class="ml-1 text-sm font-semibold text-slate-400">di halaman ini</span></p></div>
@@ -15,7 +28,7 @@
                 @php($assessment = $siswa->penilaians->first())
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div><h2 class="text-sm font-extrabold text-slate-900">{{ $siswa->nama ?: $siswa->user?->name }}</h2><p class="mt-1 text-xs text-slate-500">{{ $siswa->nis }} · {{ $siswa->kelas }} · {{ $siswa->jurusan }}</p></div>
+                        <div><h2 class="text-sm font-extrabold text-slate-900">{{ $siswa->nama ?: $siswa->user?->name }}</h2><p class="mt-1 text-xs text-slate-500">{{ $siswa->sekolah?->nama_sekolah }} · {{ $siswa->nis }} · {{ $siswa->kelas }} · {{ $siswa->jurusan }}</p></div>
                         <span class="rounded-full px-3 py-1 text-[10px] font-bold {{ $assessment ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">{{ $assessment ? 'Sudah dinilai' : 'Belum dinilai' }}</span>
                     </div>
                     <form method="POST" action="{{ route('dudi.penilaian.update', $siswa) }}" data-disable-on-submit class="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
@@ -27,7 +40,7 @@
                                 <section class="rounded-xl border border-sky-100 bg-sky-50/60 p-3" aria-label="Rubrik {{ strtolower($label) }}">
                                     <h3 class="text-[11px] font-extrabold text-slate-800">Panduan {{ strtolower($label) }}</h3>
                                     <ul class="mt-2 space-y-1.5 text-[10px] leading-relaxed text-slate-700">
-                                        @forelse ($rubrikPenilaian->get($component, collect()) as $range)
+                                        @forelse ($rubrikPenilaian->get($siswa->sekolah_id, collect())->get($component, collect()) as $range)
                                             <li><strong>{{ $range->nilai_min }}–{{ $range->nilai_max }}:</strong> {{ $range->deskripsi }}</li>
                                         @empty
                                             <li>Rubrik belum diatur. Hubungi administrator sekolah.</li>

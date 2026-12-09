@@ -11,11 +11,11 @@
         </div>
         <form method="GET" action="{{ route('dudi.penempatan') }}" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-3">
             <div>
-                <label for="asal_sekolah" class="mb-1 block text-[11px] font-bold text-slate-600">Kelompok asal sekolah</label>
-                <select id="asal_sekolah" name="asal_sekolah" class="min-w-52 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" onchange="this.form.submit()">
+                <label for="sekolah_id" class="mb-1 block text-[11px] font-bold text-slate-600">Sekolah mitra</label>
+                <select id="sekolah_id" name="sekolah_id" class="min-w-52 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" onchange="this.form.submit()">
                     <option value="">Semua sekolah</option>
-                    @foreach ($schoolOptions as $school)
-                        <option value="{{ $school }}" @selected($selectedSchool === $school)>{{ $school }}</option>
+                    @foreach ($partnerSchools as $school)
+                        <option value="{{ $school->id }}" @selected($selectedSchoolId === $school->id)>{{ $school->nama_sekolah }}</option>
                     @endforeach
                 </select>
             </div>
@@ -28,7 +28,7 @@
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <h2 class="text-sm font-extrabold text-slate-900">{{ $placement->siswa?->nama ?? $placement->siswa?->user?->name ?? 'Siswa' }}</h2>
-                            <p class="mt-1 text-xs text-slate-500">NIS {{ $placement->siswa?->nis ?? '—' }} · {{ $placement->siswa?->kelas ?? '—' }} · Asal sekolah: {{ $placement->siswa?->asal_sekolah ?: 'Belum diisi' }}</p>
+                            <p class="mt-1 text-xs text-slate-500">{{ $placement->sekolah?->nama_sekolah }} · NIS {{ $placement->siswa?->nis ?? '—' }} · {{ $placement->siswa?->kelas ?? '—' }}</p>
                         </div>
                         @php
                             $statusClasses = match ($placement->status) {
