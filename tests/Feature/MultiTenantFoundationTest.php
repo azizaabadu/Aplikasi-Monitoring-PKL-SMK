@@ -18,7 +18,7 @@ class MultiTenantFoundationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_tenant_schema_adds_nullable_school_keys_and_shared_dudi_fields(): void
+    public function test_tenant_schema_requires_school_keys_and_keeps_dudi_users_nullable(): void
     {
         $schoolTables = [
             'users',
@@ -51,7 +51,7 @@ class MultiTenantFoundationTest extends TestCase
             $column = collect(DB::select("PRAGMA table_info('{$tableName}')"))
                 ->firstWhere('name', 'sekolah_id');
 
-            $this->assertSame(0, $column->notnull, $tableName);
+            $this->assertSame($tableName === 'users' ? 0 : 1, $column->notnull, $tableName);
             $foreignKeys = DB::select("PRAGMA foreign_key_list('{$tableName}')");
 
             $this->assertTrue(collect($foreignKeys)->contains(

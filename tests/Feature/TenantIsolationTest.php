@@ -149,7 +149,7 @@ class TenantIsolationTest extends TestCase
     public function test_school_roles_without_school_and_sessions_for_disabled_schools_are_rejected(): void
     {
         $school = $this->school('Sekolah Nonaktif', '999993', false);
-        $userWithoutSchool = User::factory()->create(['peran' => 'admin', 'sekolah_id' => null]);
+        $userWithoutSchool = User::make(['peran' => 'admin', 'sekolah_id' => null]);
         $this->actingAs($userWithoutSchool)->get(route('admin.dashboard'))
             ->assertRedirect(route('login'))
             ->assertSessionHas('error', 'Akun ini belum terhubung ke sekolah. Hubungi administrator.');

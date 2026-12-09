@@ -36,7 +36,7 @@ class UserController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:255', 'unique:users,username'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->where('sekolah_id', app(TenantContext::class)->sekolahId())],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'peran' => ['required', Rule::in(self::ROLES)],
             'aktif' => ['sometimes', 'boolean'],
@@ -44,9 +44,9 @@ class UserController extends Controller
 
         unset($data['password_confirmation']);
 
-        $user = User::create($data);
-        $user->sekolah_id = $user->peran === 'pembimbing_dudi' ? null : app(TenantContext::class)->sekolahId();
-        $user->save();
+        $user = User::create($data + [
+            'sekolah_id' => $data['peran'] === 'pembimbing_dudi' ? null : app(TenantContext::class)->sekolahId(),
+        ]);
 
         return response()->json($user->only(['id', 'name', 'username', 'email', 'peran', 'aktif']), 201);
     }
@@ -57,7 +57,7 @@ class UserController extends Controller
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'username' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('users', 'username')->ignore($user->id)],
-            'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->where('sekolah_id', $user->sekolah_id)->ignore($user->id)],
             'password' => ['sometimes', 'nullable', 'string', 'min:8', 'confirmed'],
             'peran' => ['sometimes', 'required', Rule::in(self::ROLES)],
             'aktif' => ['sometimes', 'boolean'],

@@ -73,9 +73,8 @@ class AccountController extends Controller
                 'password' => Hash::make($data['password']),
                 'peran' => $role,
                 'aktif' => true,
+                'sekolah_id' => $role === 'pembimbing_dudi' ? null : app(TenantContext::class)->sekolahId(),
             ]);
-            $user->sekolah_id = $role === 'pembimbing_dudi' ? null : app(TenantContext::class)->sekolahId();
-            $user->save();
 
             $this->saveProfile($user, $role, $data);
 
@@ -223,7 +222,7 @@ class AccountController extends Controller
 
         return $rules + match ($role) {
             'siswa' => [
-                'nis' => ['required', 'string', 'max:255', Rule::unique('siswas', 'nis')->ignore($user?->siswa?->id)],
+                'nis' => ['required', 'string', 'max:255', Rule::unique('siswas', 'nis')->where('sekolah_id', $sekolahId)->ignore($user?->siswa?->id)],
                 'kelas' => ['required', 'string', 'max:255'],
                 'jurusan' => ['required', 'string', 'max:255', Rule::exists('jurusan', 'nama_jurusan')->where('sekolah_id', $sekolahId)],
                 'alamat' => ['nullable', 'string', 'max:5000'],
@@ -250,7 +249,7 @@ class AccountController extends Controller
                 'alamat' => ['nullable', 'string', 'max:5000'],
             ],
             'guru' => [
-                'nip' => ['nullable', 'string', 'max:255', Rule::unique('gurus', 'nip')->ignore($user?->guru?->id)],
+                'nip' => ['nullable', 'string', 'max:255', Rule::unique('gurus', 'nip')->where('sekolah_id', $sekolahId)->ignore($user?->guru?->id)],
                 'kontak' => ['nullable', 'string', 'max:255'],
             ],
             'pembimbing_dudi' => [

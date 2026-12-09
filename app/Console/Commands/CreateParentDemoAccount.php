@@ -10,6 +10,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 #[Signature('orangtua:buat-akun-uji')]
 #[Description('Membuat akun orang tua uji dan menghubungkannya ke siswa')]
@@ -47,7 +48,7 @@ class CreateParentDemoAccount extends Command
             ];
 
             $studentValidator = Validator::make($dataSiswa, [
-                'nis' => ['required', 'string', 'max:255', 'unique:siswas,nis'],
+                'nis' => ['required', 'string', 'max:255', Rule::unique('siswas', 'nis')->where('sekolah_id', $akunSiswa->sekolah_id)],
                 'nama' => ['required', 'string', 'max:255'],
                 'kelas' => ['required', 'string', 'max:255'],
                 'jurusan' => ['required', 'string', 'max:255'],
@@ -79,7 +80,7 @@ class CreateParentDemoAccount extends Command
         ], [
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:255', 'unique:users,username'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->where('sekolah_id', $akunSiswa->sekolah_id)],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -95,8 +96,9 @@ class CreateParentDemoAccount extends Command
 
         $akunOrangTua = DB::transaction(function () use ($akunSiswa, $profilSiswa, $dataSiswa, $dataOrangTua, $password): User {
             if ($profilSiswa === null) {
-                $profilSiswa = new Siswa();
+                $profilSiswa = new Siswa;
                 $profilSiswa->user_id = $akunSiswa->id;
+                $profilSiswa->sekolah_id = $akunSiswa->sekolah_id;
                 $profilSiswa->nis = $dataSiswa['nis'];
                 $profilSiswa->nama = $dataSiswa['nama'];
                 $profilSiswa->kelas = $dataSiswa['kelas'];
@@ -109,6 +111,7 @@ class CreateParentDemoAccount extends Command
                 'password' => $password,
                 'peran' => 'orang_tua',
                 'aktif' => true,
+                'sekolah_id' => $akunSiswa->sekolah_id,
             ]);
 
             OrangTua::create([

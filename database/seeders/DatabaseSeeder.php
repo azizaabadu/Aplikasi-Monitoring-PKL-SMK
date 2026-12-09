@@ -40,6 +40,7 @@ class DatabaseSeeder extends Seeder
                 'tanggal_selesai' => now()->addMonths(6)->toDateString(),
                 'status' => 'berjalan',
                 'maks_pilihan_mitra' => 3,
+                'sekolah_id' => $sekolah->id,
             ],
         );
         $periode->forceFill(['sekolah_id' => $sekolah->id])->save();
@@ -52,6 +53,7 @@ class DatabaseSeeder extends Seeder
                 'peran' => 'admin',
                 'password' => Hash::make('password123'),
                 'aktif' => true,
+                'sekolah_id' => $sekolah->id,
             ],
         );
         $userAdmin->forceFill(['sekolah_id' => $sekolah->id])->save();
@@ -64,6 +66,7 @@ class DatabaseSeeder extends Seeder
                 'peran' => 'kepala_sekolah',
                 'password' => Hash::make('password123'),
                 'aktif' => true,
+                'sekolah_id' => $sekolah->id,
             ],
         );
         $userKepalaSekolah->forceFill(['sekolah_id' => $sekolah->id])->save();
@@ -76,6 +79,7 @@ class DatabaseSeeder extends Seeder
                 'peran' => 'guru',
                 'password' => Hash::make('password123'),
                 'aktif' => true,
+                'sekolah_id' => $sekolah->id,
             ],
         );
         $userGuru->forceFill(['sekolah_id' => $sekolah->id])->save();
@@ -86,6 +90,7 @@ class DatabaseSeeder extends Seeder
                 'nip' => '197804152005012003',
                 'nama' => 'Dra. Sri Wahyuni, M.Pd',
                 'kontak' => '081234567891',
+                'sekolah_id' => $sekolah->id,
             ],
         );
         $guru->forceFill(['sekolah_id' => $sekolah->id])->save();
@@ -98,6 +103,7 @@ class DatabaseSeeder extends Seeder
                 'peran' => 'pembimbing_dudi',
                 'password' => Hash::make('password123'),
                 'aktif' => true,
+                'sekolah_id' => null,
             ],
         );
         $userDudi->forceFill(['sekolah_id' => null])->save();
@@ -130,6 +136,7 @@ class DatabaseSeeder extends Seeder
                 'peran' => 'siswa',
                 'password' => Hash::make('password123'),
                 'aktif' => true,
+                'sekolah_id' => $sekolah->id,
             ],
         );
         $userSiswa->forceFill(['sekolah_id' => $sekolah->id])->save();
@@ -155,6 +162,7 @@ class DatabaseSeeder extends Seeder
                 'peran' => 'orang_tua',
                 'password' => Hash::make('password123'),
                 'aktif' => true,
+                'sekolah_id' => $sekolah->id,
             ],
         );
         $userOrtu2->forceFill(['sekolah_id' => $sekolah->id])->save();
@@ -177,6 +185,7 @@ class DatabaseSeeder extends Seeder
                 'peran' => 'orang_tua',
                 'password' => Hash::make('password123'),
                 'aktif' => true,
+                'sekolah_id' => $sekolah->id,
             ],
         );
         $userOrtu->forceFill(['sekolah_id' => $sekolah->id])->save();
