@@ -48,7 +48,7 @@ class MitraDudiController extends Controller
                     return;
                 }
 
-                $query->where('periode_pkl_id', $activePeriodId);
+                $query->where('periode_pkl_id', $activePeriodId)->where('status', '<>', 'ditolak');
             }])
             ->withCount(['penempatans as periode_penempatan_aktif_count' => function (Builder $query) use ($activePeriodId): void {
                 if ($activePeriodId === null) {
@@ -74,7 +74,7 @@ class MitraDudiController extends Controller
             : DudiKuota::query()->where('periode_pkl_id', $activePeriodId)->sum('kuota');
         $totalTerisi = $activePeriodId === null
             ? 0
-            : Penempatan::query()->where('periode_pkl_id', $activePeriodId)->count();
+            : Penempatan::query()->where('periode_pkl_id', $activePeriodId)->where('status', '<>', 'ditolak')->count();
         $persentaseTerisi = $totalKuota > 0 ? min(100, round($totalTerisi / $totalKuota * 100, 1)) : 0;
 
         return view('admin.dudi-mou', compact(

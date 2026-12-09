@@ -7,6 +7,7 @@ use App\Models\Absensi;
 use App\Models\DudiFeedback;
 use App\Models\OrangTua;
 use App\Models\PeriodePkl;
+use App\Support\PenilaianFinalCalculator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -151,10 +152,11 @@ class DashboardController extends Controller
             ->latest()
             ->get()
             ->groupBy('siswa_id');
-        $nilaiDirilis = $periodeAktif?->status === 'selesai';
+        $nilaiDirilis = $periodeAktif?->nilai_dirilis_at !== null;
+        $finalGradeCalculator = app(PenilaianFinalCalculator::class);
 
         $anakAnak = $profiles
-            ->map(function (OrangTua $profile) use ($monthStart, $selectedMonth, $selectedDate, $firstAvailableDate, $lastAvailableDate, $periodeAktif, $nilaiDirilis, $feedbackByStudentId): array {
+            ->map(function (OrangTua $profile) use ($monthStart, $selectedMonth, $selectedDate, $firstAvailableDate, $lastAvailableDate, $periodeAktif, $nilaiDirilis, $feedbackByStudentId, $finalGradeCalculator): array {
                 $student = $profile->siswa;
                 $attendance = $student->absensis;
                 $penempatanAktif = $student->penempatans
@@ -263,6 +265,7 @@ class DashboardController extends Controller
                     'approved_journal_rate' => $journalCount > 0 ? round(($approvedJournalCount / $journalCount) * 100) : 0,
                     'recent_journals' => $student->jurnals,
                     'assessments' => $nilaiDirilis ? $student->penilaians : collect(),
+                    'nilai_akhir' => $nilaiDirilis && $periodeAktif ? $finalGradeCalculator->calculate($student, $periodeAktif, $student->penilaians) : null,
                     'nilai_dirilis' => $nilaiDirilis,
                     'feedback' => $feedbackByStudentId->get($student->id, collect())->take(5)->values(),
                     'mentor' => $penempatanAktif?->dudi?->user,

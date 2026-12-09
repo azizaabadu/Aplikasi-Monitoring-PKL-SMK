@@ -374,6 +374,7 @@ class ParentPortalTest extends TestCase
             'status' => 'selesai',
             'tanggal_mulai' => today()->subMonths(6)->toDateString(),
             'tanggal_selesai' => today()->subMonths(3)->toDateString(),
+            'nilai_dirilis_at' => now(),
         ]);
         Penilaian::query()->create([
             'siswa_id' => $student->id,

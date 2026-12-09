@@ -1,252 +1,99 @@
 @extends('layouts.admin')
 
-@section('title', 'Rekapitulasi Nilai Akhir PKL & Sertifikasi Industri - Portal PKL.ID')
+@section('title', 'Rekapitulasi Nilai PKL - PKL.ID')
 
 @section('content')
-  <!-- 1. Breadcrumb & Standar -->
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-2 text-[11px] text-slate-500 font-medium">
-      <a href="{{ route('admin.dashboard') }}" class="hover:text-slate-800 flex items-center gap-1">
-        <i class="fa-solid fa-house text-[10px] text-slate-400"></i>
-        <span>Beranda</span>
-      </a>
-      <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
-      <span class="font-bold text-slate-800">Rekapitulasi Nilai &amp; Sertifikat</span>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-2.5 text-[11px]">
-      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-[10px] font-extrabold tracking-wide">
-        <i class="fa-solid fa-shield-check text-[10px]"></i>
-        STANDAR KURIKULUM MERDEKA VOKASI
-      </span>
-      <span class="text-slate-400 font-semibold">T.A. 2026/2027</span>
-    </div>
-  </div>
-
-  <!-- 2. Header & Aksi -->
-  <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-    <div class="space-y-2 max-w-2xl">
-      <div class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">
-        HUBUNGAN INDUSTRI (HUBIN) &bull; PERIODE AKTIF
-      </div>
-      <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
-        Rekapitulasi Nilai Akhir PKL &amp; Sertifikasi Industri
-      </h1>
-      <p class="text-xs text-slate-500 leading-relaxed">
-        Penggabungan nilai kolaboratif (komponen dinamis DUDI &amp; Sekolah), validasi kelulusan magang, ekspor ledger rekap nilai ke Excel, serta penerbitan sertifikat digital resmi sekolah.
-      </p>
-    </div>
-
-    <div class="flex w-full shrink-0 flex-col gap-2 lg:w-72">
-      <button type="button" onclick="showToast('Sinkronisasi data rekap nilai berhasil disiapkan.')" class="flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-[11px] font-extrabold text-white shadow-2xs transition hover:bg-emerald-700">
-        <i class="fa-solid fa-cloud-arrow-up text-xs"></i>
-        <span>Sinkronisasi Data Rekap</span>
-      </button>
-
-      <button type="button" onclick="exportLedgerNilai()" class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[11px] font-bold text-slate-700 transition hover:bg-slate-50">
-        <i class="fa-solid fa-file-excel text-emerald-600 text-xs"></i>
-        <span>Ekspor Ledger Nilai (Excel)</span>
-      </button>
-
-      <button type="button" onclick="terbitkanSertifikatTerpilih()" class="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#13294B] px-4 py-2.5 text-[11px] font-extrabold text-white shadow-xs transition hover:bg-[#1E3F73]">
-        <i class="fa-solid fa-certificate text-xs text-sky-300"></i>
-        <span>Terbitkan Sertifikat Masal</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- 3. 4 KPI -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
-      <div class="flex items-start justify-between gap-2">
-        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">NILAI TERKUMPUL LENGKAP</span>
-        <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-clipboard-check"></i></span>
-      </div>
-      <div class="flex items-baseline gap-1.5">
-        <span class="text-3xl font-black text-slate-900">382</span>
-        <span class="text-xs font-semibold text-slate-400">/ 420 Siswa</span>
-      </div>
-      <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-        <div class="h-full rounded-full bg-emerald-500" style="width: 90.95%"></div>
-      </div>
-    </div>
-
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
-      <div class="flex items-start justify-between gap-2">
-        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">MENUNGGU NILAI / SIDANG</span>
-        <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-sm"><i class="fa-solid fa-hourglass-half"></i></span>
-      </div>
-      <div class="flex items-baseline gap-2">
-        <span class="text-3xl font-black text-amber-500">38</span>
-        <span class="text-xs font-bold text-slate-500">Siswa Tertunda</span>
-      </div>
-      <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-        <div class="h-full rounded-full bg-amber-400" style="width: 9.1%"></div>
-      </div>
-    </div>
-
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
-      <div class="flex items-start justify-between gap-2">
-        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">RATA-RATA NILAI AKHIR</span>
-        <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-sm"><i class="fa-solid fa-chart-line"></i></span>
-      </div>
-      <div class="flex items-baseline gap-1.5">
-        <span class="text-3xl font-black text-slate-900">88.6</span>
-        <span class="text-xs font-semibold text-slate-400">/ 100</span>
-      </div>
-      <div class="text-[10px] font-extrabold text-emerald-600">&rarr; +2.4 poin vs semester lalu</div>
-    </div>
-
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
-      <div class="flex items-start justify-between gap-2">
-        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">SERTIFIKAT DIGITAL DITERBITKAN</span>
-        <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm"><i class="fa-solid fa-stamp"></i></span>
-      </div>
-      <div class="flex items-baseline gap-1.5">
-        <span id="kpiSertifikatTerbit" class="text-3xl font-black text-slate-900">350</span>
-        <span class="text-xs font-semibold text-slate-400">Lembar Sah</span>
-      </div>
-      <div class="text-[10px] font-extrabold text-indigo-700">Terverifikasi Sekolah</div>
-    </div>
-  </div>
-
-  <!-- 4. Banner Informasi Sistem -->
-  <section class="rounded-2xl bg-sky-50/80 border border-sky-200/90 p-4 sm:px-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-    <div class="flex items-center gap-3.5">
-      <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-base shrink-0">
-        <i class="fa-solid fa-shield-halved"></i>
-      </div>
-      <div>
-        <div class="flex items-center gap-2">
-          <h2 class="text-xs sm:text-sm font-black text-slate-900">Modul Penilaian &amp; Sertifikasi Digital Aktif</h2>
-          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-extrabold">SIAP CETAK</span>
+<div class="space-y-5">
+    <header class="flex flex-wrap items-end justify-between gap-3">
+        <div><p class="text-xs font-semibold text-slate-500">Beranda / Rekapitulasi Nilai</p><h1 class="mt-1 text-2xl font-black text-slate-900">Rekap Nilai PKL</h1><p class="mt-1 text-sm text-slate-600">Nilai diambil dari input DUDI dan guru pada periode yang dipilih.</p></div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('admin.rubrik-penilaian') }}" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50">Panduan Penilaian DUDI</a>
+            @if ($periodePkl)<a href="{{ route('admin.laporan.nilai', ['periode_id' => $periodePkl->id]) }}" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"><i class="fa-solid fa-file-csv mr-1 text-emerald-700"></i> Ekspor CSV</a>@endif
         </div>
-        <p class="text-[11px] text-slate-600">382 data nilai akhir telah sesuai format penilaian Kurikulum Merdeka Vokasi.</p>
-      </div>
-    </div>
+    </header>
 
-    <div class="flex items-center gap-2 shrink-0">
-      <button type="button" onclick="openInfoModal('Riwayat Log Rekapitulasi', 'Sinkronisasi rekap nilai terakhir sukses pada hari ini, 08:15 WIB (382 data nilai terverifikasi).')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold">
-        Riwayat Log
-      </button>
-      <button type="button" onclick="showToast('Pengecekan rekap nilai berhasil dijalankan.')" class="px-3.5 py-1.5 rounded-lg bg-[#13294B] hover:bg-[#1E3F73] text-white text-[11px] font-extrabold">
-        Cek Validasi
-      </button>
-    </div>
-  </section>
+    @if (session('status'))<div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">{{ session('status') }}</div>@endif
+    @if ($errors->any())<div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800"><ul class="list-inside list-disc">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 
-  <!-- 5. Filter & Tabel Nilai -->
-  <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-3">
-    <div class="lg:col-span-6 relative">
-      <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-      <input id="nilaiSearchInput" oninput="filterNilaiTable()" type="text" placeholder="Cari siswa, NISN, atau mitra DUDI..." class="w-full pl-9 pr-4 py-2 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-sky-500">
-    </div>
-    <div class="lg:col-span-3">
-      <select id="nilaiPredikatSelect" onchange="filterNilaiTable()" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700">
-        <option value="">Semua Predikat</option>
-        <option value="Amat Baik">Amat Baik (A)</option>
-        <option value="Baik">Baik (B)</option>
-        <option value="Cukup">Cukup (C)</option>
-      </select>
-    </div>
-    <div class="lg:col-span-3">
-      <select id="nilaiSertifikatSelect" onchange="filterNilaiTable()" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700">
-        <option value="">Semua Sertifikat</option>
-        <option value="Terbit Resmi">Terbit Resmi</option>
-        <option value="Menunggu Sertifikat">Menunggu Sertifikat</option>
-      </select>
-    </div>
-  </div>
+    <form method="GET" action="{{ route('admin.rekapitulasi-nilai') }}" class="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <label class="min-w-64 flex-1 text-xs font-bold text-slate-700">Periode PKL
+            <select name="periode_id" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5" onchange="this.form.requestSubmit()">
+                @forelse ($periodes as $periode)<option value="{{ $periode->id }}" @selected($periodePkl?->id === $periode->id)>{{ $periode->tahun_ajaran }} · {{ ucfirst($periode->status) }}{{ $periode->nilai_dirilis_at ? ' · nilai dirilis' : '' }}</option>@empty<option value="">Belum ada periode PKL</option>@endforelse
+            </select>
+        </label>
+        @if ($periodePkl)<p class="text-xs text-slate-500">{{ $periodePkl->nilai_dirilis_at ? 'Dirilis '.$periodePkl->nilai_dirilis_at->translatedFormat('d M Y H:i') : 'Belum dirilis' }}</p>@endif
+    </form>
 
-  <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-    <div class="overflow-x-auto">
-      <table class="w-full text-left border-collapse text-xs">
-        <thead>
-          <tr class="bg-slate-50/90 border-b border-slate-200/80 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-            <th class="py-3 pl-4 pr-2 w-8"><input type="checkbox" class="w-3.5 h-3.5 rounded border-slate-300"></th>
-            <th class="py-3 px-3">IDENTITAS SISWA &amp; NISN</th>
-            <th class="py-3 px-3">MITRA DUDI &amp; PEMBIMBING</th>
-            <th class="py-3 px-3 text-center">DUDI</th>
-            <th class="py-3 px-3 text-center">SEKOLAH</th>
-            <th class="py-3 px-3 text-center">NILAI AKHIR (NA)</th>
-            <th class="py-3 px-3 text-center">PREDIKAT</th>
-            <th class="py-3 px-3 text-center">STATUS SERTIFIKAT</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100">
-          <tr class="nilai-row hover:bg-slate-50/70 align-middle">
-            <td class="py-3.5 pl-4 pr-2"><input type="checkbox" checked class="nilai-check w-3.5 h-3.5 rounded border-slate-300"></td>
-            <td class="py-3.5 px-3">
-              <div class="font-extrabold text-slate-900">Rizky Pratama</div>
-              <div class="text-[10px] text-slate-400">NISN 0064829174 &bull; XII PPLG 1</div>
-            </td>
-            <td class="py-3.5 px-3">
-              <div class="font-extrabold text-slate-800">PT Solusi Teknologi Nusantara</div>
-              <div class="text-[10px] text-slate-400">Pembimbing: Hendra Gunawan, S.Kom</div>
-            </td>
-            <td class="py-3.5 px-3 text-center font-extrabold text-slate-800">92.80</td>
-            <td class="py-3.5 px-3 text-center font-extrabold text-slate-800">93.30</td>
-            <td class="py-3.5 px-3 text-center"><span class="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 font-black">93.00</span></td>
-            <td class="py-3.5 px-3 text-center"><span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-extrabold text-[10px]">Amat Baik (A)</span></td>
-            <td class="py-3.5 px-3 text-center"><span class="sert-badge inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 font-extrabold text-[10px]">Terbit Resmi</span></td>
-          </tr>
+    @if ($periodePkl)
+        <section class="grid gap-3 sm:grid-cols-3">
+            <article class="rounded-2xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-500">Penempatan disetujui</p><p class="mt-2 text-2xl font-black text-slate-900">{{ $rows->count() }}</p></article>
+            <article class="rounded-2xl border border-amber-200 bg-amber-50 p-4"><p class="text-xs text-amber-900">Nilai belum lengkap</p><p class="mt-2 text-2xl font-black text-amber-800">{{ $missingCount }}</p></article>
+            <article class="rounded-2xl border border-sky-200 bg-sky-50 p-4"><p class="text-xs text-sky-900">Belum dikunci guru</p><p class="mt-2 text-2xl font-black text-sky-800">{{ $unlockedCount }}</p></article>
+        </section>
 
-          <tr class="nilai-row bg-amber-50/35 hover:bg-amber-50/60 align-middle">
-            <td class="py-3.5 pl-4 pr-2"><input type="checkbox" class="nilai-check w-3.5 h-3.5 rounded border-slate-300"></td>
-            <td class="py-3.5 px-3">
-              <div class="font-extrabold text-slate-900">Dimas Setiawan</div>
-              <div class="text-[10px] text-slate-400">NISN 0067415880 &bull; XII PPLG 1</div>
-            </td>
-            <td class="py-3.5 px-3">
-              <div class="font-extrabold text-slate-800">PT Solusi Teknologi Nusantara</div>
-              <div class="text-[10px] text-slate-400">Pembimbing: Hendra Gunawan, S.Kom</div>
-            </td>
-            <td class="py-3.5 px-3 text-center font-extrabold text-slate-800">79.60</td>
-            <td class="py-3.5 px-3 text-center font-extrabold text-slate-800">80.00</td>
-            <td class="py-3.5 px-3 text-center"><span class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 font-black">79.80</span></td>
-            <td class="py-3.5 px-3 text-center"><span class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-extrabold text-[10px]">Cukup (C)</span></td>
-            <td class="py-3.5 px-3 text-center"><span class="sert-badge inline-block px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-bold text-[10px]">Menunggu Sertifikat</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
+        <section class="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div><h2 class="text-sm font-black text-slate-900">Bobot nilai per jurusan</h2><p class="mt-1 text-xs text-slate-500">Default sesuai contoh PRD: DUDI teknis 50%, sikap kerja 30%, guru laporan 20%. Total wajib 100%.</p></div>
+            <div class="grid gap-3 lg:grid-cols-2">
+                @foreach ($jurusanList as $jurusan)
+                    @php($weight = $weights->get($jurusan))
+                    <form method="POST" action="{{ route('admin.rekapitulasi-nilai.weights') }}" class="rounded-xl border border-slate-200 p-3">
+                        @csrf
+                        <input type="hidden" name="periode_pkl_id" value="{{ $periodePkl->id }}">
+                        <input type="hidden" name="jurusan" value="{{ $jurusan }}">
+                        <div class="mb-2 flex items-center justify-between gap-2"><h3 class="text-xs font-black text-slate-900">{{ $jurusan }}</h3><span class="text-[10px] text-slate-500">{{ $weight ? 'Tersimpan' : 'Bobot default' }}</span></div>
+                        <div class="grid grid-cols-3 gap-2 text-[10px]">
+                            <label class="font-semibold text-slate-600">DUDI teknis<input name="bobot_dudi_teknis" type="number" min="0" max="100" required value="{{ old('bobot_dudi_teknis', $weight->bobot_dudi_teknis ?? 50) }}" class="mt-1 w-full rounded-lg border border-slate-200 px-2 py-2 text-sm"></label>
+                            <label class="font-semibold text-slate-600">Sikap kerja<input name="bobot_dudi_sikap" type="number" min="0" max="100" required value="{{ old('bobot_dudi_sikap', $weight->bobot_dudi_sikap ?? 30) }}" class="mt-1 w-full rounded-lg border border-slate-200 px-2 py-2 text-sm"></label>
+                            <label class="font-semibold text-slate-600">Laporan guru<input name="bobot_guru_laporan" type="number" min="0" max="100" required value="{{ old('bobot_guru_laporan', $weight->bobot_guru_laporan ?? 20) }}" class="mt-1 w-full rounded-lg border border-slate-200 px-2 py-2 text-sm"></label>
+                        </div>
+                        <button type="submit" class="mt-3 rounded-lg bg-slate-900 px-3 py-2 text-[11px] font-bold text-white disabled:opacity-50" {{ $periodePkl->nilai_dirilis_at ? 'disabled' : '' }}>Simpan bobot</button>
+                    </form>
+                @endforeach
+            </div>
+        </section>
 
-  <!-- Generator Sertifikat & Rumus Pembobotan -->
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-    <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-black text-slate-900">Generator Sertifikat Digital Masal</h2>
-        <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-extrabold">Terverifikasi Sekolah</span>
-      </div>
-      <p class="text-[11px] text-slate-500">Format nomor seri: <strong class="font-mono text-slate-800">PKL-2026/SEKOLAH/PPLG/0042</strong></p>
-      <div class="flex flex-wrap justify-end gap-2 pt-2">
-        <button type="button" onclick="openInfoModal('Template Sertifikat PKL', 'Template sertifikat menggunakan format Kurikulum Merdeka Vokasi dengan QR validasi publik.')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-700">
-          Sesuaikan Template
-        </button>
-        <button type="button" onclick="terbitkanSertifikatTerpilih()" class="px-3.5 py-1.5 rounded-lg bg-[#13294B] hover:bg-[#1E3F73] text-white text-[11px] font-extrabold">
-          Proses Terbit Sertifikat Terpilih
-        </button>
-      </div>
-    </section>
+        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+                <div><h2 class="text-sm font-black text-slate-900">Nilai dan status penguncian</h2><p class="mt-1 text-xs text-slate-500">Nilai akhir dihitung berbobot dan dibulatkan dua desimal.</p></div>
+                @if (! $periodePkl->nilai_dirilis_at)
+                    <form method="POST" action="{{ route('admin.rekapitulasi-nilai.release', $periodePkl) }}" onsubmit="return confirm('Rilis nilai kepada siswa dan orang tua?')">
+                        @csrf
+                        <button type="submit" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50" @disabled($missingCount > 0 || $unlockedCount > 0 || $rows->isEmpty())>Rilis nilai ke siswa &amp; orang tua</button>
+                    </form>
+                @else
+                    <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">Sudah dirilis</span>
+                @endif
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[950px] text-left text-xs">
+                    <thead class="bg-slate-50 text-[10px] font-bold uppercase text-slate-500"><tr><th class="px-3 py-3">Siswa</th><th class="px-3 py-3">DUDI</th><th class="px-3 py-3">DUDI teknis</th><th class="px-3 py-3">Sikap</th><th class="px-3 py-3">Laporan guru</th><th class="px-3 py-3">Nilai akhir</th><th class="px-3 py-3">Status</th><th class="px-3 py-3">Aksi admin</th></tr></thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse ($rows as $row)
+                            @php($placement = $row['penempatan'])
+                            <tr>
+                                <td class="px-3 py-3"><p class="font-bold text-slate-900">{{ $placement->siswa->nama }}</p><p class="text-[10px] text-slate-500">{{ $placement->siswa->nis }} · {{ $placement->siswa->jurusan }}</p></td>
+                                <td class="px-3 py-3 text-slate-700">{{ $placement->dudi?->nama_dudi ?? '—' }}</td>
+                                <td class="px-3 py-3">{{ $row['dudiAssessment']?->nilai_teknis ?? '—' }}</td>
+                                <td class="px-3 py-3">{{ $row['dudiAssessment']?->nilai_non_teknis ?? '—' }}</td>
+                                <td class="px-3 py-3">{{ $row['teacherAssessment']?->nilai_teknis ?? '—' }}</td>
+                                <td class="px-3 py-3 font-black text-slate-900">{{ $row['finalScore'] !== null ? number_format($row['finalScore'], 2, ',', '.') : '—' }}</td>
+                                <td class="px-3 py-3">@if ($placement->nilai_terkunci_at)<span class="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800">Terkunci</span>@elseif ($row['complete'])<span class="rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-800">Menunggu kunci guru</span>@else<span class="rounded-full bg-rose-100 px-2 py-1 text-[10px] font-bold text-rose-800">Nilai belum lengkap</span>@endif</td>
+                                <td class="px-3 py-3">@if ($placement->nilai_terkunci_at && ! $periodePkl->nilai_dirilis_at)<details><summary class="cursor-pointer font-bold text-amber-800">Buka kunci</summary><form method="POST" action="{{ route('admin.rekapitulasi-nilai.reopen', $placement) }}" class="mt-2 space-y-2">@csrf @method('PATCH')<textarea name="alasan" required minlength="5" maxlength="1000" placeholder="Alasan perubahan nilai" class="w-48 rounded-lg border border-slate-200 p-2"></textarea><button class="block rounded-lg bg-amber-700 px-3 py-2 text-[10px] font-bold text-white">Catat alasan &amp; buka kunci</button></form></details>@else<span class="text-slate-400">—</span>@endif</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">Belum ada penempatan yang disetujui pada periode ini.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
-    <section class="lg:col-span-3 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
-      <h2 class="text-sm font-black text-slate-900">Rumus Pembobotan Nilai Akhir PKL</h2>
-      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-center space-y-1">
-        <div class="text-xs font-black text-slate-900">NA = Kumulatif Komponen Dinamis (Bobot 100%)</div>
-        <div class="text-[10px] text-slate-500">KKM Kelulusan: <strong>75.00</strong></div>
-      </div>
-    </section>
-
-    <a href="{{ route('admin.rubrik-penilaian') }}" class="group flex flex-col justify-between gap-4 rounded-2xl border border-sky-100 bg-sky-50/60 p-5 transition hover:border-sky-200 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 lg:col-span-3">
-      <div>
-        <h2 class="text-sm font-black text-slate-900">Panduan Penilaian DUDI</h2>
-        <p class="mt-2 text-xs leading-relaxed text-slate-600">Lihat arti rentang nilai teknis dan nonteknis yang digunakan pembimbing industri.</p>
-      </div>
-      <span class="inline-flex items-center gap-2 text-xs font-extrabold text-sky-700 group-hover:text-sky-900">
-        Buka panduan
-        <i class="fa-solid fa-arrow-right transition group-hover:translate-x-1" aria-hidden="true"></i>
-      </span>
-    </a>
-  </div>
+        <section class="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div><h2 class="text-sm font-black text-slate-900">Riwayat perubahan nilai</h2><p class="mt-1 text-xs text-slate-500">Perubahan nilai, penguncian, pembukaan kunci, dan rilis dicatat beserta pelakunya.</p></div>
+            <div class="overflow-x-auto"><table class="w-full min-w-[800px] text-left text-xs"><thead class="bg-slate-50 text-[10px] font-bold uppercase text-slate-500"><tr><th class="px-3 py-2">Waktu</th><th class="px-3 py-2">Siswa</th><th class="px-3 py-2">Aksi</th><th class="px-3 py-2">Pelaku</th><th class="px-3 py-2">Alasan</th><th class="px-3 py-2">Perubahan</th></tr></thead><tbody class="divide-y divide-slate-100">@forelse ($auditHistory as $audit)<tr><td class="px-3 py-2">{{ \Illuminate\Support\Carbon::parse($audit->created_at)->translatedFormat('d M Y H:i') }}</td><td class="px-3 py-2">{{ $audit->nama_siswa ?? '—' }}</td><td class="px-3 py-2 font-semibold">{{ str_replace('_', ' ', ucfirst($audit->aksi)) }}</td><td class="px-3 py-2">{{ $audit->nama_user ?? 'Akun dihapus' }}</td><td class="px-3 py-2">{{ $audit->alasan ?? '—' }}</td><td class="px-3 py-2">@if ($audit->perubahan)<details><summary class="cursor-pointer font-semibold text-sky-800">Lihat nilai</summary><pre class="mt-1 max-w-xs overflow-x-auto whitespace-pre-wrap text-[10px]">{{ json_encode(json_decode($audit->perubahan, true), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</pre></details>@else<span class="text-slate-400">—</span>@endif</td></tr>@empty<tr><td colspan="6" class="px-3 py-5 text-center text-slate-500">Belum ada aktivitas penilaian.</td></tr>@endforelse</tbody></table></div>
+        </section>
+    @else
+        <section class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Belum ada periode PKL.</section>
+    @endif
+</div>
 @endsection

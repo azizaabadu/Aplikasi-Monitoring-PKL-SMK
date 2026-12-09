@@ -227,7 +227,7 @@
             <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center"><i class="fa-solid fa-building"></i></span>
             <div>
               <div class="font-extrabold text-slate-900">Kelola Mitra &amp; Kuota</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">64 mitra &bull; Kuota per jurusan &amp; akun DUDI</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">{{ $totalDudi }} mitra aktif &bull; Kuota per jurusan &amp; akun DUDI</div>
             </div>
           </div>
           <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
