@@ -409,7 +409,13 @@ class DashboardController extends Controller
         $attendanceRecords = (clone $assignedAttendance)
             ->when($filters['tanggal'] ?? null, fn ($query, $tanggal) => $query->whereDate('tanggal', $tanggal))
             ->when($filters['siswa_id'] ?? null, fn ($query, $siswaId) => $query->where('siswa_id', $siswaId))
-            ->with('siswa:id,nama,nis,kelas,jurusan')
+            ->with([
+                'siswa:id,nama,nis,kelas,jurusan',
+                'siswa.penempatans' => fn ($query) => $query
+                    ->where('dudi_id', $dudi->id)
+                    ->where('status', 'disetujui')
+                    ->with('periodePkl'),
+            ])
             ->orderByDesc('tanggal')
             ->orderByDesc('jam_masuk')
             ->paginate(20)

@@ -86,6 +86,37 @@ class CheckinWorkflowTest extends TestCase
         );
     }
 
+    public function test_student_attendance_history_shows_whether_the_checkin_was_late(): void
+    {
+        $this->travelTo('2026-12-07 10:42:00');
+        $studentUser = User::factory()->create(['peran' => 'siswa']);
+        $student = Siswa::factory()->create(['user_id' => $studentUser->id]);
+        $period = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => today()->subDays(7)->toDateString(),
+            'tanggal_selesai' => today()->addDays(7)->toDateString(),
+        ]);
+        Penempatan::factory()->create([
+            'siswa_id' => $student->id,
+            'periode_pkl_id' => $period->id,
+            'status' => 'disetujui',
+            'hari_kerja' => [1, 2, 3, 4, 5],
+            'jam_masuk' => '08:00:00',
+        ]);
+        Absensi::query()->create([
+            'siswa_id' => $student->id,
+            'tanggal' => today()->toDateString(),
+            'jam_masuk' => '10:42:00',
+            'status' => 'Hadir',
+        ]);
+
+        $this->actingAs($studentUser)
+            ->get(route('siswa.checkin'))
+            ->assertOk()
+            ->assertSee('Ketepatan Jam')
+            ->assertSee('Terlambat');
+    }
+
     public function test_student_can_check_out_without_overwriting_the_original_checkin_time(): void
     {
         $this->travelTo('2026-12-07 08:00:00');

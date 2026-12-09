@@ -41,6 +41,65 @@ class AttendanceAlertWorkflowTest extends TestCase
         $this->assertDatabaseCount('absensi_peringatans', 3);
     }
 
+    public function test_scheduler_notifies_student_parent_and_teacher_when_checkin_is_after_scheduled_start(): void
+    {
+        $this->travelTo('2026-12-07 10:42:00');
+        $scenario = $this->createScenario();
+        Absensi::query()->create([
+            'siswa_id' => $scenario['siswa']->id,
+            'tanggal' => today()->toDateString(),
+            'jam_masuk' => '10:42:00',
+            'status' => 'Hadir',
+        ]);
+
+        $this->artisan('app:check-attendance-alerts')->assertExitCode(0);
+
+        foreach ([$scenario['student'], $scenario['parent'], $scenario['teacher']] as $recipient) {
+            $this->assertDatabaseHas('absensi_peringatans', [
+                'user_id' => $recipient->id,
+                'siswa_id' => $scenario['siswa']->id,
+                'jenis' => 'terlambat',
+                'tingkat' => 'warning',
+            ]);
+        }
+        $this->assertDatabaseCount('absensi_peringatans', 3);
+
+        $this->actingAs($scenario['parent'])
+            ->get(route('orangtua.dashboard'))
+            ->assertOk()
+            ->assertSee("Anak Anda, {$scenario['siswa']->nama}, terlambat masuk. Jadwal pukul 08:00, absen tercatat pukul 10:42.");
+
+        $this->actingAs($scenario['teacher'])
+            ->get(route('guru.dashboard'))
+            ->assertOk()
+            ->assertSee("Siswa bimbingan {$scenario['siswa']->nama} terlambat masuk. Jadwal pukul 08:00, absen tercatat pukul 10:42.");
+
+        $this->actingAs($scenario['teacher'])
+            ->get(route('guru.presensi'))
+            ->assertOk()
+            ->assertSee('Ketepatan jam')
+            ->assertSee('Terlambat');
+    }
+
+    public function test_scheduler_does_not_flag_checkin_at_scheduled_start_as_late(): void
+    {
+        $this->travelTo('2026-12-07 08:00:00');
+        $scenario = $this->createScenario();
+        Absensi::query()->create([
+            'siswa_id' => $scenario['siswa']->id,
+            'tanggal' => today()->toDateString(),
+            'jam_masuk' => '08:00:00',
+            'status' => 'Hadir',
+        ]);
+
+        $this->artisan('app:check-attendance-alerts')->assertExitCode(0);
+
+        $this->assertDatabaseMissing('absensi_peringatans', [
+            'siswa_id' => $scenario['siswa']->id,
+            'jenis' => 'terlambat',
+        ]);
+    }
+
     public function test_scheduler_does_not_send_missed_checkin_alert_on_non_working_day(): void
     {
         $this->travelTo('2026-12-08 08:16:00');

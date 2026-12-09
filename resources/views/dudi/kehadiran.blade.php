@@ -31,21 +31,22 @@
         </form>
 
         <section class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <table class="w-full min-w-[700px] text-left text-xs">
+            <table class="w-full min-w-[850px] text-left text-xs">
                 <thead class="bg-slate-50 text-[10px] font-extrabold uppercase tracking-wide text-slate-500">
-                    <tr><th class="px-4 py-3">Tanggal / Waktu</th><th class="px-4 py-3">Siswa</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Kondisi</th><th class="px-4 py-3">Lokasi</th></tr>
+                    <tr><th class="px-4 py-3">Tanggal / Waktu</th><th class="px-4 py-3">Siswa</th><th class="px-4 py-3">Ketepatan jam</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Kondisi</th><th class="px-4 py-3">Lokasi</th></tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($attendanceRecords as $attendance)
                         <tr>
                             <td class="px-4 py-3">{{ $attendance->tanggal?->translatedFormat('d M Y') }}<span class="block text-[10px] text-slate-500">{{ $attendance->jam_masuk ?: '—' }}</span></td>
                             <td class="px-4 py-3 font-bold text-slate-800">{{ $attendance->siswa?->nama ?: 'Siswa' }}<span class="block text-[10px] font-normal text-slate-500">{{ $attendance->siswa?->nis }} · {{ $attendance->siswa?->kelas }}</span></td>
+                            <td class="px-4 py-3">@include('shared.partials.attendance-timeliness', ['attendance' => $attendance, 'placements' => $attendance->siswa?->penempatans ?? collect()])</td>
                             <td class="px-4 py-3">{{ $attendance->status }}</td>
                             <td class="px-4 py-3">{{ $attendance->kondisi ?: '—' }}</td>
                             <td class="px-4 py-3">{{ $attendance->lokasi ?: '—' }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="px-4 py-10 text-center text-slate-500">Tidak ada check-in pada filter ini.</td></tr>
+                        <tr><td colspan="6" class="px-4 py-10 text-center text-slate-500">Tidak ada check-in pada filter ini.</td></tr>
                     @endforelse
                 </tbody>
             </table>

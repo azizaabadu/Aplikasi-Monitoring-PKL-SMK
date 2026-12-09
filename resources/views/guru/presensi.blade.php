@@ -33,7 +33,7 @@
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
           <thead class="border-b border-slate-100 bg-slate-50 text-[10px] font-bold uppercase text-slate-500">
-            <tr><th class="px-4 py-3">Siswa &amp; Mitra</th><th class="px-4 py-3">Kehadiran</th><th class="px-4 py-3">Kondisi</th><th class="px-4 py-3">Catatan</th></tr>
+            <tr><th class="px-4 py-3">Siswa &amp; Mitra</th><th class="px-4 py-3">Kehadiran</th><th class="px-4 py-3">Ketepatan jam</th><th class="px-4 py-3">Kondisi</th><th class="px-4 py-3">Catatan</th></tr>
           </thead>
           <tbody class="divide-y divide-slate-100 text-slate-700">
             @forelse ($siswas as $siswa)
@@ -47,11 +47,18 @@
                     <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600">Belum check-in</span>
                   @endif
                 </td>
+                <td class="px-4 py-3">
+                  @if ($absensiHariIni)
+                    @include('shared.partials.attendance-timeliness', ['attendance' => $absensiHariIni, 'placements' => $siswa->penempatans])
+                  @else
+                    <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600">Belum check-in</span>
+                  @endif
+                </td>
                 <td class="px-4 py-3">{{ $absensiHariIni?->kondisi ? ucfirst(str_replace('_', ' ', $absensiHariIni->kondisi)) : '—' }}</td>
                 <td class="max-w-56 px-4 py-3 text-slate-600">{{ $absensiHariIni?->catatan ?? '—' }}</td>
               </tr>
             @empty
-              <tr><td colspan="4" class="px-4 py-8 text-center text-slate-500">Belum ada siswa bimbingan yang terhubung.</td></tr>
+              <tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Belum ada siswa bimbingan yang terhubung.</td></tr>
             @endforelse
           </tbody>
         </table>

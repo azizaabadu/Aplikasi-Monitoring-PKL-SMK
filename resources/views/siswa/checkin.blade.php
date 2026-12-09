@@ -352,6 +352,7 @@
           <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
             <th class="py-3 px-4">Tanggal</th>
             <th class="py-3 px-4">Jam Masuk</th>
+            <th class="py-3 px-4">Ketepatan Jam</th>
             <th class="py-3 px-4">Status Kehadiran</th>
             <th class="py-3 px-4">Kondisi Siswa</th>
             <th class="py-3 px-4">Lokasi / Mitra</th>
@@ -367,6 +368,7 @@
               <td class="py-3.5 px-4 font-semibold text-slate-600">
                 {{ $record->jam_masuk ? substr($record->jam_masuk, 0, 5) . ' WIB' : '-' }}
               </td>
+              <td class="py-3.5 px-4">@include('shared.partials.attendance-timeliness', ['attendance' => $record, 'placements' => $siswa?->penempatans ?? collect()])</td>
               <td class="py-3.5 px-4">
                 @if ($record->status === 'Hadir')
                   <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -400,7 +402,7 @@
             </tr>
           @empty
             <tr>
-              <td colspan="6" class="text-center py-8 text-slate-400 font-medium">
+              <td colspan="7" class="text-center py-8 text-slate-400 font-medium">
                 Belum ada data presensi yang tercatat.
               </td>
             </tr>

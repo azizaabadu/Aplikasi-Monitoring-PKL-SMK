@@ -84,11 +84,12 @@
                     <span class="text-xs font-semibold text-slate-500">{{ $anak['month_label'] }}</span>
                 </div>
                 <div class="mt-4 overflow-x-auto">
-                    <table class="w-full min-w-[36rem] text-left text-xs">
+                    <table class="w-full min-w-[44rem] text-left text-xs">
                         <thead class="bg-slate-50 text-[10px] font-bold uppercase tracking-wide text-slate-500">
                             <tr>
                                 <th class="px-3 py-3">Tanggal</th>
                                 <th class="px-3 py-3">Jam masuk</th>
+                                <th class="px-3 py-3">Ketepatan jam</th>
                                 <th class="px-3 py-3">Status</th>
                                 <th class="px-3 py-3">Kondisi</th>
                             </tr>
@@ -106,12 +107,13 @@
                                 <tr>
                                     <td class="px-3 py-3 font-semibold text-slate-900">{{ $attendance->tanggal->translatedFormat('l, d M Y') }}</td>
                                     <td class="px-3 py-3 text-slate-700">{{ $attendance->jam_masuk ? substr($attendance->jam_masuk, 0, 5) : '—' }}</td>
+                                    <td class="px-3 py-3">@include('shared.partials.attendance-timeliness', ['attendance' => $attendance, 'placements' => $anak['student']->penempatans])</td>
                                     <td class="px-3 py-3"><span class="rounded-full px-2.5 py-1 text-[10px] font-bold {{ $statusClass }}">{{ $attendance->status }}</span></td>
                                     <td class="px-3 py-3 text-slate-700">{{ $attendance->kondisi ? ucfirst(str_replace('_', ' ', $attendance->kondisi)) : '—' }}</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="px-3 py-8 text-center text-slate-500">Belum ada catatan presensi untuk bulan ini.</td>
+                                    <td colspan="5" class="px-3 py-8 text-center text-slate-500">Belum ada catatan presensi untuk bulan ini.</td>
                                 </tr>
                             @endforelse
                         </tbody>

@@ -91,7 +91,6 @@
                                 </form>
                             </div>
                         @empty
-                            <p class="py-3 text-xs text-amber-700">Belum ada akun pembimbing yang terhubung.</p>
                         @endforelse
                     </div>
 

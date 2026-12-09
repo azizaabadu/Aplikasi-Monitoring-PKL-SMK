@@ -33,6 +33,8 @@ class DudiPeriodFilterTest extends TestCase
             'dudi_id' => $dudi->id,
             'periode_pkl_id' => $period->id,
             'status' => 'disetujui',
+            'hari_kerja' => [1, 2, 3, 4, 5, 6, 7],
+            'jam_masuk' => '08:00:00',
         ]);
         $otherPlacement = Penempatan::factory()->create([
             'dudi_id' => $dudi->id,
@@ -61,6 +63,7 @@ class DudiPeriodFilterTest extends TestCase
             ->assertOk()
             ->assertSee('Lokasi periode aktif')
             ->assertSee('Lokasi periode lama')
+            ->assertSee('Tepat waktu')
             ->assertDontSee('Periode PKL')
             ->assertDontSee('name="periode_pkl_id"', false);
 

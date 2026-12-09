@@ -54,6 +54,7 @@ class AttendanceAlertService
             ->with([
                 'siswa:id,nama',
                 'siswa.absensis' => fn (HasMany $query) => $query->whereDate('tanggal', today()),
+                'penempatan:id,jam_masuk',
             ])
             ->latest()
             ->get()
@@ -115,6 +116,11 @@ class AttendanceAlertService
                 continue;
             }
 
+            if ($attendance->status === 'Hadir'
+                && today()->setTimeFromTimeString((string) $attendance->jam_masuk)->greaterThan($clockIn)) {
+                $createdCount += $this->createWarnings($placement, 'terlambat', 'warning');
+            }
+
             if ($attendance->status === 'Hadir' && $attendance->jam_pulang === null
                 && $now->greaterThanOrEqualTo($clockOut->copy()->addMinutes(30))) {
                 $createdCount += $this->createWarnings($placement, 'belum_absen_pulang', 'warning');
@@ -141,8 +147,14 @@ class AttendanceAlertService
             'belum_absen_masuk' => 'Belum absen masuk',
             'belum_absen_pulang' => 'Belum absen pulang',
             'tanpa_keterangan' => 'Tidak ada presensi tanpa keterangan',
+            'terlambat' => 'Terlambat masuk',
         ];
         $createdCount = 0;
+        $attendance = $student->absensis->first();
+        $actualCheckin = $attendance?->jam_masuk === null
+            ? null
+            : substr((string) $attendance->jam_masuk, 0, 5);
+        $scheduledCheckin = substr((string) $placement->jam_masuk, 0, 5);
 
         foreach ($recipients as $recipient) {
             $name = $student->nama;
@@ -150,16 +162,19 @@ class AttendanceAlertService
                 'siswa' => match ($jenis) {
                     'belum_absen_masuk' => 'Anda belum melakukan absen masuk, padahal jadwal kerja sudah dimulai.',
                     'belum_absen_pulang' => 'Anda belum melakukan absen pulang setelah jadwal kerja berakhir.',
+                    'terlambat' => "Anda terlambat masuk. Jadwal mulai pukul {$scheduledCheckin}, sedangkan Anda absen pukul {$actualCheckin}.",
                     default => 'Anda belum mengirim presensi hari ini. Segera hubungi pembimbing dan berikan keterangan.',
                 },
                 'orang_tua' => match ($jenis) {
                     'belum_absen_masuk' => "Anak Anda, {$name}, belum melakukan absen masuk setelah jadwal kerja dimulai.",
                     'belum_absen_pulang' => "Anak Anda, {$name}, belum melakukan absen pulang setelah jadwal kerja berakhir.",
+                    'terlambat' => "Anak Anda, {$name}, terlambat masuk. Jadwal pukul {$scheduledCheckin}, absen tercatat pukul {$actualCheckin}.",
                     default => "Anak Anda, {$name}, tidak memiliki presensi hari ini tanpa keterangan.",
                 },
                 default => match ($jenis) {
                     'belum_absen_masuk' => "Siswa bimbingan {$name} belum melakukan absen masuk setelah jadwal kerja dimulai.",
                     'belum_absen_pulang' => "Siswa bimbingan {$name} belum melakukan absen pulang setelah jadwal kerja berakhir.",
+                    'terlambat' => "Siswa bimbingan {$name} terlambat masuk. Jadwal pukul {$scheduledCheckin}, absen tercatat pukul {$actualCheckin}.",
                     default => "Siswa bimbingan {$name} tidak memiliki presensi hari ini tanpa keterangan.",
                 },
             };
@@ -198,6 +213,12 @@ class AttendanceAlertService
                 && $attendance->status === 'Hadir'
                 && $attendance->jam_masuk !== null
                 && $attendance->jam_pulang === null,
+            'terlambat' => $attendance !== null
+                && $attendance->status === 'Hadir'
+                && $attendance->jam_masuk !== null
+                && $warning->penempatan?->jam_masuk !== null
+                && today()->setTimeFromTimeString((string) $attendance->jam_masuk)
+                    ->greaterThan(today()->setTimeFromTimeString((string) $warning->penempatan->jam_masuk)),
             'tanpa_keterangan' => $attendance === null,
             default => false,
         };

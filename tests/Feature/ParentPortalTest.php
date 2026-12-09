@@ -42,6 +42,7 @@ class ParentPortalTest extends TestCase
             'dudi_id' => $dudi->id,
             'status' => 'disetujui',
             'hari_kerja' => [1, 2, 3, 4, 5, 6, 7],
+            'jam_masuk' => '08:00:00',
         ]);
         Absensi::query()->create([
             'siswa_id' => $student->id,
@@ -105,6 +106,7 @@ class ParentPortalTest extends TestCase
 
         $this->get(route('orangtua.kehadiran'))
             ->assertSee('08:05')
+            ->assertSee('Terlambat')
             ->assertDontSee('Catatan internal tidak boleh ditampilkan');
         $this->get(route('orangtua.logbook'))
             ->assertSee('Kegiatan jurnal yang disetujui')
