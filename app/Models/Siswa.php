@@ -62,4 +62,9 @@ class Siswa extends Model
     {
         return $this->hasMany(SertifikatDudi::class);
     }
+
+    public function umpanBalikDudi(): HasMany
+    {
+        return $this->hasMany(DudiFeedback::class);
+    }
 }
