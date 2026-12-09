@@ -8,6 +8,7 @@ use App\Models\DudiFeedback;
 use App\Models\OrangTua;
 use App\Models\PeriodePkl;
 use App\Models\Siswa;
+use App\Support\PenilaianFinalCalculator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -140,6 +141,7 @@ class DashboardController extends Controller
             ])
             ->get()
             ->filter(fn (OrangTua $profile): bool => $profile->siswa !== null);
+
         $feedbackByStudentId = DudiFeedback::query()
             ->whereIn('siswa_id', $profiles->pluck('siswa_id'))
             ->where(function (Builder $feedbackQuery): void {
@@ -155,10 +157,12 @@ class DashboardController extends Controller
             ->latest()
             ->get()
             ->groupBy('siswa_id');
-        $nilaiDirilis = (bool) $periodeAktif?->nilai_dirilis;
+
+        $nilaiDirilis = $periodeAktif?->nilai_dirilis_at !== null;
+        $finalGradeCalculator = app(PenilaianFinalCalculator::class);
 
         $anakAnak = $profiles
-            ->map(function (OrangTua $profile) use ($monthStart, $selectedMonth, $selectedDate, $firstAvailableDate, $lastAvailableDate, $periodeAktif, $nilaiDirilis, $feedbackByStudentId): array {
+            ->map(function (OrangTua $profile) use ($monthStart, $selectedMonth, $selectedDate, $firstAvailableDate, $lastAvailableDate, $periodeAktif, $nilaiDirilis, $feedbackByStudentId, $finalGradeCalculator): array {
                 $student = $profile->siswa;
                 $attendance = $student->absensis;
                 $penempatanAktif = $student->penempatans
@@ -210,13 +214,6 @@ class DashboardController extends Controller
                 $approvedJournalCount = (int) $student->jurnals_disetujui_count;
                 $pendingJournalCount = (int) $student->jurnals_menunggu_count;
                 $revisionJournalCount = (int) $student->jurnals_ditolak_count;
-                $assessments = $nilaiDirilis ? $student->penilaians : collect();
-                $assessmentScores = $assessments
-                    ->flatMap(fn ($assessment): array => [
-                        $assessment->nilai_teknis,
-                        $assessment->nilai_non_teknis,
-                    ])
-                    ->filter(fn ($score): bool => $score !== null);
                 $monthNames = [
                     'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
                     'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
@@ -275,8 +272,8 @@ class DashboardController extends Controller
                     'revision_journal_count' => $revisionJournalCount,
                     'approved_journal_rate' => $journalCount > 0 ? round(($approvedJournalCount / $journalCount) * 100) : 0,
                     'recent_journals' => $student->jurnals,
-                    'assessments' => $assessments,
-                    'nilai_akhir' => $assessmentScores->avg(),
+                    'assessments' => $nilaiDirilis ? $student->penilaians : collect(),
+                    'nilai_akhir' => $nilaiDirilis && $periodeAktif ? $finalGradeCalculator->calculate($student, $periodeAktif, $student->penilaians) : null,
                     'nilai_dirilis' => $nilaiDirilis,
                     'feedback' => $feedbackByStudentId->get($student->id, collect())->take(5)->values(),
                     'mentor' => $penempatanAktif?->dudi?->user,

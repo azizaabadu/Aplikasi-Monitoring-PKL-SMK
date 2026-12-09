@@ -26,10 +26,11 @@ searchSiswaPenempatan?.addEventListener('input', () => {
 
 inputSiswaId?.addEventListener('change', () => {
   const selectedStudent = inputSiswaId.selectedOptions[0];
-  const allowedPartnerIds = (selectedStudent?.dataset.mitraIds || '').split(',').filter(Boolean);
   inputMitraSiswa.value = '';
+  const studentMajor = (selectedStudent?.dataset.jurusan || '').trim().toLowerCase();
   [...inputMitraSiswa.options].forEach((option, index) => {
-    option.hidden = index > 0 && allowedPartnerIds.length > 0 && !allowedPartnerIds.includes(option.value);
+    const acceptedMajors = (option.dataset.jurusan || '').split(/[,;|]/).map((major) => major.trim().toLowerCase()).filter(Boolean);
+    option.hidden = index > 0 && (!studentMajor || !acceptedMajors.includes(studentMajor));
   });
 });
 
@@ -95,6 +96,8 @@ async function handlePlottingMasal(event) {
       body: JSON.stringify({
         siswa_id: Number(document.getElementById('inputSiswaId').value),
         dudi_id: Number(document.getElementById('inputMitraSiswa').value),
+        guru_id: Number(document.getElementById('inputGuruPembimbing').value),
+        alasan: document.getElementById('alasanPenempatan').value,
         hari_kerja: selectedDays,
       }),
     });

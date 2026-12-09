@@ -194,7 +194,14 @@ class DashboardController extends Controller
         $action = $request->input('action');
 
         if ($action === 'all') {
-            $penempatansMenunggu = Penempatan::where('status', 'menunggu_persetujuan')->get();
+            $penempatansMenunggu = Penempatan::query()
+                ->with('siswa:id,guru_id')
+                ->where('status', 'menunggu_persetujuan')
+                ->get();
+
+            if ($penempatansMenunggu->contains(fn (Penempatan $penempatan): bool => $penempatan->siswa?->guru_id === null)) {
+                return back()->with('error', 'Tetapkan guru pembimbing untuk setiap siswa sebelum mengesahkan seluruh penempatan.');
+            }
 
             DB::transaction(function () use ($penempatansMenunggu): void {
                 foreach ($penempatansMenunggu as $penempatan) {
@@ -210,9 +217,13 @@ class DashboardController extends Controller
         }
 
         if ($penempatanId) {
-            $penempatan = Penempatan::findOrFail($penempatanId);
+            $penempatan = Penempatan::with('siswa:id,guru_id')->findOrFail($penempatanId);
 
             abort_unless($penempatan->status === 'menunggu_persetujuan', 409);
+
+            if ($penempatan->siswa?->guru_id === null) {
+                return back()->with('error', 'Tetapkan guru pembimbing untuk siswa ini sebelum mengesahkan penempatan.');
+            }
 
             DB::transaction(function () use ($penempatan): void {
                 $penempatan->update([

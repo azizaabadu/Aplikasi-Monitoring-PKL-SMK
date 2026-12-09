@@ -46,11 +46,10 @@
             <i class="fa-solid fa-building w-4 text-center"></i> Data Siswa & DUDI
             @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['placement'] ?? 0, 'menu' => 'placement'])
           </a>
-          <a href="{{ route('siswa.penilaian') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('siswa.penilaian') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
+          <a href="{{ route('siswa.penilaian') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('siswa.penilaian', 'sertifikat.index') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
             <i class="fa-solid fa-award w-4 text-center"></i> Penilaian & Sertifikat
             @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['assessment'] ?? 0, 'menu' => 'assessment'])
           </a>
-          <a href="{{ route('sertifikat.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 transition hover:bg-white/5 hover:text-white"><i class="fa-solid fa-certificate w-4 text-center"></i><span>Sertifikat DUDI</span>@include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['certificate'] ?? 0, 'menu' => 'certificate'])</a>
           <a href="{{ route('siswa.laporan') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('siswa.laporan') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
             <i class="fa-solid fa-file-pdf w-4 text-center"></i> Laporan & Rekapitulasi
           </a>
@@ -80,6 +79,7 @@
 
       <!-- HEADER UTAMA -->
       <header class="bg-white border-b border-slate-200/80 shrink-0 z-30 px-6 py-3.5 flex items-center justify-between gap-4 shadow-sm">
+        @php($siswaProfile = auth()->user()?->siswa)
 
         <!-- 1. Kotak Pencarian Global -->
         <form method="GET" action="{{ route('search') }}" class="relative flex-1 max-w-md">
@@ -107,11 +107,11 @@
           <!-- Profil Pengguna / Siswa -->
           <a href="{{ route('siswa.penempatan') }}" class="flex items-center gap-2.5 pl-2 py-1 rounded-xl hover:bg-slate-50 transition border border-transparent hover:border-slate-200">
             <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-600 to-[#0F1E38] text-white font-black text-xs flex items-center justify-center shadow-sm">
-              RP
+              {{ mb_strtoupper(mb_substr($siswaProfile?->nama ?? auth()->user()->name ?? 'S', 0, 2)) }}
             </div>
             <div class="hidden md:block text-left">
-              <div class="text-xs font-extrabold text-slate-900 leading-tight">Rizky Pratama</div>
-              <div class="text-[10px] font-bold text-sky-700">Siswa PPLG</div>
+              <div class="text-xs font-extrabold text-slate-900 leading-tight">{{ $siswaProfile?->nama ?? auth()->user()->name }}</div>
+              <div class="text-[10px] font-bold text-sky-700">Siswa{{ $siswaProfile?->jurusan ? ' · '.$siswaProfile->jurusan : '' }}</div>
             </div>
           </a>
 

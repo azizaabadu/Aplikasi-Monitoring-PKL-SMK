@@ -25,10 +25,6 @@
         <i class="fa-solid fa-calendar-check text-sky-600"></i>
         {{ $periodePkl ? 'PERIODE PKL T.A. '.$periodePkl->tahun_ajaran : 'PERIODE PKL BELUM AKTIF' }}
       </span>
-      <button type="button" onclick="openModal('modalUsulanMitra')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[10px] font-extrabold tracking-wide transition">
-        <i class="fa-solid fa-clock-rotate-left"></i>
-        <span>{{ $totalUsulanMitra }} Usulan Mitra Siswa Menunggu Verifikasi</span>
-      </button>
     </div>
   </div>
 
@@ -77,21 +73,6 @@
       </div>
       <div class="text-3xl font-black text-slate-900">{{ $totalPembimbingDudi }}</div>
       <div class="text-[11px] text-slate-500">Terhubung ke masing-masing mitra</div>
-    </div>
-
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
-      <div class="flex items-start justify-between gap-2">
-        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">USULAN MITRA SISWA (T8)</span>
-        <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-sm"><i class="fa-solid fa-hourglass-half"></i></span>
-      </div>
-      <div class="flex items-baseline gap-2">
-        <span class="text-3xl font-black text-slate-900">{{ $totalUsulanMitra }}</span>
-        <span class="text-xs font-bold text-amber-600">Menunggu Verifikasi</span>
-      </div>
-      <div class="flex items-center justify-between text-[11px]">
-        <span class="text-slate-500">Diajukan mandiri oleh siswa</span>
-        <button type="button" onclick="openModal('modalUsulanMitra')" class="font-extrabold text-sky-700 hover:underline">Tinjau</button>
-      </div>
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
@@ -191,6 +172,17 @@
             <div class="text-sm font-extrabold text-slate-800">Jurusan awal: {{ $dudi->jurusan ?? 'Belum ditentukan' }}</div>
             <div class="text-[10px] text-slate-500">Terisi: <strong class="text-slate-800">{{ $terisiAktif }} / {{ $kuotaAktif }}</strong> kursi</div>
             <div class="text-[10px] text-slate-500">Sisa: <strong class="text-slate-800">{{ max(0, $kuotaAktif - $terisiAktif) }}</strong> kursi</div>
+            @if ($periodePkl && $dudi->aktif)
+              <form method="POST" action="{{ route('admin.dudis.kuota.update', [$dudi, $periodePkl]) }}" class="mt-2 flex items-end gap-2 text-left">
+                @csrf
+                @method('PUT')
+                <div>
+                  <label for="kuota-{{ $dudi->id }}" class="mb-1 block text-[10px] font-bold text-slate-600">Ubah kuota</label>
+                  <input id="kuota-{{ $dudi->id }}" name="kuota" type="number" min="{{ $terisiAktif }}" max="65535" required value="{{ $kuotaAktif }}" class="w-24 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-800" aria-label="Kuota {{ $dudi->nama_dudi }}">
+                </div>
+                <button type="submit" class="rounded-lg bg-sky-700 px-3 py-2 text-[10px] font-extrabold text-white transition hover:bg-sky-800">Simpan</button>
+              </form>
+            @endif
           </div>
         </div>
 
@@ -294,47 +286,6 @@
     </div>
   </div>
 
-  <!-- Modal Atur Kuota & Usulan Mitra Siswa -->
-  <div id="modalAturKuota" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-black text-slate-900">Atur Kuota Mitra per Jurusan</h3>
-        <button type="button" onclick="closeModal('modalAturKuota')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="space-y-2.5 text-xs">
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-          <span class="font-bold text-slate-800">PPLG</span>
-          <input type="number" min="0" value="12" class="w-20 px-2.5 py-1 border border-slate-200 rounded-lg text-right font-bold">
-        </div>
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-          <span class="font-bold text-slate-800">DKV</span>
-          <input type="number" min="0" value="4" class="w-20 px-2.5 py-1 border border-slate-200 rounded-lg text-right font-bold">
-        </div>
-      </div>
-      <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeModal('modalAturKuota')" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold">Batal</button>
-        <button type="button" onclick="closeModal('modalAturKuota'); showToast('Kuota jurusan untuk periode aktif berhasil disimpan.')" class="px-4 py-2 rounded-xl bg-[#13294B] text-white text-xs font-extrabold">Simpan Kuota</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="modalUsulanMitra" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-black text-slate-900">Verifikasi Usulan Mitra Siswa (T8)</h3>
-        <button type="button" onclick="closeModal('modalUsulanMitra')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs space-y-1">
-        <div class="font-extrabold text-slate-900">CV Kreasi Digital Batam</div>
-        <div class="text-[11px] text-slate-600">Diusulkan oleh: <strong>Rizky Pratama (XII PPLG 1)</strong></div>
-        <div class="text-[10px] text-slate-500">Alamat: Komplek Ruko Nagoya Hill Blok R2</div>
-      </div>
-      <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeModal('modalUsulanMitra'); showToast('Usulan mitra ditolak.')" class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-700 text-xs font-bold">Tolak</button>
-        <button type="button" onclick="closeModal('modalUsulanMitra'); showToast('Usulan mitra disetujui dan ditambahkan sebagai mitra resmi.')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Setujui Mitra Resmi</button>
-      </div>
-    </div>
-  </div>
   @if ($errors->any())
     <script>document.addEventListener('DOMContentLoaded', () => openModal('modalTambahMitra'));</script>
   @endif
