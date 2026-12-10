@@ -4,10 +4,12 @@ namespace App\Http\Controllers\OrangTua;
 
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
+use App\Models\Dudi;
 use App\Models\DudiFeedback;
 use App\Models\OrangTua;
 use App\Models\PeriodePkl;
 use App\Models\Siswa;
+use App\Models\User;
 use App\Support\PenilaianFinalCalculator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -106,9 +108,10 @@ class DashboardController extends Controller
                         ->with([
                             'user:id,name',
                             'guru:id,user_id,nama,kontak,nip',
-                            'guru.user:id,name',
+                            'guru.user:id,name,peran,aktif',
                             'penempatans.dudi:id,user_id,nama_dudi,bidang_usaha,alamat,kontak,pimpinan',
-                            'penempatans.dudi.user:id,name',
+                            'penempatans.dudi.user:id,name,peran,aktif',
+                            'penempatans.dudi.users:id,name,peran,aktif',
                             'penempatans.periodePkl',
                             'penilaians' => fn (Relation $assessmentQuery) => $assessmentQuery
                                 ->where('periode_pkl_id', $periodeId),
@@ -266,6 +269,11 @@ class DashboardController extends Controller
                     'hari_kerja' => $hariKerja,
                     'last_checkin' => $attendance->sortByDesc('tanggal')->first(),
                     'today_checkin' => $todayCheckin,
+                    'teacher_contact_actions' => $this->contactActions($student->guru?->kontak),
+                    'dudi_contact_actions' => $this->contactActions($penempatanAktif?->dudi?->kontak),
+                    'teacher_can_receive_messages' => $student->guru?->user?->peran === 'guru'
+                        && $student->guru->user->aktif,
+                    'dudi_can_receive_messages' => $this->activeDudiUser($penempatanAktif?->dudi) !== null,
                     'journal_count' => $journalCount,
                     'approved_journal_count' => $approvedJournalCount,
                     'pending_journal_count' => $pendingJournalCount,
@@ -292,6 +300,40 @@ class DashboardController extends Controller
             'previousMonth' => $previousMonth,
             'nextMonth' => $nextMonth,
         ];
+    }
+
+    /**
+     * @return array{telephone: ?string, whatsapp: ?string}
+     */
+    private function contactActions(?string $contact): array
+    {
+        $telephone = preg_replace('/[^\d+]/', '', $contact ?? '');
+        $digits = preg_replace('/\D/', '', $contact ?? '');
+        $whatsAppDigits = $digits;
+
+        if (str_starts_with($whatsAppDigits, '0')) {
+            $whatsAppDigits = '62'.substr($whatsAppDigits, 1);
+        }
+
+        return [
+            'telephone' => $digits !== '' ? 'tel:'.$telephone : null,
+            'whatsapp' => strlen($whatsAppDigits) >= 8 && str_starts_with($whatsAppDigits, '62')
+                ? 'https://wa.me/'.$whatsAppDigits
+                : null,
+        ];
+    }
+
+    private function activeDudiUser(?Dudi $dudi): ?User
+    {
+        if ($dudi === null) {
+            return null;
+        }
+
+        $recipient = $dudi->users->first(
+            fn (User $user): bool => $user->peran === 'pembimbing_dudi' && $user->aktif,
+        ) ?? $dudi->user;
+
+        return $recipient?->peran === 'pembimbing_dudi' && $recipient->aktif ? $recipient : null;
     }
 
     /**

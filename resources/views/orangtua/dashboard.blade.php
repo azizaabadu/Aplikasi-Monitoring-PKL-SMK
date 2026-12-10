@@ -143,11 +143,45 @@
                 <div class="rounded-xl bg-slate-50 p-4">
                     <p class="text-sm font-semibold text-slate-700">Guru pembimbing</p>
                     <p class="mt-1 text-sm font-bold text-slate-950">{{ $guru?->name ?? 'Belum ditetapkan' }}</p>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        @if ($anak['teacher_contact_actions']['telephone'])
+                            <a href="{{ $anak['teacher_contact_actions']['telephone'] }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-100">
+                                <i class="fa-solid fa-phone text-sky-700" aria-hidden="true"></i> Telepon
+                            </a>
+                        @endif
+                        @if ($anak['teacher_contact_actions']['whatsapp'])
+                            <a href="{{ $anak['teacher_contact_actions']['whatsapp'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-100">
+                                <i class="fa-brands fa-whatsapp text-emerald-700" aria-hidden="true"></i> WhatsApp
+                            </a>
+                        @endif
+                        @if ($anak['teacher_can_receive_messages'])
+                            <a href="{{ route('orangtua.pesan.create', ['siswa' => $siswa, 'recipientRole' => 'guru']) }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-100">
+                                <i class="fa-regular fa-comment-dots text-sky-700" aria-hidden="true"></i> Kirim pesan
+                            </a>
+                        @endif
+                    </div>
                 </div>
                 <div class="rounded-xl bg-slate-50 p-4">
                     <p class="text-sm font-semibold text-slate-700">Pembimbing tempat magang</p>
                     <p class="mt-1 text-sm font-bold text-slate-950">{{ $mentor?->name ?? $dudi?->pimpinan ?? 'Belum ditetapkan' }}</p>
                     <p class="text-sm text-slate-700">{{ $dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }}</p>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        @if ($anak['dudi_contact_actions']['telephone'])
+                            <a href="{{ $anak['dudi_contact_actions']['telephone'] }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-100">
+                                <i class="fa-solid fa-phone text-sky-700" aria-hidden="true"></i> Telepon
+                            </a>
+                        @endif
+                        @if ($anak['dudi_contact_actions']['whatsapp'])
+                            <a href="{{ $anak['dudi_contact_actions']['whatsapp'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-100">
+                                <i class="fa-brands fa-whatsapp text-emerald-700" aria-hidden="true"></i> WhatsApp
+                            </a>
+                        @endif
+                        @if ($anak['dudi_can_receive_messages'])
+                            <a href="{{ route('orangtua.pesan.create', ['siswa' => $siswa, 'recipientRole' => 'dudi']) }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-100">
+                                <i class="fa-regular fa-comment-dots text-sky-700" aria-hidden="true"></i> Kirim pesan
+                            </a>
+                        @endif
+                    </div>
                 </div>
             </div>
             <a href="{{ route('orangtua.mitra') }}" class="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-slate-300 px-4 py-3 text-sm font-bold text-slate-900 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">

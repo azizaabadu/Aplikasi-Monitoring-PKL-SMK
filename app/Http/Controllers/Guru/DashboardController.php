@@ -135,10 +135,6 @@ class DashboardController extends Controller
             ->where('guru_id', $guru->id)
             ->with('dudi:id,nama_dudi,bidang_usaha,alamat,pimpinan,kontak')
             ->orderBy('nama')
-
-            ->get();
-        return view('guru.siswa-dudi', compact('guru', 'siswas'));
-
             ->paginate(5, ['*'], 'siswa_page')
             ->withQueryString();
 

@@ -79,6 +79,15 @@
                         <span>Mitra & Pembimbing</span>
                         @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['placement'] ?? 0, 'menu' => 'placement'])
                     </a>
+                    <a href="{{ route('orangtua.pesan.index') }}"
+                       @if (request()->routeIs('orangtua.pesan.*')) aria-current="page" @endif
+                       class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.pesan.*') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                        <i class="fa-regular fa-comment-dots w-4 text-center"></i>
+                        <span>Pesan Pembimbing</span>
+                        @if (($unreadParentMessageCount ?? 0) > 0)
+                            <span class="ml-auto rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-extrabold text-white">{{ $unreadParentMessageCount > 99 ? '99+' : $unreadParentMessageCount }}</span>
+                        @endif
+                    </a>
 
                     <!-- 6. Pengaturan Akun Wali -->
                     <a href="{{ route('orangtua.pengaturan') }}"
@@ -186,6 +195,14 @@
                    class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sky-700 {{ request()->routeIs('orangtua.mitra') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
                     Mitra & Pembimbing
                     @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['placement'] ?? 0, 'menu' => 'placement'])
+                </a>
+                <a href="{{ route('orangtua.pesan.index') }}"
+                   @if (request()->routeIs('orangtua.pesan.*')) aria-current="page" @endif
+                   class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sky-700 {{ request()->routeIs('orangtua.pesan.*') ? 'bg-[#0F1E38] text-white' : 'bg-slate-100 text-slate-600' }}">
+                    Pesan
+                    @if (($unreadParentMessageCount ?? 0) > 0)
+                        <span class="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white">{{ $unreadParentMessageCount > 99 ? '99+' : $unreadParentMessageCount }}</span>
+                    @endif
                 </a>
                 <a href="{{ route('orangtua.pengaturan') }}"
                    @if (request()->routeIs('orangtua.pengaturan')) aria-current="page" @endif

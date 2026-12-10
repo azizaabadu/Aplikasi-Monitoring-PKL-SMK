@@ -42,6 +42,13 @@
                         <i class="fa-solid fa-users-rectangle w-4 text-center"></i>
                         <span>Siswa Bimbingan</span>
                     </a>
+                    <a href="{{ route('guru.pesan.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('guru.pesan.*') ? 'bg-sky-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' }}">
+                        <i class="fa-regular fa-comment-dots w-4 text-center"></i>
+                        <span>Pesan Orang Tua</span>
+                        @if (($unreadParentMessageCount ?? 0) > 0)
+                            <span class="ml-auto rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-extrabold text-white">{{ $unreadParentMessageCount > 99 ? '99+' : $unreadParentMessageCount }}</span>
+                        @endif
+                    </a>
                     <a href="{{ route('guru.penilaian') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('guru.penilaian', 'sertifikat.index') ? 'bg-sky-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' }}">
                         <i class="fa-solid fa-award w-4 text-center"></i>
                         <span>Penilaian &amp; Sertifikat</span>

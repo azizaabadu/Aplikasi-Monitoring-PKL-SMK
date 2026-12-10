@@ -197,13 +197,22 @@ class DudiWorkflowTest extends TestCase
             'tanggal_mulai' => today()->subDays(10)->toDateString(),
             'tanggal_selesai' => today()->addDays(10)->toDateString(),
         ]);
-        $oldDudi = Dudi::factory()->create(['nama_dudi' => 'Mitra Sebelumnya']);
-        $newDudi = Dudi::factory()->create(['nama_dudi' => 'Mitra Pengganti']);
+        $guruUser = User::factory()->create(['peran' => 'guru']);
+        $guru = Guru::query()->create(['user_id' => $guruUser->id, 'nama' => 'Guru Pembimbing']);
+        $oldDudi = Dudi::factory()->create(['nama_dudi' => 'Mitra Sebelumnya', 'jurusan' => 'RPL']);
+        $newDudi = Dudi::factory()->create(['nama_dudi' => 'Mitra Pengganti', 'jurusan' => 'RPL']);
+        DudiKuota::factory()->create([
+            'dudi_id' => $newDudi->id,
+            'periode_pkl_id' => $period->id,
+            'kuota' => 2,
+        ]);
         $existingStudent = Siswa::factory()->create([
             'user_id' => $studentUser->id,
             'dudi_id' => $oldDudi->id,
+            'guru_id' => $guru->id,
+            'jurusan' => 'RPL',
         ]);
-        $newStudent = Siswa::factory()->create();
+        $newStudent = Siswa::factory()->create(['guru_id' => $guru->id, 'jurusan' => 'RPL']);
         $existingPlacement = Penempatan::factory()->create([
             'siswa_id' => $existingStudent->id,
             'periode_pkl_id' => $period->id,

@@ -270,6 +270,8 @@ class PenempatanController extends Controller
                         'catatan_penolakan' => null,
                         'alasan_perubahan' => $data['alasan'],
                     ]);
+                $siswa->dudi_id = null;
+                $siswa->save();
 
                 PenempatanHistory::query()->create([
                     'penempatan_id' => $penempatan->id,

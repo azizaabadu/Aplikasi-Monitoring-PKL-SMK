@@ -9,6 +9,9 @@ use App\Models\PeriodePkl;
 use App\Models\Siswa;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class CheckinWorkflowTest extends TestCase
@@ -31,7 +34,7 @@ class CheckinWorkflowTest extends TestCase
         $response = $this->actingAs($student)
             ->from(route('siswa.checkin'))
             ->post(route('siswa.checkin.store'), [
-                'status' => 'Hadir',
+                'status' => 'Izin',
                 'kondisi' => 'baik',
             ]);
 
@@ -60,6 +63,14 @@ class CheckinWorkflowTest extends TestCase
             'status' => 'disetujui',
             'hari_kerja' => [1, 2, 3, 4, 5, 6, 7],
         ]);
+        DB::table('dudi_locations')->insert([
+            'dudi_id' => $dudi->id,
+            'latitude' => 1.3,
+            'longitude' => 103.8,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        Storage::fake('local');
 
         $response = $this->actingAs($studentUser)
             ->from(route('siswa.checkin'))
@@ -68,17 +79,36 @@ class CheckinWorkflowTest extends TestCase
                 'kondisi' => 'kurang_sehat',
                 'ada_kendala' => '1',
                 'catatan' => 'Memulai kegiatan praktik.',
+                'foto_selifie' => UploadedFile::fake()->image('presensi.jpg'),
+                'latitude' => 1.3,
+                'longitude' => 103.8,
+                'accuracy_meters' => 4,
+                'location_checked_at' => now()->timestamp,
             ]);
 
-        $response->assertRedirect(route('siswa.checkin'));
+        $response->assertRedirect(route('siswa.checkin'))
+            ->assertSessionHas('status', 'Check-in kehadiran dan kondisi hari ini berhasil dicatat.');
         $this->assertDatabaseHas('absensis', [
             'siswa_id' => $student->id,
             'status' => 'Hadir',
             'kondisi' => 'kurang_sehat',
             'ada_kendala' => true,
             'catatan' => 'Memulai kegiatan praktik.',
-            'lokasi' => $dudi->nama_dudi,
+            'lokasi' => $dudi->nama_dudi.' (1.300000, 103.800000; akurasi ±4 m)',
         ]);
+        $attendance = Absensi::query()->where('siswa_id', $student->id)->firstOrFail();
+        Storage::disk('local')->assertExists($attendance->foto_selifie);
+
+        $this->actingAs($studentUser)
+            ->get(route('siswa.checkin.foto', $attendance))
+            ->assertOk();
+
+        $otherStudentUser = User::factory()->create(['peran' => 'siswa']);
+        Siswa::factory()->create(['user_id' => $otherStudentUser->id]);
+        $this->actingAs($otherStudentUser)
+            ->get(route('siswa.checkin.foto', $attendance))
+            ->assertForbidden();
+
         $this->actingAs($studentUser)
             ->get(route('siswa.checkin'))
             ->assertOk()
@@ -145,16 +175,35 @@ class CheckinWorkflowTest extends TestCase
             'status' => 'disetujui',
             'hari_kerja' => [1, 2, 3, 4, 5, 6, 7],
         ]);
+        DB::table('dudi_locations')->insert([
+            'dudi_id' => $dudi->id,
+            'latitude' => 1.3,
+            'longitude' => 103.8,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        Storage::fake('local');
+        $checkinPayload = [
+            'status' => 'Hadir',
+            'kondisi' => 'baik',
+            'foto_selifie' => UploadedFile::fake()->image('presensi-pagi.jpg'),
+            'latitude' => 1.3,
+            'longitude' => 103.8,
+            'accuracy_meters' => 4,
+            'location_checked_at' => now()->timestamp,
+        ];
 
         $this->actingAs($studentUser)
             ->from(route('siswa.checkin'))
-            ->post(route('siswa.checkin.store'), ['status' => 'Hadir', 'kondisi' => 'baik'])
+            ->post(route('siswa.checkin.store'), $checkinPayload)
             ->assertRedirect(route('siswa.checkin'));
 
         $this->travelTo('2026-12-07 08:03:00');
+        $checkinPayload['foto_selifie'] = UploadedFile::fake()->image('presensi-perbarui.jpg');
+        $checkinPayload['location_checked_at'] = now()->timestamp;
         $this->actingAs($studentUser)
             ->from(route('siswa.checkin'))
-            ->post(route('siswa.checkin.store'), ['status' => 'Hadir', 'kondisi' => 'baik'])
+            ->post(route('siswa.checkin.store'), $checkinPayload)
             ->assertRedirect(route('siswa.checkin'));
 
         $this->travelTo('2026-12-07 17:30:00');
