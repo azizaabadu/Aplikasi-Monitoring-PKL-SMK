@@ -1,5 +1,6 @@
 const form = document.getElementById('student-checkin-form');
 const radar = document.getElementById('student-geofence-radar');
+const LOCATION_READING_KEY = 'student-geofence-reading';
 
 if (form && radar) {
     const radiusMeters = Number(radar.dataset.radiusMeters || 5);
@@ -175,6 +176,11 @@ if (form && radar) {
             : `Anda sekitar ${Math.round(distance)} meter dari kantor. Presensi Hadir hanya dapat dikirim dalam radius ${radiusMeters} meter.`;
 
         locationReading = { latitude, longitude, accuracy, insideZone, checkedAt: Date.now() };
+        try {
+            sessionStorage.setItem(LOCATION_READING_KEY, JSON.stringify({ ...locationReading, distance }));
+        } catch {
+            // Lokasi tetap dapat dipakai pada halaman ini meski penyimpanan sesi dinonaktifkan.
+        }
         writeLocationToForm(locationReading);
         locationButton.disabled = false;
     }
@@ -207,6 +213,11 @@ if (form && radar) {
             };
 
             locationReading = null;
+            try {
+                sessionStorage.removeItem(LOCATION_READING_KEY);
+            } catch {
+                // Penyimpanan sesi tidak diperlukan untuk menampilkan pesan kegagalan GPS.
+            }
             writeLocationToForm(null);
             locationMessage.textContent = messages[error.code] || 'Lokasi gagal diperiksa. Coba lagi.';
             zoneStatus.textContent = 'Lokasi gagal diperiksa';

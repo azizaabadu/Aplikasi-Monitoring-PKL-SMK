@@ -160,7 +160,7 @@
           </tr>
         </thead>
         <tbody id="siswaTableBody" class="divide-y divide-slate-100">
-          @forelse ($penempatans as $penempatan)
+          @foreach ($penempatans as $penempatan)
             @php
               $siswaItem = $penempatan->siswa;
               $statusLabel = str_replace('_', ' ', $penempatan->status);
@@ -173,9 +173,7 @@
               <td class="py-3.5 px-3 guru-cell font-bold text-slate-800">{{ $siswaItem->guru?->nama ?? 'Belum ditetapkan' }}</td>
               <td class="py-3.5 px-3"><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full {{ $penempatan->status === 'disetujui' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-200 text-amber-800' }} border text-[10px] font-extrabold">{{ ucfirst($statusLabel) }}</span></td>
             </tr>
-          @empty
-            <tr><td colspan="6" class="py-6 text-center text-sm text-slate-500">Belum ada penempatan pada periode ini.</td></tr>
-          @endforelse
+          @endforeach
 
           @foreach ($siswasBelumDitempatkan as $siswaItem)
             <tr class="siswa-row hover:bg-slate-50/70 align-top" data-locked="false">
@@ -186,9 +184,16 @@
               <td class="py-3.5 px-3 guru-cell font-bold text-slate-800">{{ $siswaItem->guru?->nama ?? 'Belum ditetapkan' }}</td>
               <td class="py-3.5 px-3"><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-extrabold">Belum ditempatkan</span></td>
             </tr>
-          @endforeach</tbody>
+          @endforeach
+          <tr id="siswaNoSearchResults" class="{{ $penempatans->isEmpty() && $siswasBelumDitempatkan->isEmpty() ? '' : 'hidden' }}">
+            <td colspan="6" class="py-6 text-center text-sm text-slate-500">
+              {{ $penempatans->isEmpty() && $siswasBelumDitempatkan->isEmpty() ? 'Belum ada data siswa untuk ditampilkan.' : 'Tidak ada siswa yang sesuai dengan pencarian atau filter.' }}
+            </td>
+          </tr>
+        </tbody>
       </table>
     </div>
+    <div id="siswaPagination" class="border-t border-slate-100 p-4"></div>
   </section>
 
   <!-- Modal Bagi Siswa ke Mitra (PRD T3) -->
