@@ -23,37 +23,6 @@
         <i class="fa-solid fa-rotate text-[10px] text-sky-600"></i>
         <span>Segarkan Data</span>
       </a>
-      <details class="group relative z-20">
-      <summary aria-label="Buka pemberitahuan terkirim" class="relative flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-xs transition hover:bg-slate-50 hover:text-sky-700 [&::-webkit-details-marker]:hidden">
-        <i class="fa-regular fa-message text-sm"></i>
-        @if ($pemberitahuan->isNotEmpty())
-          <span class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-sky-600 px-1 text-[9px] font-bold text-white">{{ $pemberitahuan->count() }}</span>
-        @endif
-      </summary>
-      <div class="absolute right-0 top-full mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
-        <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-          <div>
-            <h2 class="text-sm font-black text-slate-900">Pemberitahuan Terkirim</h2>
-            <p class="mt-0.5 text-[11px] text-slate-500">Terbaru dari admin</p>
-          </div>
-          <a href="{{ route('notifications') }}" class="text-[11px] font-bold text-sky-700 hover:underline">Lihat semua</a>
-        </div>
-        <div class="max-h-80 space-y-2 overflow-y-auto p-3">
-          @forelse ($pemberitahuan as $item)
-            <div class="rounded-xl border border-slate-100 bg-slate-50 p-3">
-              <div class="flex items-start justify-between gap-3">
-                <p class="text-xs font-bold text-slate-900">{{ $item->judul }}</p>
-                <form method="POST" action="{{ route('admin.pemberitahuan.destroy', $item) }}" onsubmit="return confirm('Hapus pemberitahuan ini dari dashboard penerima?')">@csrf @method('DELETE')<button class="text-[10px] font-bold text-rose-600 hover:underline">Hapus</button></form>
-              </div>
-              <p class="mt-1 line-clamp-2 text-[11px] text-slate-600">{{ $item->isi }}</p>
-              <p class="mt-2 text-[10px] text-slate-500">{{ $item->tanggal_kegiatan?->translatedFormat('d F Y') ?? 'Tanpa tanggal' }} · {{ $item->lokasi ?? 'Lokasi belum dicantumkan' }}</p>
-            </div>
-          @empty
-            <p class="rounded-xl bg-slate-50 p-4 text-xs text-slate-500">Belum ada pemberitahuan yang dikirim.</p>
-          @endforelse
-        </div>
-      </div>
-      </details>
     </div>
   </div>
 
@@ -92,7 +61,6 @@
         <i class="fa-solid fa-arrow-right text-xs text-sky-300"></i>
         <span>Atur Tahun Ajaran PKL</span>
       </a>
-      <a href="{{ route('admin.manajemen-siswa') }}" class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 flex items-center justify-center gap-2 transition"><i class="fa-solid fa-user-group"></i> Kelola Penempatan Siswa</a>
     </div>
   </div>
 
@@ -237,8 +205,8 @@
           <div class="flex items-center gap-3">
             <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-sitemap"></i></span>
             <div>
-              <div class="font-extrabold text-slate-900">Periode &amp; Penempatan</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">Masa pengajuan, plot mitra &amp; guru</div>
+              <div class="font-extrabold text-slate-900">Siswa &amp; Penempatan</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Plot siswa ke mitra &amp; guru pembimbing</div>
             </div>
           </div>
           <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>

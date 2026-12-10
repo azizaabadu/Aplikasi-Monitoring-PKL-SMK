@@ -224,9 +224,6 @@
                 </h3>
                 <p class="text-xs text-slate-500 mt-0.5">Penetapan siswa ke mitra industri PKL.</p>
             </div>
-            <a href="{{ route('kepsek.penempatan') }}" class="text-xs font-bold text-amber-600 hover:underline">
-                Lihat Semua Penempatan &rsaquo;
-            </a>
         </div>
 
         <div class="overflow-x-auto">

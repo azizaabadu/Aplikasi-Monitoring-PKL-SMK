@@ -9,11 +9,20 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CheckinController extends Controller
 {
     private const GEOFENCE_RADIUS_METERS = 5;
+
+    private const TEMPORARY_TEST_DUDI_NAME = 'PT Solusi Teknologi Nusantara';
+
+    private const TEMPORARY_TEST_OFFICE_LATITUDE = 1.1298;
+
+    private const TEMPORARY_TEST_OFFICE_LONGITUDE = 104.0531;
 
     public function index(Request $request): View
     {
@@ -30,8 +39,9 @@ class CheckinController extends Controller
         $penempatanAktif = $siswa?->penempatans
             ->first(fn ($penempatan): bool => $penempatan->status === 'disetujui' && $penempatan->periodePkl?->status === 'berjalan');
         $officeLocation = $penempatanAktif
-            ? DB::table('dudi_locations')->where('dudi_id', $penempatanAktif->dudi_id)->first()
+            ? $this->officeLocationForDudi((int) $penempatanAktif->dudi_id)
             : null;
+        $temporaryOfficeLocation = (bool) ($officeLocation->is_temporary_test_coordinate ?? false);
         $radiusMeters = self::GEOFENCE_RADIUS_METERS;
         $hariKerja = $penempatanAktif?->hari_kerja ?? [1, 2, 3, 4, 5];
         $isHariKerja = in_array(now()->dayOfWeekIso, $hariKerja, true);
@@ -102,6 +112,7 @@ class CheckinController extends Controller
             'siswa',
             'penempatanAktif',
             'officeLocation',
+            'temporaryOfficeLocation',
             'radiusMeters',
             'todayCheckin',
             'attendanceHistory',
@@ -125,9 +136,15 @@ class CheckinController extends Controller
             'kondisi' => ['required', 'in:baik,kurang_sehat'],
             'ada_kendala' => ['sometimes', 'boolean'],
             'catatan' => ['nullable', 'string', 'max:500'],
+            'foto_selifie' => ['required_if:status,Hadir', 'nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'latitude' => ['required_if:status,Hadir', 'nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['required_if:status,Hadir', 'nullable', 'numeric', 'between:-180,180'],
+            'accuracy_meters' => ['required_if:status,Hadir', 'nullable', 'numeric', 'min:0', 'max:10000'],
+            'location_checked_at' => ['required_if:status,Hadir', 'nullable', 'integer'],
         ], [
             'status.required' => 'Pilih status kehadiran Anda hari ini.',
             'kondisi.required' => 'Pilih kondisi kesehatan Anda hari ini.',
+            'foto_selifie.required_if' => 'Ambil foto selfie melalui kamera sebelum menyimpan presensi Hadir.',
         ]);
 
         $user = $request->user();
@@ -147,16 +164,34 @@ class CheckinController extends Controller
             return back()->with('error', 'Hari ini tidak termasuk jadwal masuk magang Anda.');
         }
 
+        $locationText = $penempatanAktif?->dudi?->nama_dudi ?? $siswa->dudi?->nama_dudi ?? 'Lokasi PKL';
+
+        if ($validated['status'] === 'Hadir') {
+            $location = $this->validateAttendanceLocation($validated, $penempatanAktif?->dudi_id);
+            $locationText = sprintf(
+                '%s (%.6f, %.6f; akurasi ±%.0f m)',
+                $locationText,
+                $location['latitude'],
+                $location['longitude'],
+                $location['accuracy'],
+            );
+        }
+
         $today = now()->toDateString();
         $nowTime = now()->format('H:i:s');
-
-        $attendance = Absensi::query()
+        $todayAttendance = Absensi::query()
             ->where('siswa_id', $siswa->id)
             ->whereDate('tanggal', $today)
-            ->first() ?? new Absensi([
-                'siswa_id' => $siswa->id,
-                'tanggal' => $today,
-            ]);
+            ->first();
+        $previousSelfiePath = $todayAttendance?->foto_selifie;
+        $selfiePath = $request->hasFile('foto_selifie')
+            ? $request->file('foto_selifie')->store('absensi', 'local')
+            : $previousSelfiePath;
+
+        $attendance = $todayAttendance ?? new Absensi([
+            'siswa_id' => $siswa->id,
+            'tanggal' => $today,
+        ]);
         $attendance->fill([
             'jam_masuk' => $validated['status'] === 'Hadir' ? ($attendance->jam_masuk ?? $nowTime) : null,
             'jam_pulang' => $validated['status'] === 'Hadir' ? $attendance->jam_pulang : null,
@@ -164,9 +199,14 @@ class CheckinController extends Controller
             'kondisi' => $validated['kondisi'],
             'ada_kendala' => (bool) ($validated['ada_kendala'] ?? false),
             'catatan' => $validated['catatan'] ?? null,
-            'lokasi' => $penempatanAktif?->dudi?->nama_dudi ?? $siswa->dudi?->nama_dudi ?? 'Lokasi PKL',
+            'lokasi' => $locationText,
+            'foto_selifie' => $selfiePath,
         ]);
         $attendance->save();
+
+        if ($request->hasFile('foto_selifie') && $previousSelfiePath) {
+            Storage::disk('local')->delete($previousSelfiePath);
+        }
 
         return back()->with('status', 'Check-in kehadiran dan kondisi hari ini berhasil dicatat.');
     }
@@ -194,5 +234,100 @@ class CheckinController extends Controller
         });
 
         return back()->with('status', 'Absen pulang berhasil dicatat.');
+    }
+
+    public function foto(Request $request, Absensi $absensi): BinaryFileResponse
+    {
+        $siswaId = $request->user()->siswa()->value('id');
+        abort_unless($siswaId !== null && (int) $absensi->siswa_id === (int) $siswaId, 403);
+        abort_unless($absensi->foto_selifie !== null, 404);
+
+        $path = Storage::disk('local')->path($absensi->foto_selifie);
+        abort_unless(is_file($path), 404);
+
+        return response()->file($path, ['Content-Disposition' => 'inline']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array{latitude: float, longitude: float, accuracy: float}
+     */
+    private function validateAttendanceLocation(array $validated, ?int $dudiId): array
+    {
+        if (! $dudiId) {
+            throw ValidationException::withMessages([
+                'latitude' => 'Penempatan DUDI aktif belum tersedia. Hubungi admin sekolah sebelum mengisi presensi Hadir.',
+            ]);
+        }
+
+        $officeLocation = $this->officeLocationForDudi($dudiId);
+
+        if (! $officeLocation) {
+            throw ValidationException::withMessages([
+                'latitude' => 'Titik koordinat kantor DUDI belum disetel. Minta pembimbing DUDI menyimpannya melalui menu Pengaturan.',
+            ]);
+        }
+
+        $checkedAt = (int) $validated['location_checked_at'];
+
+        if ($checkedAt < now()->subMinute()->timestamp || $checkedAt > now()->addSeconds(5)->timestamp) {
+            throw ValidationException::withMessages([
+                'latitude' => 'Pemeriksaan lokasi sudah kedaluwarsa. Periksa lokasi sekali lagi sebelum mengirim presensi.',
+            ]);
+        }
+
+        $latitude = (float) $validated['latitude'];
+        $longitude = (float) $validated['longitude'];
+        $distance = $this->distanceInMeters(
+            (float) $officeLocation->latitude,
+            (float) $officeLocation->longitude,
+            $latitude,
+            $longitude,
+        );
+
+        if ($distance > self::GEOFENCE_RADIUS_METERS) {
+            throw ValidationException::withMessages([
+                'latitude' => 'Lokasi Anda sekitar '.round($distance).' meter dari kantor DUDI. Presensi Hadir hanya bisa dikirim dalam radius '.self::GEOFENCE_RADIUS_METERS.' meter.',
+            ]);
+        }
+
+        return [
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+            'accuracy' => (float) $validated['accuracy_meters'],
+        ];
+    }
+
+    private function officeLocationForDudi(int $dudiId): ?object
+    {
+        $officeLocation = DB::table('dudi_locations')->where('dudi_id', $dudiId)->first();
+
+        if ($officeLocation) {
+            return $officeLocation;
+        }
+
+        $dudiName = DB::table('dudis')->where('id', $dudiId)->value('nama_dudi');
+
+        if ($dudiName !== self::TEMPORARY_TEST_DUDI_NAME) {
+            return null;
+        }
+
+        return (object) [
+            'latitude' => self::TEMPORARY_TEST_OFFICE_LATITUDE,
+            'longitude' => self::TEMPORARY_TEST_OFFICE_LONGITUDE,
+            'accuracy_meters' => null,
+            'is_temporary_test_coordinate' => true,
+        ];
+    }
+
+    private function distanceInMeters(float $latitudeA, float $longitudeA, float $latitudeB, float $longitudeB): float
+    {
+        $earthRadiusMeters = 6_371_000;
+        $latitudeDelta = deg2rad($latitudeB - $latitudeA);
+        $longitudeDelta = deg2rad($longitudeB - $longitudeA);
+        $a = sin($latitudeDelta / 2) ** 2
+            + cos(deg2rad($latitudeA)) * cos(deg2rad($latitudeB)) * sin($longitudeDelta / 2) ** 2;
+
+        return $earthRadiusMeters * 2 * atan2(sqrt($a), sqrt(1 - $a));
     }
 }

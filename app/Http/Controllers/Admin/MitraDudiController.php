@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Dudi;
 use App\Models\DudiKuota;
+use App\Models\DudiPartnershipRequest;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Models\User;
@@ -68,7 +69,9 @@ class MitraDudiController extends Controller
             ->whereDoesntHave('partnershipRequests', fn (Builder $query) => $query->where('status', 'menunggu'))
             ->count();
         $totalPembimbingDudi = User::query()->where('peran', 'pembimbing_dudi')->where('aktif', true)->count();
-        $totalUsulanMitra = 0;
+        $totalUsulanMitra = DudiPartnershipRequest::query()
+            ->where('status', 'menunggu')
+            ->count();
         $totalKuota = $activePeriodId === null
             ? 0
             : DudiKuota::query()->where('periode_pkl_id', $activePeriodId)->sum('kuota');

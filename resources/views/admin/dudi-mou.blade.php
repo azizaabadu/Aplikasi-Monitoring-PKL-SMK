@@ -94,6 +94,15 @@
         </div>
       </div>
     </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
+      <div class="flex items-start justify-between gap-2">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">USULAN KERJA SAMA</span>
+        <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm"><i class="fa-solid fa-handshake"></i></span>
+      </div>
+      <div class="text-3xl font-black text-slate-900">{{ $totalUsulanMitra }}</div>
+      <div class="text-[11px] text-slate-500">Menunggu konfirmasi dari mitra DUDI</div>
+    </div>
   </div>
 
   <!-- Filter & Pencarian (PRD D3) -->

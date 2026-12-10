@@ -1,6 +1,6 @@
 @extends('layouts.guru')
 
-@section('title', 'Jurnal & Logbook Siswa - PKL.ID')
+@section('title', 'Logbook Siswa - PKL.ID')
 
 @section('content')
 <div class="space-y-5">
@@ -20,12 +20,19 @@
         <div class="w-fit rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-bold text-indigo-700">Guru Pembimbing: {{ $guru->nama ?? auth()->user()->name }}</div>
     </header>
 
+
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-xl font-black text-slate-900">Logbook Siswa Bimbingan</h1>
+            <p class="text-xs text-slate-500">Pantau pengisian kegiatan harian siswa bimbingan Anda, tinjau status pengesahan DUDI, dan berikan komentar pembinaan sesuai PRD L4.</p>
+
     <section aria-label="Ringkasan status logbook" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
             <span class="rounded-xl bg-indigo-600 px-3 py-1.5 text-white">Semua ({{ $totalLogbooks }})</span>
             <span class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-amber-700">Menunggu DUDI ({{ $pendingLogbooks }})</span>
             <span class="rounded-xl border border-orange-200 bg-orange-50 px-3 py-1.5 text-orange-700">Perlu Revisi ({{ $rejectedLogbooks }})</span>
             <span class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-emerald-700">Disahkan DUDI ({{ $approvedLogbooks }})</span>
+
         </div>
         <span class="text-[11px] font-semibold text-slate-400">Total: {{ $totalStudents }} Siswa Bimbingan</span>
     </section>

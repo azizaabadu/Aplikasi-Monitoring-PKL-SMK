@@ -25,6 +25,7 @@ use App\Http\Controllers\Guru\LaporanController as GuruLaporanController;
 use App\Http\Controllers\Guru\PresensiController as GuruPresensiController;
 use App\Http\Controllers\Kepsek\DashboardController as KepsekDashboardController;
 use App\Http\Controllers\OrangTua\DashboardController as OrangTuaDashboardController;
+use App\Http\Controllers\ParentConversationController;
 use App\Http\Controllers\SertifikatDudiController;
 use App\Http\Controllers\Siswa\CheckinController as SiswaCheckinController;
 use App\Http\Controllers\Siswa\DashboardController as SiswaDashboardController;
@@ -152,7 +153,6 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::get('/logbook', [GuruDashboardController::class, 'logbook'])->name('logbook');
         Route::post('/logbook/{jurnal}/komentar', [GuruDashboardController::class, 'komentarLogbook'])->name('logbook.komentar');
         Route::get('/siswa-dudi', [GuruDashboardController::class, 'siswaDudi'])->name('siswa-dudi');
-        Route::patch('/umpan-balik-dudi/{feedback}/dibaca', [GuruDashboardController::class, 'markDudiFeedbackRead'])->name('feedback-dudi.read');
         Route::get('/umpan-balik', [GuruDashboardController::class, 'feedback'])->name('feedback');
         Route::post('/umpan-balik/{dudiFeedback}/tindak-lanjut', [GuruDashboardController::class, 'updateFeedback'])->name('feedback.update');
         Route::get('/penilaian', [GuruDashboardController::class, 'penilaian'])->name('penilaian');
@@ -165,6 +165,11 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::get('/laporan/kehadiran.csv', [GuruLaporanController::class, 'attendance'])->name('laporan.kehadiran');
         Route::get('/pengaturan', [GuruDashboardController::class, 'pengaturan'])->name('pengaturan');
         Route::put('/pengaturan/password', [GuruDashboardController::class, 'updatePassword'])->name('pengaturan.password');
+        Route::get('/pesan', [ParentConversationController::class, 'index'])->name('pesan.index');
+        Route::get('/pesan/{conversation}', [ParentConversationController::class, 'show'])->name('pesan.show');
+        Route::post('/pesan/{conversation}/balas', [ParentConversationController::class, 'reply'])
+            ->middleware('throttle:10,1')
+            ->name('pesan.reply');
     });
 
     // RUTE DASHBOARD PEMBIMBING DUDI (PRD L3, N2)
@@ -194,6 +199,11 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::get('/pengaturan', [DudiDashboardController::class, 'pengaturan'])->name('pengaturan');
         Route::put('/pengaturan', [DudiDashboardController::class, 'updatePengaturan'])->name('pengaturan.update');
         Route::put('/pengaturan/lokasi-kantor', [DudiDashboardController::class, 'updateOfficeLocation'])->name('pengaturan.lokasi');
+        Route::get('/pesan', [ParentConversationController::class, 'index'])->name('pesan.index');
+        Route::get('/pesan/{conversation}', [ParentConversationController::class, 'show'])->name('pesan.show');
+        Route::post('/pesan/{conversation}/balas', [ParentConversationController::class, 'reply'])
+            ->middleware('throttle:10,1')
+            ->name('pesan.reply');
         Route::put('/pengaturan/password', [DudiDashboardController::class, 'updatePassword'])->name('pengaturan.password');
     });
 
@@ -205,6 +215,7 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::get('/checkin', [SiswaCheckinController::class, 'index'])->name('checkin');
         Route::post('/checkin', [SiswaCheckinController::class, 'store'])->name('checkin.store');
         Route::post('/checkin/pulang', [SiswaCheckinController::class, 'checkout'])->name('checkin.checkout');
+        Route::get('/checkin/{absensi}/foto', [SiswaCheckinController::class, 'foto'])->name('checkin.foto');
         Route::get('/logbook', [SiswaLogbookController::class, 'index'])->name('logbook');
         Route::post('/logbook', [SiswaLogbookController::class, 'store'])->name('logbook.store');
         Route::get('/logbook/{jurnal}/foto', [SiswaLogbookController::class, 'foto'])->name('logbook.foto');
@@ -249,6 +260,15 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::get('/pengaturan', [OrangTuaDashboardController::class, 'pengaturan'])->name('pengaturan');
         Route::get('/anak/{siswa}', [OrangTuaDashboardController::class, 'show'])->name('anak');
         Route::post('/pengaturan/password', [OrangTuaDashboardController::class, 'updatePassword'])->name('pengaturan.password');
+        Route::get('/pesan', [ParentConversationController::class, 'index'])->name('pesan.index');
+        Route::get('/pesan/anak/{siswa}/{recipientRole}', [ParentConversationController::class, 'create'])->name('pesan.create');
+        Route::post('/pesan/anak/{siswa}/{recipientRole}', [ParentConversationController::class, 'store'])
+            ->middleware('throttle:10,1')
+            ->name('pesan.store');
+        Route::get('/pesan/{conversation}', [ParentConversationController::class, 'show'])->name('pesan.show');
+        Route::post('/pesan/{conversation}/balas', [ParentConversationController::class, 'reply'])
+            ->middleware('throttle:10,1')
+            ->name('pesan.reply');
     });
 
     // RUTE DASHBOARD KEPALA SEKOLAH (PRD T6, 5.8)

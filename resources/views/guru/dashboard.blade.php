@@ -10,9 +10,13 @@
             <p class="text-sm font-bold text-sky-200">Ringkasan bimbingan</p>
             <h1 class="mt-1 text-2xl font-extrabold">Dashboard Guru Pembimbing</h1>
             <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-200">Pantau presensi dan catatan magang siswa bimbingan dari data yang mereka kirim.</p>
+
+            <span class="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white">
+
             <a href="{{ route('guru.feedback') }}" class="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/20">
+
                 Umpan balik DUDI <span class="rounded-full bg-rose-500 px-2 py-0.5 text-[10px]">{{ $newDudiFeedbackCount }} baru</span>
-            </a>
+            </span>
         </div>
         <a href="{{ route('guru.presensi') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-slate-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300">
             Buka presensi siswa <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>

@@ -22,7 +22,10 @@
         </section>
 
         <section class="rounded-2xl border border-sky-200 bg-white p-5 shadow-sm sm:p-6">
-            <div class="mb-4 flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i></span><div><h2 class="text-sm font-black text-slate-900">Titik kantor untuk radar jurnal</h2><p class="text-xs text-slate-500">Simpan titik ini saat Anda berada di kantor DUDI. Jurnal siswa dibatasi dalam radius maksimal 5 meter.</p></div></div>
+            <div class="mb-4 flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i></span><div><h2 class="text-sm font-black text-slate-900">Titik kantor untuk geofence presensi</h2><p class="text-xs text-slate-500">Simpan titik ini saat berada di kantor DUDI. Presensi hadir siswa hanya dapat dikirim dalam radius maksimal 5 meter.</p></div></div>
+            @php
+                $temporaryTestLocation = ! $officeLocation && $dudi->nama_dudi === 'PT Solusi Teknologi Nusantara';
+            @endphp
             @if ($officeLocation)
                 <p class="mb-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
                     Titik kantor tersimpan: {{ number_format((float) $officeLocation->latitude, 6) }}, {{ number_format((float) $officeLocation->longitude, 6) }}
@@ -30,15 +33,17 @@
                         · Akurasi GPS ±{{ number_format((float) $officeLocation->accuracy_meters, 0) }} m
                     @endif
                 </p>
+            @elseif ($temporaryTestLocation)
+                <p class="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900">Koordinat uji sementara yang dipakai radar siswa: 1.129800° N, 104.053100° E. Titik ini hanya untuk percobaan; Anda tidak perlu mencari koordinat sekarang. Simpan titik kantor resmi setelah uji coba.</p>
             @else
-                <p class="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">Titik kantor belum disimpan. Siswa belum dapat mengirim jurnal sampai titik ini ditetapkan.</p>
+                <p class="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">Titik kantor belum disimpan. Siswa belum dapat mengirim presensi hadir sampai titik ini ditetapkan.</p>
             @endif
             <form id="office-location-form" method="POST" action="{{ route('dudi.pengaturan.lokasi') }}" class="space-y-3">
                 @csrf @method('PUT')
                 <input type="hidden" name="latitude" id="office-latitude" required>
                 <input type="hidden" name="longitude" id="office-longitude" required>
                 <input type="hidden" name="accuracy_meters" id="office-accuracy">
-                <p id="office-location-status" role="status" class="text-xs text-slate-600">Ambil koordinat dari perangkat saat berada tepat di kantor DUDI.</p>
+                <p id="office-location-status" role="status" class="text-xs text-slate-600">{{ $temporaryTestLocation ? 'Pengambilan titik tidak diperlukan untuk percobaan saat ini. Untuk koordinat kantor resmi, ambil titik perangkat saat berada di lokasi DUDI.' : 'Ambil koordinat dari perangkat saat berada tepat di kantor DUDI.' }}</p>
                 <div class="flex flex-wrap gap-2">
                     <button type="button" id="capture-office-location" class="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs font-bold text-sky-800 hover:bg-sky-100"><i class="fa-solid fa-crosshairs mr-1.5" aria-hidden="true"></i>Ambil titik kantor</button>
                     <button type="submit" id="save-office-location" disabled class="cursor-not-allowed rounded-xl bg-[#0F1E38] px-4 py-2.5 text-xs font-extrabold text-white opacity-50"><i class="fa-solid fa-floppy-disk mr-1.5" aria-hidden="true"></i>Simpan titik kantor</button>

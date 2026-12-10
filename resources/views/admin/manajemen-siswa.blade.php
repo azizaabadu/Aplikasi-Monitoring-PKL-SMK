@@ -41,15 +41,15 @@
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-      <a href="{{ route('admin.impor-siswa') }}" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 border border-emerald-700 rounded-xl text-[11px] font-bold text-white flex items-center gap-1.5 transition"><i class="fa-solid fa-file-import"></i><span>Impor Excel</span></a>
+    <div class="flex w-full flex-col items-stretch gap-2.5 shrink-0 lg:w-auto lg:min-w-48">
+      <a href="{{ route('admin.impor-siswa') }}" class="w-full px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 border border-emerald-700 rounded-xl text-[11px] font-bold text-white flex items-center justify-center gap-1.5 transition"><i class="fa-solid fa-file-import"></i><span>Impor Excel</span></a>
 
-      <a href="{{ route('admin.laporan.penempatan') }}" class="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 flex items-center gap-1.5 transition">
+      <a href="{{ route('admin.laporan.penempatan') }}" class="w-full px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1.5 transition">
         <i class="fa-solid fa-file-excel text-emerald-600 text-xs"></i>
         <span>Ekspor Penempatan</span>
       </a>
 
-      <button type="button" onclick="openModal('modalPlottingMasal')" class="px-4 py-2.5 bg-[#13294B] hover:bg-[#1E3F73] text-white rounded-xl text-[11px] font-extrabold flex items-center gap-1.5 shadow-xs transition">
+      <button type="button" onclick="openModal('modalPlottingMasal')" class="w-full px-4 py-2.5 bg-[#13294B] hover:bg-[#1E3F73] text-white rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition">
         <i class="fa-solid fa-user-plus text-xs"></i>
         <span>Bagi Siswa ke Mitra</span>
       </button>
@@ -160,7 +160,7 @@
           </tr>
         </thead>
         <tbody id="siswaTableBody" class="divide-y divide-slate-100">
-          @forelse ($penempatans as $penempatan)
+          @foreach ($penempatans as $penempatan)
             @php
               $siswaItem = $penempatan->siswa;
               $statusLabel = str_replace('_', ' ', $penempatan->status);
@@ -173,9 +173,7 @@
               <td class="py-3.5 px-3 guru-cell font-bold text-slate-800">{{ $siswaItem->guru?->nama ?? 'Belum ditetapkan' }}</td>
               <td class="py-3.5 px-3"><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full {{ $penempatan->status === 'disetujui' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-200 text-amber-800' }} border text-[10px] font-extrabold">{{ ucfirst($statusLabel) }}</span></td>
             </tr>
-          @empty
-            <tr><td colspan="6" class="py-6 text-center text-sm text-slate-500">Belum ada penempatan pada periode ini.</td></tr>
-          @endforelse
+          @endforeach
 
           @foreach ($siswasBelumDitempatkan as $siswaItem)
             <tr class="siswa-row hover:bg-slate-50/70 align-top" data-locked="false">
@@ -186,9 +184,16 @@
               <td class="py-3.5 px-3 guru-cell font-bold text-slate-800">{{ $siswaItem->guru?->nama ?? 'Belum ditetapkan' }}</td>
               <td class="py-3.5 px-3"><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-extrabold">Belum ditempatkan</span></td>
             </tr>
-          @endforeach</tbody>
+          @endforeach
+          <tr id="siswaNoSearchResults" class="{{ $penempatans->isEmpty() && $siswasBelumDitempatkan->isEmpty() ? '' : 'hidden' }}">
+            <td colspan="6" class="py-6 text-center text-sm text-slate-500">
+              {{ $penempatans->isEmpty() && $siswasBelumDitempatkan->isEmpty() ? 'Belum ada data siswa untuk ditampilkan.' : 'Tidak ada siswa yang sesuai dengan pencarian atau filter.' }}
+            </td>
+          </tr>
+        </tbody>
       </table>
     </div>
+    <div id="siswaPagination" class="border-t border-slate-100 p-4"></div>
   </section>
 
   <!-- Modal Bagi Siswa ke Mitra (PRD T3) -->
