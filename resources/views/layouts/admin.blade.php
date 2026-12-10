@@ -165,11 +165,11 @@
 
           <div class="flex items-center gap-2.5 pl-2.5 border-l border-slate-200">
             <div class="text-right hidden lg:block leading-tight">
-              <div class="text-[11px] font-extrabold text-slate-800">{{ auth()->user()->name ?? 'Drs. H. Mulyadi, M.T.' }}</div>
-              <div class="text-[9px] font-semibold text-slate-400">Koordinator Hubin &amp; Kurikulum</div>
+              <div class="text-[11px] font-extrabold text-slate-800">{{ auth()->user()->name ?? 'Administrator' }}</div>
+              <div class="text-[9px] font-semibold text-slate-400">{{ \App\Models\User::ROLES[auth()->user()->peran] ?? 'Pengguna' }}</div>
             </div>
             <div class="w-8 h-8 rounded-full bg-[#13294B] text-white text-[11px] font-extrabold flex items-center justify-center">
-              HM
+              {{ mb_strtoupper(mb_substr(auth()->user()->name ?? 'A', 0, 2)) }}
             </div>
           </div>
         </div>

@@ -59,4 +59,20 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 
 ## Registrasi sekolah dan akun admin
 
-Isi `ADMIN_REGISTRATION_CODE` di file `.env` dengan kode rahasia yang kuat untuk membuka registrasi. Setiap pendaftaran di `/register` membuat satu sekolah baru beserta akun admin yang terikat ke sekolah tersebut. Jika variabel kosong, halaman dan endpoint registrasi ditutup. Admin tambahan untuk sekolah yang sudah terdaftar dibuat melalui menu **Manajemen Akun**.
+Isi `ADMIN_REGISTRATION_CODE` di file `.env` dengan kode rahasia kuat yang dibagikan hanya kepada admin sekolah yang berwenang. Jangan commit nilai ini. Setiap pendaftaran di `/register` membuat satu sekolah baru beserta akun admin yang terikat ke sekolah tersebut. Jika variabel kosong, halaman dan endpoint registrasi ditutup. Admin tambahan untuk sekolah yang sudah terdaftar dibuat melalui menu **Manajemen Akun**.
+
+## Menyiapkan database
+
+Untuk database lama, buat dan verifikasi backup MySQL terlebih dahulu. Jangan lanjutkan bila backup belum dapat dipulihkan. Pastikan file `.env` menunjuk ke database yang benar, hentikan sementara proses tulis aplikasi, lalu jalankan `php artisan migrate --pretend` untuk meninjau migrasi yang akan diterapkan. Setelah meninjau hasilnya, jalankan `php artisan migrate`. Migrasi backfill mengaitkan data lama ke sekolah default **SMK Negeri 1 Batam (NPSN 10403982)**. Jangan menjalankan `migrate:fresh` pada database yang berisi data.
+
+Jika foto logbook lama pernah diunggah ke `storage/app/public/logbook`, jalankan `php artisan app:secure-legacy-logbook-photos --dry-run` setelah backup untuk melihat jumlah file yang akan dipindahkan. Tinjau hasilnya, lalu jalankan `php artisan app:secure-legacy-logbook-photos`. Perintah ini memindahkan file ke penyimpanan privat per sekolah, memperbarui path jurnal, dan menghapus salinan publik.
+
+## Menjalankan test
+
+Test proyek memakai PHPUnit dan konfigurasi `phpunit.xml` mengarahkan koneksi ke SQLite in-memory. Jalankan seluruh suite dengan:
+
+```bash
+php artisan test
+```
+
+Jangan mengubah konfigurasi koneksi test ke database lokal atau produksi.

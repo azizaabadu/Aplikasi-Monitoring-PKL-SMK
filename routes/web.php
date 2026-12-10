@@ -54,7 +54,7 @@ Route::post('/register', [RegisteredUserController::class, 'store'])
     ->middleware('throttle:admin-registration')
     ->name('register.store');
 
-Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sekolah,kepsek,admin'])->group(function (): void {
+Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sekolah,admin'])->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::get('/cari', [DashboardToolsController::class, 'search'])->name('search');
     Route::get('/notifikasi', [DashboardToolsController::class, 'notifications'])->name('notifications');
@@ -66,7 +66,7 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
             'guru' => redirect()->route('guru.dashboard'),
             'pembimbing_dudi' => redirect()->route('dudi.dashboard'),
             'orang_tua' => redirect()->route('orangtua.dashboard'),
-            'kepala_sekolah', 'kepsek' => redirect()->route('kepsek.dashboard'),
+            'kepala_sekolah' => redirect()->route('kepsek.dashboard'),
             default => response()->json([
                 'user' => $request->user()->only(['id', 'name', 'username', 'peran']),
                 'message' => 'Autentikasi berhasil.',
@@ -199,6 +199,7 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::get('/logbook', [SiswaLogbookController::class, 'index'])->name('logbook');
         Route::post('/logbook', [SiswaLogbookController::class, 'store'])->name('logbook.store');
         Route::put('/logbook/{jurnal}', [SiswaLogbookController::class, 'update'])->name('logbook.update');
+        Route::get('/logbook/{jurnal}/foto', [SiswaLogbookController::class, 'foto'])->name('logbook.foto');
         Route::get('/penempatan', [SiswaDashboardController::class, 'penempatan'])->name('penempatan');
         Route::get('/penilaian', [SiswaDashboardController::class, 'penilaian'])->name('penilaian');
         Route::view('/laporan', 'siswa.laporan')->name('laporan');
@@ -239,7 +240,7 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
     });
 
     // RUTE DASHBOARD KEPALA SEKOLAH (PRD T6, 5.8)
-    Route::prefix('kepsek')->name('kepsek.')->middleware('role:kepala_sekolah,kepsek')->group(function (): void {
+    Route::prefix('kepsek')->name('kepsek.')->middleware('role:kepala_sekolah')->group(function (): void {
         Route::get('/dashboard', [KepsekDashboardController::class, 'dashboard'])->name('dashboard');
         Route::get('/penempatan', [KepsekDashboardController::class, 'penempatan'])->name('penempatan');
         Route::post('/penempatan/setujui', [KepsekDashboardController::class, 'setujuiPenempatan'])->name('penempatan.setujui');

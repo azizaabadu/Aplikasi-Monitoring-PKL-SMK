@@ -2,6 +2,18 @@
 
 Dokumen ini merancang transformasi aplikasi Monitoring PKL SMK dari satu sekolah menjadi banyak SMK dalam satu platform (multi-tenant), dengan DUDI sebagai mitra bersama lintas sekolah. Dokumen ini adalah acuan semua tahap pengerjaan. Bagian 8 (Keputusan Final) mengalahkan bagian lain jika ada pertentangan.
 
+## Status saat ini
+
+- Tahap 1–4 telah diterapkan dan diuji: tabel sekolah dan kemitraan tersedia, data lama di-backfill ke SMK Negeri 1 Batam (NPSN 10403982), scoping tenant berjalan, dan constraint sekolah serta unique komposit diterapkan.
+  - Audit route Tahap 5 menemukan seluruh route berautentikasi/ber-role memakai `ResolveTenant`; tes memeriksa seluruh route tersebut secara dinamis. Cakupan uji akses lintas sekolah tetap per fitur dan belum membangkitkan request untuk setiap kombinasi route-parameter.
+- Email unik per sekolah, sementara username tetap unik global.
+- MySQL memakai trigger untuk memastikan `users.sekolah_id` wajib bagi semua peran selain `pembimbing_dudi`; SQLite memakai trigger SQLite.
+- Kuota disimpan per kombinasi sekolah, DUDI, dan periode. `dudis.kuota` tetap ada untuk kompatibilitas data lama dan tidak boleh ditulis oleh kode aplikasi baru.
+  - Foto logbook baru memakai disk privat dan route yang memeriksa pemilik jurnal. Foto logbook lama di disk publik tetap dapat diakses langsung sampai dipindahkan dengan perintah `app:secure-legacy-logbook-photos`; jalankan sesuai petunjuk README setelah backup.
+- Empat halaman prototipe yang belum memiliki sumber data sekarang menampilkan keadaan kosong, tanpa nama atau angka contoh.
+- Laravel menyajikan disk `local` lewat URL bertanda tangan. Boost browser logging dinonaktifkan secara default selain lingkungan lokal dan dapat diaktifkan eksplisit lewat `BOOST_ENABLED`.
+  - Belum ada pemeriksaan browser manual untuk Tahap 5; verifikasi yang tercatat adalah test otomatis dan audit route/source.
+
 ---
 
 ## 1. Latar Belakang dan Kondisi Saat Ini
@@ -192,3 +204,8 @@ Tabel yang hanya mengikuti `user_id` tidak perlu `sekolah_id` sendiri: `notifika
 
 ### Registrasi admin (Tahap 3A)
 - Jika ADMIN_REGISTRATION_CODE kosong, registrasi ditutup (bukan terbuka). Repositori ini publik, jadi default harus aman.
+
+### Keputusan operasional di luar konsep awal
+- Kolom email mengikuti unique komposit `(sekolah_id, email)`; username tetap unique global.
+- Constraint `users.sekolah_id` untuk peran sekolah ditegakkan dengan trigger pada MySQL karena constraint CHECK tidak kompatibel dengan foreign key yang digunakan migrasi.
+- Unique kuota memakai `(sekolah_id, dudi_id, periode_pkl_id)` agar satu DUDI dapat memiliki kuota terpisah bagi tiap sekolah pada periode yang sama.

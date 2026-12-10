@@ -34,7 +34,7 @@ class ActivityNotificationFeed
                 ->whereIn('siswa_id', clone $studentIds)
                 ->where('updated_at', '>=', $since);
 
-            if (in_array($user->peran, ['kepala_sekolah', 'kepsek'], true)) {
+            if ($user->peran === 'kepala_sekolah') {
                 $attendanceQuery->where('status', 'Hadir');
             }
 
@@ -58,7 +58,7 @@ class ActivityNotificationFeed
             }
         }
 
-        if (in_array($user->peran, ['guru', 'siswa', 'admin', 'kepala_sekolah', 'kepsek'], true)) {
+        if (in_array($user->peran, ['guru', 'siswa', 'admin', 'kepala_sekolah'], true)) {
             $certificates = SertifikatDudi::query()
                 ->whereIn('siswa_id', clone $studentIds)
                 ->where('created_at', '>=', $since)
@@ -209,7 +209,7 @@ class ActivityNotificationFeed
             }
         }
 
-        if (in_array($user->peran, ['siswa', 'orang_tua', 'pembimbing_dudi', 'admin', 'kepala_sekolah', 'kepsek'], true)) {
+        if (in_array($user->peran, ['siswa', 'orang_tua', 'pembimbing_dudi', 'admin', 'kepala_sekolah'], true)) {
             $visits = KunjunganMonitoring::query()
                 ->whereIn('siswa_id', clone $studentIds)
                 ->where('updated_at', '>=', $since)
@@ -363,7 +363,7 @@ class ActivityNotificationFeed
                 'sertifikat.index' => ['certificate'],
                 default => [],
             },
-            'kepala_sekolah', 'kepsek' => match ($routeName) {
+            'kepala_sekolah' => match ($routeName) {
                 'kepsek.penempatan' => ['placement'],
                 'kepsek.monitoring' => ['attendance', 'visit'],
                 'kepsek.feedback' => ['feedback'],
@@ -423,7 +423,7 @@ class ActivityNotificationFeed
             'siswa' => route('siswa.checkin'),
             'guru' => route('guru.presensi'),
             'pembimbing_dudi' => route('dudi.kehadiran'),
-            'kepala_sekolah', 'kepsek' => route('kepsek.monitoring'),
+            'kepala_sekolah' => route('kepsek.monitoring'),
             default => route('admin.dashboard'),
         };
     }
@@ -434,7 +434,7 @@ class ActivityNotificationFeed
             'guru' => route('guru.logbook'),
             'pembimbing_dudi' => route('dudi.logbook'),
             'orang_tua' => route('orangtua.logbook'),
-            'kepala_sekolah', 'kepsek' => route('kepsek.dashboard'),
+            'kepala_sekolah' => route('kepsek.dashboard'),
             default => route('admin.dashboard'),
         };
     }
@@ -445,7 +445,7 @@ class ActivityNotificationFeed
             'siswa' => route('siswa.penilaian'),
             'guru' => route('guru.penilaian'),
             'pembimbing_dudi' => route('dudi.penilaian'),
-            'kepala_sekolah', 'kepsek' => route('kepsek.penilaian'),
+            'kepala_sekolah' => route('kepsek.penilaian'),
             default => route('admin.rekapitulasi-nilai'),
         };
     }
@@ -466,7 +466,7 @@ class ActivityNotificationFeed
             'siswa' => route('siswa.dashboard'),
             'orang_tua' => route('orangtua.dashboard'),
             'pembimbing_dudi' => route('dudi.dashboard'),
-            'kepala_sekolah', 'kepsek' => route('kepsek.monitoring'),
+            'kepala_sekolah' => route('kepsek.monitoring'),
             default => route('admin.dashboard'),
         };
     }
@@ -478,7 +478,7 @@ class ActivityNotificationFeed
             'orang_tua' => route('orangtua.dashboard'),
             'guru' => route('guru.dashboard'),
             'pembimbing_dudi' => route('dudi.penempatan'),
-            'kepala_sekolah', 'kepsek' => route('kepsek.penempatan'),
+            'kepala_sekolah' => route('kepsek.penempatan'),
             default => route('admin.dashboard'),
         };
     }

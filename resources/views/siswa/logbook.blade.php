@@ -220,10 +220,10 @@
           <div class="lg:col-span-4 bg-slate-50 p-4 rounded-xl border border-slate-200/60 space-y-3">
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Bukti Dokumentasi Pekerjaan</span>
             @if ($logbook->foto)
-              <a href="{{ asset('storage/' . $logbook->foto) }}" target="_blank" class="block rounded-xl overflow-hidden border border-slate-200 shadow-xs hover:opacity-90 transition">
-                <img src="{{ asset('storage/' . $logbook->foto) }}" alt="Dokumentasi PKL" class="w-full h-36 object-cover" />
+              <a href="{{ route('siswa.logbook.foto', $logbook) }}" target="_blank" class="block rounded-xl overflow-hidden border border-slate-200 shadow-xs hover:opacity-90 transition">
+                <img src="{{ route('siswa.logbook.foto', $logbook) }}" alt="Dokumentasi PKL" class="w-full h-36 object-cover" />
               </a>
-              <a href="{{ asset('storage/' . $logbook->foto) }}" target="_blank" class="text-[11px] font-bold text-sky-600 hover:underline flex items-center gap-1">
+              <a href="{{ route('siswa.logbook.foto', $logbook) }}" target="_blank" class="text-[11px] font-bold text-sky-600 hover:underline flex items-center gap-1">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i> Lihat Foto Resolusi Penuh
               </a>
             @else

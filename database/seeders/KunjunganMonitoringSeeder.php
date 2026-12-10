@@ -15,12 +15,19 @@ class KunjunganMonitoringSeeder extends Seeder
     {
         Siswa::query()
             ->whereNotNull('guru_id')
-            ->whereNotNull('dudi_id')
+            ->whereHas('penempatans', fn ($query) => $query->where('status', 'disetujui'))
+            ->with(['penempatans' => fn ($query) => $query->where('status', 'disetujui')->latest()])
             ->each(function (Siswa $siswa): void {
+                $penempatan = $siswa->penempatans->first();
+
+                if ($penempatan === null) {
+                    return;
+                }
+
                 KunjunganMonitoring::factory()->create([
                     'guru_id' => $siswa->guru_id,
                     'siswa_id' => $siswa->id,
-                    'dudi_id' => $siswa->dudi_id,
+                    'dudi_id' => $penempatan->dudi_id,
                     'sekolah_id' => $siswa->sekolah_id,
                 ]);
             });

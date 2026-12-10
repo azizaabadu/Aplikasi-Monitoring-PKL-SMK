@@ -145,7 +145,7 @@ class CheckinController extends Controller
                 'status' => $validated['status'],
                 'kondisi' => $validated['kondisi'],
                 'catatan' => $validated['catatan'],
-                'lokasi' => $penempatanAktif?->dudi?->nama_dudi ?? $siswa->dudi?->nama_dudi ?? 'Lokasi PKL',
+                'lokasi' => $penempatanAktif?->dudi?->nama_dudi ?? 'Lokasi PKL',
             ]
         );
 

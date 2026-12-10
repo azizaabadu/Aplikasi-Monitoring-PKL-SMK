@@ -90,7 +90,7 @@ class SertifikatDudiController extends Controller
         $user = $request->user();
 
         return match ($user->peran) {
-            'admin', 'kepala_sekolah', 'kepsek' => true,
+            'admin', 'kepala_sekolah' => true,
             'pembimbing_dudi' => $user->aktif
                 && $user->dudiProfiles()->whereKey($certificate->dudi_id)->where('dudis.aktif', true)->exists()
                 && DudiSekolah::query()->where('dudi_id', $certificate->dudi_id)
@@ -139,7 +139,7 @@ class SertifikatDudiController extends Controller
             'guru' => 'layouts.guru',
             'pembimbing_dudi' => 'layouts.dudi',
             'orang_tua' => 'layouts.orangtua',
-            'kepala_sekolah', 'kepsek' => 'layouts.kepsek',
+            'kepala_sekolah' => 'layouts.kepsek',
             default => 'layouts.student',
         };
     }

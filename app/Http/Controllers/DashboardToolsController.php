@@ -35,20 +35,19 @@ class DashboardToolsController extends Controller
                     ->orWhere('kelas', 'like', $pattern)
                     ->orWhere('jurusan', 'like', $pattern);
 
-                if ($user->peran === 'orang_tua') {
-                    $query->orWhereHas('penempatans', fn ($placementQuery) => $placementQuery
-                        ->where('status', 'disetujui')
-                        ->whereHas('dudi', fn ($dudiQuery) => $dudiQuery->where('nama_dudi', 'like', $pattern)));
-                } else {
-                    $query->orWhereHas('dudi', fn ($dudiQuery) => $dudiQuery->where('nama_dudi', 'like', $pattern));
-                }
+                $query->orWhereHas('penempatans', function ($placementQuery) use ($pattern, $user): void {
+                    $placementQuery->where('status', 'disetujui')
+                        ->whereHas('dudi', fn ($dudiQuery) => $dudiQuery->where('nama_dudi', 'like', $pattern));
+
+                    if ($user->peran === 'pembimbing_dudi') {
+                        $placementQuery->whereIn('dudi_id', $this->dudiIdsFor($user));
+                    }
+                });
             })
-            ->with($user->peran === 'orang_tua'
-                ? ['penempatans' => fn ($placementQuery) => $placementQuery
-                    ->where('status', 'disetujui')
-                    ->latest()
-                    ->with('dudi:id,nama_dudi')]
-                : ['dudi:id,nama_dudi'])
+            ->with(['penempatans' => fn ($placementQuery) => $placementQuery
+                ->where('status', 'disetujui')
+                ->latest()
+                ->with('dudi:id,nama_dudi')])
             ->orderBy('nama')
             ->take(20)
             ->get();
@@ -76,9 +75,7 @@ class DashboardToolsController extends Controller
             'detail' => implode(' · ', array_filter([
                 $siswa->nis,
                 $siswa->kelas,
-                $user->peran === 'orang_tua'
-                    ? $siswa->penempatans->first()?->dudi?->nama_dudi
-                    : $siswa->dudi?->nama_dudi,
+                $siswa->penempatans->first()?->dudi?->nama_dudi,
             ])),
             'url' => $this->studentUrl($user->peran),
         ])->concat($logbookMatches->map(fn (Jurnal $jurnal): array => [
@@ -88,7 +85,7 @@ class DashboardToolsController extends Controller
             'url' => $this->logbookUrl($user->peran),
         ]));
 
-        if (in_array($user->peran, ['guru', 'pembimbing_dudi', 'admin', 'kepala_sekolah', 'kepsek'], true)) {
+        if (in_array($user->peran, ['guru', 'pembimbing_dudi', 'admin', 'kepala_sekolah'], true)) {
             $feedbackQuery = DudiFeedback::query()
                 ->whereIn('siswa_id', (clone $students)->select('id'))
                 ->where(function ($query) use ($pattern): void {
@@ -130,7 +127,7 @@ class DashboardToolsController extends Controller
     {
         $user = $request->user();
         $notifications = collect();
-        $targetRole = $user->peran === 'kepsek' ? 'kepala_sekolah' : $user->peran;
+        $targetRole = $user->peran;
         $announcementQuery = Pemberitahuan::query()
             ->terbit()
             ->where(fn ($query) => $query->whereNull('target_peran')->orWhere('target_peran', $targetRole))
@@ -206,7 +203,7 @@ class DashboardToolsController extends Controller
             $parentNotifications = $parentNotificationFeed->forParent($user);
             $parentNotificationFeed->markAsRead($user, $parentNotifications);
             $notifications = $notifications->concat($parentNotifications);
-        } elseif (in_array($user->peran, ['kepala_sekolah', 'kepsek'], true)) {
+        } elseif ($user->peran === 'kepala_sekolah') {
             $alerts = Absensi::query()
                 ->whereDate('tanggal', today())
                 ->whereIn('status', ['Izin', 'Sakit', 'Alfa'])
@@ -269,7 +266,7 @@ class DashboardToolsController extends Controller
             'guru' => 'layouts.guru',
             'pembimbing_dudi' => 'layouts.dudi',
             'orang_tua' => 'layouts.orangtua',
-            'kepala_sekolah', 'kepsek' => 'layouts.kepsek',
+            'kepala_sekolah' => 'layouts.kepsek',
             default => 'layouts.student',
         };
     }
@@ -281,7 +278,7 @@ class DashboardToolsController extends Controller
             'guru' => route('guru.siswa-dudi'),
             'pembimbing_dudi' => route('dudi.logbook'),
             'orang_tua' => route('orangtua.dashboard'),
-            'kepala_sekolah', 'kepsek' => route('kepsek.dashboard'),
+            'kepala_sekolah' => route('kepsek.dashboard'),
             default => route('siswa.dashboard'),
         };
     }
@@ -293,7 +290,7 @@ class DashboardToolsController extends Controller
             'guru' => route('guru.logbook'),
             'pembimbing_dudi' => route('dudi.logbook'),
             'orang_tua' => route('orangtua.logbook'),
-            'kepala_sekolah', 'kepsek' => route('kepsek.dashboard'),
+            'kepala_sekolah' => route('kepsek.dashboard'),
             default => route('siswa.logbook'),
         };
     }

@@ -128,7 +128,7 @@
                                 <span class="text-[10px] text-slate-500 block truncate max-w-xs">{{ $pen->dudi->alamat ?? '-' }}</span>
                             </td>
                             <td class="py-3.5 px-4">
-                                <span class="font-semibold text-slate-800">{{ $pen->siswa->guru->nama ?? 'Dra. Sri Wahyuni, M.Pd' }}</span>
+                                <span class="font-semibold text-slate-800">{{ $pen->siswa->guru->nama ?? 'Guru belum ditetapkan' }}</span>
                             </td>
                             <td class="py-3.5 px-4 whitespace-nowrap">
                                 @if ($pen->status === 'disetujui')

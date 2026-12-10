@@ -93,7 +93,7 @@ class AppServiceProvider extends ServiceProvider
                     ];
                 }
 
-                $targetRole = $user->peran === 'kepsek' ? 'kepala_sekolah' : $user->peran;
+                $targetRole = $user->peran;
                 $announcementQuery = Pemberitahuan::query()
                     ->terbit()
                     ->where(fn ($query) => $query->whereNull('target_peran')->orWhere('target_peran', $targetRole));

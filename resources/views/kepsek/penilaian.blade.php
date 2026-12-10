@@ -81,7 +81,7 @@
                                 <span class="text-[10px] text-slate-500">NIS: {{ $s->nis ?? '-' }}</span>
                             </td>
                             <td class="py-3.5 px-4 font-semibold text-slate-700">{{ $s->jurusan }}</td>
-                            <td class="py-3.5 px-4 font-medium text-slate-800">{{ $s->dudi->nama_dudi ?? 'PT Solusi Teknologi Nusantara' }}</td>
+                            <td class="py-3.5 px-4 font-medium text-slate-800">{{ $s->dudi->nama_dudi ?? 'Mitra DUDI belum tercatat' }}</td>
                             <td class="py-3.5 px-4 text-center font-bold text-slate-800">{{ $nilaiTeknis }}</td>
                             <td class="py-3.5 px-4 text-center font-bold text-slate-800">{{ $nilaiSoftSkills }}</td>
                             <td class="py-3.5 px-4 text-center font-black text-slate-900 text-sm">{{ $nilaiTotal }}</td>

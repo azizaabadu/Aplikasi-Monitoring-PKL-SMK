@@ -64,7 +64,7 @@
             <div class="space-y-3 pt-3 border-t border-slate-100 text-xs">
                 <div>
                     <span class="text-[10px] font-bold text-slate-400 uppercase block">Username Akun</span>
-                    <span class="font-bold text-slate-800">{{ $user->username ?? 'kepsek1' }}</span>
+                    <span class="font-bold text-slate-800">{{ $user->username ?? 'Username belum tersedia' }}</span>
                 </div>
                 <div>
                     <span class="text-[10px] font-bold text-slate-400 uppercase block">Email Resmi</span>

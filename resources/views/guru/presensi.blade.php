@@ -39,7 +39,7 @@
             @forelse ($siswas as $siswa)
               @php($absensiHariIni = $siswa->absensis->first())
               <tr>
-                <td class="px-4 py-3"><p class="font-bold text-slate-900">{{ $siswa->nama }}</p><p class="mt-0.5 text-[10px] text-slate-500">{{ $siswa->dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }}</p></td>
+                  <td class="px-4 py-3"><p class="font-bold text-slate-900">{{ $siswa->nama }}</p><p class="mt-0.5 text-[10px] text-slate-500">{{ $siswa->penempatans->first()?->dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }}</p></td>
                 <td class="px-4 py-3">
                   @if ($absensiHariIni)
                     <span class="rounded-full px-2.5 py-1 text-[10px] font-bold {{ $absensiHariIni->status === 'Hadir' ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800' }}">{{ $absensiHariIni->status }}</span>
@@ -70,7 +70,7 @@
           <select id="siswa_id" name="siswa_id" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
             <option value="">Pilih siswa</option>
             @foreach ($siswas as $siswa)
-              <option value="{{ $siswa->id }}" @selected(old('siswa_id') == $siswa->id)>{{ $siswa->nama }} · {{ $siswa->dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }}</option>
+                <option value="{{ $siswa->id }}" @selected(old('siswa_id') == $siswa->id)>{{ $siswa->nama }} · {{ $siswa->penempatans->first()?->dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }}</option>
             @endforeach
           </select>
         </div>
