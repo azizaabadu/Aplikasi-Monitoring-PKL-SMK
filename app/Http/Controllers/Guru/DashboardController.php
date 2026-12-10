@@ -38,6 +38,7 @@ class DashboardController extends Controller
                 'absensis' => fn ($query) => $query->whereDate('tanggal', $today),
                 'jurnals' => fn ($query) => $query->whereDate('tanggal', $today)->latest(),
                 'penempatans.periodePkl',
+                'penempatans.dudi',
             ])
             ->orderBy('nama')
             ->get();

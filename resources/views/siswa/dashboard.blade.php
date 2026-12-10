@@ -221,16 +221,16 @@
             <i class="fa-solid fa-building text-slate-400"></i>
           </div>
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-sky-100 flex items-center justify-center font-bold text-sky-800">{{ $siswa?->dudi?->pimpinan ? mb_strtoupper(mb_substr($siswa->dudi->pimpinan, 0, 2)) : '?' }}</div>
+            <div class="w-10 h-10 rounded-xl bg-sky-100 flex items-center justify-center font-bold text-sky-800">{{ $penempatanAktif?->dudi?->pimpinan ? mb_strtoupper(mb_substr($penempatanAktif->dudi->pimpinan, 0, 2)) : '?' }}</div>
             <div>
-              <div class="text-xs font-bold text-slate-900">{{ $siswa->dudi->pimpinan ?? 'Belum ditetapkan' }}</div>
+              <div class="text-xs font-bold text-slate-900">{{ $penempatanAktif?->dudi?->pimpinan ?? 'Belum ditetapkan' }}</div>
               <div class="text-[11px] text-slate-500">Pembimbing Lapangan</div>
-              <div class="text-[10px] text-sky-600 font-semibold">{{ $siswa->dudi->nama_dudi ?? 'Mitra belum ditetapkan' }}</div>
+              <div class="text-[10px] text-sky-600 font-semibold">{{ $penempatanAktif?->dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }}</div>
             </div>
           </div>
-          @if ($siswa->dudi?->kontak)
-            <a href="tel:{{ $siswa->dudi->kontak }}" class="w-full py-2 rounded-xl bg-[#0F1E38] hover:bg-[#1E3A6D] text-white font-bold text-xs transition flex items-center justify-center gap-2 shadow-sm">
-              <i class="fa-solid fa-phone text-xs"></i> Kontak Kantor DUDI ({{ $siswa->dudi->kontak }})
+          @if ($penempatanAktif?->dudi?->kontak)
+            <a href="tel:{{ $penempatanAktif->dudi->kontak }}" class="w-full py-2 rounded-xl bg-[#0F1E38] hover:bg-[#1E3A6D] text-white font-bold text-xs transition flex items-center justify-center gap-2 shadow-sm">
+              <i class="fa-solid fa-phone text-xs"></i> Kontak Kantor DUDI ({{ $penempatanAktif->dudi->kontak }})
             </a>
           @else
             <div class="text-[11px] text-slate-400 text-center py-1">Kontak DUDI belum ditambahkan</div>
@@ -265,7 +265,7 @@
           </div>
           <div>
             <span class="text-[10px] text-slate-400 uppercase font-bold block">Alamat Perusahaan</span>
-            <span class="font-medium text-slate-600 leading-relaxed">{{ $siswa->dudi->alamat ?? 'Belum tersedia' }}</span>
+            <span class="font-medium text-slate-600 leading-relaxed">{{ $penempatanAktif?->dudi?->alamat ?? 'Belum tersedia' }}</span>
           </div>
         </div>
 

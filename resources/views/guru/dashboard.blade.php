@@ -68,7 +68,7 @@
                                     <p class="font-bold text-slate-950">{{ $siswa->nama }}</p>
                                     <p class="mt-0.5 text-xs text-slate-600">NIS {{ $siswa->nis }} · {{ $siswa->kelas }} {{ $siswa->jurusan }}</p>
                                 </td>
-                                <td class="px-5 py-4">{{ $siswa->dudi?->nama_dudi ?? 'Belum ditetapkan' }}</td>
+                                <td class="px-5 py-4">{{ $siswa->penempatans->first(fn ($penempatan) => $penempatan->status === 'disetujui' && $penempatan->periodePkl?->status === 'berjalan')?->dudi?->nama_dudi ?? 'Belum ditetapkan' }}</td>
                                 <td class="px-5 py-4">
                                     @if ($presensiHariIni)
                                         <span class="font-bold {{ $presensiHariIni->status === 'Hadir' ? 'text-emerald-800' : 'text-amber-800' }}">{{ $presensiHariIni->status }}</span>

@@ -48,4 +48,14 @@ class PeriodePkl extends Model
     {
         return $this->hasMany(Penempatan::class, 'periode_pkl_id');
     }
+
+    public function kuotas(): HasMany
+    {
+        return $this->hasMany(DudiKuota::class, 'periode_pkl_id');
+    }
+
+    public function pilihanMitras(): HasMany
+    {
+        return $this->hasMany(PilihanMitra::class, 'periode_pkl_id');
+    }
 }
