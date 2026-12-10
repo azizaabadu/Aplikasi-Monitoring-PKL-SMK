@@ -71,8 +71,8 @@
                     <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
                 </span>
                 <div>
-                    <h2 class="text-sm font-black text-slate-900">Titik kantor untuk radar jurnal</h2>
-                    <p class="text-xs text-slate-500">Simpan titik ini saat Anda berada di kantor DUDI. Jurnal siswa dibatasi dalam radius maksimal 5 meter.</p>
+                    <h2 class="text-sm font-black text-slate-900">Titik kantor untuk radar &amp; presensi</h2>
+                    <p class="text-xs text-slate-500">Simpan titik ini saat berada di kantor DUDI. Radius kerja dan presensi siswa dibatasi dalam radius maksimal 100 meter.</p>
                 </div>
             </div>
 
@@ -84,7 +84,7 @@
                     @endif
                 </p>
             @else
-                <p class="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">Titik kantor belum disimpan. Siswa belum dapat mengirim jurnal sampai titik ini ditetapkan.</p>
+                <p class="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">Titik kantor belum disimpan. Tetapkan koordinat kantor agar radar dan validasi presensi siswa memiliki titik acuan.</p>
             @endif
 
             <form id="office-location-form" method="POST" action="{{ route('dudi.pengaturan.lokasi') }}" class="space-y-3">
@@ -101,8 +101,8 @@
                         <input type="text" inputmode="decimal" name="longitude" id="office-longitude" value="{{ old('longitude', $officeLocation?->longitude) }}" placeholder="104.103500" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
                     </div>
                     <div>
-                        <label for="office-accuracy" class="mb-1 block text-xs font-bold text-slate-700">Akurasi GPS (m, maks. 5)</label>
-                        <input type="number" step="1" min="0" max="5" name="accuracy_meters" id="office-accuracy" value="{{ old('accuracy_meters', min(5, max(0, (int) round((float) ($officeLocation?->accuracy_meters ?? 5))))) }}" placeholder="5" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
+                        <label for="office-accuracy" class="mb-1 block text-xs font-bold text-slate-700">Akurasi GPS (m, maks. 100)</label>
+                        <input type="number" step="1" min="0" max="100" name="accuracy_meters" id="office-accuracy" value="{{ old('accuracy_meters', min(100, max(0, (int) round((float) ($officeLocation?->accuracy_meters ?? 100))))) }}" placeholder="100" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
                     </div>
                 </div>
 
@@ -189,6 +189,7 @@
 
     <script>
     (() => {
+        const MAX_ACCURACY = 100;
         const form = document.getElementById('office-location-form');
         const captureBtn = document.getElementById('capture-office-location');
         const saveBtn = document.getElementById('save-office-location');
@@ -201,8 +202,8 @@
 
         const clampAccuracy = (val) => {
             const num = Number(val);
-            if (!Number.isFinite(num) || num < 0) return 5;
-            return Math.min(5, Math.round(num));
+            if (!Number.isFinite(num) || num < 0) return MAX_ACCURACY;
+            return Math.min(MAX_ACCURACY, Math.round(num));
         };
 
         const syncSaveButton = () => {
@@ -255,8 +256,8 @@
                         accInput.value = String(clampAccuracy(rawAccuracy));
                     }
                     if (statusEl) {
-                        const accNote = rawAccuracy > 5
-                            ? `akurasi GPS asli ±${rawAccuracy} m, disesuaikan ke maks. 5 m untuk validasi`
+                        const accNote = rawAccuracy > MAX_ACCURACY
+                            ? `akurasi GPS asli ±${rawAccuracy} m, disesuaikan ke maks. ${MAX_ACCURACY} m untuk validasi`
                             : `akurasi ±${rawAccuracy} m`;
                         statusEl.textContent = `Koordinat terbaca (${latInput.value}, ${lngInput.value}, ${accNote}). Klik “Simpan titik kantor”.`;
                     }

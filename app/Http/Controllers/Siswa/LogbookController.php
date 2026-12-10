@@ -8,16 +8,12 @@ use App\Models\Siswa;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class LogbookController extends Controller
 {
-    private const GEOFENCE_RADIUS_METERS = 5;
-
     /**
      * Tampilkan halaman Logbook Harian Siswa
      */
@@ -122,8 +118,6 @@ class LogbookController extends Controller
                 ]);
         }
 
-        $location = $this->submissionLocation($request, $siswa, $validated['action'] === 'submit');
-
         $tanggalInput = Carbon::parse($validated['tanggal'])->startOfDay();
         $hariIni = now()->startOfDay();
         $terlambat = $tanggalInput->lt($hariIni);
@@ -146,7 +140,6 @@ class LogbookController extends Controller
             'status' => 'Pending',
             'terlambat' => $terlambat,
             'is_draft' => $isDraft,
-            ...$location,
         ]);
 
         $pesan = $isDraft
@@ -182,8 +175,6 @@ class LogbookController extends Controller
             'action' => ['required', 'in:draft,submit'],
         ]);
 
-        $location = $this->submissionLocation($request, $siswa, $validated['action'] === 'submit');
-
         if ($request->hasFile('foto')) {
             if ($jurnal->foto && Storage::disk('public')->exists($jurnal->foto)) {
                 Storage::disk('public')->delete($jurnal->foto);
@@ -196,9 +187,6 @@ class LogbookController extends Controller
         $jurnal->kegiatan = $validated['kegiatan'];
         $jurnal->hasil = $validated['hasil'] ?? null;
         $jurnal->kendala = $validated['kendala'] ?? null;
-        $jurnal->latitude = $location['latitude'];
-        $jurnal->longitude = $location['longitude'];
-        $jurnal->lokasi_akurasi_meter = $location['lokasi_akurasi_meter'];
         $jurnal->is_draft = ($validated['action'] === 'draft');
         if (! $jurnal->is_draft) {
             $jurnal->status = 'Pending'; // Kembalikan ke Pending jika diajukan ulang
@@ -206,79 +194,5 @@ class LogbookController extends Controller
         $jurnal->save();
 
         return redirect()->route('siswa.logbook')->with('status', 'Logbook berhasil diperbarui.');
-    }
-
-    /** @return array{latitude: float|null, longitude: float|null, lokasi_akurasi_meter: float|null} */
-    private function submissionLocation(Request $request, Siswa $siswa, bool $required): array
-    {
-        if (! $required) {
-            return ['latitude' => null, 'longitude' => null, 'lokasi_akurasi_meter' => null];
-        }
-
-        $placement = $siswa->penempatans()
-            ->where('status', 'disetujui')
-            ->whereHas('periodePkl', fn ($query) => $query->where('status', 'berjalan'))
-            ->first();
-
-        if (! $placement) {
-            throw ValidationException::withMessages([
-                'latitude' => 'Jurnal hanya dapat dikirim setelah penempatan PKL aktif disetujui.',
-            ]);
-        }
-
-        $officeLocation = DB::table('dudi_locations')->where('dudi_id', $placement->dudi_id)->first();
-
-        if (! $officeLocation) {
-            throw ValidationException::withMessages([
-                'latitude' => 'Titik kantor DUDI belum disetel. Minta pembimbing DUDI menyimpannya melalui menu Pengaturan.',
-            ]);
-        }
-
-        $location = $request->validate([
-            'latitude' => ['required', 'numeric', 'between:-90,90'],
-            'longitude' => ['required', 'numeric', 'between:-180,180'],
-            'accuracy_meters' => ['required', 'numeric', 'min:0', 'max:10000'],
-            'location_checked_at' => ['required', 'integer'],
-        ]);
-        $checkedAt = (int) $location['location_checked_at'];
-
-        if ($checkedAt < now()->subMinute()->timestamp || $checkedAt > now()->addSeconds(5)->timestamp) {
-            throw ValidationException::withMessages([
-                'latitude' => 'Pemeriksaan lokasi sudah kedaluwarsa. Periksa lokasi sekali lagi sebelum mengirim jurnal.',
-            ]);
-        }
-        $latitude = (float) $location['latitude'];
-        $longitude = (float) $location['longitude'];
-        $distance = $this->distanceInMeters(
-            (float) $officeLocation->latitude,
-            (float) $officeLocation->longitude,
-            $latitude,
-            $longitude
-        );
-
-        $accuracy = (float) $location['accuracy_meters'];
-
-        if ($distance > self::GEOFENCE_RADIUS_METERS) {
-            throw ValidationException::withMessages([
-                'latitude' => 'Lokasi Anda sekitar '.round($distance).' meter dari kantor DUDI. Pengiriman jurnal hanya bisa dilakukan dalam radius '.self::GEOFENCE_RADIUS_METERS.' meter.',
-            ]);
-        }
-
-        return [
-            'latitude' => $latitude,
-            'longitude' => $longitude,
-            'lokasi_akurasi_meter' => $accuracy,
-        ];
-    }
-
-    private function distanceInMeters(float $latitudeA, float $longitudeA, float $latitudeB, float $longitudeB): float
-    {
-        $earthRadiusMeters = 6_371_000;
-        $latitudeDelta = deg2rad($latitudeB - $latitudeA);
-        $longitudeDelta = deg2rad($longitudeB - $longitudeA);
-        $a = sin($latitudeDelta / 2) ** 2
-            + cos(deg2rad($latitudeA)) * cos(deg2rad($latitudeB)) * sin($longitudeDelta / 2) ** 2;
-
-        return $earthRadiusMeters * 2 * atan2(sqrt($a), sqrt(1 - $a));
     }
 }

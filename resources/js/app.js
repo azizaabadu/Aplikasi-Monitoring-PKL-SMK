@@ -8,6 +8,7 @@ const pageModules = new Map([
     ['/dudi/umpan-balik', () => import('./pages/dudi/dashboard.js')],
     ['/dudi/penilaian', () => import('./pages/dudi/dashboard.js')],
     ['/dudi/pengaturan', () => import('./pages/dudi/dashboard.js')],
+    ['/siswa/checkin', () => import('./pages/siswa/checkin.js')],
     ['/siswa/logbook', () => import('./pages/siswa/logbook.js')],
     ['/siswa/checkin', () => import('./pages/siswa/student-geofence.js')],
 ]);

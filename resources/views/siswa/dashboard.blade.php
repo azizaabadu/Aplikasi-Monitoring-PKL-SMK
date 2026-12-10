@@ -224,9 +224,9 @@
         <div class="flex items-center justify-between border-t border-slate-200 pt-2 text-[11px] text-slate-600">
           <a href="{{ route('siswa.logbook') }}" class="flex items-center gap-1.5 font-bold text-sky-700 hover:underline">
             <i class="fa-solid fa-book-journal-whills"></i>
-            <span>{{ $todayLogbook ? 'Lihat Logbook Hari Ini' : 'Tulis Logbook Hari Ini' }}</span>
+            <span>{{ $todayLogbook ? 'Lihat Logbook Hari Ini' : 'Isi Logbook Hari Ini' }}</span>
           </a>
-          <a href="{{ route('siswa.checkin') }}" class="text-slate-600 hover:underline">
+          <a href="{{ route('siswa.checkin') }}#riwayat-presensi" class="text-slate-600 hover:underline">
             Riwayat Presensi &rsaquo;
           </a>
         </div>

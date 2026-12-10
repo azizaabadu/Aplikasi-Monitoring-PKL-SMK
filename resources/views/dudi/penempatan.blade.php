@@ -9,22 +9,26 @@
             <h1 class="mt-1 text-2xl font-black text-slate-900">Konfirmasi Penempatan Siswa</h1>
             <p class="mt-1 text-sm text-slate-500">Tinjau pengajuan penempatan. Penolakan harus disertai alasan.</p>
         </div>
-        <form method="GET" action="{{ route('dudi.penempatan') }}" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-3">
-            <div>
-                <label for="asal_sekolah" class="mb-1 block text-[11px] font-bold text-slate-600">Kelompok asal sekolah</label>
-                <select id="asal_sekolah" name="asal_sekolah" class="min-w-52 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" onchange="this.form.submit()">
-                    <option value="">Semua sekolah</option>
-                    @foreach ($schoolOptions as $school)
-                        <option value="{{ $school }}" @selected($selectedSchool === $school)>{{ $school }}</option>
-                    @endforeach
-                </select>
+        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex flex-col gap-4 border-b border-slate-100 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-900">Daftar pengajuan penempatan</h2>
+                    <p class="mt-1 text-xs text-slate-500">{{ $penempatans->total() }} pengajuan untuk mitra Anda</p>
+                </div>
+                <form method="GET" action="{{ route('dudi.penempatan') }}" class="w-full sm:w-64">
+                    <label for="asal_sekolah" class="mb-1.5 block text-[11px] font-bold text-slate-700">Filter asal sekolah</label>
+                    <select id="asal_sekolah" name="asal_sekolah" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs focus:border-sky-500 focus:outline-none" onchange="this.form.submit()">
+                        <option value="">Semua sekolah</option>
+                        @foreach ($schoolOptions as $school)
+                            <option value="{{ $school }}" @selected($selectedSchool === $school)>{{ $school }}</option>
+                        @endforeach
+                    </select>
+                    <noscript><button type="submit" class="mt-2 rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-white">Terapkan</button></noscript>
+                </form>
             </div>
-            <noscript><button type="submit" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-white">Terapkan</button></noscript>
-        </form>
-
-        <section class="space-y-4">
+            <div class="divide-y divide-slate-100">
             @forelse ($penempatans as $placement)
-                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <article class="p-4 sm:p-5">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <h2 class="text-sm font-extrabold text-slate-900">{{ $placement->siswa?->nama ?? $placement->siswa?->user?->name ?? 'Siswa' }}</h2>
@@ -67,12 +71,13 @@
                     @endif
                 </article>
             @empty
-                <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center">
+                <div class="px-5 py-10 text-center">
                     <i class="fa-regular fa-folder-open text-3xl text-slate-400" aria-hidden="true"></i>
                     <p class="mt-3 text-sm font-bold text-slate-700">Belum ada riwayat penempatan</p>
                     <p class="mt-1 text-xs text-slate-500">Pengajuan untuk mitra Anda akan tampil di sini.</p>
                 </div>
             @endforelse
+            </div>
         </section>
 
         <div>{{ $penempatans->links() }}</div>

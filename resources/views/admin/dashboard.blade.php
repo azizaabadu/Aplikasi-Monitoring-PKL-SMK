@@ -92,7 +92,6 @@
         <i class="fa-solid fa-arrow-right text-xs text-sky-300"></i>
         <span>Atur Tahun Ajaran PKL</span>
       </a>
-      <a href="{{ route('admin.manajemen-siswa') }}" class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 flex items-center justify-center gap-2 transition"><i class="fa-solid fa-user-group"></i> Kelola Penempatan Siswa</a>
     </div>
   </div>
 
@@ -237,8 +236,8 @@
           <div class="flex items-center gap-3">
             <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-sitemap"></i></span>
             <div>
-              <div class="font-extrabold text-slate-900">Periode &amp; Penempatan</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">Masa pengajuan, plot mitra &amp; guru</div>
+              <div class="font-extrabold text-slate-900">Siswa &amp; Penempatan</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Plot siswa ke mitra &amp; guru pembimbing</div>
             </div>
           </div>
           <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>

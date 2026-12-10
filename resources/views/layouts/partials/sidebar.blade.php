@@ -34,16 +34,16 @@
         <span>Presensi & Kehadiran</span>
       </a>
 
-      <!-- 3. Jurnal & Logbook (L1 & L2) -->
+      <!-- 3. Logbook PKL (L1 & L2) -->
       <a href="{{ route('siswa.logbook') }}" class="flex items-center gap-3 px-3.5 py-3 rounded-xl {{ request()->routeIs('siswa.logbook') ? 'bg-sky-600 text-white shadow-md' : 'text-white hover:bg-white/10' }} transition">
         <i class="fa-solid fa-book-open text-sky-400 w-4 text-center"></i>
-        <span>Jurnal & Logbook</span>
+        <span>Logbook PKL</span>
       </a>
 
-      <!-- 4. Data Siswa & DUDI -->
+      <!-- 4. Penempatan PKL -->
       <a href="{{ route('siswa.penempatan') }}" class="flex items-center gap-3 px-3.5 py-3 rounded-xl {{ request()->routeIs('siswa.penempatan') ? 'bg-sky-600 text-white shadow-md' : 'text-white hover:bg-white/10' }} transition">
         <i class="fa-solid fa-building-user text-sky-400 w-4 text-center"></i>
-        <span>Data Siswa & DUDI</span>
+        <span>Penempatan PKL</span>
       </a>
 
       <!-- 5. Penilaian & Sertifikat -->
