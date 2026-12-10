@@ -20,6 +20,9 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class CheckinController extends Controller
 {
     private const GEOFENCE_RADIUS_METERS = 5;
+    private const TEMPORARY_TEST_DUDI_NAME = 'PT Solusi Teknologi Nusantara';
+    private const TEMPORARY_TEST_OFFICE_LATITUDE = 1.1298;
+    private const TEMPORARY_TEST_OFFICE_LONGITUDE = 104.0531;
 
     public function index(Request $request): View
     {
@@ -36,8 +39,9 @@ class CheckinController extends Controller
         $penempatanAktif = $siswa?->penempatans
             ->first(fn ($penempatan): bool => $penempatan->status === 'disetujui' && $penempatan->periodePkl?->status === 'berjalan');
         $officeLocation = $penempatanAktif
-            ? DB::table('dudi_locations')->where('dudi_id', $penempatanAktif->dudi_id)->first()
+            ? $this->officeLocationForDudi((int) $penempatanAktif->dudi_id)
             : null;
+        $temporaryOfficeLocation = (bool) ($officeLocation->is_temporary_test_coordinate ?? false);
         $radiusMeters = self::GEOFENCE_RADIUS_METERS;
         $hariKerja = $penempatanAktif?->hari_kerja ?? [1, 2, 3, 4, 5];
         $isHariKerja = in_array(now()->dayOfWeekIso, $hariKerja, true);
@@ -108,6 +112,7 @@ class CheckinController extends Controller
             'siswa',
             'penempatanAktif',
             'officeLocation',
+            'temporaryOfficeLocation',
             'radiusMeters',
             'todayCheckin',
             'attendanceHistory',
@@ -228,7 +233,7 @@ class CheckinController extends Controller
             ]);
         }
 
-        $officeLocation = DB::table('dudi_locations')->where('dudi_id', $dudiId)->first();
+        $officeLocation = $this->officeLocationForDudi($dudiId);
 
         if (! $officeLocation) {
             throw ValidationException::withMessages([
@@ -263,6 +268,28 @@ class CheckinController extends Controller
             'latitude' => $latitude,
             'longitude' => $longitude,
             'accuracy' => (float) $validated['accuracy_meters'],
+        ];
+    }
+
+    private function officeLocationForDudi(int $dudiId): ?object
+    {
+        $officeLocation = DB::table('dudi_locations')->where('dudi_id', $dudiId)->first();
+
+        if ($officeLocation) {
+            return $officeLocation;
+        }
+
+        $dudiName = DB::table('dudis')->where('id', $dudiId)->value('nama_dudi');
+
+        if ($dudiName !== self::TEMPORARY_TEST_DUDI_NAME) {
+            return null;
+        }
+
+        return (object) [
+            'latitude' => self::TEMPORARY_TEST_OFFICE_LATITUDE,
+            'longitude' => self::TEMPORARY_TEST_OFFICE_LONGITUDE,
+            'accuracy_meters' => null,
+            'is_temporary_test_coordinate' => true,
         ];
     }
 
