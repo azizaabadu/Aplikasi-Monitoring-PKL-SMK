@@ -10,9 +10,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="bg-slate-100 font-sans antialiased text-slate-900">
-    <div class="flex h-screen overflow-hidden">
+    <div class="flex h-dvh min-h-0 overflow-hidden">
         <!-- Sidebar Guru Pembimbing -->
-        <aside class="h-screen w-64 bg-[#0F1E38] text-slate-300 hidden md:flex flex-col justify-between border-r border-slate-800">
+        <aside class="h-dvh w-64 shrink-0 bg-[#0F1E38] text-slate-300 hidden md:flex flex-col justify-between border-r border-slate-800">
             <div class="flex min-h-0 flex-1 flex-col gap-6 p-5">
                 <!-- Brand / Logo -->
                 @include('layouts.partials.brand', ['href' => route('guru.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
@@ -75,7 +75,7 @@
         </aside>
 
         <!-- Main Content Area -->
-        <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+        <div class="min-h-0 min-w-0 flex-1 flex flex-col overflow-y-auto overscroll-contain">
             <!-- Topbar -->
             <header class="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between sticky top-0 z-20 shadow-xs">
                 <form method="GET" action="{{ route('search') }}" class="w-1/3">
