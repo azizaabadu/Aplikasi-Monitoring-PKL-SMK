@@ -14,8 +14,6 @@ use App\Models\PeriodePkl;
 use App\Models\RubrikPenilaian;
 use App\Models\Siswa;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -30,7 +28,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class DashboardController extends Controller
 {
-    public function dashboard(Request $request): View
+    protected function dudiOrFail(Request $request): Dudi
     {
         $dudi = $request->user()->dudiProfiles()
             ->where(function ($query): void {
@@ -38,7 +36,57 @@ class DashboardController extends Controller
                     ->orWhereHas('partnershipRequests', fn ($partnershipQuery) => $partnershipQuery->where('status', 'menunggu'));
             })
             ->first();
+
         abort_unless($dudi, 403, 'Profil mitra DUDI tidak ditemukan atau belum terhubung dengan akun Anda.');
+
+        return $dudi;
+    }
+
+    protected function defaultPeriod(Dudi $dudi): ?PeriodePkl
+    {
+        return PeriodePkl::query()
+            ->whereIn('status', ['berjalan', 'pengajuan', 'persiapan', 'penilaian'])
+            ->orderByRaw("CASE WHEN status = 'berjalan' THEN 0 WHEN status = 'pengajuan' THEN 1 WHEN status = 'persiapan' THEN 2 ELSE 3 END")
+            ->latest('tanggal_mulai')
+            ->first();
+    }
+
+    protected function assignedStudents(Dudi $dudi, ?int $periodId = null): Builder
+    {
+        return Siswa::query()
+            ->whereHas('penempatans', fn ($query) => $query
+                ->where('dudi_id', $dudi->id)
+                ->where('status', 'disetujui')
+                ->when($periodId !== null, fn ($q) => $q->where('periode_pkl_id', $periodId)));
+    }
+
+    protected function studentHasApprovedPlacement(Dudi $dudi, int $siswaId, ?int $periodId = null): bool
+    {
+        return Penempatan::query()
+            ->where('dudi_id', $dudi->id)
+            ->where('siswa_id', $siswaId)
+            ->where('status', 'disetujui')
+            ->when($periodId !== null, fn ($q) => $q->where('periode_pkl_id', $periodId))
+            ->exists();
+    }
+
+    protected function journalBelongsToDudi(Dudi $dudi, Jurnal $jurnal): bool
+    {
+        return Penempatan::query()
+            ->where('siswa_id', $jurnal->siswa_id)
+            ->where('dudi_id', $dudi->id)
+            ->where('status', 'disetujui')
+            ->exists();
+    }
+
+    protected function markDudiMenuItemsAsRead(int $userId, string $menu, Builder $itemsQuery): void
+    {
+        // Hook opsional jika proyek memakai tabel penanda baca menu DUDI.
+    }
+
+    public function dashboard(Request $request): View
+    {
+        $dudi = $this->dudiOrFail($request);
         $pendingPartnershipRequest = $dudi->partnershipRequests()
             ->where('status', 'menunggu')
             ->with('requester:id,name')
@@ -222,7 +270,6 @@ class DashboardController extends Controller
                 'responded_by' => $request->user()->id,
                 'responded_at' => now(),
             ]);
-
         });
 
         if ($data['response'] === 'dikonfirmasi') {
@@ -730,80 +777,5 @@ class DashboardController extends Controller
         ]);
 
         return back()->with('status', 'Permintaan revisi logbook atas nama '.$jurnal->siswa->nama.' telah dikirim.');
-    }
-
-    protected function dudiOrFail(Request $request): Dudi
-    {
-        $dudi = $request->user()->dudiProfiles()
-            ->where('dudis.aktif', true)
-            ->first();
-
-        abort_unless($dudi, 403, 'Profil mitra DUDI tidak ditemukan atau belum terhubung dengan akun Anda.');
-
-        return $dudi;
-    }
-
-    protected function defaultPeriod(Dudi $dudi): ?PeriodePkl
-    {
-        $periodIds = $dudi->penempatans()
-            ->where('status', 'disetujui')
-            ->whereNotNull('periode_pkl_id')
-            ->distinct()
-            ->pluck('periode_pkl_id');
-
-        if ($periodIds->isEmpty()) {
-            return PeriodePkl::query()
-                ->whereIn('status', ['berjalan', 'pengajuan'])
-                ->orderByRaw("CASE WHEN status = 'berjalan' THEN 0 ELSE 1 END")
-                ->latest('tanggal_mulai')
-                ->first();
-        }
-
-        return PeriodePkl::query()
-            ->whereIn('id', $periodIds)
-            ->orderByRaw("CASE WHEN status = 'berjalan' THEN 0 WHEN status = 'pengajuan' THEN 1 ELSE 2 END")
-            ->latest('tanggal_mulai')
-            ->first();
-    }
-
-    /**
-     * @return Builder<Siswa>
-     */
-    protected function assignedStudents(Dudi $dudi, ?int $periodId = null): Builder
-    {
-        return Siswa::query()
-            ->whereHas('penempatans', fn (Builder $query) => $query
-                ->where('dudi_id', $dudi->id)
-                ->where('status', 'disetujui')
-                ->when($periodId !== null, fn (Builder $subQuery) => $subQuery->where('periode_pkl_id', $periodId)));
-    }
-
-    protected function studentHasApprovedPlacement(Dudi $dudi, int $siswaId, ?int $periodId = null): bool
-    {
-        return $dudi->penempatans()
-            ->where('siswa_id', $siswaId)
-            ->where('status', 'disetujui')
-            ->when($periodId !== null, fn (Builder $query) => $query->where('periode_pkl_id', $periodId))
-            ->exists();
-    }
-
-    protected function journalBelongsToDudi(Dudi $dudi, Jurnal $jurnal): bool
-    {
-        return Penempatan::query()
-            ->where('siswa_id', $jurnal->siswa_id)
-            ->where('dudi_id', $dudi->id)
-            ->where('status', 'disetujui')
-            ->whereHas('periodePkl', fn (Builder $query) => $query
-                ->whereDate('tanggal_mulai', '<=', $jurnal->tanggal)
-                ->whereDate('tanggal_selesai', '>=', $jurnal->tanggal))
-            ->exists();
-    }
-
-    /**
-     * @param  Builder<Model>|EloquentCollection<int, Model>  $items
-     */
-    protected function markDudiMenuItemsAsRead(int $userId, string $menu, Builder|EloquentCollection $items): void
-    {
-        // Hook opsional untuk menandai notifikasi/item menu DUDI sebagai terbaca bila tabel/model terkait dipakai.
     }
 }

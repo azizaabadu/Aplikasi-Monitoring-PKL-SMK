@@ -119,21 +119,21 @@
         <div class="space-y-1.5">
           <label class="block text-xs font-bold text-slate-800">1. Status Kehadiran Hari Ini</label>
           <div class="grid grid-cols-3 gap-3">
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500 has-checked:border-sky-600 has-checked:bg-sky-50 has-checked:text-sky-900">
+            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500">
               <input type="radio" name="status" value="Hadir" {{ old('status', $todayCheckin?->status ?? 'Hadir') === 'Hadir' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-user-check text-base mb-1 text-sky-600"></i>
               <span class="text-xs font-extrabold">Hadir</span>
               <span class="text-[10px] text-slate-500 mt-0.5">Di lokasi PKL</span>
             </label>
 
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500 has-checked:border-amber-600 has-checked:bg-amber-50 has-checked:text-amber-900">
+            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500">
               <input type="radio" name="status" value="Izin" {{ old('status', $todayCheckin?->status) === 'Izin' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-envelope-open-text text-base mb-1 text-amber-600"></i>
               <span class="text-xs font-extrabold">Izin</span>
               <span class="text-[10px] text-slate-500 mt-0.5">Keperluan dinas/keluarga</span>
             </label>
 
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500 has-checked:border-rose-600 has-checked:bg-rose-50 has-checked:text-rose-900">
+            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500">
               <input type="radio" name="status" value="Sakit" {{ old('status', $todayCheckin?->status) === 'Sakit' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-heart-pulse text-base mb-1 text-rose-600"></i>
               <span class="text-xs font-extrabold">Sakit</span>
@@ -148,21 +148,21 @@
         <div class="space-y-1.5">
           <label class="block text-xs font-bold text-slate-800">2. Kondisi Fisik & Keadaan Lapangan</label>
           <div class="grid grid-cols-3 gap-3">
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500 has-checked:border-emerald-600 has-checked:bg-emerald-50 has-checked:text-emerald-900">
+            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500">
               <input type="radio" name="kondisi" value="baik" {{ old('kondisi', $todayCheckin?->kondisi ?? 'baik') === 'baik' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-face-smile text-base mb-1 text-emerald-600"></i>
               <span class="text-xs font-extrabold">Baik & Siap</span>
               <span class="text-[10px] text-slate-500 mt-0.5">Kondisi optimal</span>
             </label>
 
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500 has-checked:border-amber-600 has-checked:bg-amber-50 has-checked:text-amber-900">
+            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500">
               <input type="radio" name="kondisi" value="kurang_sehat" {{ old('kondisi', $todayCheckin?->kondisi) === 'kurang_sehat' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-face-meh text-base mb-1 text-amber-600"></i>
               <span class="text-xs font-extrabold">Kurang Sehat</span>
               <span class="text-[10px] text-slate-500 mt-0.5">Flu / pusing / lelah</span>
             </label>
 
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500 has-checked:border-rose-600 has-checked:bg-rose-50 has-checked:text-rose-900">
+            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500">
               <input type="radio" name="kondisi" value="ada_kendala" {{ old('kondisi', $todayCheckin?->kondisi) === 'ada_kendala' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-triangle-exclamation text-base mb-1 text-rose-600"></i>
               <span class="text-xs font-extrabold">Ada Kendala</span>
@@ -492,4 +492,162 @@
   @endif
 
 </div>
+
+<script>
+(() => {
+  const syncOptionCards = () => {
+    const activeClasses = {
+      status: {
+        Hadir: ['border-sky-600', 'bg-sky-50', 'text-sky-900'],
+        Izin: ['border-amber-600', 'bg-amber-50', 'text-amber-900'],
+        Sakit: ['border-rose-600', 'bg-rose-50', 'text-rose-900'],
+      },
+      kondisi: {
+        baik: ['border-emerald-600', 'bg-emerald-50', 'text-emerald-900'],
+        kurang_sehat: ['border-amber-600', 'bg-amber-50', 'text-amber-900'],
+        ada_kendala: ['border-rose-600', 'bg-rose-50', 'text-rose-900'],
+      },
+    };
+    const allManaged = [
+      'border-sky-600', 'bg-sky-50', 'text-sky-900',
+      'border-amber-600', 'bg-amber-50', 'text-amber-900',
+      'border-rose-600', 'bg-rose-50', 'text-rose-900',
+      'border-emerald-600', 'bg-emerald-50', 'text-emerald-900',
+    ];
+
+    document.querySelectorAll('.checkin-option-card').forEach((card) => {
+      const input = card.querySelector('input[type="radio"]');
+      if (!input) return;
+      card.classList.remove(...allManaged);
+      if (input.checked && activeClasses[input.name]?.[input.value]) {
+        card.classList.add(...activeClasses[input.name][input.value]);
+      }
+    });
+  };
+
+  const initRadar = () => {
+    syncOptionCards();
+    document.querySelectorAll('.checkin-option-card input[type="radio"]').forEach((input) => {
+      if (input.dataset.syncBound === '1') return;
+      input.dataset.syncBound = '1';
+      input.addEventListener('change', syncOptionCards);
+    });
+
+    const radarEl = document.getElementById('student-geofence-radar');
+    const scanBtn = document.getElementById('scan-student-location');
+    if (!radarEl || !scanBtn || scanBtn.dataset.radarBound === '1') return;
+    scanBtn.dataset.radarBound = '1';
+
+    const accuracyEl = document.getElementById('gps-accuracy');
+    const zoneStatusEl = document.getElementById('geofence-zone-status');
+    const messageEl = document.getElementById('geofence-message');
+    const coordsEl = document.getElementById('geofence-coordinates');
+    const distanceEl = document.getElementById('geofence-distance');
+    const markerEl = document.getElementById('student-radar-marker');
+
+    const officeLat = parseFloat(radarEl.dataset.officeLatitude);
+    const officeLng = parseFloat(radarEl.dataset.officeLongitude);
+    const radiusMeters = parseFloat(radarEl.dataset.radiusMeters) || 100;
+    const hasOfficeCoords = Number.isFinite(officeLat) && Number.isFinite(officeLng);
+
+    const toRad = (deg) => (deg * Math.PI) / 180;
+
+    const calcDistanceMeters = (lat1, lon1, lat2, lon2) => {
+      const R = 6371000;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    };
+
+    const setZoneBadge = (text, bgClass) => {
+      if (!zoneStatusEl) return;
+      zoneStatusEl.textContent = text;
+      zoneStatusEl.className = `absolute right-3 top-3 z-10 rounded-full px-3 py-1 text-[11px] font-extrabold text-white ${bgClass}`;
+    };
+
+    scanBtn.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        setZoneBadge('GPS tidak didukung', 'bg-rose-600');
+        if (messageEl) messageEl.textContent = 'Browser ini tidak mendukung fitur geolokasi/GPS.';
+        return;
+      }
+
+      setZoneBadge('Memeriksa lokasi...', 'bg-sky-600');
+      if (messageEl) messageEl.textContent = 'Mengambil koordinat GPS perangkat Anda...';
+      scanBtn.disabled = true;
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          scanBtn.disabled = false;
+          const { latitude, longitude, accuracy } = pos.coords;
+
+          if (coordsEl) coordsEl.textContent = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+          if (accuracyEl) accuracyEl.textContent = `Akurasi GPS ± ${Math.round(accuracy)} meter`;
+
+          if (!hasOfficeCoords) {
+            setZoneBadge('Titik DUDI belum diatur', 'bg-amber-600');
+            if (distanceEl) distanceEl.textContent = 'Belum tersedia';
+            if (messageEl) messageEl.textContent = 'Koordinat berhasil terbaca, namun titik lokasi kantor DUDI belum diatur.';
+            return;
+          }
+
+          const distance = calcDistanceMeters(latitude, longitude, officeLat, officeLng);
+          const roundedDistance = Math.round(distance);
+          if (distanceEl) distanceEl.textContent = `${roundedDistance} meter`;
+
+          const maxVisualOffsetPx = 74;
+          const ratio = Math.min(distance / Math.max(radiusMeters, 1), 1.35);
+          const angle = Math.atan2(longitude - officeLng, latitude - officeLat);
+          const offsetPx = Math.min(ratio * (maxVisualOffsetPx * 0.72), maxVisualOffsetPx);
+          const dx = Math.sin(angle) * offsetPx;
+          const dy = -Math.cos(angle) * offsetPx;
+
+          if (markerEl) {
+            markerEl.classList.remove('hidden');
+            markerEl.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+          }
+
+          if (distance <= radiusMeters) {
+            setZoneBadge('Dalam radius kerja', 'bg-emerald-600');
+            markerEl?.classList.remove('bg-rose-500', 'ring-rose-500/20');
+            markerEl?.classList.add('bg-emerald-500', 'ring-emerald-500/20');
+            if (messageEl) messageEl.textContent = `Posisi Anda berada di dalam radius kantor DUDI (${roundedDistance} m dari batas ${radiusMeters} m).`;
+          } else {
+            setZoneBadge('Di luar radius kerja', 'bg-rose-600');
+            markerEl?.classList.remove('bg-emerald-500', 'ring-emerald-500/20');
+            markerEl?.classList.add('bg-rose-500', 'ring-rose-500/20');
+            if (messageEl) messageEl.textContent = `Posisi Anda berada di luar radius kantor DUDI (${roundedDistance} m dari maks. ${radiusMeters} m).`;
+          }
+        },
+        (err) => {
+          scanBtn.disabled = false;
+          setZoneBadge('Gagal membaca GPS', 'bg-rose-600');
+          if (!messageEl) return;
+          if (err.code === err.PERMISSION_DENIED) {
+            messageEl.textContent = 'Izin akses lokasi ditolak. Aktifkan izin lokasi di browser agar posisi dapat diperiksa.';
+          } else if (err.code === err.TIMEOUT) {
+            messageEl.textContent = 'Waktu permintaan lokasi habis. Coba tekan “Periksa lokasi saya” kembali.';
+          } else {
+            messageEl.textContent = 'Tidak dapat membaca lokasi GPS perangkat saat ini.';
+          }
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 12000,
+          maximumAge: 0,
+        }
+      );
+    });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initRadar);
+  } else {
+    initRadar();
+  }
+})();
+</script>
 @endsection
