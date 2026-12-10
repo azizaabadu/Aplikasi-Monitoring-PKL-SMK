@@ -7,10 +7,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
-<body class="min-h-screen bg-slate-100 font-sans text-slate-900 antialiased">
+<body class="h-screen overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
     @php($dudiProfile = auth()->user()->dudiProfiles->firstWhere('aktif', true) ?? auth()->user()->dudiProfiles->first())
-    <div class="flex min-h-screen">
-        <aside class="hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 md:flex">
+    <div class="flex h-screen min-h-0 overflow-hidden">
+        <aside class="hidden h-full w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 md:flex">
             <div class="flex min-h-0 flex-1 flex-col p-5">
                 @include('layouts.partials.brand', ['href' => route('dudi.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
 
@@ -58,7 +58,7 @@
             </div>
         </aside>
 
-        <div class="flex h-screen min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
+        <div class="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
             <header class="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 py-3.5 sm:px-6">
                 <div class="flex items-center gap-3">
                     <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-700 md:hidden"><i class="fa-solid fa-graduation-cap"></i></div>

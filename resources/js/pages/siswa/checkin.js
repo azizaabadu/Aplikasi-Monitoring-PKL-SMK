@@ -43,6 +43,24 @@ if (form && radar) {
             : '';
     }
 
+    function showTemporaryZonePreview() {
+        const officeLatitude = Number(radar.dataset.officeLatitude);
+        const officeLongitude = Number(radar.dataset.officeLongitude);
+        const marker = document.getElementById('student-radar-marker');
+
+        locationReading = null;
+        writeLocationToForm(null);
+        marker.classList.remove('hidden');
+        marker.style.left = '50%';
+        marker.style.top = '50%';
+        document.getElementById('gps-accuracy').textContent = 'Pratinjau simulasi';
+        document.getElementById('geofence-coordinates').textContent = `${Math.abs(officeLatitude).toFixed(6)}° ${officeLatitude >= 0 ? 'N' : 'S'}, ${Math.abs(officeLongitude).toFixed(6)}° ${officeLongitude >= 0 ? 'E' : 'W'} (uji)`;
+        document.getElementById('geofence-distance').textContent = '0 meter (simulasi)';
+        zoneStatus.textContent = '● Di Dalam Zona · SIMULASI';
+        zoneStatus.className = 'absolute right-3 top-3 z-10 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-extrabold text-white';
+        locationMessage.textContent = 'Pratinjau radar saja. Untuk mengirim presensi Hadir, periksa lokasi GPS aktual terlebih dahulu.';
+    }
+
     function setStatusNeeds() {
         const isAttendance = selectedStatus() === 'Hadir';
         document.getElementById('selfie-help').textContent = isAttendance
@@ -186,18 +204,24 @@ if (form && radar) {
             return;
         }
 
+        locationReading = null;
+        writeLocationToForm(null);
+        document.getElementById('student-radar-marker').classList.add('hidden');
+        document.getElementById('geofence-coordinates').textContent = 'Mencari lokasi...';
+        document.getElementById('geofence-distance').textContent = '—';
+        document.getElementById('gps-accuracy').textContent = 'Akurasi GPS ± — meter';
+        zoneStatus.textContent = 'Memeriksa lokasi';
+        zoneStatus.className = 'absolute right-3 top-3 z-10 rounded-full bg-slate-500 px-3 py-1 text-[11px] font-extrabold text-white';
+
         if (!navigator.geolocation) {
             locationMessage.textContent = 'Browser ini tidak mendukung GPS. Gunakan browser atau perangkat yang mendukung lokasi.';
+            zoneStatus.textContent = 'GPS tidak tersedia';
 
             return;
         }
 
         locationButton.disabled = true;
-        locationReading = null;
-        writeLocationToForm(null);
         locationMessage.textContent = 'Mencari posisi GPS Anda...';
-        zoneStatus.textContent = 'Memeriksa lokasi';
-        zoneStatus.className = 'absolute right-3 top-3 z-10 rounded-full bg-slate-500 px-3 py-1 text-[11px] font-extrabold text-white';
 
         navigator.geolocation.getCurrentPosition(updateLocation, (error) => {
             const messages = {
@@ -258,4 +282,8 @@ if (form && radar) {
     });
 
     setStatusNeeds();
+
+    if (radar.dataset.temporaryTestLocation === 'true') {
+        showTemporaryZonePreview();
+    }
 }

@@ -15,6 +15,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; }
+        @keyframes pkl-radar-wave {
+            0% { opacity: .72; transform: scale(.55); }
+            100% { opacity: 0; transform: scale(1.45); }
+        }
+        .radar-pulse-ring {
+            animation: pkl-radar-wave 2.4s ease-out infinite;
+            transform-origin: center;
+        }
+        .radar-pulse-ring-delayed { animation-delay: 1.2s; }
+        @media (prefers-reduced-motion: reduce) {
+            .radar-pulse-ring { animation: none; opacity: .35; }
+        }
     </style>
 </head>
 <body class="min-h-screen bg-slate-100 font-sans text-slate-900 antialiased">
