@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CheckinController extends Controller
 {
-    private const GEOFENCE_RADIUS_METERS = 5;
+    private const GEOFENCE_RADIUS_METERS = 100;
 
     public function index(Request $request): View
     {
@@ -193,6 +193,9 @@ class CheckinController extends Controller
                 'catatan' => $validated['catatan'],
                 'lokasi' => $locationText,
                 'foto_selifie' => $selfiePath,
+                'sekolah_id' => $penempatanAktif?->sekolah_id ?? $siswa->sekolah_id,
+                'periode_pkl_id' => $penempatanAktif?->periode_pkl_id,
+                'dudi_id' => $penempatanAktif?->dudi_id,
             ]
         );
 
@@ -267,13 +270,7 @@ class CheckinController extends Controller
 
     private function officeLocationForDudi(int $dudiId): ?object
     {
-        $officeLocation = DB::table('dudi_locations')->where('dudi_id', $dudiId)->first();
-
-        if ($officeLocation) {
-            return $officeLocation;
-        }
-
-        return null;
+        return DB::table('dudi_locations')->where('dudi_id', $dudiId)->first();
     }
 
     private function distanceInMeters(float $latitudeA, float $longitudeA, float $latitudeB, float $longitudeB): float
