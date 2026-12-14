@@ -10,7 +10,6 @@ use App\Models\Guru;
 use App\Models\Jurnal;
 use App\Models\Jurusan;
 use App\Models\KunjunganMonitoring;
-use App\Models\Pemberitahuan;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Models\Siswa;
@@ -68,7 +67,6 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
         $kendalaToday = $needsAttention->count();
-        $pemberitahuan = Pemberitahuan::query()->latest('published_at')->take(5)->get();
         $rekapJurusan = Jurusan::query()->orderBy('nama_jurusan')->get()->map(function (Jurusan $jurusan) use ($periodeAktif): array {
             $total = Siswa::query()->where('jurusan', $jurusan->nama_jurusan)->count();
             $penempatanJurusan = Penempatan::query()
@@ -101,7 +99,6 @@ class DashboardController extends Controller
             'logbookToday',
             'kendalaToday',
             'needsAttention',
-            'pemberitahuan',
             'rekapJurusan',
             'totalAccounts',
             'activeAccounts',
