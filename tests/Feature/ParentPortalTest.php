@@ -94,7 +94,7 @@ class ParentPortalTest extends TestCase
 
         $this->get(route('orangtua.dashboard'))
             ->assertSee('50%', false)
-            ->assertSee('Periode: '.$period->tanggal_mulai->translatedFormat('d M Y'))
+            ->assertSee('Masa magang: '.$period->tanggal_mulai->translatedFormat('d M Y'))
             ->assertSee($period->tanggal_selesai->translatedFormat('d M Y'))
             ->assertSee('href="'.route('orangtua.kehadiran').'" aria-label="Lihat detail presensi Anak Terhubung"', false)
             ->assertSee('href="'.route('orangtua.logbook').'" aria-label="Lihat detail logbook Anak Terhubung"', false)
@@ -374,6 +374,7 @@ class ParentPortalTest extends TestCase
             'status' => 'selesai',
             'tanggal_mulai' => today()->subMonths(6)->toDateString(),
             'tanggal_selesai' => today()->subMonths(3)->toDateString(),
+            'nilai_dirilis_at' => now(),
         ]);
         Penilaian::query()->create([
             'siswa_id' => $student->id,
@@ -408,7 +409,6 @@ class ParentPortalTest extends TestCase
         ['parent' => $parent, 'student' => $student] = $this->createParentWithStudent();
         $period = PeriodePkl::factory()->create();
         $unapprovedDudi = Dudi::factory()->create(['nama_dudi' => 'Mitra Tidak Disetujui Unik']);
-        $student->update(['dudi_id' => $unapprovedDudi->id]);
         Penempatan::factory()->create([
             'siswa_id' => $student->id,
             'periode_pkl_id' => $period->id,

@@ -53,7 +53,7 @@ class PlacementApprovalFlowTest extends TestCase
             'tanggal_selesai' => today()->addMonths(3)->toDateString(),
         ]);
         $foreignPeriod = PeriodePkl::factory()->create(['sekolah_id' => $schoolB->id]);
-        $dudi = Dudi::factory()->create(['nama_dudi' => 'Mitra Alur Uji']);
+        $dudi = Dudi::factory()->create(['nama_dudi' => 'Mitra Alur Uji', 'jurusan' => 'PPLG']);
         $dudi->forceFill(['dibuat_oleh_sekolah_id' => $schoolA->id])->save();
         DudiSekolah::query()->create([
             'sekolah_id' => $schoolA->id,
@@ -80,6 +80,7 @@ class PlacementApprovalFlowTest extends TestCase
         $this->postJson(route('admin.penempatan.store', $period), [
             'siswa_id' => $student->id,
             'dudi_id' => $dudi->id,
+            'guru_id' => $teacher->id,
         ])->assertCreated()->assertJsonPath('status', 'menunggu_dudi');
 
         $placementId = (int) $this->app['db']->table('penempatans')

@@ -7,6 +7,7 @@ use App\Models\Jurnal;
 use App\Models\Sekolah;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Support\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -20,7 +21,7 @@ class TenantRouteAuditTest extends TestCase
     {
         parent::setUp();
 
-        app(\App\Support\TenantContext::class)->setSekolahId(null);
+        app(TenantContext::class)->setSekolahId(null);
     }
 
     public function test_every_authenticated_route_uses_tenant_resolution(): void
@@ -107,13 +108,16 @@ class TenantRouteAuditTest extends TestCase
         $admin = User::factory()->create(['peran' => 'admin', 'sekolah_id' => $school->id]);
         $student = User::factory()->create(['peran' => 'siswa', 'sekolah_id' => $school->id]);
 
-        foreach (['admin.monitoring-pembimbing', 'admin.pengaturan-akun', 'admin.rekapitulasi-nilai'] as $routeName) {
+        foreach (['admin.monitoring-pembimbing', 'admin.rekapitulasi-nilai'] as $routeName) {
             $this->actingAs($admin)->get(route($routeName))
                 ->assertOk()
                 ->assertDontSee('Dra. Sri Wahyuni, M.Pd')
                 ->assertDontSee('382')
                 ->assertSee('database');
         }
+
+        $this->actingAs($admin)->get(route('admin.pengaturan-akun'))
+            ->assertRedirect(route('admin.accounts.index'));
 
         $this->actingAs($student)->get(route('siswa.laporan'))
             ->assertOk()

@@ -6,6 +6,7 @@ use App\Models\Absensi;
 use App\Models\Dudi;
 use App\Models\DudiKuota;
 use App\Models\DudiSekolah;
+use App\Models\Guru;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
@@ -95,7 +96,7 @@ class DudiWorkflowTest extends TestCase
     public function test_admin_can_reassign_a_student_after_dudi_rejection(): void
     {
         $admin = User::factory()->create(['peran' => 'admin']);
-        $dudi = Dudi::factory()->create();
+        $dudi = Dudi::factory()->create(['jurusan' => 'RPL']);
         $schoolId = app(TenantContext::class)->sekolahId();
         DudiSekolah::query()->create([
             'sekolah_id' => $schoolId,
@@ -105,7 +106,9 @@ class DudiWorkflowTest extends TestCase
             'dibuat_oleh' => $schoolId,
         ]);
         $periode = PeriodePkl::factory()->create(['status' => 'pengajuan']);
-        $siswa = Siswa::factory()->create();
+        $guruUser = User::factory()->create(['peran' => 'guru']);
+        $guru = Guru::query()->create(['user_id' => $guruUser->id, 'nama' => 'Guru Penguji']);
+        $siswa = Siswa::factory()->create(['jurusan' => 'RPL']);
         DudiKuota::factory()->create([
             'dudi_id' => $dudi->id,
             'periode_pkl_id' => $periode->id,
@@ -126,7 +129,7 @@ class DudiWorkflowTest extends TestCase
 
         $response = $this->actingAs($admin)->postJson(
             route('admin.penempatan.store', $periode),
-            ['siswa_id' => $siswa->id, 'dudi_id' => $dudi->id]
+            ['siswa_id' => $siswa->id, 'dudi_id' => $dudi->id, 'guru_id' => $guru->id]
         );
 
         $response->assertCreated()->assertJsonPath('status', 'menunggu_dudi');
@@ -190,7 +193,6 @@ class DudiWorkflowTest extends TestCase
             'dudi_id' => $dudi->id,
             'status' => 'disetujui',
         ]);
-        $placement->siswa()->update(['dudi_id' => $dudi->id]);
 
         $response = $this->actingAs($user)
             ->from(route('dudi.feedback'))
@@ -256,7 +258,6 @@ class DudiWorkflowTest extends TestCase
             'dudi_id' => $dudi->id,
             'status' => 'disetujui',
         ]);
-        $placement->siswa()->update(['dudi_id' => $dudi->id]);
 
         $response = $this->actingAs($user)
             ->from(route('dudi.feedback'))
@@ -287,7 +288,6 @@ class DudiWorkflowTest extends TestCase
             'periode_pkl_id' => $period->id,
             'status' => 'disetujui',
         ]);
-        $placement->siswa()->update(['dudi_id' => $dudi->id]);
         Absensi::query()->create([
             'siswa_id' => $placement->siswa_id,
             'tanggal' => today()->toDateString(),
@@ -311,7 +311,6 @@ class DudiWorkflowTest extends TestCase
             'dudi_id' => $dudi->id,
             'status' => 'disetujui',
         ]);
-        $placement->siswa()->update(['dudi_id' => $dudi->id]);
         $period = PeriodePkl::factory()->create([
             'status' => 'berjalan',
             'tanggal_mulai' => today()->subDays(10)->toDateString(),

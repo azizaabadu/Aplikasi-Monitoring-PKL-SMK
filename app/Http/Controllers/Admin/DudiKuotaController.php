@@ -17,11 +17,10 @@ use Illuminate\Validation\ValidationException;
 
 class DudiKuotaController extends Controller
 {
-    public function show(Request $request, Dudi $dudi, int $periodePklId): JsonResponse
+    public function show(Request $request, Dudi $dudi, PeriodePkl $periodePkl): JsonResponse
     {
         $schoolId = $this->schoolId($request);
         app(TenantContext::class)->setSekolahId($schoolId);
-        $periodePkl = PeriodePkl::withoutGlobalScope('sekolah')->where('sekolah_id', $schoolId)->findOrFail($periodePklId);
         $this->ensureActivePartnership($dudi, $schoolId);
         $quota = DudiKuota::withoutGlobalScope('sekolah')
             ->where('sekolah_id', $schoolId)
@@ -32,11 +31,10 @@ class DudiKuotaController extends Controller
         return response()->json($this->quotaPayload($quota, $dudi, $periodePkl, $schoolId));
     }
 
-    public function update(Request $request, Dudi $dudi, int $periodePklId): JsonResponse|RedirectResponse
+    public function update(Request $request, Dudi $dudi, PeriodePkl $periodePkl): RedirectResponse|JsonResponse
     {
         $schoolId = $this->schoolId($request);
         app(TenantContext::class)->setSekolahId($schoolId);
-        $periodePkl = PeriodePkl::withoutGlobalScope('sekolah')->where('sekolah_id', $schoolId)->findOrFail($periodePklId);
         $this->ensureActivePartnership($dudi, $schoolId);
         $data = $request->validate([
             'kuota' => ['required', 'integer', 'min:0', 'max:65535'],

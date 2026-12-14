@@ -66,13 +66,18 @@ class ActivityNotificationFeed
                 ->latest()
                 ->take(20)
                 ->get();
+            $certificateUrl = match ($user->peran) {
+                'guru' => route('guru.penilaian'),
+                'siswa' => route('siswa.penilaian'),
+                default => route('sertifikat.index'),
+            };
 
             foreach ($certificates as $certificate) {
                 $notifications->push($this->makeNotification(
                     'certificate', $certificate->id, $certificate->created_at,
                     'Sertifikat digital tersedia',
                     ($certificate->siswa?->nama ?? 'Siswa').' · '.($certificate->dudi?->nama_dudi ?? 'DUDI'),
-                    route('sertifikat.index'),
+                    $certificateUrl,
                 ));
             }
         }
@@ -343,7 +348,7 @@ class ActivityNotificationFeed
                 'guru.presensi' => ['attendance'],
                 'guru.logbook' => ['journal'],
                 'guru.feedback' => ['feedback'],
-                'guru.penilaian' => ['assessment'],
+                'guru.penilaian' => ['assessment', 'certificate'],
                 'sertifikat.index' => ['certificate'],
                 default => [],
             },
@@ -351,7 +356,7 @@ class ActivityNotificationFeed
                 'siswa.checkin' => ['attendance'],
                 'siswa.logbook' => ['journal'],
                 'siswa.penempatan' => ['placement'],
-                'siswa.penilaian' => ['assessment'],
+                'siswa.penilaian' => ['assessment', 'certificate'],
                 'sertifikat.index' => ['certificate'],
                 default => [],
             },

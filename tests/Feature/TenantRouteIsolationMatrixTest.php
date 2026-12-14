@@ -44,6 +44,8 @@ class TenantRouteIsolationMatrixTest extends TestCase
         'admin.dudi-mou.cancellation' => 'DUDI bersama; endpoint membuat permintaan pembatalan untuk sekolah peminta.',
         'admin.dudi-mou.partnership' => 'DUDI bersama; endpoint membuat permintaan kemitraan untuk sekolah peminta.',
         'admin.pemberitahuan.destroy' => 'Notifikasi memiliki global scope sekolah.',
+        'admin.rekapitulasi-nilai.release' => 'Periode berasal dari sekolah aktif; seluruh penempatan dan audit dibatasi ke sekolahnya.',
+        'admin.rekapitulasi-nilai.reopen' => 'Penempatan dan periode dikunci melalui global scope sekolah.',
         'admin.periode-pkl.page.update' => 'ID periode dibatasi global scope sekolah.',
         'admin.periode-pkl.show' => 'ID periode dibatasi global scope sekolah.',
         'admin.periode-pkl.update' => 'ID periode dibatasi global scope sekolah.',
@@ -56,6 +58,7 @@ class TenantRouteIsolationMatrixTest extends TestCase
         'dudi.logbook.reject' => 'Jurnal hanya diizinkan untuk penempatan DUDI aktif milik akun.',
         'dudi.logbook.revision' => 'Jurnal hanya diizinkan untuk penempatan DUDI aktif milik akun.',
         'dudi.logbook.approve' => 'Jurnal hanya diizinkan untuk penempatan DUDI aktif milik akun.',
+        'dudi.logbook.foto' => 'Berkas logbook hanya dilayani untuk jurnal pada penempatan dan kemitraan aktif DUDI.',
         'dudi.cancellation.respond' => 'DUDI bersama dapat menanggapi permintaan pemutusan untuk profilnya sendiri.',
         'dudi.penempatan.accept' => 'Penempatan dibatasi ke DUDI akun dan kemitraan aktif.',
         'dudi.penempatan.reject' => 'Penempatan dibatasi ke DUDI akun dan kemitraan aktif.',
@@ -63,12 +66,13 @@ class TenantRouteIsolationMatrixTest extends TestCase
         'dudi.penilaian.update' => 'Siswa dibatasi ke penempatan aktif DUDI akun.',
         'guru.logbook.komentar' => 'Jurnal memiliki global scope sekolah.',
         'guru.penilaian.store' => 'Siswa memiliki global scope sekolah dan diperiksa sebagai siswa bimbingan.',
-        'guru.feedback-dudi.read' => 'Umpan balik memiliki global scope sekolah.',
+        'guru.penilaian.lock' => 'Penilaian siswa dan periode dibatasi ke sekolah aktif serta guru pembimbingnya.',
         'guru.feedback.update' => 'Umpan balik memiliki global scope sekolah.',
         'kepsek.feedback.update' => 'Umpan balik memiliki global scope sekolah.',
         'sertifikat.file' => 'Sertifikat memiliki global scope sekolah dan akses berkas per peran.',
         'siswa.logbook.update' => 'Jurnal memiliki global scope sekolah dan harus milik siswa yang login.',
         'siswa.logbook.foto' => 'Jurnal memiliki global scope sekolah dan harus milik siswa yang login.',
+        'siswa.checkin.foto' => 'Foto presensi hanya diakses pemilik profil siswa melalui disk privat.',
         'siswa.dudis.index' => 'Parameter periode integer diuji melalui request lintas sekolah.',
         'siswa.pilihan-mitra.index' => 'Parameter periode integer diuji melalui request lintas sekolah.',
         'siswa.pilihan-mitra.update' => 'Parameter periode integer diuji melalui request lintas sekolah.',
@@ -280,6 +284,12 @@ class TenantRouteIsolationMatrixTest extends TestCase
             'target_peran' => 'admin',
             'published_at' => now(),
         ]);
+        $attendanceB = Absensi::query()->create([
+            'sekolah_id' => $schoolB->id,
+            'siswa_id' => $studentB->id,
+            'tanggal' => today()->toDateString(),
+            'status' => 'Hadir',
+        ]);
         $quotaB = DudiKuota::factory()->create([
             'sekolah_id' => $schoolB->id,
             'dudi_id' => $dudi->id,
@@ -326,6 +336,7 @@ class TenantRouteIsolationMatrixTest extends TestCase
         $foreignModels = [
             'user' => $studentUserB,
             'jurnal' => $journalB,
+            'absensi' => $attendanceB,
             'dudiFeedback' => $feedbackB,
             'feedback' => $feedbackB,
             'pemberitahuan' => $schoolBUserNotice,
@@ -419,7 +430,7 @@ class TenantRouteIsolationMatrixTest extends TestCase
             $testedRoutes[] = $routeName;
         }
 
-        $this->assertCount(33, $testedRoutes);
+        $this->assertCount(39, $testedRoutes);
         $this->assertNotEmpty($testedRoutes);
     }
 

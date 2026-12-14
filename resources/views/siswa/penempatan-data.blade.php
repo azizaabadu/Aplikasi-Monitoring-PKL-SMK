@@ -5,14 +5,23 @@
 @section('content')
 <div class="mx-auto max-w-5xl space-y-5">
     <header class="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 class="text-xl font-black text-slate-900">Penempatan PKL Saya</h1><p class="mt-1 text-sm text-slate-600">Data penempatan dan pembimbing yang tercatat di sekolah.</p></div>
-        @if ($penempatan)<button type="button" onclick="window.print()" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"><i class="fa-solid fa-print mr-1"></i> Cetak halaman</button>@endif
+        <div><h1 class="text-xl font-black text-slate-900">Penempatan PKL Saya</h1><p class="mt-1 text-sm text-slate-600">Lihat penempatan resmi yang sudah disetujui sekolah. Preferensi mitra hanya menjadi bahan pertimbangan admin.</p></div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('siswa.pilihan-mitra.page') }}" class="rounded-xl bg-sky-700 px-4 py-2 text-xs font-bold text-white hover:bg-sky-800">Ajukan Preferensi Mitra</a>
+            @if ($penempatan)<button type="button" onclick="window.print()" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"><i class="fa-solid fa-print mr-1"></i> Cetak halaman</button>@endif
+        </div>
     </header>
 
     @if (! $siswa)
         <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Profil siswa belum tertaut ke akun ini. Jika sekolah sudah mengimpor data Anda, daftar menggunakan NIS, nama, kelas, dan jurusan yang sama dengan data sekolah.</div>
     @elseif (! $penempatan)
-        <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Data siswa ditemukan, tetapi penempatan untuk periode PKL belum ditetapkan. Silakan cek kembali nanti atau hubungi sekolah.</div>
+        @if ($penempatanDalamProses?->status === 'menunggu_dudi')
+            <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Admin sudah mengajukan penempatan Anda dan sedang menunggu konfirmasi DUDI. Nama mitra dan guru pembimbing akan ditampilkan setelah penempatan disetujui Kepala Sekolah.</div>
+        @elseif ($penempatanDalamProses?->status === 'menunggu_persetujuan')
+            <div class="rounded-2xl border border-sky-200 bg-sky-50 p-5 text-sm text-sky-900">DUDI sudah menerima pengajuan penempatan Anda. Saat ini pengajuan menunggu persetujuan Kepala Sekolah. Detail penempatan akan ditampilkan setelah disetujui.</div>
+        @else
+            <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Data siswa ditemukan, tetapi admin belum menetapkan penempatan untuk periode PKL. Silakan cek kembali nanti atau hubungi sekolah.</div>
+        @endif
     @else
         <section class="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">

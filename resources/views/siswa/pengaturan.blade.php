@@ -16,13 +16,10 @@
       <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Pengaturan Akun & Preferensi</h1>
       <p class="text-xs text-slate-500 mt-1">Kelola keamanan kredensial akun, preferensi notifikasi harian, dan sinkronisasi data operasional portal PKL.</p>
     </div>
-    <div class="flex items-center gap-2.5">
-      <button onclick="alert('Pengaturan berhasil disimpan ke sistem!')" class="px-4 py-2.5 bg-[#0F1E38] hover:bg-[#1E3A6D] text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-2">
-        <i class="fa-solid fa-floppy-disk text-sky-400"></i>
-        Simpan Perubahan
-      </button>
-    </div>
   </div>
+
+  @if (session('status'))<div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">{{ session('status') }}</div>@endif
+  @if ($errors->any())<div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">{{ $errors->first() }}</div>@endif
 
   <!-- 2. GRID UTAMA PENGATURAN -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -45,14 +42,16 @@
           </span>
         </div>
 
-        <form class="space-y-4 text-xs" onsubmit="event.preventDefault(); alert('Kata sandi berhasil diperbarui!');">
+        <form action="{{ route('siswa.pengaturan.password') }}" method="POST" class="space-y-4 text-xs">
+          @csrf
+          @method('PUT')
           <div class="space-y-1.5">
             <label class="font-bold text-slate-700 block">Kata Sandi Lama</label>
             <div class="relative">
               <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                 <i class="fa-solid fa-key"></i>
               </span>
-              <input type="password" required placeholder="Masukkan kata sandi saat ini" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500 font-medium text-slate-800" />
+              <input type="password" name="current_password" autocomplete="current-password" required placeholder="Masukkan kata sandi saat ini" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500 font-medium text-slate-800" />
             </div>
           </div>
 
@@ -62,7 +61,7 @@
               <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                 <i class="fa-solid fa-lock"></i>
               </span>
-              <input type="password" required placeholder="Minimal 8 karakter, kombinasi huruf & angka" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500 font-medium text-slate-800" />
+              <input type="password" name="password" minlength="8" autocomplete="new-password" required placeholder="Minimal 8 karakter" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500 font-medium text-slate-800" />
             </div>
           </div>
 
@@ -72,7 +71,7 @@
               <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                 <i class="fa-solid fa-lock"></i>
               </span>
-              <input type="password" required placeholder="Ulangi kata sandi baru" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500 font-medium text-slate-800" />
+              <input type="password" name="password_confirmation" minlength="8" autocomplete="new-password" required placeholder="Ulangi kata sandi baru" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500 font-medium text-slate-800" />
             </div>
           </div>
 
@@ -174,11 +173,11 @@
           </div>
           <div class="flex justify-between py-1.5 border-b border-slate-100">
             <span class="text-slate-500 font-medium">Tahun Ajaran Aktif</span>
-            <strong class="text-slate-900">2026/2027 Genap</strong>
+            <strong class="text-slate-900">{{ config('app.academic_year') }}</strong>
           </div>
           <div class="flex justify-between py-1.5">
-            <span class="text-slate-500 font-medium">Pusat Layanan Vokasi</span>
-            <strong class="text-sky-600 hover:underline cursor-pointer" onclick="alert('Menghubungkan ke admin pusat...')">Hubungi Admin Sekolah</strong>
+            <span class="text-slate-500 font-medium">Bantuan akun</span>
+            <span class="font-semibold text-slate-700">Hubungi admin sekolah melalui kanal resmi sekolah</span>
           </div>
         </div>
       </div>

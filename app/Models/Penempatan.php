@@ -26,12 +26,15 @@ class Penempatan extends Model
         'catatan_penolakan',
         'alasan_perubahan',
         'sekolah_id',
+        'nilai_terkunci_at',
+        'nilai_terkunci_oleh',
     ];
 
     protected $casts = [
         'disetujui_pada' => 'datetime',
         'dudi_dikonfirmasi_pada' => 'datetime',
         'hari_kerja' => 'array',
+        'nilai_terkunci_at' => 'datetime',
     ];
 
     // Relasi Eloquent

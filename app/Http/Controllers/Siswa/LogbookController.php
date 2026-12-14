@@ -24,7 +24,6 @@ class LogbookController extends Controller
             ->where('user_id', $user->id)
             ->with(['dudi', 'guru.user'])
             ->first();
-
         if (! $siswa) {
             session()->flash('warning', 'Akun Anda belum terhubung dengan data profil siswa. Silakan hubungi Administrator sekolah.');
         }
@@ -57,7 +56,9 @@ class LogbookController extends Controller
         $today = now()->toDateString();
         $todayLogbook = $allLogbooks->firstWhere('tanggal', $today);
 
-        return view('siswa.logbook', compact('siswa', 'logbooks', 'stats', 'todayLogbook', 'statusFilter'));
+        return view('siswa.logbook', compact(
+            'siswa', 'logbooks', 'stats', 'todayLogbook', 'statusFilter'
+        ));
     }
 
     /**

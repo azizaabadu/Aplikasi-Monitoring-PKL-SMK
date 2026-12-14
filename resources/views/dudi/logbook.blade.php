@@ -3,7 +3,7 @@
 @section('title', 'Pengesahan Logbook - PKL.ID')
 
 @section('content')
-    <div class="mx-auto max-w-7xl space-y-5">
+    <div class="mx-auto max-w-5xl space-y-5">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div><p class="text-xs font-semibold text-slate-500">DUDI <span class="px-1">/</span> Pengesahan Logbook</p><h1 class="mt-1 text-2xl font-black text-slate-900">Pengesahan Logbook</h1><p class="mt-1 text-sm text-slate-500">Tinjau jurnal kegiatan dan beri persetujuan atau catatan revisi.</p></div>
             <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800">{{ $dudi->nama_dudi }}</span>
@@ -37,7 +37,7 @@
 
         <div class="space-y-4">
             @forelse ($logbooks as $logbook)
-                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <h2 class="text-sm font-extrabold text-slate-900">{{ $logbook->siswa?->nama ?? $logbook->siswa?->user?->name ?? 'Siswa' }}</h2>
@@ -51,6 +51,19 @@
                         @if ($logbook->kendala)<div><p class="font-bold text-slate-500">Kendala</p><p class="mt-1 leading-relaxed text-slate-800">{{ $logbook->kendala }}</p></div>@endif
                         <div><p class="font-bold text-slate-500">Waktu</p><p class="mt-1 text-slate-800">{{ $logbook->jam_mulai ?: '—' }} – {{ $logbook->jam_selesai ?: '—' }}</p></div>
                     </div>
+                    @if ($logbook->foto)
+                        <div class="mt-4 w-fit max-w-full rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
+                            <p class="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">Bukti dokumentasi pekerjaan</p>
+                            <a href="{{ route('dudi.logbook.foto', $logbook) }}" target="_blank" rel="noopener noreferrer" class="block w-fit max-w-full overflow-hidden rounded-lg border border-slate-200 bg-white">
+                                <img src="{{ route('dudi.logbook.foto', $logbook) }}" alt="Foto bukti logbook {{ $logbook->siswa?->nama ?? 'siswa' }}" class="block max-w-full object-contain" style="width: min(20rem, calc(100vw - 7rem)); height: 11.25rem" loading="lazy">
+                            </a>
+                            <a href="{{ route('dudi.logbook.foto', $logbook) }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 hover:underline">
+                                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>Lihat gambar ukuran penuh
+                            </a>
+                        </div>
+                    @else
+                        <p class="mt-3 text-[11px] text-slate-500">Siswa tidak melampirkan foto bukti.</p>
+                    @endif
                     @if ($logbook->catatan_pembimbing && $logbook->status === 'Ditolak')
                         <p class="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800"><strong>Catatan revisi sebelumnya:</strong> {{ $logbook->catatan_pembimbing }}</p>
                     @endif
@@ -71,7 +84,7 @@
                     @endif
                 </article>
             @empty
-                <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center">
+                <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-8 text-center">
                     <i class="fa-regular fa-folder-open text-3xl text-slate-400" aria-hidden="true"></i><p class="mt-3 text-sm font-bold text-slate-700">Belum ada logbook pada filter ini</p><p class="mt-1 text-xs text-slate-500">Logbook yang dikirim siswa akan tampil di sini.</p>
                 </div>
             @endforelse

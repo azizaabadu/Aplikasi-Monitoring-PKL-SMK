@@ -82,7 +82,7 @@ class MitraDudiController extends Controller
             : DudiKuota::query()->where('sekolah_id', $schoolId)->where('periode_pkl_id', $periodId)->whereIn('dudi_id', $activeDudiIds)->sum('kuota');
         $totalTerisi = $periodId === null
             ? 0
-            : Penempatan::query()->where('periode_pkl_id', $periodId)->whereIn('dudi_id', $activeDudiIds)->where('status', '<>', 'ditolak')->count();
+            : Penempatan::query()->where('sekolah_id', $schoolId)->where('periode_pkl_id', $periodId)->whereIn('dudi_id', $activeDudiIds)->where('status', '<>', 'ditolak')->count();
         $persentaseTerisi = $totalKuota > 0 ? min(100, round($totalTerisi / $totalKuota * 100, 1)) : 0;
         $periods = PeriodePkl::query()->orderByDesc('tanggal_mulai')->get(['id', 'tahun_ajaran', 'status']);
 
@@ -203,7 +203,7 @@ class MitraDudiController extends Controller
             if (DudiCancellationRequest::query()->where('sekolah_id', $schoolId)->where('dudi_id', $dudi->id)->where('status', 'menunggu')->exists()) {
                 throw ValidationException::withMessages(['cancellation' => 'Permintaan pembatalan masih menunggu jawaban DUDI.']);
             }
-            if ($dudi->penempatans()->whereIn('status', ['menunggu_dudi', 'menunggu_persetujuan', 'disetujui'])->exists()) {
+            if ($dudi->penempatans()->where('sekolah_id', $schoolId)->whereIn('status', ['menunggu_dudi', 'menunggu_persetujuan', 'disetujui'])->exists()) {
                 throw ValidationException::withMessages(['cancellation' => 'Selesaikan atau pindahkan penempatan aktif sekolah ini sebelum mengajukan pembatalan.']);
             }
             DudiCancellationRequest::query()->create([

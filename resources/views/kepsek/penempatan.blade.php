@@ -124,7 +124,7 @@
                                 <span class="font-bold text-slate-800">{{ $pen->siswa->jurusan ?? 'Belum diatur' }}</span>
                             </td>
                             <td class="py-3.5 px-4">
-                                <span class="font-extrabold text-slate-900 block">{{ $pen->dudi->nama_dudi ?? 'Mitra DUDI' }}</span>
+                                <span class="font-extrabold text-slate-900 block">{{ $pen->dudi->nama_dudi ?? 'Belum ditetapkan' }}</span>
                                 <span class="text-[10px] text-slate-500 block truncate max-w-xs">{{ $pen->dudi->alamat ?? '-' }}</span>
                             </td>
                             <td class="py-3.5 px-4">

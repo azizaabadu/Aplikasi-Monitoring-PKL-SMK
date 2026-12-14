@@ -9,6 +9,7 @@ use App\Models\DudiFeedback;
 use App\Models\DudiKuota;
 use App\Models\DudiPartnershipRequest;
 use App\Models\DudiSekolah;
+use App\Models\Guru;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
 use App\Models\Penilaian;
@@ -312,7 +313,7 @@ class DudiPartnershipWorkflowTest extends TestCase
         $schoolId = (int) $admin->sekolah_id;
         $period = PeriodePkl::factory()->create(['sekolah_id' => $schoolId]);
         $dudi = Dudi::factory()->create();
-        $dudi->forceFill(['dibuat_oleh_sekolah_id' => $schoolId])->save();
+        $dudi->forceFill(['dibuat_oleh_sekolah_id' => $schoolId, 'jurusan' => 'RPL'])->save();
         DudiSekolah::query()->create([
             'sekolah_id' => $schoolId,
             'dudi_id' => $dudi->id,
@@ -321,8 +322,9 @@ class DudiPartnershipWorkflowTest extends TestCase
             'dibuat_oleh' => $schoolId,
         ]);
         $firstStudent = $this->createStudent($schoolId, 'Siswa Tanpa Batas');
+        $firstStudent->update(['jurusan' => $dudi->jurusan]);
         $this->actingAs($admin)
-            ->postJson(route('admin.penempatan.store', $period), ['siswa_id' => $firstStudent->id, 'dudi_id' => $dudi->id])
+            ->postJson(route('admin.penempatan.store', $period), ['siswa_id' => $firstStudent->id, 'dudi_id' => $dudi->id, 'guru_id' => $this->createTeacher($schoolId)->id])
             ->assertCreated();
 
         DudiKuota::query()->create([
@@ -332,8 +334,9 @@ class DudiPartnershipWorkflowTest extends TestCase
             'kuota' => 1,
         ]);
         $secondStudent = $this->createStudent($schoolId, 'Siswa Melebihi Kuota');
+        $secondStudent->update(['jurusan' => $dudi->jurusan]);
         $this->actingAs($admin)
-            ->postJson(route('admin.penempatan.store', $period), ['siswa_id' => $secondStudent->id, 'dudi_id' => $dudi->id])
+            ->postJson(route('admin.penempatan.store', $period), ['siswa_id' => $secondStudent->id, 'dudi_id' => $dudi->id, 'guru_id' => $this->createTeacher($schoolId)->id])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('dudi_id');
 
@@ -341,7 +344,8 @@ class DudiPartnershipWorkflowTest extends TestCase
         $quota->update(['kuota' => 0]);
         $thirdStudent = $this->createStudent($schoolId, 'Siswa Kuota Nol');
         $otherDudi = Dudi::factory()->create();
-        $otherDudi->forceFill(['dibuat_oleh_sekolah_id' => $schoolId])->save();
+        $otherDudi->forceFill(['dibuat_oleh_sekolah_id' => $schoolId, 'jurusan' => 'RPL'])->save();
+        $thirdStudent->update(['jurusan' => $otherDudi->jurusan]);
         DudiSekolah::query()->create([
             'sekolah_id' => $schoolId,
             'dudi_id' => $otherDudi->id,
@@ -357,7 +361,7 @@ class DudiPartnershipWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->postJson(route('admin.penempatan.store', $period), ['siswa_id' => $thirdStudent->id, 'dudi_id' => $otherDudi->id])
+            ->postJson(route('admin.penempatan.store', $period), ['siswa_id' => $thirdStudent->id, 'dudi_id' => $otherDudi->id, 'guru_id' => $this->createTeacher($schoolId)->id])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('dudi_id');
     }
@@ -579,6 +583,18 @@ class DudiPartnershipWorkflowTest extends TestCase
         $user = User::factory()->create(['peran' => 'siswa', 'sekolah_id' => $schoolId, 'name' => $name]);
 
         return Siswa::factory()->create(['user_id' => $user->id, 'sekolah_id' => $schoolId, 'nama' => $name]);
+    }
+
+    private function createTeacher(int $schoolId): Guru
+    {
+        $user = User::factory()->create(['peran' => 'guru', 'sekolah_id' => $schoolId]);
+
+        return Guru::query()->create([
+            'user_id' => $user->id,
+            'sekolah_id' => $schoolId,
+            'nama' => $user->name,
+            'nip' => 'NIP-'.$user->id,
+        ]);
     }
 
     private function setSchool(?int $schoolId): void

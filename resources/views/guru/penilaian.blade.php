@@ -34,13 +34,21 @@
     @endif
 
     <!-- Header Halaman -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
             <h1 class="text-xl font-black text-slate-900">Penilaian Akhir Siswa Bimbingan</h1>
-            <p class="text-xs text-slate-500">Kelola komponen nilai sekolah, masukkan nilai aspek laporan/bimbingan siswa, dan tinjau rekap nilai industri sesuai PRD N3 &amp; N4.</p>
+            <p class="text-xs text-slate-500">Masukkan nilai laporan, tinjau komponen DUDI, lalu kunci hasil setelah lengkap.</p>
         </div>
+        <div class="flex flex-wrap items-end gap-3">
+            <form method="GET" action="{{ route('guru.penilaian') }}" class="min-w-56">
+                <label for="periode_id" class="mb-1 block text-[10px] font-bold text-slate-500">Periode PKL</label>
+                <select id="periode_id" name="periode_id" onchange="this.form.requestSubmit()" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs">
+                    @forelse ($periodeOptions as $periodeOption)<option value="{{ $periodeOption->id }}" @selected($periodePkl?->id === $periodeOption->id)>{{ $periodeOption->tahun_ajaran }} · {{ ucfirst($periodeOption->status) }}</option>@empty<option value="">Belum ada penempatan disetujui</option>@endforelse
+                </select>
+            </form>
         <div class="px-3.5 py-2 bg-indigo-50 border border-indigo-200 text-indigo-700 rounded-xl text-xs font-bold">
             Guru Pembimbing: {{ $guru->nama ?? auth()->user()->name }}
+        </div>
         </div>
     </div>
 
@@ -51,8 +59,7 @@
                 <i class="fa-solid fa-calculator"></i>
             </div>
             <div>
-                <span>Komponen Pembobotan (Total 100%): </span>
-                <strong>Sikap DUDI (30%)</strong> + <strong>Teknis DUDI (50%)</strong> + <strong>Logbook &amp; Laporan Guru (20%)</strong>
+                <span>Bobot nilai akhir mengikuti pengaturan admin untuk periode dan jurusan siswa.</span>
             </div>
         </div>
         <span class="text-[11px] text-indigo-700 bg-white px-3 py-1 rounded-lg border border-indigo-200 font-bold">
@@ -72,9 +79,9 @@
                 <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold border-b border-slate-100">
                     <tr>
                         <th class="px-4 py-3">Siswa &amp; Mitra DUDI</th>
-                        <th class="px-4 py-3">Sikap DUDI (30%)</th>
-                        <th class="px-4 py-3">Teknis DUDI (50%)</th>
-                        <th class="px-4 py-3">Nilai Laporan Guru (20%)</th>
+                        <th class="px-4 py-3">Sikap DUDI</th>
+                        <th class="px-4 py-3">Teknis DUDI</th>
+                        <th class="px-4 py-3">Nilai Laporan Guru</th>
                         <th class="px-4 py-3">Nilai Akhir</th>
                         <th class="px-4 py-3 text-right">Aksi Simpan</th>
                     </tr>
@@ -85,13 +92,12 @@
                             $nilaiDudi = $siswa->penilaians->firstWhere('penilai', 'Industri');
                             $nilaiGuru = $siswa->penilaians->firstWhere('penilai', 'Guru');
 
-                            $sikapDudi = $nilaiDudi ? $nilaiDudi->nilai_non_teknis : null;
-                            $teknisDudi = $nilaiDudi ? $nilaiDudi->nilai_teknis : null;
-                            $laporanGuru = $nilaiGuru ? $nilaiGuru->nilai_teknis : null;
-
-                            $nilaiAkhir = ($sikapDudi !== null && $teknisDudi !== null && $laporanGuru !== null)
-                                ? round(($sikapDudi * 0.3) + ($teknisDudi * 0.5) + ($laporanGuru * 0.2), 2)
-                                : null;
+                            $sikapDudi = $nilaiDudi?->nilai_non_teknis;
+                            $teknisDudi = $nilaiDudi?->nilai_teknis;
+                            $laporanGuru = $nilaiGuru?->nilai_teknis;
+                            $penempatanSiswa = $siswa->penempatans->first();
+                            $nilaiAkhir = $siswa->nilai_akhir;
+                            $nilaiTerkunci = $penempatanSiswa?->nilai_terkunci_at !== null;
                         @endphp
                         <tr class="hover:bg-slate-50/50">
                             <td class="px-4 py-3">
@@ -124,11 +130,10 @@
                             <td class="px-4 py-3">
                                 <form id="formNilaiGuru-{{ $siswa->id }}" action="{{ route('guru.penilaian.store', $siswa) }}" method="POST" class="flex items-center gap-2">
                                     @csrf
-                                    @if ($siswa->penempatans->first())
-                                        <input type="hidden" name="periode_pkl_id" value="{{ $siswa->penempatans->first()->periode_pkl_id }}">
+                                    @if ($penempatanSiswa)
+                                        <input type="hidden" name="periode_pkl_id" value="{{ $penempatanSiswa->periode_pkl_id }}">
                                     @endif
-                                    <input type="number" name="nilai_teknis" min="0" max="100" value="{{ old('nilai_teknis', $laporanGuru ?? 85) }}" required class="w-20 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
-                                    <input type="hidden" name="nilai_non_teknis" value="{{ old('nilai_non_teknis', $nilaiGuru?->nilai_non_teknis ?? 85) }}">
+                                    <input type="number" name="nilai_teknis" min="0" max="100" value="{{ old('nilai_teknis', $laporanGuru) }}" required @disabled($nilaiTerkunci) class="w-20 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none disabled:opacity-60">
                                 </form>
                             </td>
                             <td class="px-4 py-3">
@@ -141,9 +146,14 @@
                                 @endif
                             </td>
                             <td class="px-4 py-3 text-right">
-                                <button type="submit" form="formNilaiGuru-{{ $siswa->id }}" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold text-[11px] transition shadow-xs">
-                                    <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan
-                                </button>
+                                @if ($nilaiTerkunci)
+                                    <span class="mr-2 text-[10px] font-bold text-emerald-700">Nilai terkunci</span>
+                                @else
+                                    <button type="submit" form="formNilaiGuru-{{ $siswa->id }}" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold text-[11px] transition shadow-xs"><i class="fa-solid fa-floppy-disk mr-1"></i> Simpan</button>
+                                    @if ($nilaiAkhir !== null && $penempatanSiswa)
+                                        <form action="{{ route('guru.penilaian.lock', $siswa) }}" method="POST" class="inline" onsubmit="return confirm('Kunci nilai akhir siswa ini? Setelah dikunci, perubahan perlu dibuka kembali oleh admin dengan alasan.')">@csrf<input type="hidden" name="periode_pkl_id" value="{{ $penempatanSiswa->periode_pkl_id }}"><button type="submit" class="ml-1 rounded-lg bg-emerald-700 px-3 py-1.5 text-[11px] font-bold text-white">Kunci nilai</button></form>
+                                    @endif
+                                @endif
                             </td>
                         </tr>
                     @empty
@@ -157,5 +167,20 @@
             </table>
         </div>
     </div>
+
+    <section aria-labelledby="sertifikat-dudi" class="space-y-4">
+        <div>
+            <h2 id="sertifikat-dudi" class="text-lg font-black text-slate-900">Sertifikat dari DUDI</h2>
+            <p class="mt-1 text-xs text-slate-500">Sertifikat digital untuk siswa bimbingan Anda.</p>
+        </div>
+        <div class="grid gap-4 xl:grid-cols-2">
+            @forelse ($sertifikats as $certificate)
+                @include('shared.partials.sertifikat-card', ['certificate' => $certificate])
+            @empty
+                <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500 xl:col-span-2">Belum ada sertifikat DUDI untuk siswa bimbingan Anda.</div>
+            @endforelse
+        </div>
+        {{ $sertifikats->links() }}
+    </section>
 </div>
 @endsection

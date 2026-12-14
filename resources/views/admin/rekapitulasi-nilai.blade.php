@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Rekapitulasi Nilai Akhir PKL & Sertifikasi Industri - Portal PKL.ID')
+@section('title', 'Rekapitulasi Nilai PKL - PKL.ID')
 
 @section('content')
   <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs" aria-labelledby="page-title">

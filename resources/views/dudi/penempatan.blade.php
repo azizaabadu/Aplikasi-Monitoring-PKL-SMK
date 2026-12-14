@@ -18,13 +18,13 @@
                         <option value="{{ $school->id }}" @selected($selectedSchoolId === $school->id)>{{ $school->nama_sekolah }}</option>
                     @endforeach
                 </select>
+                <noscript><button type="submit" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-white">Terapkan</button></noscript>
             </div>
-            <noscript><button type="submit" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-white">Terapkan</button></noscript>
         </form>
-
-        <section class="space-y-4">
+        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="divide-y divide-slate-100">
             @forelse ($penempatans as $placement)
-                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <article class="p-4 sm:p-5">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <h2 class="text-sm font-extrabold text-slate-900">{{ $placement->siswa?->nama ?? $placement->siswa?->user?->name ?? 'Siswa' }}</h2>
@@ -67,12 +67,13 @@
                     @endif
                 </article>
             @empty
-                <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center">
+                <div class="px-5 py-10 text-center">
                     <i class="fa-regular fa-folder-open text-3xl text-slate-400" aria-hidden="true"></i>
                     <p class="mt-3 text-sm font-bold text-slate-700">Belum ada riwayat penempatan</p>
                     <p class="mt-1 text-xs text-slate-500">Pengajuan untuk mitra Anda akan tampil di sini.</p>
                 </div>
             @endforelse
+            </div>
         </section>
 
         <div>{{ $penempatans->links() }}</div>
