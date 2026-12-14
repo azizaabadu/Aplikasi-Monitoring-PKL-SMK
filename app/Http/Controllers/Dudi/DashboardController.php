@@ -580,7 +580,7 @@ class DashboardController extends Controller
         $location = $request->validate([
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
-            'accuracy_meters' => ['required', 'numeric', 'min:0', 'max:5'],
+            'accuracy_meters' => ['nullable', 'numeric', 'min:0', 'max:100'],
         ]);
         $now = now();
 
@@ -589,7 +589,7 @@ class DashboardController extends Controller
             [
                 'latitude' => $location['latitude'],
                 'longitude' => $location['longitude'],
-                'accuracy_meters' => $location['accuracy_meters'] ?? null,
+                'accuracy_meters' => $location['accuracy_meters'] ?? 100,
                 'captured_by' => $request->user()->id,
                 'updated_at' => $now,
                 'created_at' => $now,

@@ -233,8 +233,8 @@
             <p id="selfie-help" class="mt-1 text-[10px] leading-relaxed text-slate-500">Foto wajib untuk status Hadir. Aktifkan kamera, lalu ambil foto sebelum menyimpan presensi.</p>
           </div>
           <div class="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-900">
-            <video id="attendance-camera" class="hidden aspect-video w-full object-cover" autoplay playsinline muted></video>
-            <img id="attendance-selfie-preview" class="hidden aspect-video w-full object-cover" alt="Pratinjau foto selfie presensi">
+            <video id="attendance-camera" class="hidden aspect-video w-full -scale-x-100 object-cover" autoplay playsinline muted></video>
+            <img id="attendance-selfie-preview" class="hidden aspect-video w-full -scale-x-100 object-cover" alt="Pratinjau foto selfie presensi">
             <div id="attendance-camera-placeholder" class="flex aspect-video flex-col items-center justify-center gap-2 px-4 text-center text-white/80">
               <i class="fa-solid fa-camera text-2xl" aria-hidden="true"></i>
               <span class="text-xs">Kamera belum aktif. Tekan tombol Aktifkan kamera.</span>
@@ -492,23 +492,23 @@
             @if ($startPage > 1)
               <a href="{{ $attendanceHistory->url(1) }}" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">1</a>
               @if ($startPage > 2)
-                <span aria-hidden="true" class="inline-flex h-9 min-w-8 shrink-0 items-center justify-center border-l border-white/10 px-2 text-xs text-slate-400">…</span>
+                <span aria-hidden="true" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-2 text-xs text-slate-400">...</span>
               @endif
             @endif
 
             @for ($page = $startPage; $page <= $endPage; $page++)
               @if ($page === $currentPage)
-                <span aria-current="page" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 bg-slate-700 px-3 text-xs font-extrabold text-white">{{ $page }}</span>
+                <span aria-current="page" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 bg-sky-600 px-3 text-xs font-bold text-white">{{ $page }}</span>
               @else
-                <a href="{{ $attendanceHistory->url($page) }}" aria-label="Buka halaman {{ $page }}" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">{{ $page }}</a>
+                <a href="{{ $attendanceHistory->url($page) }}" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">{{ $page }}</a>
               @endif
             @endfor
 
             @if ($endPage < $lastPage)
               @if ($endPage < $lastPage - 1)
-                <span aria-hidden="true" class="inline-flex h-9 min-w-8 shrink-0 items-center justify-center border-l border-white/10 px-2 text-xs text-slate-400">…</span>
+                <span aria-hidden="true" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-2 text-xs text-slate-400">...</span>
               @endif
-              <a href="{{ $attendanceHistory->url($lastPage) }}" aria-label="Buka halaman {{ $lastPage }}" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">{{ $lastPage }}</a>
+              <a href="{{ $attendanceHistory->url($lastPage) }}" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">{{ $lastPage }}</a>
             @endif
 
             @if ($attendanceHistory->hasMorePages())
@@ -527,163 +527,255 @@
   </div>
 
   @endif
-
 </div>
 
 <script>
 (() => {
+  // Sorotan visual kartu radio status & kondisi
+  const optionCards = document.querySelectorAll('.checkin-option-card');
   const syncOptionCards = () => {
-    const activeClasses = {
-      status: {
-        Hadir: ['border-sky-600', 'bg-sky-50', 'text-sky-900'],
-        Izin: ['border-amber-600', 'bg-amber-50', 'text-amber-900'],
-        Sakit: ['border-rose-600', 'bg-rose-50', 'text-rose-900'],
-      },
-      kondisi: {
-        baik: ['border-emerald-600', 'bg-emerald-50', 'text-emerald-900'],
-        kurang_sehat: ['border-amber-600', 'bg-amber-50', 'text-amber-900'],
-        ada_kendala: ['border-rose-600', 'bg-rose-50', 'text-rose-900'],
-      },
-    };
-    const allManaged = [
-      'border-sky-600', 'bg-sky-50', 'text-sky-900',
-      'border-amber-600', 'bg-amber-50', 'text-amber-900',
-      'border-rose-600', 'bg-rose-50', 'text-rose-900',
-      'border-emerald-600', 'bg-emerald-50', 'text-emerald-900',
-    ];
-
-    document.querySelectorAll('.checkin-option-card').forEach((card) => {
+    optionCards.forEach((card) => {
       const input = card.querySelector('input[type="radio"]');
       if (!input) return;
-      card.classList.remove(...allManaged);
-      if (input.checked && activeClasses[input.name]?.[input.value]) {
-        card.classList.add(...activeClasses[input.name][input.value]);
-      }
+      const checked = input.checked;
+      card.classList.toggle('border-sky-500', checked && input.name === 'status');
+      card.classList.toggle('bg-sky-50/70', checked && input.name === 'status');
+      card.classList.toggle('border-emerald-500', checked && input.name === 'kondisi');
+      card.classList.toggle('bg-emerald-50/70', checked && input.name === 'kondisi');
+      card.classList.toggle('border-slate-200', !checked);
     });
   };
+  optionCards.forEach((card) => {
+    const input = card.querySelector('input[type="radio"]');
+    if (input) input.addEventListener('change', syncOptionCards);
+  });
+  syncOptionCards();
 
-  const initRadar = () => {
-    syncOptionCards();
-    document.querySelectorAll('.checkin-option-card input[type="radio"]').forEach((input) => {
-      if (input.dataset.syncBound === '1') return;
-      input.dataset.syncBound = '1';
-      input.addEventListener('change', syncOptionCards);
-    });
+  // Radar Geofence
+  const radarEl = document.getElementById('student-geofence-radar');
+  const formEl = document.getElementById('student-checkin-form');
+  const scanBtn = document.getElementById('scan-student-location');
+  const accuracyEl = document.getElementById('gps-accuracy');
+  const zoneStatusEl = document.getElementById('geofence-zone-status');
+  const markerEl = document.getElementById('student-radar-marker');
+  const messageEl = document.getElementById('geofence-message');
+  const coordsEl = document.getElementById('geofence-coordinates');
+  const distanceEl = document.getElementById('geofence-distance');
 
-    const radarEl = document.getElementById('student-geofence-radar');
-    const scanBtn = document.getElementById('scan-student-location');
-    if (!radarEl || !scanBtn || scanBtn.dataset.radarBound === '1') return;
-    scanBtn.dataset.radarBound = '1';
+  const officeLat = parseFloat(radarEl?.dataset.officeLatitude ?? '');
+  const officeLng = parseFloat(radarEl?.dataset.officeLongitude ?? '');
+  const radiusMeters = Math.max(1, parseFloat(radarEl?.dataset.radiusMeters ?? '100') || 100);
 
-    const accuracyEl = document.getElementById('gps-accuracy');
-    const zoneStatusEl = document.getElementById('geofence-zone-status');
-    const messageEl = document.getElementById('geofence-message');
-    const coordsEl = document.getElementById('geofence-coordinates');
-    const distanceEl = document.getElementById('geofence-distance');
-    const markerEl = document.getElementById('student-radar-marker');
-
-    const officeLat = parseFloat(radarEl.dataset.officeLatitude);
-    const officeLng = parseFloat(radarEl.dataset.officeLongitude);
-    const radiusMeters = parseFloat(radarEl.dataset.radiusMeters) || 100;
-    const hasOfficeCoords = Number.isFinite(officeLat) && Number.isFinite(officeLng);
-
+  const haversineMeters = (lat1, lon1, lat2, lon2) => {
     const toRad = (deg) => (deg * Math.PI) / 180;
+    const R = 6371000;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  };
 
-    const calcDistanceMeters = (lat1, lon1, lat2, lon2) => {
-      const R = 6371000;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a =
-        Math.sin(dLat / 2) ** 2 +
-        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    };
-
-    const setZoneBadge = (text, bgClass) => {
-      if (!zoneStatusEl) return;
-      zoneStatusEl.textContent = text;
-      zoneStatusEl.className = `absolute right-3 top-3 z-10 rounded-full px-3 py-1 text-[11px] font-extrabold text-white ${bgClass}`;
-    };
-
+  if (scanBtn && formEl) {
     scanBtn.addEventListener('click', () => {
       if (!navigator.geolocation) {
-        setZoneBadge('GPS tidak didukung', 'bg-rose-600');
-        if (messageEl) messageEl.textContent = 'Browser ini tidak mendukung fitur geolokasi/GPS.';
+        if (messageEl) messageEl.textContent = 'Browser tidak mendukung Geolocation.';
         return;
       }
-
-      setZoneBadge('Memeriksa lokasi...', 'bg-sky-600');
-      if (messageEl) messageEl.textContent = 'Mengambil koordinat GPS perangkat Anda...';
       scanBtn.disabled = true;
+      if (messageEl) messageEl.textContent = 'Sedang membaca posisi GPS perangkat...';
 
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           scanBtn.disabled = false;
           const { latitude, longitude, accuracy } = pos.coords;
+          const accRounded = Math.round(accuracy || 0);
 
+          formEl.querySelector('input[name="latitude"]').value = latitude.toFixed(6);
+          formEl.querySelector('input[name="longitude"]').value = longitude.toFixed(6);
+          formEl.querySelector('input[name="accuracy_meters"]').value = String(accRounded);
+          formEl.querySelector('input[name="location_checked_at"]').value = new Date().toISOString();
+
+          if (accuracyEl) accuracyEl.textContent = `Akurasi GPS ± ${accRounded} meter`;
           if (coordsEl) coordsEl.textContent = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
-          if (accuracyEl) accuracyEl.textContent = `Akurasi GPS ± ${Math.round(accuracy)} meter`;
+          if (markerEl) markerEl.classList.remove('hidden');
 
-          if (!hasOfficeCoords) {
-            setZoneBadge('Titik DUDI belum diatur', 'bg-amber-600');
-            if (distanceEl) distanceEl.textContent = 'Belum tersedia';
-            if (messageEl) messageEl.textContent = 'Koordinat berhasil terbaca, namun titik lokasi kantor DUDI belum diatur.';
-            return;
-          }
-
-          const distance = calcDistanceMeters(latitude, longitude, officeLat, officeLng);
-          const roundedDistance = Math.round(distance);
-          if (distanceEl) distanceEl.textContent = `${roundedDistance} meter`;
-
-          const maxVisualOffsetPx = 74;
-          const ratio = Math.min(distance / Math.max(radiusMeters, 1), 1.35);
-          const angle = Math.atan2(longitude - officeLng, latitude - officeLat);
-          const offsetPx = Math.min(ratio * (maxVisualOffsetPx * 0.72), maxVisualOffsetPx);
-          const dx = Math.sin(angle) * offsetPx;
-          const dy = -Math.cos(angle) * offsetPx;
-
-          if (markerEl) {
-            markerEl.classList.remove('hidden');
-            markerEl.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
-          }
-
-          if (distance <= radiusMeters) {
-            setZoneBadge('Dalam radius kerja', 'bg-emerald-600');
-            markerEl?.classList.remove('bg-rose-500', 'ring-rose-500/20');
-            markerEl?.classList.add('bg-emerald-500', 'ring-emerald-500/20');
-            if (messageEl) messageEl.textContent = `Posisi Anda berada di dalam radius kantor DUDI (${roundedDistance} m dari batas ${radiusMeters} m).`;
+          if (Number.isFinite(officeLat) && Number.isFinite(officeLng)) {
+            const dist = Math.round(haversineMeters(latitude, longitude, officeLat, officeLng));
+            if (distanceEl) distanceEl.textContent = `${dist} meter`;
+            const inside = dist <= radiusMeters;
+            if (zoneStatusEl) {
+              zoneStatusEl.textContent = inside ? 'Dalam radius' : 'Di luar radius';
+              zoneStatusEl.className = inside
+                ? 'absolute right-3 top-3 z-10 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-extrabold text-white'
+                : 'absolute right-3 top-3 z-10 rounded-full bg-rose-600 px-3 py-1 text-[11px] font-extrabold text-white';
+            }
+            if (messageEl) {
+              messageEl.textContent = inside
+                ? `Posisi terdeteksi ${dist} m dari titik DUDI (batas maks. ${radiusMeters} m). Lengkapi form lalu klik Simpan Presensi Hari Ini.`
+                : `Jarak terdeteksi ${dist} m dari titik DUDI (batas maks. ${radiusMeters} m).`;
+            }
           } else {
-            setZoneBadge('Di luar radius kerja', 'bg-rose-600');
-            markerEl?.classList.remove('bg-emerald-500', 'ring-emerald-500/20');
-            markerEl?.classList.add('bg-rose-500', 'ring-rose-500/20');
-            if (messageEl) messageEl.textContent = `Posisi Anda berada di luar radius kantor DUDI (${roundedDistance} m dari maks. ${radiusMeters} m).`;
+            if (distanceEl) distanceEl.textContent = 'Titik DUDI belum diatur';
+            if (zoneStatusEl) zoneStatusEl.textContent = 'Koordinat terbaca';
+            if (messageEl) messageEl.textContent = 'Koordinat berhasil dibaca. Pastikan titik kantor DUDI sudah disimpan pada menu Pengaturan DUDI.';
           }
         },
         (err) => {
           scanBtn.disabled = false;
-          setZoneBadge('Gagal membaca GPS', 'bg-rose-600');
-          if (!messageEl) return;
-          if (err.code === err.PERMISSION_DENIED) {
-            messageEl.textContent = 'Izin akses lokasi ditolak. Aktifkan izin lokasi di browser agar posisi dapat diperiksa.';
-          } else if (err.code === err.TIMEOUT) {
-            messageEl.textContent = 'Waktu permintaan lokasi habis. Coba tekan “Periksa lokasi saya” kembali.';
-          } else {
-            messageEl.textContent = 'Tidak dapat membaca lokasi GPS perangkat saat ini.';
+          if (messageEl) {
+            messageEl.textContent = err.code === err.PERMISSION_DENIED
+              ? 'Izin lokasi ditolak. Aktifkan izin lokasi di browser lalu coba lagi.'
+              : 'Gagal membaca GPS perangkat. Pastikan GPS aktif dan coba kembali.';
           }
         },
-        {
-          enableHighAccuracy: true,
-          timeout: 12000,
-          maximumAge: 0,
-        }
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
       );
     });
+  }
+
+  // Kamera Selfie Presensi
+  const startCamBtn = document.getElementById('start-attendance-camera');
+  const captureBtn = document.getElementById('capture-attendance-selfie');
+  const retakeBtn = document.getElementById('retake-attendance-selfie');
+  const chooseBtn = document.getElementById('choose-attendance-selfie');
+  const fileInput = document.getElementById('attendance-selfie-file');
+  const videoEl = document.getElementById('attendance-camera');
+  const previewEl = document.getElementById('attendance-selfie-preview');
+  const placeholderEl = document.getElementById('attendance-camera-placeholder');
+  const canvasEl = document.getElementById('attendance-camera-canvas');
+  const selfieStatusEl = document.getElementById('attendance-selfie-status');
+
+  let mediaStream = null;
+
+  const setSelfieStatus = (text) => {
+    if (selfieStatusEl) selfieStatusEl.textContent = text;
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initRadar);
-  } else {
-    initRadar();
+  const stopCamera = () => {
+    if (mediaStream) {
+      mediaStream.getTracks().forEach((t) => t.stop());
+      mediaStream = null;
+    }
+    if (videoEl) {
+      videoEl.srcObject = null;
+      videoEl.classList.add('hidden');
+    }
+    if (captureBtn) {
+      captureBtn.disabled = true;
+      captureBtn.className = 'cursor-not-allowed rounded-xl bg-sky-100 px-3.5 py-2.5 text-[11px] font-bold text-sky-400';
+    }
+  };
+
+  const openCameraStream = async (constraints) => {
+    return await navigator.mediaDevices.getUserMedia(constraints);
+  };
+
+  if (startCamBtn && videoEl) {
+    startCamBtn.addEventListener('click', async () => {
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+        setSelfieStatus('Browser tidak mendukung kamera langsung; gunakan tombol Pilih foto.');
+        return;
+      }
+
+      startCamBtn.disabled = true;
+      setSelfieStatus('Membuka kamera...');
+
+      try {
+        try {
+          mediaStream = await openCameraStream({ video: { facingMode: 'user' }, audio: false });
+        } catch (_) {
+          mediaStream = await openCameraStream({ video: true, audio: false });
+        }
+
+        videoEl.srcObject = mediaStream;
+        videoEl.classList.remove('hidden');
+        await videoEl.play();
+
+        if (previewEl) previewEl.classList.add('hidden');
+        if (placeholderEl) placeholderEl.classList.add('hidden');
+        if (captureBtn) {
+          captureBtn.disabled = false;
+          captureBtn.className = 'rounded-xl bg-sky-600 px-3.5 py-2.5 text-[11px] font-bold text-white transition hover:bg-sky-700';
+        }
+        setSelfieStatus('Kamera aktif. Tekan Ambil foto.');
+      } catch (err) {
+        stopCamera();
+        if (err && err.name === 'NotAllowedError') {
+          setSelfieStatus('Izin kamera ditolak. Izinkan kamera di browser atau gunakan Pilih foto.');
+        } else if (err && err.name === 'NotFoundError') {
+          setSelfieStatus('Kamera tidak ditemukan pada perangkat. Gunakan tombol Pilih foto.');
+        } else {
+          setSelfieStatus('Kamera gagal dibuka (' + (err?.name || 'error') + '). Gunakan tombol Pilih foto.');
+        }
+      } finally {
+        startCamBtn.disabled = false;
+      }
+    });
+  }
+
+  if (captureBtn && videoEl && canvasEl && fileInput) {
+    captureBtn.addEventListener('click', () => {
+      const w = videoEl.videoWidth || 640;
+      const h = videoEl.videoHeight || 480;
+      canvasEl.width = w;
+      canvasEl.height = h;
+      const ctx = canvasEl.getContext('2d');
+      if (!ctx) return;
+
+      ctx.save();
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(videoEl, 0, 0, w, h);
+      ctx.restore();
+
+      canvasEl.toBlob((blob) => {
+        if (!blob) return;
+        const file = new File([blob], 'selfie-presensi.jpg', { type: 'image/jpeg' });
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        fileInput.files = dt.files;
+
+        if (previewEl) {
+          previewEl.src = URL.createObjectURL(blob);
+          previewEl.classList.remove('hidden');
+        }
+        stopCamera();
+        if (retakeBtn) retakeBtn.classList.remove('hidden');
+        setSelfieStatus('Foto selfie siap dikirim.');
+      }, 'image/jpeg', 0.9);
+    });
+  }
+
+  if (retakeBtn) {
+    retakeBtn.addEventListener('click', () => {
+      if (fileInput) fileInput.value = '';
+      if (previewEl) {
+        previewEl.src = '';
+        previewEl.classList.add('hidden');
+      }
+      if (placeholderEl) placeholderEl.classList.remove('hidden');
+      retakeBtn.classList.add('hidden');
+      setSelfieStatus('Belum ada foto yang diambil.');
+      startCamBtn?.click();
+    });
+  }
+
+  if (chooseBtn && fileInput) {
+    chooseBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      stopCamera();
+      if (placeholderEl) placeholderEl.classList.add('hidden');
+      if (previewEl) {
+        previewEl.src = URL.createObjectURL(file);
+        previewEl.classList.remove('hidden');
+      }
+      if (retakeBtn) retakeBtn.classList.remove('hidden');
+      setSelfieStatus(`Foto dipilih: ${file.name}`);
+    });
   }
 })();
 </script>
