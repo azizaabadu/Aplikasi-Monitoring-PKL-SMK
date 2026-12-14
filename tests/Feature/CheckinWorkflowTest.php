@@ -45,6 +45,7 @@ class CheckinWorkflowTest extends TestCase
 
     public function test_student_can_report_a_field_issue_while_unwell_for_an_active_placement(): void
     {
+        Storage::fake('local');
         $studentUser = User::factory()->create(['peran' => 'siswa']);
         $dudi = Dudi::factory()->create();
         $student = Siswa::factory()->create([
@@ -65,8 +66,10 @@ class CheckinWorkflowTest extends TestCase
         ]);
         DB::table('dudi_locations')->insert([
             'dudi_id' => $dudi->id,
-            'latitude' => 1.3,
-            'longitude' => 103.8,
+            'latitude' => 1.1298,
+            'longitude' => 104.0531,
+            'accuracy_meters' => 3,
+            'captured_by' => $studentUser->id,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -80,9 +83,9 @@ class CheckinWorkflowTest extends TestCase
                 'ada_kendala' => '1',
                 'catatan' => 'Memulai kegiatan praktik.',
                 'foto_selifie' => UploadedFile::fake()->image('presensi.jpg'),
-                'latitude' => 1.3,
-                'longitude' => 103.8,
-                'accuracy_meters' => 4,
+                'latitude' => 1.1298,
+                'longitude' => 104.0531,
+                'accuracy_meters' => 3,
                 'location_checked_at' => now()->timestamp,
             ]);
 
@@ -94,7 +97,7 @@ class CheckinWorkflowTest extends TestCase
             'kondisi' => 'kurang_sehat',
             'ada_kendala' => true,
             'catatan' => 'Memulai kegiatan praktik.',
-            'lokasi' => $dudi->nama_dudi.' (1.300000, 103.800000; akurasi ±4 m)',
+            'lokasi' => $dudi->nama_dudi.' (1.129800, 104.053100; akurasi ±3 m)',
         ]);
         $attendance = Absensi::query()->where('siswa_id', $student->id)->firstOrFail();
         Storage::disk('local')->assertExists($attendance->foto_selifie);

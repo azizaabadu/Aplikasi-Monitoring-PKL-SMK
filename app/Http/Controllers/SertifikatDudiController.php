@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Dudi;
+use App\Models\DudiSekolah;
 use App\Models\OrangTua;
+use App\Models\Sekolah;
 use App\Models\SertifikatDudi;
 use App\Models\Siswa;
 use Illuminate\Database\Eloquent\Builder;
@@ -36,8 +38,11 @@ class SertifikatDudiController extends Controller
 
         return view('shared.sertifikat-dudi', [
             'dudi' => $dudi,
-            'siswas' => $dudi->siswas()->orderBy('nama')->get(['id', 'nama', 'nis']),
-            'certificates' => $dudi->sertifikatDudi()->with('siswa:id,nama,nis')->latest()->paginate(12),
+            'siswas' => Siswa::query()->forDudi($dudi->id)->orderBy('nama')->get(['id', 'nama', 'nis']),
+            'certificates' => $dudi->sertifikatDudi()
+                ->forDudi($dudi->id)
+                ->whereHas('sekolah', fn ($query) => $query->where('aktif', true))
+                ->with('siswa:id,nama,nis')->latest()->paginate(12),
         ]);
     }
 
@@ -45,16 +50,18 @@ class SertifikatDudiController extends Controller
     {
         $dudi = $this->dudiFor($request);
         $data = $request->validate([
-            'siswa_id' => ['required', Rule::exists('siswas', 'id')->where('dudi_id', $dudi->id)],
+            'siswa_id' => ['required', 'integer', Rule::exists('siswas', 'id')],
             'nomor' => ['nullable', 'string', 'max:100'],
             'tanggal_terbit' => ['nullable', 'date'],
             'catatan' => ['nullable', 'string', 'max:1500'],
             'halaman_depan' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
             'halaman_belakang' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
         ]);
+        $student = Siswa::query()->forDudi($dudi->id)->findOrFail($data['siswa_id']);
         $frontPath = $request->file('halaman_depan')->store('sertifikat-dudi', 'local');
         $backPath = $request->file('halaman_belakang')->store('sertifikat-dudi', 'local');
         SertifikatDudi::query()->create([
+            'sekolah_id' => $student->sekolah_id,
             'siswa_id' => $data['siswa_id'],
             'dudi_id' => $dudi->id,
             'uploaded_by' => $request->user()->id,
@@ -83,8 +90,12 @@ class SertifikatDudiController extends Controller
         $user = $request->user();
 
         return match ($user->peran) {
-            'admin', 'kepala_sekolah', 'kepsek' => true,
-            'pembimbing_dudi' => (int) $user->dudi?->id === (int) $certificate->dudi_id,
+            'admin', 'kepala_sekolah' => true,
+            'pembimbing_dudi' => $user->aktif
+                && $user->dudiProfiles()->whereKey($certificate->dudi_id)->where('dudis.aktif', true)->exists()
+                && DudiSekolah::query()->where('dudi_id', $certificate->dudi_id)
+                    ->where('sekolah_id', $certificate->sekolah_id)->where('status', 'aktif')->exists()
+                && Sekolah::query()->whereKey($certificate->sekolah_id)->where('aktif', true)->exists(),
             'guru' => (int) $certificate->siswa()->value('guru_id') === (int) $user->guru?->id,
             'siswa' => (int) $certificate->siswa()->value('user_id') === (int) $user->id,
             'orang_tua' => OrangTua::query()->where('user_id', $user->id)->where('siswa_id', $certificate->siswa_id)->exists(),
@@ -99,7 +110,9 @@ class SertifikatDudiController extends Controller
             return Siswa::query()->where('guru_id', $user->guru?->id ?? 0)->select('id');
         }
         if ($user->peran === 'pembimbing_dudi') {
-            return Siswa::query()->where('dudi_id', $user->dudi?->id ?? 0)->select('id');
+            $dudiIds = $user->dudiProfiles()->where('dudis.aktif', true)->pluck('dudis.id')->map(fn ($id): int => (int) $id)->all();
+
+            return Siswa::query()->forDudis($dudiIds)->select('id');
         }
         if ($user->peran === 'siswa') {
             return Siswa::query()->where('user_id', $user->id)->select('id');
@@ -113,8 +126,8 @@ class SertifikatDudiController extends Controller
 
     private function dudiFor(Request $request): Dudi
     {
-        $dudi = Dudi::query()->where('user_id', $request->user()->id)->first();
-        abort_unless($dudi !== null, 403, 'Profil DUDI tidak ditemukan.');
+        $dudi = $request->user()->dudiProfiles()->where('dudis.aktif', true)->first();
+        abort_unless($request->user()->aktif && $dudi !== null, 403, 'Profil DUDI tidak ditemukan.');
 
         return $dudi;
     }
@@ -126,7 +139,7 @@ class SertifikatDudiController extends Controller
             'guru' => 'layouts.guru',
             'pembimbing_dudi' => 'layouts.dudi',
             'orang_tua' => 'layouts.orangtua',
-            'kepala_sekolah', 'kepsek' => 'layouts.kepsek',
+            'kepala_sekolah' => 'layouts.kepsek',
             default => 'layouts.student',
         };
     }

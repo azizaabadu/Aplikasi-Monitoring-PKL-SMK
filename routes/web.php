@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AccountController;
+use App\Http\Controllers\Admin\AccountImportController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DudiAccountController;
 use App\Http\Controllers\Admin\DudiController;
@@ -33,9 +34,11 @@ use App\Http\Controllers\Siswa\LaporanController as SiswaLaporanController;
 use App\Http\Controllers\Siswa\LogbookController as SiswaLogbookController;
 use App\Http\Controllers\Siswa\PilihanMitraController;
 use App\Http\Middleware\EvaluateAttendanceAlerts;
+use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SetCurrentAcademicYear;
 use App\Models\Dudi;
 use App\Models\PeriodePkl;
+use App\Support\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -55,7 +58,7 @@ Route::post('/register', [RegisteredUserController::class, 'store'])
     ->middleware('throttle:admin-registration')
     ->name('register.store');
 
-Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sekolah,kepsek,admin'])->group(function (): void {
+Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sekolah,admin'])->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::get('/cari', [DashboardToolsController::class, 'search'])->name('search');
     Route::get('/notifikasi', [DashboardToolsController::class, 'notifications'])->name('notifications');
@@ -67,7 +70,7 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
             'guru' => redirect()->route('guru.dashboard'),
             'pembimbing_dudi' => redirect()->route('dudi.dashboard'),
             'orang_tua' => redirect()->route('orangtua.dashboard'),
-            'kepala_sekolah', 'kepsek' => redirect()->route('kepsek.dashboard'),
+            'kepala_sekolah' => redirect()->route('kepsek.dashboard'),
             default => response()->json([
                 'user' => $request->user()->only(['id', 'name', 'username', 'peran']),
                 'message' => 'Autentikasi berhasil.',
@@ -81,6 +84,11 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
         Route::get('/accounts/create', [AccountController::class, 'create'])->name('accounts.create');
         Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store');
+        Route::get('/accounts/import', [AccountImportController::class, 'index'])->name('accounts.import');
+        Route::get('/accounts/import/template/{role}/{format}', [AccountImportController::class, 'template'])->name('accounts.import.template');
+        Route::post('/accounts/import/preview', [AccountImportController::class, 'preview'])->middleware('throttle:10,1')->name('accounts.import.preview');
+        Route::post('/accounts/import/store', [AccountImportController::class, 'store'])->middleware('throttle:10,1')->name('accounts.import.store');
+        Route::get('/accounts/import/credentials', [AccountImportController::class, 'credentials'])->name('accounts.import.credentials');
         Route::get('/accounts/{user}/edit', [AccountController::class, 'edit'])->name('accounts.edit');
         Route::patch('/accounts/{user}', [AccountController::class, 'update'])->name('accounts.update');
         Route::post('/accounts/{user}/reset-password', [AccountController::class, 'resetPassword'])->name('accounts.reset-password');
@@ -90,6 +98,7 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::get('/laporan/penempatan.csv', [AdminExportController::class, 'placements'])->name('laporan.penempatan');
         Route::get('/kemitraan-dudi', [MitraDudiController::class, 'index'])->name('dudi-mou');
         Route::post('/kemitraan-dudi', [MitraDudiController::class, 'store'])->name('dudi-mou.store');
+        Route::post('/kemitraan-dudi/{dudi}/pengajuan', [MitraDudiController::class, 'requestPartnership'])->name('dudi-mou.partnership');
         Route::post('/kemitraan-dudi/{dudi}/pembatalan', [MitraDudiController::class, 'requestCancellation'])->name('dudi-mou.cancellation');
         Route::get('/akun-pembimbing-dudi', [DudiAccountController::class, 'index'])->name('dudi-accounts');
         Route::post('/akun-pembimbing-dudi', [DudiAccountController::class, 'store'])->name('dudi-accounts.store');
@@ -220,6 +229,7 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::post('/logbook', [SiswaLogbookController::class, 'store'])->name('logbook.store');
         Route::get('/logbook/{jurnal}/foto', [SiswaLogbookController::class, 'foto'])->name('logbook.foto');
         Route::put('/logbook/{jurnal}', [SiswaLogbookController::class, 'update'])->name('logbook.update');
+        Route::get('/logbook/{jurnal}/foto', [SiswaLogbookController::class, 'foto'])->name('logbook.foto');
         Route::get('/penempatan', [SiswaDashboardController::class, 'penempatan'])->name('penempatan');
         Route::get('/pilihan-mitra', [PilihanMitraController::class, 'create'])->name('pilihan-mitra.page');
         Route::get('/penilaian', [SiswaDashboardController::class, 'penilaian'])->name('penilaian');
@@ -234,12 +244,16 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
         Route::put('/periode/{periodePkl}/pilihan-mitra', [PilihanMitraController::class, 'update'])
             ->name('pilihan-mitra.update');
 
-        Route::get('/periode/{periodePkl}/dudis', function (PeriodePkl $periodePkl) {
+        Route::get('/periode/{periodePkl}/dudis', function (int $periodePklId) {
+            $periodePkl = PeriodePkl::query()->findOrFail($periodePklId);
             $dudis = Dudi::query()
                 ->availableForPlacement()
-                ->whereHas('kuotas', fn ($query) => $query
+                ->whereHas('kemitraanSekolah', fn ($query) => $query
+                    ->where('sekolah_id', app(TenantContext::class)->sekolahId())
+                    ->where('status', 'aktif'))
+                ->whereDoesntHave('kuotas', fn ($query) => $query
                     ->where('periode_pkl_id', $periodePkl->id)
-                    ->where('kuota', '>', 0))
+                    ->where('kuota', 0))
                 ->with(['kuotas' => fn ($query) => $query->where('periode_pkl_id', $periodePkl->id)])
                 ->orderBy('nama_dudi')
                 ->paginate(20);
@@ -272,7 +286,7 @@ Route::middleware(['auth', SetCurrentAcademicYear::class, 'role:siswa,guru,pembi
     });
 
     // RUTE DASHBOARD KEPALA SEKOLAH (PRD T6, 5.8)
-    Route::prefix('kepsek')->name('kepsek.')->middleware('role:kepala_sekolah,kepsek')->group(function (): void {
+    Route::prefix('kepsek')->name('kepsek.')->middleware('role:kepala_sekolah')->group(function (): void {
         Route::get('/dashboard', [KepsekDashboardController::class, 'dashboard'])->name('dashboard');
         Route::get('/penempatan', [KepsekDashboardController::class, 'penempatan'])->name('penempatan');
         Route::post('/penempatan/setujui', [KepsekDashboardController::class, 'setujuiPenempatan'])->name('penempatan.setujui');

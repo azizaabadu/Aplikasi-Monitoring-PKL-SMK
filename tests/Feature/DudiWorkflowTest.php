@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Models\Absensi;
 use App\Models\Dudi;
 use App\Models\DudiKuota;
-use App\Models\DudiProfileHistory;
+use App\Models\DudiSekolah;
 use App\Models\Guru;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
@@ -14,6 +14,7 @@ use App\Models\PeriodePkl;
 use App\Models\PilihanMitra;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Support\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -156,10 +157,18 @@ class DudiWorkflowTest extends TestCase
     {
         $admin = User::factory()->create(['peran' => 'admin']);
         $dudi = Dudi::factory()->create(['jurusan' => 'RPL']);
+        $schoolId = app(TenantContext::class)->sekolahId();
+        DudiSekolah::query()->create([
+            'sekolah_id' => $schoolId,
+            'dudi_id' => $dudi->id,
+            'status' => 'aktif',
+            'tanggal' => today()->toDateString(),
+            'dibuat_oleh' => $schoolId,
+        ]);
         $periode = PeriodePkl::factory()->create(['status' => 'pengajuan']);
         $guruUser = User::factory()->create(['peran' => 'guru']);
         $guru = Guru::query()->create(['user_id' => $guruUser->id, 'nama' => 'Guru Penguji']);
-        $siswa = Siswa::factory()->create(['jurusan' => $dudi->jurusan]);
+        $siswa = Siswa::factory()->create(['jurusan' => 'RPL']);
         DudiKuota::factory()->create([
             'dudi_id' => $dudi->id,
             'periode_pkl_id' => $periode->id,
@@ -310,6 +319,7 @@ class DudiWorkflowTest extends TestCase
             ->from(route('dudi.feedback'))
             ->post(route('dudi.feedback.store'), [
                 'kategori' => 'Masukan untuk sekolah',
+                'sekolah_id' => app(TenantContext::class)->sekolahId(),
                 'judul' => 'Saran pembekalan siswa',
                 'deskripsi' => 'Tambahkan pembekalan keselamatan kerja sebelum periode PKL dimulai.',
             ]);
@@ -339,7 +349,6 @@ class DudiWorkflowTest extends TestCase
             'dudi_id' => $dudi->id,
             'status' => 'disetujui',
         ]);
-        $placement->siswa()->update(['dudi_id' => $dudi->id]);
 
         $response = $this->actingAs($user)
             ->from(route('dudi.feedback'))
@@ -406,7 +415,6 @@ class DudiWorkflowTest extends TestCase
             'dudi_id' => $dudi->id,
             'status' => 'disetujui',
         ]);
-        $placement->siswa()->update(['dudi_id' => $dudi->id]);
 
         $response = $this->actingAs($user)
             ->from(route('dudi.feedback'))
@@ -437,7 +445,6 @@ class DudiWorkflowTest extends TestCase
             'periode_pkl_id' => $period->id,
             'status' => 'disetujui',
         ]);
-        $placement->siswa()->update(['dudi_id' => $dudi->id]);
         Absensi::query()->create([
             'siswa_id' => $placement->siswa_id,
             'tanggal' => today()->toDateString(),
@@ -503,7 +510,6 @@ class DudiWorkflowTest extends TestCase
             'dudi_id' => $dudi->id,
             'status' => 'disetujui',
         ]);
-        $placement->siswa()->update(['dudi_id' => $dudi->id]);
         $period = PeriodePkl::factory()->create([
             'status' => 'berjalan',
             'tanggal_mulai' => today()->subDays(10)->toDateString(),
@@ -511,6 +517,7 @@ class DudiWorkflowTest extends TestCase
         ]);
         $placement->update(['periode_pkl_id' => $period->id]);
         $journal = Jurnal::query()->create([
+            'sekolah_id' => $placement->sekolah_id,
             'siswa_id' => $placement->siswa_id,
             'tanggal' => today()->toDateString(),
             'kegiatan' => 'Membantu pemeriksaan stok barang.',
@@ -531,7 +538,7 @@ class DudiWorkflowTest extends TestCase
         ]);
     }
 
-    public function test_dudi_profile_updates_record_the_actor_and_changed_values(): void
+    public function test_dudi_account_can_change_its_display_name_but_not_the_shared_profile(): void
     {
         $dudi = Dudi::factory()->create();
         $user = $this->createDudiUser($dudi);
@@ -546,14 +553,9 @@ class DudiWorkflowTest extends TestCase
             ])
             ->assertRedirect(route('dudi.pengaturan'));
 
-        $this->assertDatabaseHas('dudi_profile_histories', [
-            'dudi_id' => $dudi->id,
-            'user_id' => $user->id,
-        ]);
-
-        $history = DudiProfileHistory::query()->firstOrFail();
-        $this->assertSame('Pembimbing Baru', $history->changes['nama_pembimbing']['after']);
-        $this->assertSame('Mitra Industri Baru', $history->changes['nama_dudi']['after']);
+        $this->assertDatabaseMissing('dudi_profile_histories', ['dudi_id' => $dudi->id, 'user_id' => $user->id]);
+        $this->assertSame($dudi->nama_dudi, $dudi->fresh()->nama_dudi);
+        $this->assertSame($dudi->alamat, $dudi->fresh()->alamat);
         $this->assertSame('Pembimbing Baru', $user->fresh()->name);
 
         $this->actingAs($user)
@@ -565,6 +567,12 @@ class DudiWorkflowTest extends TestCase
 
     private function createDudiUser(Dudi $dudi): User
     {
+        $schoolId = (int) app(TenantContext::class)->sekolahId();
+        $dudi->forceFill(['dibuat_oleh_sekolah_id' => $schoolId])->save();
+        DudiSekolah::query()->firstOrCreate(
+            ['sekolah_id' => $schoolId, 'dudi_id' => $dudi->id],
+            ['status' => 'aktif', 'tanggal' => today()->toDateString(), 'dibuat_oleh' => $schoolId],
+        );
         $user = User::factory()->create(['peran' => 'pembimbing_dudi']);
         $dudi->users()->attach($user);
 

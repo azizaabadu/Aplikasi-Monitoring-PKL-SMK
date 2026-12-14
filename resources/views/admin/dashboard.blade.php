@@ -64,6 +64,10 @@
     </div>
   </div>
 
+  @if ($totalSiswa === 0 && $periodeAktif === null && $rekapJurusan->isEmpty())
+    <p class="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">Belum ada data PKL di sekolah ini; atur periode dan jurusan, lalu tambahkan akun melalui Manajemen Akun.</p>
+  @endif
+
   <!-- 4 KPI Utama Sesuai PRD 5.8 -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
     <!-- Penempatan Disetujui -->
@@ -250,7 +254,7 @@
         @forelse ($needsAttention as $absensi)
           <li class="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
             <div class="font-extrabold text-slate-900">{{ $absensi->siswa?->nama ?? 'Siswa' }} ({{ $absensi->siswa?->kelas ?? 'Kelas belum diatur' }} {{ $absensi->siswa?->jurusan ?? '' }}) · {{ $absensi->status }}</div>
-            <div class="mt-1 text-[11px] leading-relaxed text-amber-900">{{ $absensi->lokasi ?: 'Tidak ada keterangan tambahan' }} · {{ $absensi->siswa?->dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }}</div>
+            <div class="mt-1 text-[11px] leading-relaxed text-amber-900">{{ $absensi->lokasi ?: 'Tidak ada keterangan tambahan' }} · {{ $absensi->siswa?->penempatans?->first()?->dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }}</div>
           </li>
         @empty
           <li class="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">Belum ada laporan izin, sakit, alfa, atau kendala hari ini.</li>

@@ -7,6 +7,7 @@ use App\Models\Absensi;
 use App\Models\Dudi;
 use App\Models\DudiFeedback;
 use App\Models\DudiKuota;
+use App\Models\DudiSekolah;
 use App\Models\Jurnal;
 use App\Models\Jurusan;
 use App\Models\Penempatan;
@@ -14,6 +15,7 @@ use App\Models\PenempatanHistory;
 use App\Models\Penilaian;
 use App\Models\PeriodePkl;
 use App\Models\Siswa;
+use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -51,9 +53,14 @@ class DashboardController extends Controller
                 ->count('siswa_id'),
         );
 
-        $totalDudi = Dudi::query()->where('aktif', true)->count();
+        $activeDudiIds = DudiSekolah::query()
+            ->where('sekolah_id', app(TenantContext::class)->sekolahId())
+            ->where('status', 'aktif')
+            ->select('dudi_id');
+        $totalDudi = Dudi::query()->where('aktif', true)->whereIn('id', $activeDudiIds)->count();
         $totalKuotaDudi = DudiKuota::query()
             ->where('periode_pkl_id', $periodeId)
+            ->whereIn('dudi_id', $activeDudiIds)
             ->whereHas('dudi', fn ($query) => $query->where('aktif', true))
             ->sum('kuota');
         $kuotaTerisi = (clone $penempatansPeriode)
@@ -422,7 +429,12 @@ class DashboardController extends Controller
     public function mitra(Request $request): View
     {
         $periodeAktif = $this->periodeUtama();
+        $activeDudiIds = DudiSekolah::query()
+            ->where('sekolah_id', app(TenantContext::class)->sekolahId())
+            ->where('status', 'aktif')
+            ->select('dudi_id');
         $dudis = Dudi::query()
+            ->whereIn('id', $activeDudiIds)
             ->orderBy('nama_dudi')
             ->paginate(12);
         $kuotaPerDudi = DudiKuota::query()
@@ -442,10 +454,11 @@ class DashboardController extends Controller
         });
 
         $stats = [
-            'total_mitra' => Dudi::count(),
-            'mitra_aktif' => Dudi::where('aktif', true)->count(),
+            'total_mitra' => Dudi::query()->whereIn('id', $activeDudiIds)->count(),
+            'mitra_aktif' => Dudi::query()->where('aktif', true)->whereIn('id', $activeDudiIds)->count(),
             'total_daya_tampung' => DudiKuota::query()
                 ->where('periode_pkl_id', $periodeAktif?->id)
+                ->whereIn('dudi_id', $activeDudiIds)
                 ->whereHas('dudi', fn ($query) => $query->where('aktif', true))
                 ->sum('kuota'),
             'total_terisi' => $penempatanPerDudi->sum(),

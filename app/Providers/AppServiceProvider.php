@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Absensi;
 use App\Models\AbsensiPeringatan;
+use App\Models\DudiSekolah;
 use App\Models\Jurnal;
 use App\Models\ParentMessage;
 use App\Models\Pemberitahuan;
@@ -12,6 +13,7 @@ use App\Models\PeriodePkl;
 use App\Support\ActivityNotificationFeed;
 use App\Support\AttendanceAlertService;
 use App\Support\ParentNotificationFeed;
+use App\Support\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,7 +31,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(TenantContext::class, fn (): TenantContext => new TenantContext);
     }
 
     /**
@@ -104,10 +106,25 @@ class AppServiceProvider extends ServiceProvider
                     ];
                 }
 
-                $targetRole = $user->peran === 'kepsek' ? 'kepala_sekolah' : $user->peran;
-                $unreadCount = Pemberitahuan::query()
+                $targetRole = $user->peran;
+                $announcementQuery = Pemberitahuan::query()
                     ->terbit()
-                    ->where(fn ($query) => $query->whereNull('target_peran')->orWhere('target_peran', $targetRole))
+                    ->where(fn ($query) => $query->whereNull('target_peran')->orWhere('target_peran', $targetRole));
+
+                if ($user->peran === 'pembimbing_dudi') {
+                    $dudiIds = $user->dudiProfiles()->where('dudis.aktif', true)->pluck('dudis.id')->map(fn ($id): int => (int) $id)->all();
+                    $directDudiId = $user->dudi()->where('aktif', true)->value('id');
+                    if ($directDudiId !== null) {
+                        $dudiIds[] = (int) $directDudiId;
+                    }
+                    $announcementQuery->whereExists(fn ($partnership) => $partnership->selectRaw('1')
+                        ->from('dudi_sekolah')
+                        ->whereColumn('dudi_sekolah.sekolah_id', 'pemberitahuan.sekolah_id')
+                        ->whereIn('dudi_sekolah.dudi_id', array_values(array_unique($dudiIds)))
+                        ->where('dudi_sekolah.status', 'aktif'));
+                }
+
+                $unreadCount = $announcementQuery
                     ->whereNotIn('id', DB::table('pemberitahuan_dibaca')
                         ->where('user_id', $user->id)
                         ->select('pemberitahuan_id'))
@@ -128,14 +145,16 @@ class AppServiceProvider extends ServiceProvider
 
                     if ($dudi !== null) {
                         $periods = PeriodePkl::query()
-                            ->whereHas('penempatans', fn ($query) => $query->where('dudi_id', $dudi->id))
+                            ->whereHas('penempatans', fn ($query) => $query->forDudi($dudi->id))
                             ->orderByDesc('tanggal_mulai')
                             ->get(['id', 'status', 'tanggal_mulai']);
                         $assessmentPeriodId = $periods->firstWhere('status', 'berjalan')?->id ?? $periods->first()?->id;
-                        $pendingPlacements = $dudi->penempatans()
+                        $pendingPlacements = Penempatan::query()
+                            ->forDudi($dudi->id)
                             ->where('status', 'menunggu_dudi')
                             ->count();
                         $pendingLogbooks = Jurnal::query()
+                            ->forDudi($dudi->id)
                             ->where('is_draft', false)
                             ->where('status', 'Pending')
                             ->whereHas('siswa.penempatans', fn ($query) => $query
@@ -150,6 +169,7 @@ class AppServiceProvider extends ServiceProvider
                             ->where('menu', 'kehadiran')
                             ->select('item_id');
                         $unreadAttendance = Absensi::query()
+                            ->forDudi($dudi->id)
                             ->whereHas('siswa.penempatans', fn ($query) => $query
                                 ->where('dudi_id', $dudi->id)
                                 ->where('status', 'disetujui')
@@ -158,12 +178,20 @@ class AppServiceProvider extends ServiceProvider
                                     ->whereColumn('absensis.tanggal', '<=', 'periode_pkl.tanggal_selesai')))
                             ->whereNotIn('absensis.id', $unreadAttendanceIds)
                             ->count();
-                        $unresolvedFeedback = $dudi->feedback()->where('status', 'baru')->count();
+                        $activePartnerSchoolIds = DudiSekolah::query()
+                            ->where('dudi_id', $dudi->id)
+                            ->where('status', 'aktif')
+                            ->select('sekolah_id');
+                        $unresolvedFeedback = $dudi->feedback()
+                            ->whereIn('sekolah_id', $activePartnerSchoolIds)
+                            ->where('status', 'baru')
+                            ->count();
                         $readAssessmentIds = DB::table('dudi_menu_dibaca')
                             ->where('user_id', $user->id)
                             ->where('menu', 'penilaian')
                             ->select('item_id');
                         $unreadAssessments = Penempatan::query()
+                            ->forDudi($dudi->id)
                             ->where('dudi_id', $dudi->id)
                             ->where('status', 'disetujui')
                             ->when($assessmentPeriodId, fn ($query) => $query->where('periode_pkl_id', $assessmentPeriodId))
@@ -172,6 +200,7 @@ class AppServiceProvider extends ServiceProvider
                                 ->from('penilaians')
                                 ->whereColumn('penilaians.siswa_id', 'penempatans.siswa_id')
                                 ->whereColumn('penilaians.periode_pkl_id', 'penempatans.periode_pkl_id')
+                                ->whereColumn('penilaians.sekolah_id', 'penempatans.sekolah_id')
                                 ->where('penilaians.penilai', 'Industri'))
                             ->whereNotIn('penempatans.id', $readAssessmentIds)
                             ->count();
@@ -192,6 +221,21 @@ class AppServiceProvider extends ServiceProvider
             $view->with('unreadParentMessageCount', $unreadParentMessageCount);
             $view->with('dudiNavigationCounts', $dudiNavigationCounts);
             $view->with('dashboardNavigationCounts', $dashboardNavigationCounts);
+            $view->with('sekolahAktif', $user?->peran === 'pembimbing_dudi' ? null : $user?->sekolah);
+        });
+
+        View::composer('siswa.penempatan', function (ViewInstance $view): void {
+            $user = Auth::user();
+            $siswa = $user?->siswa;
+            $penempatan = $siswa?->penempatans()
+                ->with('periodePkl')
+                ->where('status', 'disetujui')
+                ->orderByDesc('id')
+                ->first();
+
+            $view->with('siswa', $siswa);
+            $view->with('penempatan', $penempatan);
+            $view->with('sekolahAktif', $user?->peran === 'pembimbing_dudi' ? null : $user?->sekolah);
         });
 
         View::composer([

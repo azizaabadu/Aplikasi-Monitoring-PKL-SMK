@@ -38,10 +38,10 @@
                     @forelse ($siswas as $siswa)
                         <tr>
                             <td class="min-w-48 px-4 py-3"><p class="font-bold text-slate-900">{{ $siswa->nama }}</p><p class="mt-1 text-[10px] text-slate-500">NIS {{ $siswa->nis ?: '—' }} · {{ $siswa->kelas ?: 'Kelas belum diisi' }}</p></td>
-                            <td class="min-w-44 px-4 py-3"><p>{{ $siswa->jurusan ?: 'Jurusan belum diisi' }}</p><p class="mt-1 text-[10px] text-slate-500">{{ $siswa->asal_sekolah ?: 'Sekolah belum diisi' }}</p></td>
+                            <td class="min-w-44 px-4 py-3"><p>{{ $siswa->jurusan ?: 'Jurusan belum diisi' }}</p><p class="mt-1 text-[10px] text-slate-500">{{ $siswa->sekolah?->nama_sekolah ?? 'Sekolah belum diisi' }}</p></td>
                             <td class="min-w-36 px-4 py-3">{{ $siswa->kontak ?: 'Belum diisi' }}</td>
-                            <td class="min-w-48 px-4 py-3"><p class="font-semibold text-slate-900">{{ $siswa->dudi?->nama_dudi ?? 'Belum ditetapkan' }}</p><p class="mt-1 text-[10px] text-slate-500">{{ $siswa->dudi?->bidang_usaha ?: 'Bidang usaha belum diisi' }}</p><p class="mt-1 text-[10px] text-slate-500">Pimpinan: {{ $siswa->dudi?->pimpinan ?: '—' }}</p></td>
-                            <td class="min-w-52 px-4 py-3"><p class="whitespace-normal">{{ $siswa->dudi?->alamat ?: 'Alamat belum diisi' }}</p><p class="mt-1 text-[10px] text-slate-500">Kontak: {{ $siswa->dudi?->kontak ?: '—' }}</p></td>
+                            <td class="min-w-48 px-4 py-3"><p class="font-semibold text-slate-900">{{ $siswa->penempatans->first()?->dudi?->nama_dudi ?? 'Belum ditetapkan' }}</p><p class="mt-1 text-[10px] text-slate-500">{{ $siswa->penempatans->first()?->dudi?->bidang_usaha ?: 'Bidang usaha belum diisi' }}</p><p class="mt-1 text-[10px] text-slate-500">Pimpinan: {{ $siswa->penempatans->first()?->dudi?->pimpinan ?: '—' }}</p></td>
+                            <td class="min-w-52 px-4 py-3"><p class="whitespace-normal">{{ $siswa->penempatans->first()?->dudi?->alamat ?: 'Alamat belum diisi' }}</p><p class="mt-1 text-[10px] text-slate-500">Kontak: {{ $siswa->penempatans->first()?->dudi?->kontak ?: '—' }}</p></td>
                         </tr>
                     @empty
                         <tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Belum ada siswa bimbingan yang terhubung.</td></tr>

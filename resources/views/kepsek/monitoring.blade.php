@@ -103,7 +103,7 @@
                     @forelse ($absensis as $record)
                         <tr class="hover:bg-slate-50/50 transition">
                             <td class="py-3.5 px-4 font-bold text-slate-900"><a href="{{ route('kepsek.siswa', $record->siswa) }}" class="hover:text-sky-700 hover:underline">{{ $record->siswa->nama ?? 'Siswa' }}</a></td>
-                            <td class="py-3.5 px-4 font-semibold text-slate-600">{{ $record->siswa->jurusan ?? 'PPLG' }}</td>
+                            <td class="py-3.5 px-4 font-semibold text-slate-600">{{ $record->siswa->jurusan ?? 'Belum diatur' }}</td>
                             <td class="py-3.5 px-4 font-medium text-slate-800">{{ $record->siswa->dudi->nama_dudi ?? 'Mitra DUDI' }}</td>
                             <td class="py-3.5 px-4 text-slate-600 font-medium">
                                 {{ $record->jam_masuk ? substr($record->jam_masuk, 0, 5) . ' WIB' : '-' }}

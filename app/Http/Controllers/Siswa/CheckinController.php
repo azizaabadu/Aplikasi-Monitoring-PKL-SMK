@@ -18,18 +18,12 @@ class CheckinController extends Controller
 {
     private const GEOFENCE_RADIUS_METERS = 5;
 
-    private const TEMPORARY_TEST_DUDI_NAME = 'PT Solusi Teknologi Nusantara';
-
-    private const TEMPORARY_TEST_OFFICE_LATITUDE = 1.1298;
-
-    private const TEMPORARY_TEST_OFFICE_LONGITUDE = 104.0531;
-
     public function index(Request $request): View
     {
         $user = $request->user();
         $siswa = Siswa::query()
             ->where('user_id', $user->id)
-            ->with(['dudi', 'guru.user', 'penempatans.dudi', 'penempatans.guru.user', 'penempatans.periodePkl'])
+            ->with(['guru.user', 'penempatans.dudi', 'penempatans.guru.user', 'penempatans.periodePkl'])
             ->first();
 
         if (! $siswa) {
@@ -131,6 +125,13 @@ class CheckinController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $user = $request->user();
+        $siswa = Siswa::query()->where('user_id', $user->id)->first();
+
+        if (! $siswa) {
+            return back()->with('error', 'Profil siswa tidak ditemukan atau belum terhubung dengan akun Anda.');
+        }
+
         $validated = $request->validate([
             'status' => ['required', 'in:Hadir,Izin,Sakit'],
             'kondisi' => ['required', 'in:baik,kurang_sehat'],
@@ -147,13 +148,6 @@ class CheckinController extends Controller
             'foto_selifie.required_if' => 'Ambil foto selfie melalui kamera sebelum menyimpan presensi Hadir.',
         ]);
 
-        $user = $request->user();
-        $siswa = Siswa::query()->where('user_id', $user->id)->first();
-
-        if (! $siswa) {
-            return back()->with('error', 'Profil siswa tidak ditemukan atau belum terhubung dengan akun Anda.');
-        }
-
         $penempatanAktif = $siswa->penempatans()
             ->with(['dudi', 'periodePkl'])
             ->where('status', 'disetujui')
@@ -164,7 +158,7 @@ class CheckinController extends Controller
             return back()->with('error', 'Hari ini tidak termasuk jadwal masuk magang Anda.');
         }
 
-        $locationText = $penempatanAktif?->dudi?->nama_dudi ?? $siswa->dudi?->nama_dudi ?? 'Lokasi PKL';
+        $locationText = $penempatanAktif?->dudi?->nama_dudi ?? 'Lokasi PKL';
 
         if ($validated['status'] === 'Hadir') {
             $location = $this->validateAttendanceLocation($validated, $penempatanAktif?->dudi_id);
@@ -306,18 +300,7 @@ class CheckinController extends Controller
             return $officeLocation;
         }
 
-        $dudiName = DB::table('dudis')->where('id', $dudiId)->value('nama_dudi');
-
-        if ($dudiName !== self::TEMPORARY_TEST_DUDI_NAME) {
-            return null;
-        }
-
-        return (object) [
-            'latitude' => self::TEMPORARY_TEST_OFFICE_LATITUDE,
-            'longitude' => self::TEMPORARY_TEST_OFFICE_LONGITUDE,
-            'accuracy_meters' => null,
-            'is_temporary_test_coordinate' => true,
-        ];
+        return null;
     }
 
     private function distanceInMeters(float $latitudeA, float $longitudeA, float $latitudeB, float $longitudeB): float
