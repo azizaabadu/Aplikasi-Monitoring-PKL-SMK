@@ -228,6 +228,13 @@ class DudiWorkflowTest extends TestCase
             'dudi_id' => $oldDudi->id,
             'status' => 'disetujui',
         ]);
+        DudiSekolah::query()->create([
+            'sekolah_id' => $existingPlacement->sekolah_id,
+            'dudi_id' => $newDudi->id,
+            'status' => 'aktif',
+            'tanggal' => today()->toDateString(),
+            'dibuat_oleh' => $existingPlacement->sekolah_id,
+        ]);
 
         $this->actingAs($admin)
             ->post(route('admin.penempatan.pindah-dudi'), [

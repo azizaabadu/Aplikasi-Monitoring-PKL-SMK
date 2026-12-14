@@ -294,8 +294,7 @@ class DashboardController extends Controller
     public function processPlacement(Request $request, Penempatan $penempatan): View
     {
         $dudi = $this->dudiOrFail($request);
-
-        abort_unless((int) $penempatan->dudi_id === (int) $dudi->id, 404);
+        $penempatan = $this->activePartnershipPlacement($dudi, $penempatan);
         $needsScheduleBackfill = $penempatan->status === 'disetujui'
             && (empty($penempatan->hari_kerja) || $penempatan->jam_masuk === null || $penempatan->jam_pulang === null);
         abort_unless($penempatan->status === 'menunggu_dudi' || $needsScheduleBackfill, 409);
@@ -310,6 +309,7 @@ class DashboardController extends Controller
         $dudi = $this->dudiOrFail($request);
 
         abort_unless((int) $penempatan->dudi_id === (int) $dudi->id, 403);
+        $penempatan = $this->activePartnershipPlacement($dudi, $penempatan);
         $needsScheduleBackfill = $penempatan->status === 'disetujui'
             && (empty($penempatan->hari_kerja) || $penempatan->jam_masuk === null || $penempatan->jam_pulang === null);
         abort_unless($penempatan->status === 'menunggu_dudi' || $needsScheduleBackfill, 409);
@@ -362,6 +362,7 @@ class DashboardController extends Controller
         $dudi = $this->dudiOrFail($request);
 
         abort_unless((int) $penempatan->dudi_id === (int) $dudi->id, 403);
+        $penempatan = $this->activePartnershipPlacement($dudi, $penempatan);
         abort_unless($penempatan->status === 'menunggu_dudi', 409);
 
         $data = $request->validate([
@@ -830,6 +831,13 @@ class DashboardController extends Controller
         }
 
         return $dudi;
+    }
+
+    private function activePartnershipPlacement(Dudi $dudi, Penempatan $penempatan): Penempatan
+    {
+        return Penempatan::query()
+            ->forDudi($dudi->id)
+            ->findOrFail($penempatan->id);
     }
 
     private function assignedStudents(Dudi $dudi, ?int $periodId = null, ?int $schoolId = null, ?array $periodIdsBySchool = null): Builder

@@ -6,6 +6,7 @@ use App\Models\Absensi;
 use App\Models\Dudi;
 use App\Models\DudiFeedback;
 use App\Models\DudiKuota;
+use App\Models\DudiSekolah;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
@@ -59,6 +60,13 @@ class KepsekDashboardTest extends TestCase
             'periode_pkl_id' => $activePeriod->id,
             'dudi_id' => $activeDudi->id,
             'status' => 'disetujui',
+        ]);
+        DudiSekolah::query()->create([
+            'sekolah_id' => $approvedPlacement->sekolah_id,
+            'dudi_id' => $activeDudi->id,
+            'status' => 'aktif',
+            'tanggal' => today()->toDateString(),
+            'dibuat_oleh' => $approvedPlacement->sekolah_id,
         ]);
         Penempatan::factory()->create([
             'siswa_id' => $secondApprovedStudent->id,

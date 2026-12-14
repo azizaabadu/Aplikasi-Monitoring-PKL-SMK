@@ -31,7 +31,7 @@ class DashboardController extends Controller
      */
     public function dashboard(Request $request): View
     {
-        $periodeAktif = $this->periodeUtama();
+        $periodeAktif = $this->periodeUtama($request->integer('periode_id') ?: null);
         $periodeId = $periodeAktif?->id;
         $penempatansPeriode = Penempatan::query()->where('periode_pkl_id', $periodeId);
         $totalSiswa = Siswa::count();
@@ -186,9 +186,9 @@ class DashboardController extends Controller
     public function penempatan(Request $request): View
     {
         $jurusanFilter = $request->query('jurusan');
-        $statusFilter = $request->query('status'); // semua, disetujui, menunggu_persetujuan
+        $statusFilter = $request->query('status');
 
-        $periodeAktif = $this->periodeUtama();
+        $periodeAktif = $this->periodeUtama($request->integer('periode_id') ?: null);
         $query = Penempatan::query()
             ->where('periode_pkl_id', $periodeAktif?->id)
             ->with(['siswa.guru', 'dudi', 'periodePkl', 'histories.user']);
@@ -223,12 +223,12 @@ class DashboardController extends Controller
             'action' => ['required', 'in:single,all'],
             'penempatan_id' => ['required_if:action,single', 'integer'],
         ]);
-        $periodeAktif = $this->periodeUtama();
+        $periodeAktif = $this->periodeUtama($request->integer('periode_id') ?: null);
 
         abort_if($periodeAktif === null, 409, 'Tidak ada periode PKL untuk disahkan.');
 
         $penempatanId = $request->input('penempatan_id');
-        $action = $request->input('action'); // 'single' atau 'all'
+        $action = $request->input('action');
 
         if ($action === 'all') {
             DB::transaction(function () use ($periodeAktif, $request): void {
@@ -314,7 +314,7 @@ class DashboardController extends Controller
      */
     public function monitoring(Request $request): View
     {
-        $periodeAktif = $this->periodeUtama();
+        $periodeAktif = $this->periodeUtama($request->integer('periode_id') ?: null);
         $today = now()->toDateString();
         $absensiPeriode = Absensi::query()
             ->whereDate('tanggal', $today)
@@ -324,7 +324,8 @@ class DashboardController extends Controller
         $absensis = (clone $absensiPeriode)
             ->with(['siswa.dudi', 'siswa.guru'])
             ->latest('jam_masuk')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
         $kendalaList = (clone $absensiPeriode)
             ->with(['siswa.dudi', 'siswa.guru'])
@@ -380,7 +381,7 @@ class DashboardController extends Controller
     public function penilaian(Request $request): View
     {
         $jurusanFilter = $request->query('jurusan');
-        $periodeAktif = $this->periodeUtama();
+        $periodeAktif = $this->periodeUtama($request->integer('periode_id') ?: null);
         $nilaiDirilis = (bool) $periodeAktif?->nilai_dirilis;
         $relations = [
             'guru',
@@ -428,7 +429,7 @@ class DashboardController extends Controller
      */
     public function mitra(Request $request): View
     {
-        $periodeAktif = $this->periodeUtama();
+        $periodeAktif = $this->periodeUtama($request->integer('periode_id') ?: null);
         $activeDudiIds = DudiSekolah::query()
             ->where('sekolah_id', app(TenantContext::class)->sekolahId())
             ->where('status', 'aktif')
@@ -436,7 +437,8 @@ class DashboardController extends Controller
         $dudis = Dudi::query()
             ->whereIn('id', $activeDudiIds)
             ->orderBy('nama_dudi')
-            ->paginate(12);
+            ->paginate(12)
+            ->withQueryString();
         $kuotaPerDudi = DudiKuota::query()
             ->where('periode_pkl_id', $periodeAktif?->id)
             ->whereHas('dudi', fn ($query) => $query->where('aktif', true))
@@ -467,9 +469,9 @@ class DashboardController extends Controller
         return view('kepsek.mitra', compact('dudis', 'stats', 'periodeAktif'));
     }
 
-    public function showSiswa(Siswa $siswa): View
+    public function showSiswa(Request $request, Siswa $siswa): View
     {
-        $periodeAktif = $this->periodeUtama();
+        $periodeAktif = $this->periodeUtama($request->integer('periode_id') ?: null);
         $siswa->load('guru.user');
         $penempatan = $siswa->penempatans()
             ->where('periode_pkl_id', $periodeAktif?->id)
@@ -565,8 +567,15 @@ class DashboardController extends Controller
         return back()->with('status', 'Kata sandi berhasil diperbarui.');
     }
 
-    private function periodeUtama(): ?PeriodePkl
+    private function periodeUtama(?int $periodeId = null): ?PeriodePkl
     {
+        if ($periodeId !== null) {
+            $requestedPeriod = PeriodePkl::query()->find($periodeId);
+            if ($requestedPeriod !== null) {
+                return $requestedPeriod;
+            }
+        }
+
         return PeriodePkl::query()
             ->whereIn('status', ['berjalan', 'pengajuan', 'persiapan', 'penilaian'])
             ->orderByRaw("CASE WHEN status = 'berjalan' THEN 0 WHEN status = 'pengajuan' THEN 1 WHEN status = 'persiapan' THEN 2 ELSE 3 END")

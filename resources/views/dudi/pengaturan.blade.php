@@ -35,13 +35,26 @@
             @endif
             <form id="office-location-form" method="POST" action="{{ route('dudi.pengaturan.lokasi') }}" class="space-y-3">
                 @csrf @method('PUT')
-                <input type="hidden" name="latitude" id="office-latitude" required>
-                <input type="hidden" name="longitude" id="office-longitude" required>
-                <input type="hidden" name="accuracy_meters" id="office-accuracy">
+                <input type="hidden" name="latitude" id="office-latitude" value="{{ old('latitude', $officeLocation->latitude ?? '') }}" required>
+                <input type="hidden" name="longitude" id="office-longitude" value="{{ old('longitude', $officeLocation->longitude ?? '') }}" required>
+                <input type="hidden" name="accuracy_meters" id="office-accuracy" value="{{ old('accuracy_meters', $officeLocation->accuracy_meters ?? '') }}">
                 <p id="office-location-status" role="status" class="text-xs text-slate-600">Ambil koordinat dari perangkat saat berada tepat di kantor DUDI.</p>
-                <div class="flex flex-wrap gap-2">
+
+                <div id="manual-coords-box" class="hidden grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2">
+                    <div>
+                        <label for="manual-latitude" class="mb-1 block text-[11px] font-bold text-slate-700">Latitude (Manual / Google Maps)</label>
+                        <input type="text" id="manual-latitude" inputmode="decimal" placeholder="Contoh: -6.175392" value="{{ old('latitude', $officeLocation->latitude ?? '') }}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs">
+                    </div>
+                    <div>
+                        <label for="manual-longitude" class="mb-1 block text-[11px] font-bold text-slate-700">Longitude (Manual / Google Maps)</label>
+                        <input type="text" id="manual-longitude" inputmode="decimal" placeholder="Contoh: 106.827153" value="{{ old('longitude', $officeLocation->longitude ?? '') }}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
                     <button type="button" id="capture-office-location" class="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs font-bold text-sky-800 hover:bg-sky-100"><i class="fa-solid fa-crosshairs mr-1.5" aria-hidden="true"></i>Ambil titik kantor</button>
                     <button type="submit" id="save-office-location" disabled class="cursor-not-allowed rounded-xl bg-[#0F1E38] px-4 py-2.5 text-xs font-extrabold text-white opacity-50"><i class="fa-solid fa-floppy-disk mr-1.5" aria-hidden="true"></i>Simpan titik kantor</button>
+                    <button type="button" id="toggle-manual-coords" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Input koordinat manual</button>
                 </div>
                 <p class="text-[10px] text-slate-500">Izinkan akses lokasi di browser. GPS paling baik digunakan di perangkat seluler dan halaman HTTPS.</p>
             </form>
@@ -93,3 +106,130 @@
         </section>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const captureBtn = document.getElementById('capture-office-location');
+    const saveBtn = document.getElementById('save-office-location');
+    const toggleManualBtn = document.getElementById('toggle-manual-coords');
+    const manualBox = document.getElementById('manual-coords-box');
+    const latInput = document.getElementById('office-latitude');
+    const lngInput = document.getElementById('office-longitude');
+    const accInput = document.getElementById('office-accuracy');
+    const manualLat = document.getElementById('manual-latitude');
+    const manualLng = document.getElementById('manual-longitude');
+    const statusEl = document.getElementById('office-location-status');
+
+    if (!captureBtn || !saveBtn || !latInput || !lngInput) return;
+
+    function enableSaveButton(enabled) {
+        saveBtn.disabled = !enabled;
+        if (enabled) {
+            saveBtn.classList.remove('cursor-not-allowed', 'opacity-50');
+            saveBtn.classList.add('hover:bg-sky-800');
+        } else {
+            saveBtn.classList.add('cursor-not-allowed', 'opacity-50');
+            saveBtn.classList.remove('hover:bg-sky-800');
+        }
+    }
+
+    function validateManualInputs() {
+        const lat = parseFloat(manualLat.value.trim());
+        const lng = parseFloat(manualLng.value.trim());
+        const valid = !isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+
+        if (valid) {
+            latInput.value = lat.toFixed(7);
+            lngInput.value = lng.toFixed(7);
+            accInput.value = '';
+            statusEl.className = 'rounded-xl bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-800';
+            statusEl.textContent = 'Koordinat manual siap disimpan: ' + latInput.value + ', ' + lngInput.value + '. Klik Simpan titik kantor.';
+        }
+        enableSaveButton(valid);
+    }
+
+    if (toggleManualBtn && manualBox) {
+        toggleManualBtn.addEventListener('click', function () {
+            manualBox.classList.toggle('hidden');
+            if (!manualBox.classList.contains('hidden')) {
+                manualLat.focus();
+            }
+        });
+    }
+
+    if (manualLat && manualLng) {
+        manualLat.addEventListener('input', validateManualInputs);
+        manualLng.addEventListener('input', validateManualInputs);
+    }
+
+    function handleLocationSuccess(position) {
+        const lat = position.coords.latitude.toFixed(7);
+        const lng = position.coords.longitude.toFixed(7);
+        const acc = position.coords.accuracy ? Math.round(position.coords.accuracy) : null;
+
+        latInput.value = lat;
+        lngInput.value = lng;
+        accInput.value = acc !== null ? acc : '';
+
+        if (manualLat) manualLat.value = lat;
+        if (manualLng) manualLng.value = lng;
+
+        enableSaveButton(true);
+
+        statusEl.className = 'rounded-xl bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-800';
+        statusEl.textContent = 'Koordinat berhasil diambil: ' + lat + ', ' + lng + (acc !== null ? ' (akurasi ±' + acc + ' m)' : '') + '. Klik Simpan titik kantor untuk menyimpan.';
+
+        captureBtn.disabled = false;
+        captureBtn.innerHTML = '<i class="fa-solid fa-crosshairs mr-1.5" aria-hidden="true"></i>Ambil titik kantor';
+    }
+
+    function handleLocationError(error) {
+        let message = 'Gagal mengambil koordinat dari perangkat.';
+        if (error && error.code === 1) {
+            message = 'Izin lokasi ditolak browser. Klik ikon pengaturan di sebelah kiri URL lalu izinkan Location.';
+        } else if (error && error.code === 2) {
+            message = 'Lokasi perangkat tidak tersedia (pastikan Location Services Windows/HP aktif).';
+        } else if (error && error.code === 3) {
+            message = 'Waktu pencarian lokasi habis (timeout).';
+        }
+
+        statusEl.className = 'rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700';
+        statusEl.textContent = message + ' Anda dapat memasukkan Latitude & Longitude secara manual di bawah ini.';
+
+        if (manualBox) {
+            manualBox.classList.remove('hidden');
+        }
+
+        captureBtn.disabled = false;
+        captureBtn.innerHTML = '<i class="fa-solid fa-crosshairs mr-1.5" aria-hidden="true"></i>Ambil titik kantor';
+    }
+
+    captureBtn.addEventListener('click', function () {
+        if (!navigator.geolocation) {
+            statusEl.className = 'rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700';
+            statusEl.textContent = 'Browser tidak mendukung Geolocation. Silakan gunakan Input koordinat manual.';
+            if (manualBox) manualBox.classList.remove('hidden');
+            return;
+        }
+
+        captureBtn.disabled = true;
+        captureBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5" aria-hidden="true"></i>Mengambil koordinat...';
+        statusEl.className = 'text-xs text-slate-600';
+        statusEl.textContent = 'Sedang membaca titik koordinat perangkat...';
+
+        navigator.geolocation.getCurrentPosition(
+            handleLocationSuccess,
+            function () {
+                navigator.geolocation.getCurrentPosition(
+                    handleLocationSuccess,
+                    handleLocationError,
+                    { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+                );
+            },
+            { enableHighAccuracy: true, timeout: 6000, maximumAge: 0 }
+        );
+    });
+});
+</script>
+@endpush

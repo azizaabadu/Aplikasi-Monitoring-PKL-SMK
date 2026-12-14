@@ -61,14 +61,25 @@ class TenantRouteIsolationMatrixTest extends TestCase
         'dudi.logbook.foto' => 'Berkas logbook hanya dilayani untuk jurnal pada penempatan dan kemitraan aktif DUDI.',
         'dudi.cancellation.respond' => 'DUDI bersama dapat menanggapi permintaan pemutusan untuk profilnya sendiri.',
         'dudi.penempatan.accept' => 'Penempatan dibatasi ke DUDI akun dan kemitraan aktif.',
+        'dudi.penempatan.process' => 'Penempatan dibatasi ke DUDI akun dan kemitraan aktif.',
         'dudi.penempatan.reject' => 'Penempatan dibatasi ke DUDI akun dan kemitraan aktif.',
+        'dudi.pesan.reply' => 'Percakapan DUDI hanya dapat dibalas oleh peserta percakapan yang berwenang.',
+        'dudi.pesan.show' => 'Percakapan DUDI hanya dapat dibuka oleh peserta percakapan yang berwenang.',
         'dudi.penilaian.store' => 'Siswa dibatasi ke penempatan aktif DUDI akun.',
         'dudi.penilaian.update' => 'Siswa dibatasi ke penempatan aktif DUDI akun.',
         'guru.logbook.komentar' => 'Jurnal memiliki global scope sekolah.',
         'guru.penilaian.store' => 'Siswa memiliki global scope sekolah dan diperiksa sebagai siswa bimbingan.',
         'guru.penilaian.lock' => 'Penilaian siswa dan periode dibatasi ke sekolah aktif serta guru pembimbingnya.',
         'guru.feedback.update' => 'Umpan balik memiliki global scope sekolah.',
+        'guru.pesan.reply' => 'Percakapan guru hanya dapat dibalas oleh peserta percakapan yang berwenang.',
+        'guru.pesan.show' => 'Percakapan guru hanya dapat dibuka oleh peserta percakapan yang berwenang.',
         'kepsek.feedback.update' => 'Umpan balik memiliki global scope sekolah.',
+        'kepsek.siswa' => 'Detail siswa dibatasi ke penempatan dan sekolah aktif.',
+        'orangtua.anak' => 'Detail anak hanya dapat dibuka oleh orang tua yang terhubung.',
+        'orangtua.pesan.create' => 'Percakapan orang tua hanya dapat dibuat untuk anak yang terhubung.',
+        'orangtua.pesan.reply' => 'Percakapan hanya dapat dibalas oleh peserta yang berwenang.',
+        'orangtua.pesan.show' => 'Percakapan hanya dapat dibuka oleh peserta yang berwenang.',
+        'orangtua.pesan.store' => 'Pesan hanya dapat dikirim oleh peserta percakapan yang berwenang.',
         'sertifikat.file' => 'Sertifikat memiliki global scope sekolah dan akses berkas per peran.',
         'siswa.logbook.update' => 'Jurnal memiliki global scope sekolah dan harus milik siswa yang login.',
         'siswa.logbook.foto' => 'Jurnal memiliki global scope sekolah dan harus milik siswa yang login.',
@@ -430,7 +441,7 @@ class TenantRouteIsolationMatrixTest extends TestCase
             $testedRoutes[] = $routeName;
         }
 
-        $this->assertCount(39, $testedRoutes);
+        $this->assertCount(41, $testedRoutes);
         $this->assertNotEmpty($testedRoutes);
     }
 

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Absensi;
 use App\Models\AbsensiPeringatan;
 use App\Models\Dudi;
+use App\Models\DudiSekolah;
 use App\Models\Guru;
 use App\Models\OrangTua;
 use App\Models\Penempatan;
@@ -278,6 +279,13 @@ class AttendanceAlertWorkflowTest extends TestCase
             'hari_kerja' => [1],
             'jam_masuk' => '08:00:00',
             'jam_pulang' => '17:00:00',
+        ]);
+        DudiSekolah::query()->create([
+            'sekolah_id' => $placement->sekolah_id,
+            'dudi_id' => $dudi->id,
+            'status' => 'aktif',
+            'tanggal' => today()->toDateString(),
+            'dibuat_oleh' => $placement->sekolah_id,
         ]);
 
         return compact('student', 'parent', 'teacher', 'siswa', 'placement');

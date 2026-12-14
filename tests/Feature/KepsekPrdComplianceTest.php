@@ -6,6 +6,7 @@ use App\Models\Absensi;
 use App\Models\Dudi;
 use App\Models\DudiFeedback;
 use App\Models\DudiKuota;
+use App\Models\DudiSekolah;
 use App\Models\Guru;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
@@ -284,6 +285,13 @@ class KepsekPrdComplianceTest extends TestCase
             'status' => 'selesai',
         ]);
         $dudi = Dudi::factory()->create(['nama_dudi' => 'Mitra Kuota Aktif', 'kuota' => 99]);
+        DudiSekolah::query()->create([
+            'sekolah_id' => $activePeriod->sekolah_id,
+            'dudi_id' => $dudi->id,
+            'status' => 'aktif',
+            'tanggal' => today()->toDateString(),
+            'dibuat_oleh' => $activePeriod->sekolah_id,
+        ]);
         DudiKuota::factory()->create([
             'dudi_id' => $dudi->id,
             'periode_pkl_id' => $activePeriod->id,
@@ -351,6 +359,13 @@ class KepsekPrdComplianceTest extends TestCase
             'periode_pkl_id' => $period->id,
             'dudi_id' => $oldDudi->id,
             'status' => 'disetujui',
+        ]);
+        DudiSekolah::query()->create([
+            'sekolah_id' => $placement->sekolah_id,
+            'dudi_id' => $newDudi->id,
+            'status' => 'aktif',
+            'tanggal' => today()->toDateString(),
+            'dibuat_oleh' => $placement->sekolah_id,
         ]);
 
         $this->actingAs($admin)
