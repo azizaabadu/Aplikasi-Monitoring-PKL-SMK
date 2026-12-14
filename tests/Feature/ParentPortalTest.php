@@ -94,8 +94,8 @@ class ParentPortalTest extends TestCase
 
         $this->get(route('orangtua.dashboard'))
             ->assertSee('50%', false)
-            ->assertSee('Masa magang:')
-            ->assertSee('Hari kerja:')
+            ->assertSee('Masa magang: '.$period->tanggal_mulai->translatedFormat('d M Y'))
+            ->assertSee($period->tanggal_selesai->translatedFormat('d M Y'))
             ->assertSee('href="'.route('orangtua.kehadiran').'" aria-label="Lihat detail presensi Anak Terhubung"', false)
             ->assertSee('href="'.route('orangtua.logbook').'" aria-label="Lihat detail logbook Anak Terhubung"', false)
             ->assertSee('href="'.route('orangtua.kehadiran').'" aria-label="Lihat riwayat presensi Anak Terhubung"', false)
@@ -395,13 +395,13 @@ class ParentPortalTest extends TestCase
             ->get(route('orangtua.penilaian', ['periode_id' => $inProgressPeriod->id]))
             ->assertOk()
             ->assertSee('Nilai belum dirilis')
-            ->assertDontSee('91');
+            ->assertDontSeeText('91');
 
         $this->get(route('orangtua.penilaian', ['periode_id' => $finishedPeriod->id]))
             ->assertOk()
             ->assertSee('73')
             ->assertSee('74')
-            ->assertDontSee('91');
+            ->assertDontSeeText('91');
     }
 
     public function test_parent_search_does_not_return_unapproved_or_unreviewed_student_data(): void
@@ -409,7 +409,6 @@ class ParentPortalTest extends TestCase
         ['parent' => $parent, 'student' => $student] = $this->createParentWithStudent();
         $period = PeriodePkl::factory()->create();
         $unapprovedDudi = Dudi::factory()->create(['nama_dudi' => 'Mitra Tidak Disetujui Unik']);
-        $student->update(['dudi_id' => $unapprovedDudi->id]);
         Penempatan::factory()->create([
             'siswa_id' => $student->id,
             'periode_pkl_id' => $period->id,

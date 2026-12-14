@@ -25,10 +25,11 @@ class PenilaianFinalCalculator
             return null;
         }
 
-        $weightKey = $periodePkl->id.'|'.$siswa->jurusan;
+        $weightKey = $siswa->sekolah_id.'|'.$periodePkl->id.'|'.$siswa->jurusan;
 
         if (! array_key_exists($weightKey, $this->weightCache)) {
             $weights = DB::table('bobot_nilai_periode')
+                ->where('sekolah_id', $siswa->sekolah_id)
                 ->where('periode_pkl_id', $periodePkl->id)
                 ->where('jurusan', $siswa->jurusan)
                 ->first();

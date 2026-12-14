@@ -65,6 +65,7 @@ class DashboardController extends Controller
                 'absensis' => fn ($query) => $query->whereDate('tanggal', $today),
                 'jurnals' => fn ($query) => $query->whereDate('tanggal', $today)->latest(),
                 'penempatans.periodePkl',
+                'penempatans.dudi',
             ])
             ->orderBy('nama')
             ->get();
@@ -132,12 +133,12 @@ class DashboardController extends Controller
 
         $siswas = Siswa::query()
             ->where('guru_id', $guru->id)
-            ->with('dudi:id,nama_dudi,bidang_usaha,alamat,pimpinan,kontak')
+            ->with([
+                'sekolah:id,nama_sekolah',
+                'penempatans' => fn ($query) => $query->where('status', 'disetujui')->latest('id'),
+                'penempatans.dudi:id,nama_dudi,bidang_usaha,alamat,pimpinan,kontak',
+            ])
             ->orderBy('nama')
-
-            ->get();
-        return view('guru.siswa-dudi', compact('guru', 'siswas'));
-
             ->paginate(5, ['*'], 'siswa_page')
             ->withQueryString();
 
@@ -300,6 +301,7 @@ class DashboardController extends Controller
                 'nullable',
                 'integer',
                 Rule::exists('penempatans', 'periode_pkl_id')
+                    ->where('sekolah_id', $request->user()->sekolah_id)
                     ->where('siswa_id', $siswa->id)
                     ->where('status', 'disetujui'),
             ],

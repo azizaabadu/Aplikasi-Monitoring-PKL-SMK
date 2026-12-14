@@ -7,6 +7,7 @@ use App\Models\Jurusan;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Support\PenilaianFinalCalculator;
+use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +26,7 @@ class PenilaianRekapController extends Controller
             ?? $periodes->first();
         $jurusanList = Jurusan::query()->orderBy('nama_jurusan')->pluck('nama_jurusan');
         $weights = $periodePkl
-            ? DB::table('bobot_nilai_periode')->where('periode_pkl_id', $periodePkl->id)->get()->keyBy('jurusan')
+            ? DB::table('bobot_nilai_periode')->where('sekolah_id', $periodePkl->sekolah_id)->where('periode_pkl_id', $periodePkl->id)->get()->keyBy('jurusan')
             : collect();
         $penempatans = $periodePkl
             ? Penempatan::query()
@@ -55,6 +56,7 @@ class PenilaianRekapController extends Controller
                 ->leftJoin('siswas', 'siswas.id', '=', 'audit_nilai_pkl.siswa_id')
                 ->leftJoin('users', 'users.id', '=', 'audit_nilai_pkl.user_id')
                 ->where('audit_nilai_pkl.periode_pkl_id', $periodePkl->id)
+                ->where('audit_nilai_pkl.sekolah_id', $periodePkl->sekolah_id)
                 ->orderByDesc('audit_nilai_pkl.created_at')
                 ->limit(30)
                 ->get([
@@ -71,8 +73,8 @@ class PenilaianRekapController extends Controller
     public function saveWeights(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'periode_pkl_id' => ['required', 'integer', 'exists:periode_pkl,id'],
-            'jurusan' => ['required', 'string', 'max:100', Rule::exists('jurusan', 'nama_jurusan')],
+            'periode_pkl_id' => ['required', 'integer', Rule::exists('periode_pkl', 'id')->where('sekolah_id', app(TenantContext::class)->sekolahId())],
+            'jurusan' => ['required', 'string', 'max:100', Rule::exists('jurusan', 'nama_jurusan')->where('sekolah_id', app(TenantContext::class)->sekolahId())],
             'bobot_dudi_teknis' => ['required', 'integer', 'between:0,100'],
             'bobot_dudi_sikap' => ['required', 'integer', 'between:0,100'],
             'bobot_guru_laporan' => ['required', 'integer', 'between:0,100'],
@@ -89,7 +91,7 @@ class PenilaianRekapController extends Controller
             abort_if($period->nilai_dirilis_at !== null, 409, 'Bobot tidak dapat diubah setelah nilai dirilis.');
 
             DB::table('bobot_nilai_periode')->updateOrInsert(
-                ['periode_pkl_id' => $period->id, 'jurusan' => $data['jurusan']],
+                ['sekolah_id' => $period->sekolah_id, 'periode_pkl_id' => $period->id, 'jurusan' => $data['jurusan']],
                 [
                     'bobot_dudi_teknis' => $data['bobot_dudi_teknis'],
                     'bobot_dudi_sikap' => $data['bobot_dudi_sikap'],
@@ -135,6 +137,7 @@ class PenilaianRekapController extends Controller
 
             foreach ($placements as $placement) {
                 DB::table('audit_nilai_pkl')->insert([
+                    'sekolah_id' => $placement->sekolah_id,
                     'periode_pkl_id' => $period->id,
                     'siswa_id' => $placement->siswa_id,
                     'user_id' => $request->user()->id,
@@ -158,6 +161,7 @@ class PenilaianRekapController extends Controller
             abort_if($lockedPlacement->nilai_terkunci_at === null, 409, 'Nilai siswa ini belum dikunci.');
             $lockedPlacement->update(['nilai_terkunci_at' => null, 'nilai_terkunci_oleh' => null]);
             DB::table('audit_nilai_pkl')->insert([
+                'sekolah_id' => $lockedPlacement->sekolah_id,
                 'periode_pkl_id' => $lockedPlacement->periode_pkl_id,
                 'siswa_id' => $lockedPlacement->siswa_id,
                 'user_id' => $request->user()->id,
