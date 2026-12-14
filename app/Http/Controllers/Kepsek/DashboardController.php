@@ -37,7 +37,7 @@ class DashboardController extends Controller
     {
         $daftarPeriode = $this->getDaftarPeriode();
         $periodeAktif = $this->resolvePeriodeAktif($request, $daftarPeriode);
-       $sekolahAktif = auth()->user()?->sekolah ?? DB::table('sekolahs')->where('id', auth()->user()?->sekolah_id)->first();
+        $sekolahAktif = $request->user()?->sekolah ?? DB::table('sekolahs')->where('id', $request->user()?->sekolah_id)->first();
 
         $jurusanList = Schema::hasTable('jurusan')
             ? DB::table('jurusan')->orderBy('nama_jurusan')->get()
