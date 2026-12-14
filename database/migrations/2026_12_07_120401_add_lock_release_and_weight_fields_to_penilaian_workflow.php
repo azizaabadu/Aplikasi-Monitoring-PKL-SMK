@@ -23,6 +23,7 @@ return new class extends Migration
 
         Schema::create('bobot_nilai_periode', function (Blueprint $table): void {
             $table->id();
+            $table->foreignId('sekolah_id')->constrained('sekolahs')->cascadeOnDelete();
             $table->foreignId('periode_pkl_id')->constrained('periode_pkl')->cascadeOnDelete();
             $table->string('jurusan', 100);
             $table->unsignedTinyInteger('bobot_dudi_teknis')->default(50);
@@ -30,11 +31,12 @@ return new class extends Migration
             $table->unsignedTinyInteger('bobot_guru_laporan')->default(20);
             $table->foreignId('diubah_oleh')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
-            $table->unique(['periode_pkl_id', 'jurusan']);
+            $table->unique(['sekolah_id', 'periode_pkl_id', 'jurusan']);
         });
 
         Schema::create('audit_nilai_pkl', function (Blueprint $table): void {
             $table->id();
+            $table->foreignId('sekolah_id')->constrained('sekolahs')->cascadeOnDelete();
             $table->foreignId('periode_pkl_id')->constrained('periode_pkl')->cascadeOnDelete();
             $table->foreignId('siswa_id')->constrained('siswas')->cascadeOnDelete();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
@@ -42,7 +44,7 @@ return new class extends Migration
             $table->text('alasan')->nullable();
             $table->json('perubahan')->nullable();
             $table->timestamps();
-            $table->index(['periode_pkl_id', 'siswa_id']);
+            $table->index(['sekolah_id', 'periode_pkl_id', 'siswa_id']);
         });
     }
 

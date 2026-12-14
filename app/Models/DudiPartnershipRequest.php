@@ -2,15 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToSekolah;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DudiPartnershipRequest extends Model
 {
-    use HasFactory;
+    use BelongsToSekolah, HasFactory;
 
     protected $fillable = [
+        'sekolah_id',
         'dudi_id',
         'requested_by',
         'responded_by',
@@ -30,6 +32,11 @@ class DudiPartnershipRequest extends Model
     public function dudi(): BelongsTo
     {
         return $this->belongsTo(Dudi::class);
+    }
+
+    public function sekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class);
     }
 
     public function requester(): BelongsTo

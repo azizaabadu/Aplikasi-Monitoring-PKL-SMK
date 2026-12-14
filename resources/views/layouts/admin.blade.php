@@ -52,6 +52,11 @@
             <span>Beranda / Dashboard</span>
           </a>
 
+          <a href="{{ route('admin.accounts.index') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.accounts.*') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
+            <i class="fa-solid fa-users-gear w-4 text-center {{ request()->routeIs('admin.accounts.*') ? 'text-sky-300' : 'text-slate-400' }}"></i>
+            <span>Manajemen Akun</span>
+          </a>
+
           <a href="{{ route('admin.dudi-mou') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.dudi-mou') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
             <i class="fa-solid fa-building w-4 text-center {{ request()->routeIs('admin.dudi-mou') ? 'text-sky-300' : 'text-slate-400' }}"></i>
             <span>Kemitraan DUDI &amp; MoU</span>
@@ -106,8 +111,8 @@
             <i class="fa-solid fa-graduation-cap"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-[11px] font-bold text-white truncate">SMK Negeri Teladan</div>
-            <div class="text-[9px] text-slate-300/80 truncate">NPSN: 10403982 &bull; Terakreditasi</div>
+            <div class="text-[11px] font-bold text-white truncate">{{ $sekolahAktif?->nama_sekolah ?? 'Sekolah belum diatur' }}</div>
+            <div class="text-[9px] text-slate-300/80 truncate">NPSN: {{ $sekolahAktif?->npsn ?? '—' }}</div>
           </div>
         </div>
 
@@ -159,11 +164,11 @@
 
           <div class="flex items-center gap-2.5 pl-2.5 border-l border-slate-200">
             <div class="text-right hidden lg:block leading-tight">
-              <div class="text-[11px] font-extrabold text-slate-800">{{ auth()->user()->name ?? 'Drs. H. Mulyadi, M.T.' }}</div>
-              <div class="text-[9px] font-semibold text-slate-400">Koordinator Hubin &amp; Kurikulum</div>
+              <div class="text-[11px] font-extrabold text-slate-800">{{ auth()->user()->name ?? 'Administrator' }}</div>
+              <div class="text-[9px] font-semibold text-slate-400">{{ \App\Models\User::ROLES[auth()->user()->peran] ?? 'Pengguna' }}</div>
             </div>
             <div class="w-8 h-8 rounded-full bg-[#13294B] text-white text-[11px] font-extrabold flex items-center justify-center">
-              HM
+              {{ mb_strtoupper(mb_substr(auth()->user()->name ?? 'A', 0, 2)) }}
             </div>
           </div>
         </div>

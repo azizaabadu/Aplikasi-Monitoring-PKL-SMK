@@ -4,28 +4,25 @@
 
 @section('content')
     <div class="mx-auto max-w-5xl space-y-5">
-        <div><p class="text-xs font-semibold text-slate-500">DUDI <span class="px-1">/</span> Pengaturan</p><h1 class="mt-1 text-2xl font-black text-slate-900">Pengaturan Akun &amp; Mitra</h1><p class="mt-1 text-sm text-slate-500">Perbarui profil pembimbing, informasi tempat PKL, dan keamanan akun.</p></div>
-        @if (session('status'))<div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">{{ session('status') }}</div>@endif
-        @if ($errors->any())<div role="alert" class="space-y-1 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">@foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
+        <div><p class="text-xs font-semibold text-slate-500">DUDI <span class="px-1">/</span> Pengaturan</p><h1 class="mt-1 text-2xl font-black text-slate-900">Pengaturan Akun</h1><p class="mt-1 text-sm text-slate-500">Ubah nama akun dan kata sandi. Perubahan profil perusahaan dikelola admin sekolah pembuat.</p></div>
 
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <div class="mb-5 flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><i class="fa-solid fa-building-user" aria-hidden="true"></i></span><div><h2 class="text-sm font-black text-slate-900">Profil pembimbing dan mitra</h2><p class="text-xs text-slate-500">Informasi ini digunakan di portal PKL.</p></div></div>
+            <div class="mb-5 flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><i class="fa-solid fa-building-user" aria-hidden="true"></i></span><div><h2 class="text-sm font-black text-slate-900">Profil perusahaan</h2><p class="text-xs text-slate-500">Hubungi admin sekolah pembuat untuk memperbarui informasi perusahaan.</p></div></div>
+            <dl class="mb-5 grid gap-3 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-2">
+                <div><dt class="text-xs font-semibold text-slate-500">Nama perusahaan</dt><dd class="mt-1 font-semibold text-slate-800">{{ $dudi->nama_dudi }}</dd></div>
+                <div><dt class="text-xs font-semibold text-slate-500">Bidang usaha</dt><dd class="mt-1 text-slate-800">{{ $dudi->bidang_usaha ?: 'Belum diisi' }}</dd></div>
+                <div><dt class="text-xs font-semibold text-slate-500">Alamat</dt><dd class="mt-1 text-slate-800">{{ $dudi->alamat }}</dd></div>
+                <div><dt class="text-xs font-semibold text-slate-500">Kontak</dt><dd class="mt-1 text-slate-800">{{ $dudi->kontak ?: 'Belum diisi' }}</dd></div>
+            </dl>
             <form method="POST" action="{{ route('dudi.pengaturan.update') }}" data-disable-on-submit class="grid gap-4 sm:grid-cols-2">
                 @csrf @method('PUT')
                 <div><label for="name" class="mb-1.5 block text-xs font-bold text-slate-700">Nama pembimbing</label><input id="name" name="name" value="{{ old('name', $user->name) }}" required maxlength="255" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"></div>
-                <div><label for="nama_dudi" class="mb-1.5 block text-xs font-bold text-slate-700">Nama mitra DUDI</label><input id="nama_dudi" name="nama_dudi" value="{{ old('nama_dudi', $dudi->nama_dudi) }}" required maxlength="255" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"></div>
-                <div><label for="pimpinan" class="mb-1.5 block text-xs font-bold text-slate-700">Pimpinan mitra <span class="font-normal text-slate-400">(opsional)</span></label><input id="pimpinan" name="pimpinan" value="{{ old('pimpinan', $dudi->pimpinan) }}" maxlength="255" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"></div>
-                <div><label for="kontak" class="mb-1.5 block text-xs font-bold text-slate-700">Kontak mitra <span class="font-normal text-slate-400">(opsional)</span></label><input id="kontak" name="kontak" value="{{ old('kontak', $dudi->kontak) }}" maxlength="50" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"></div>
-                <div class="sm:col-span-2"><label for="alamat" class="mb-1.5 block text-xs font-bold text-slate-700">Alamat mitra</label><textarea id="alamat" name="alamat" required maxlength="5000" rows="3" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm">{{ old('alamat', $dudi->alamat) }}</textarea></div>
-                <div class="sm:col-span-2"><button type="submit" class="rounded-xl bg-[#0F1E38] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-sky-800"><i class="fa-solid fa-floppy-disk mr-1.5" aria-hidden="true"></i>Simpan profil</button></div>
+                <div class="sm:col-span-2"><button type="submit" class="rounded-xl bg-[#0F1E38] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-sky-800">Simpan nama akun</button></div>
             </form>
         </section>
 
         <section class="rounded-2xl border border-sky-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="mb-4 flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i></span><div><h2 class="text-sm font-black text-slate-900">Titik kantor untuk geofence presensi</h2><p class="text-xs text-slate-500">Simpan titik ini saat berada di kantor DUDI. Presensi hadir siswa hanya dapat dikirim dalam radius maksimal 5 meter.</p></div></div>
-            @php
-                $temporaryTestLocation = ! $officeLocation && $dudi->nama_dudi === 'PT Solusi Teknologi Nusantara';
-            @endphp
             @if ($officeLocation)
                 <p class="mb-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
                     Titik kantor tersimpan: {{ number_format((float) $officeLocation->latitude, 6) }}, {{ number_format((float) $officeLocation->longitude, 6) }}
@@ -33,8 +30,6 @@
                         · Akurasi GPS ±{{ number_format((float) $officeLocation->accuracy_meters, 0) }} m
                     @endif
                 </p>
-            @elseif ($temporaryTestLocation)
-                <p class="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900">Koordinat uji sementara yang dipakai radar siswa: 1.129800° N, 104.053100° E. Titik ini hanya untuk percobaan; Anda tidak perlu mencari koordinat sekarang. Simpan titik kantor resmi setelah uji coba.</p>
             @else
                 <p class="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">Titik kantor belum disimpan. Siswa belum dapat mengirim presensi hadir sampai titik ini ditetapkan.</p>
             @endif
@@ -43,7 +38,7 @@
                 <input type="hidden" name="latitude" id="office-latitude" required>
                 <input type="hidden" name="longitude" id="office-longitude" required>
                 <input type="hidden" name="accuracy_meters" id="office-accuracy">
-                <p id="office-location-status" role="status" class="text-xs text-slate-600">{{ $temporaryTestLocation ? 'Pengambilan titik tidak diperlukan untuk percobaan saat ini. Untuk koordinat kantor resmi, ambil titik perangkat saat berada di lokasi DUDI.' : 'Ambil koordinat dari perangkat saat berada tepat di kantor DUDI.' }}</p>
+                <p id="office-location-status" role="status" class="text-xs text-slate-600">Ambil koordinat dari perangkat saat berada tepat di kantor DUDI.</p>
                 <div class="flex flex-wrap gap-2">
                     <button type="button" id="capture-office-location" class="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs font-bold text-sky-800 hover:bg-sky-100"><i class="fa-solid fa-crosshairs mr-1.5" aria-hidden="true"></i>Ambil titik kantor</button>
                     <button type="submit" id="save-office-location" disabled class="cursor-not-allowed rounded-xl bg-[#0F1E38] px-4 py-2.5 text-xs font-extrabold text-white opacity-50"><i class="fa-solid fa-floppy-disk mr-1.5" aria-hidden="true"></i>Simpan titik kantor</button>

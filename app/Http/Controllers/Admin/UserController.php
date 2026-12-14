@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Dudi;
 use App\Models\Guru;
 use App\Models\OrangTua;
+use App\Models\Sekolah;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Support\TenantContext;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,7 +23,7 @@ class UserController extends Controller
 
     public function index(): JsonResponse
     {
-        $users = User::query()
+        $users = User::diSekolah()
             ->select(['id', 'name', 'username', 'email', 'peran', 'aktif', 'created_at'])
             ->orderBy('name')
             ->paginate(25);
@@ -34,7 +36,7 @@ class UserController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:255', 'unique:users,username'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->where('sekolah_id', app(TenantContext::class)->sekolahId())],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'peran' => ['required', Rule::in(self::ROLES)],
             'aktif' => ['sometimes', 'boolean'],
@@ -42,17 +44,20 @@ class UserController extends Controller
 
         unset($data['password_confirmation']);
 
-        $user = User::create($data);
+        $user = User::create($data + [
+            'sekolah_id' => $data['peran'] === 'pembimbing_dudi' ? null : app(TenantContext::class)->sekolahId(),
+        ]);
 
         return response()->json($user->only(['id', 'name', 'username', 'email', 'peran', 'aktif']), 201);
     }
 
     public function update(Request $request, User $user): JsonResponse
     {
+        $user = User::diSekolah()->findOrFail($user->id);
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'username' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('users', 'username')->ignore($user->id)],
-            'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->where('sekolah_id', $user->sekolah_id)->ignore($user->id)],
             'password' => ['sometimes', 'nullable', 'string', 'min:8', 'confirmed'],
             'peran' => ['sometimes', 'required', Rule::in(self::ROLES)],
             'aktif' => ['sometimes', 'boolean'],
@@ -66,27 +71,40 @@ class UserController extends Controller
 
         $deactivatingUser = array_key_exists('aktif', $data) && ! filter_var($data['aktif'], FILTER_VALIDATE_BOOLEAN);
 
-        if ($user->is($request->user()) && ($deactivatingUser || ($data['peran'] ?? 'admin') !== 'admin')) {
-            return response()->json(['message' => 'Akun administrator yang sedang digunakan tidak dapat dinonaktifkan atau mengganti peran sendiri.'], 422);
+        if ($user->is($request->user()) && ($deactivatingUser || (isset($data['peran']) && $data['peran'] !== $user->peran))) {
+            return response()->json(['message' => 'Akun yang sedang digunakan tidak dapat dinonaktifkan atau berganti peran. Minta admin lain mengelola akun ini.'], 422);
         }
 
         $demotingAdmin = $user->peran === 'admin' && isset($data['peran']) && $data['peran'] !== 'admin';
 
-        if ($user->peran === 'admin' && ($deactivatingUser || $demotingAdmin) && $user->aktif) {
-            $activeAdmins = User::query()->where('peran', 'admin')->where('aktif', true)->count();
+        $updatedUser = DB::transaction(function () use ($data, $deactivatingUser, $demotingAdmin, $user): User|false {
+            $lockedUser = User::diSekolah()->lockForUpdate()->findOrFail($user->id);
 
-            if ($activeAdmins <= 1) {
-                return response()->json(['message' => 'Setidaknya satu administrator aktif harus dipertahankan.'], 422);
+            if ($lockedUser->peran === 'admin' && ($deactivatingUser || $demotingAdmin) && $lockedUser->aktif) {
+                $activeAdmins = User::diSekolah()->where('peran', 'admin')->where('aktif', true)->orderBy('id')->lockForUpdate()->get(['id']);
+
+                if ($activeAdmins->count() <= 1) {
+                    return false;
+                }
             }
+
+            $lockedUser->update($data);
+
+            return $lockedUser->refresh();
+        });
+
+        if ($updatedUser === false) {
+            return response()->json(['message' => 'Admin aktif terakhir tidak dapat dinonaktifkan atau diturunkan perannya. Aktifkan admin lain terlebih dahulu.'], 422);
         }
 
-        $user->update($data);
-
-        return response()->json($user->refresh()->only(['id', 'name', 'username', 'email', 'peran', 'aktif']));
+        return response()->json($updatedUser->only(['id', 'name', 'username', 'email', 'peran', 'aktif']));
     }
 
     public function linkProfile(Request $request, User $user): JsonResponse
     {
+        $user = $user->peran === 'pembimbing_dudi' && $user->sekolah_id === null
+            ? User::query()->where('peran', 'pembimbing_dudi')->whereNull('sekolah_id')->findOrFail($user->id)
+            : User::diSekolah()->findOrFail($user->id);
         $data = $request->validate([
             'profile_type' => ['required', Rule::in(['siswa', 'guru', 'pembimbing_dudi', 'orang_tua'])],
             'profile_id' => ['required', 'integer'],
@@ -108,12 +126,19 @@ class UserController extends Controller
         $profileId = $data['profile_id'];
 
         DB::transaction(function () use ($profileClass, $profileId, $user): void {
-            User::query()->lockForUpdate()->findOrFail($user->id);
+            $userQuery = $user->peran === 'pembimbing_dudi' && $user->sekolah_id === null
+                ? User::query()->where('peran', 'pembimbing_dudi')->whereNull('sekolah_id')
+                : User::diSekolah();
+            $userQuery->lockForUpdate()->findOrFail($user->id);
 
             /** @var Model $profile */
             $profile = $profileClass::query()->lockForUpdate()->findOrFail($profileId);
 
             if ($profile instanceof Dudi) {
+                $schoolId = app(TenantContext::class)->sekolahId();
+                abort_unless((int) $profile->dibuat_oleh_sekolah_id === (int) $schoolId, 403);
+                abort_unless(Sekolah::query()->whereKey($schoolId)->where('aktif', true)->exists(), 403);
+
                 if ($user->dudiProfiles()->where('dudis.id', '<>', $profile->id)->exists()) {
                     throw ValidationException::withMessages([
                         'profile_id' => 'Akun pembimbing DUDI sudah terhubung ke mitra lain.',

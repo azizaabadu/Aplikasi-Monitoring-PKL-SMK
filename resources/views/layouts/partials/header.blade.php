@@ -36,9 +36,9 @@
     <!-- Profil Siswa -->
     <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
       <div class="text-right">
-        <div class="text-xs font-bold text-slate-800">Rizky Pratama</div>
+        <div class="text-xs font-bold text-slate-800">{{ auth()->user()->name ?? 'Siswa' }}</div>
         <span class="inline-block bg-sky-100 text-sky-800 text-[10px] font-bold px-2 py-0.5 rounded">
-          Siswa PPLG
+          {{ auth()->user()?->siswa?->jurusan ?? 'Siswa' }}
         </span>
       </div>
       <div class="w-9 h-9 rounded-full bg-[#172B4D] text-white font-bold text-xs flex items-center justify-center">

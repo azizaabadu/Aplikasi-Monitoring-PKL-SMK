@@ -97,8 +97,10 @@
                         <i class="fa-solid fa-school text-xs text-sky-400"></i>
                     </div>
                     <div class="min-w-0 flex-1">
-                        <p class="truncate text-xs font-bold text-white">SMK Negeri 1 Batam</p>
-                        <p class="text-[10px] text-slate-400">NPSN: 10403982 • Terakreditasi A</p>
+                        @if ($sekolahAktif)
+                            <p class="truncate text-xs font-bold text-white">{{ $sekolahAktif->nama_sekolah }}</p>
+                            <p class="text-[10px] text-slate-400">NPSN: {{ $sekolahAktif->npsn }}</p>
+                        @endif
                     </div>
                 </div>
 
