@@ -18,13 +18,15 @@
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
-<body class="bg-slate-100 font-sans text-slate-900 antialiased overflow-hidden selection:bg-sky-500 selection:text-white">
+<body class="role-glass-shell bg-slate-100 font-sans text-slate-900 antialiased overflow-hidden selection:bg-sky-500 selection:text-white">
+  @include('layouts.partials.mobile-menu-backdrop')
 
   <div class="h-screen flex overflow-hidden">
 
     <!-- SIDEBAR NAVIGASI KIRI (SAMA PERSIS DENGAN ROLE LAINNYA) -->
-    <aside class="w-64 h-screen bg-[#0F1E38] text-slate-300 flex flex-col justify-between hidden lg:flex shrink-0 border-r border-slate-800 z-30">
+    <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-screen w-72 shrink-0 -translate-x-full flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 transition-transform duration-300 lg:sticky lg:top-0 lg:z-30 lg:h-screen lg:w-64 lg:translate-x-0">
       <div class="p-6 space-y-6 overflow-y-auto">
         <!-- Logo Portal -->
         @include('layouts.partials.brand', ['href' => route('kepsek.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
@@ -101,20 +103,21 @@
     <div class="flex-1 flex flex-col h-screen min-w-0 overflow-hidden">
 
       <!-- HEADER UTAMA -->
-      <header class="bg-white border-b border-slate-200/80 shrink-0 z-30 px-6 py-3.5 flex items-center justify-between gap-4 shadow-sm">
+      <header class="sticky top-0 bg-white/95 backdrop-blur border-b border-slate-200/80 shrink-0 z-30 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
         
         <!-- Sisi Kiri: Tombol Mobile Menu & Judul Panel -->
         <div class="flex items-center gap-3">
-          <button type="button" onclick="document.getElementById('mobileMenu').classList.toggle('hidden')" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 lg:hidden">
+          <button type="button" data-mobile-menu-toggle aria-controls="mobile-navigation" aria-expanded="false" aria-label="Buka menu navigasi" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 lg:hidden">
             <i class="fa-solid fa-bars text-sm"></i>
           </button>
-          <div>
+          <a href="{{ route('kepsek.dashboard') }}" class="flex items-center lg:hidden"><img src="{{ asset('images/pkl-id-icon.svg') }}" alt="" aria-hidden="true" class="h-10 w-10 rounded-xl shadow-sm"></a>
+          <div class="hidden sm:block">
             <span class="text-xs font-black tracking-wider text-slate-900 uppercase">{{ $sekolahAktif?->nama_sekolah ?? 'Sekolah belum diatur' }}</span>
             <span class="hidden sm:inline-block ml-2 text-[10px] font-bold text-slate-400">| Panel Kepala Sekolah</span>
           </div>
         </div>
 
-        <form method="GET" action="{{ route('search') }}" class="hidden md:block relative flex-1 max-w-xs">
+        <form method="GET" action="{{ route('search') }}" class="order-last relative w-full max-w-xs md:order-none md:flex-1">
           <input type="search" name="q" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, atau tugas..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-4 pr-3 text-xs focus:border-sky-500 focus:bg-white focus:outline-none">
         </form>
         <!-- Sisi Kanan: Periode Aktif & User Avatar -->
@@ -137,21 +140,6 @@
           </div>
         </div>
       </header>
-
-      <!-- Menu Mobile Dropdown -->
-      <div id="mobileMenu" class="hidden border-b border-slate-200 bg-[#0F1E38] p-4 text-slate-300 lg:hidden space-y-2 text-xs font-bold">
-        <a href="{{ route('kepsek.dashboard') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Beranda / Dashboard</a>
-        <a href="{{ route('kepsek.penempatan') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Persetujuan Penempatan (T6)</a>
-        <a href="{{ route('kepsek.monitoring') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Monitoring Kehadiran</a>
-        <a href="{{ route('kepsek.feedback') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Umpan Balik DUDI</a>
-        <a href="{{ route('kepsek.penilaian') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Rekapitulasi Nilai</a>
-        <a href="{{ route('kepsek.mitra') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Data Mitra & DUDI</a>
-        <a href="{{ route('kepsek.pengaturan') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Pengaturan</a>
-        <form action="{{ route('logout') }}" method="POST" class="pt-2 border-t border-slate-700">
-          @csrf
-          <button type="submit" class="w-full text-left px-3 py-2 text-rose-400">Keluar / Log Out</button>
-        </form>
-      </div>
 
       <!-- Area Konten yang Bisa Di-scroll -->
       <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
