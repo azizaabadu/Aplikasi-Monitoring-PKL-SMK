@@ -3,7 +3,7 @@
 @section('title', 'Pengaturan Akun - PKL.ID')
 
 @section('content')
-<div class="max-w-3xl space-y-6">
+<div class="w-full space-y-6">
     @if (session('status'))<div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">{{ session('status') }}</div>@endif
     @if ($errors->any())<div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">{{ $errors->first() }}</div>@endif
     <div>
@@ -30,7 +30,7 @@
     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4 text-xs">
         <div class="border-b border-slate-100 pb-3">
             <h2 class="font-black text-sm text-slate-900">Ganti Kata Sandi</h2>
-            <p class="text-[11px] text-slate-400">Kata sandi lama wajib diisi. Kata sandi baru minimal 8 karakter[cite: 18].</p>
+            <p class="text-[11px] text-slate-400">Kata sandi lama wajib diisi. Kata sandi baru minimal 8 karakter.</p>
         </div>
 
         <form action="{{ route('guru.pengaturan.password') }}" method="POST" class="space-y-3">
