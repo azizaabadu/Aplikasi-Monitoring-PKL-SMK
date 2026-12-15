@@ -33,22 +33,37 @@ class AccountController extends Controller
             'status' => ['nullable', Rule::in(['aktif', 'nonaktif'])],
         ]);
 
-        $users = $this->accountsForCurrentSchool()
-            ->with(['siswa', 'guru', 'dudi', 'dudiProfiles', 'orangTua.siswa'])
-            ->when($filters['peran'] ?? null, fn (Builder $query, string $role) => $query->where('peran', $role))
-            ->when($filters['status'] ?? null, fn (Builder $query, string $status) => $query->where('aktif', $status === 'aktif'))
-            ->when($filters['q'] ?? null, fn (Builder $query, string $search) => $query->where(function (Builder $query) use ($search): void {
-                $query->where('name', 'like', '%'.$search.'%')
-                    ->orWhere('username', 'like', '%'.$search.'%');
-            }))
-            ->orderBy('name')
-            ->paginate(20)
-            ->withQueryString();
+        $roles = ($filters['peran'] ?? null) !== null
+            ? [$filters['peran'] => User::ROLES[$filters['peran']]]
+            : User::ROLES;
+        $accountCountsByRole = $this->accountsForCurrentSchool()
+            ->select('peran')
+            ->selectRaw('COUNT(*) AS aggregate')
+            ->groupBy('peran')
+            ->pluck('aggregate', 'peran');
+        $accountsByRole = collect(array_keys($roles))->mapWithKeys(function (string $role) use ($filters): array {
+            $accounts = $this->accountsForCurrentSchool()
+                ->with(['siswa', 'guru', 'dudi', 'dudiProfiles', 'orangTua.siswa'])
+                ->where('peran', $role)
+                ->when($filters['status'] ?? null, fn (Builder $query, string $status) => $query->where('aktif', $status === 'aktif'))
+                ->when($filters['q'] ?? null, fn (Builder $query, string $search) => $query->where(function (Builder $query) use ($search): void {
+                    $query->where('name', 'like', '%'.$search.'%')
+                        ->orWhere('username', 'like', '%'.$search.'%');
+                }))
+                ->orderBy('name')
+                ->paginate(5, ['*'], 'page_'.$role)
+                ->appends($filters);
+
+            return [$role => $accounts];
+        });
+        $totalAccounts = $accountsByRole->sum(fn ($accounts): int => $accounts->total());
 
         return view('admin.accounts.index', [
-            'users' => $users,
-            'roles' => User::ROLES,
+            'accountsByRole' => $accountsByRole,
+            'accountCountsByRole' => $accountCountsByRole,
+            'roles' => $roles,
             'filters' => $filters,
+            'totalAccounts' => $totalAccounts,
             'credentials' => $this->pullCredentials($request),
         ]);
     }

@@ -3,7 +3,6 @@
 
 @section('title', 'Data Siswa & DUDI - PKL.ID')
 
-
 @section('content')
 <div class="space-y-5">
     <header>
