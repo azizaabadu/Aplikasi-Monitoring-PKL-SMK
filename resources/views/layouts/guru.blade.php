@@ -8,11 +8,13 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
-<body class="bg-slate-100 font-sans antialiased text-slate-900">
+<body class="role-glass-shell bg-slate-100 font-sans antialiased text-slate-900">
+    @include('layouts.partials.mobile-menu-backdrop')
     <div class="flex h-dvh min-h-0 overflow-hidden">
         <!-- Sidebar Guru Pembimbing -->
-        <aside class="h-dvh w-64 shrink-0 bg-[#0F1E38] text-slate-300 hidden md:flex flex-col justify-between border-r border-slate-800">
+        <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-dvh w-72 shrink-0 -translate-x-full flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:w-64 lg:translate-x-0">
             <div class="flex min-h-0 flex-1 flex-col gap-6 p-5">
                 <!-- Brand / Logo -->
                 @include('layouts.partials.brand', ['href' => route('guru.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
@@ -79,8 +81,12 @@
         <!-- Main Content Area -->
         <div class="min-h-0 min-w-0 flex-1 flex flex-col overflow-y-auto overscroll-contain">
             <!-- Topbar -->
-            <header class="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between sticky top-0 z-20 shadow-xs">
-                <form method="GET" action="{{ route('search') }}" class="w-1/3">
+            <header class="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-3 py-2.5 shadow-sm backdrop-blur sm:px-6">
+                <div class="flex min-w-0 items-center gap-2.5">
+                    <button type="button" data-mobile-menu-toggle aria-controls="mobile-navigation" aria-expanded="false" aria-label="Buka menu navigasi" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 lg:hidden"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+                    <a href="{{ route('guru.dashboard') }}" class="flex items-center lg:hidden"><img src="{{ asset('images/pkl-id-icon.svg') }}" alt="" aria-hidden="true" class="h-10 w-10 rounded-xl shadow-sm"></a>
+                </div>
+                <form method="GET" action="{{ route('search') }}" class="order-last w-full sm:order-none sm:ml-4 sm:mr-auto sm:w-1/3">
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
                         <input name="q" type="text" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, logbook..." class="w-full bg-slate-100 text-xs rounded-xl pl-9 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500/20 border border-slate-200">

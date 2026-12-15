@@ -28,13 +28,15 @@
             .radar-pulse-ring { animation: none; opacity: .35; }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
-<body class="min-h-screen bg-slate-100 font-sans text-slate-900 antialiased">
+<body class="role-glass-shell h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
+  @include('layouts.partials.mobile-menu-backdrop')
 
-  <div class="flex min-h-screen">
+  <div class="flex h-dvh min-h-0 overflow-hidden">
 
     <!-- SIDEBAR NAVIGASI KIRI (TETAP DIAM SAAT KONTEN DI-SCROLL) -->
-    <aside class="sticky top-0 h-screen w-64 bg-[#0F1E38] text-slate-300 flex flex-col justify-between hidden lg:flex shrink-0 border-r border-slate-800 z-30 self-start">
+    <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-dvh w-72 shrink-0 -translate-x-full flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 transition-transform duration-300 lg:sticky lg:top-0 lg:z-30 lg:h-dvh lg:w-64 lg:translate-x-0">
       <div class="min-h-0 flex-1 p-6 space-y-6 overflow-y-auto">
         <!-- Logo Portal -->
         @include('layouts.partials.brand', ['href' => route('siswa.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
@@ -89,14 +91,23 @@
     </aside>
 
     <!-- KONTEN UTAMA (TERMASUK HEADER DINAMIS) -->
-    <div class="flex min-h-screen min-w-0 flex-1 flex-col">
+    <div class="flex h-dvh min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
 
       <!-- HEADER UTAMA -->
-      <header class="bg-white border-b border-slate-200/80 shrink-0 z-30 px-6 py-3.5 flex items-center justify-between gap-4 shadow-sm">
+      <header class="sticky top-0 bg-white/95 backdrop-blur border-b border-slate-200/80 shrink-0 z-30 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
         @php($siswaProfile = auth()->user()?->siswa)
 
+        <div class="flex min-w-0 items-center gap-2.5">
+          <button type="button" data-mobile-menu-toggle aria-controls="mobile-navigation" aria-expanded="false" aria-label="Buka menu navigasi" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 lg:hidden">
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+          </button>
+          <a href="{{ route('siswa.dashboard') }}" class="flex flex-col items-center gap-0.5 lg:hidden">
+            <img src="{{ asset('images/pkl-id-icon.svg') }}" alt="" aria-hidden="true" class="h-9 w-9 rounded-xl shadow-sm">
+          </a>
+        </div>
+
         <!-- 1. Kotak Pencarian Global -->
-        <form method="GET" action="{{ route('search') }}" class="relative flex-1 max-w-md">
+        <form method="GET" action="{{ route('search') }}" class="order-last relative w-full max-w-md sm:order-none sm:flex-1">
           <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
             <i class="fa-solid fa-magnifying-glass text-xs"></i>
           </span>
@@ -133,7 +144,7 @@
       </header>
 
       <!-- KONTEN UTAMA HALAMAN -->
-      <main class="min-w-0 flex-1 p-6 sm:p-8">
+      <main class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8">
         @yield('content')
       </main>
 

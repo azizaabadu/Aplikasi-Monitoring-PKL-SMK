@@ -500,7 +500,10 @@ class DashboardController extends Controller
         abort_unless($this->journalBelongsToDudi($dudi, $jurnal), 403);
         abort_unless($jurnal->foto !== null, 404);
 
-        $path = Storage::disk('public')->path($jurnal->foto);
+        $disk = str_starts_with($jurnal->foto, 'logbook/') ? 'public' : 'local';
+        abort_unless(Storage::disk($disk)->exists($jurnal->foto), 404);
+
+        $path = Storage::disk($disk)->path($jurnal->foto);
         abort_unless(is_file($path), 404);
 
         return response()->file($path, ['Content-Disposition' => 'inline']);
