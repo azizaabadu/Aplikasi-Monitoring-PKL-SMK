@@ -3,9 +3,123 @@
 @section('title', 'Rekapitulasi Nilai PKL - PKL.ID')
 
 @section('content')
-  <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs" aria-labelledby="page-title">
-    <h1 id="page-title" class="text-xl font-bold text-slate-900">Rekapitulasi Nilai dan Sertifikat</h1>
-    <p class="mt-2 text-sm text-slate-600">Halaman ini belum menampilkan data penilaian atau sertifikat dari database.</p>
-    <a href="{{ route('admin.rubrik-penilaian') }}" class="mt-4 inline-flex rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-500">Panduan Penilaian DUDI</a>
-  </section>
+    <div class="mx-auto max-w-7xl space-y-5">
+        <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+                <p class="text-sm font-semibold text-slate-500">Admin <span class="px-1">/</span> Akademik</p>
+                <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Rekapitulasi Nilai PKL</h1>
+                <p class="mt-1 text-sm text-slate-600">Pantau nilai siswa dan lihat panduan penilaian DUDI dalam satu halaman.</p>
+            </div>
+            <a href="{{ route('admin.rubrik-penilaian') }}" class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                <i class="fa-solid fa-sliders" aria-hidden="true"></i>Atur kriteria penilaian
+            </a>
+        </header>
+
+        @if (session('status'))
+            <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">{{ session('status') }}</div>
+        @endif
+
+        @if ($errors->any())
+            <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $errors->first() }}</div>
+        @endif
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <form method="GET" action="{{ route('admin.rekapitulasi-nilai') }}" class="flex flex-wrap items-end gap-3">
+                <div class="min-w-56 flex-1 sm:flex-none">
+                    <label for="periode_id" class="mb-1 block text-sm font-semibold text-slate-700">Periode PKL</label>
+                    <select id="periode_id" name="periode_id" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm">
+                        @forelse ($periodes as $periode)
+                            <option value="{{ $periode->id }}" @selected($periodePkl?->id === $periode->id)>{{ $periode->tahun_ajaran }}{{ $periode->status === 'berjalan' ? ' (berjalan)' : '' }}</option>
+                        @empty
+                            <option value="">Belum ada periode PKL</option>
+                        @endforelse
+                    </select>
+                </div>
+                <button type="submit" @disabled($periodes->isEmpty()) class="rounded-lg bg-[#13294B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1E3F73] disabled:cursor-not-allowed disabled:opacity-50">Tampilkan</button>
+            </form>
+        </section>
+
+        <section aria-labelledby="panduan-penilaian" class="space-y-4 rounded-2xl border border-sky-100 bg-sky-50/60 p-5 shadow-sm">
+            <div>
+                <h2 id="panduan-penilaian" class="text-lg font-bold text-slate-900">Panduan Penilaian DUDI</h2>
+                <p class="mt-1 text-sm text-slate-600">Rentang nilai dan kriteria yang digunakan pembimbing industri untuk menilai siswa.</p>
+            </div>
+            <div class="grid gap-4 lg:grid-cols-2">
+                @foreach ($komponenRubrik as $component => $label)
+                    <article class="rounded-xl border border-sky-100 bg-white p-4">
+                        <h3 class="font-bold text-slate-900">{{ $label }}</h3>
+                        <ol class="mt-3 divide-y divide-slate-100">
+                            @forelse ($rubrikPenilaian->get($component, collect()) as $range)
+                                <li class="grid grid-cols-[6rem_minmax(0,1fr)] gap-3 py-2.5 text-sm leading-relaxed first:pt-0 last:pb-0">
+                                    <span class="font-semibold tabular-nums text-slate-800">{{ $range->nilai_min }}–{{ $range->nilai_max }}</span>
+                                    <span class="text-slate-600">{{ $range->deskripsi }}</span>
+                                </li>
+                            @empty
+                                <li class="py-2 text-sm text-slate-500">Kriteria belum diatur.</li>
+                            @endforelse
+                        </ol>
+                    </article>
+                @endforeach
+            </div>
+            <p class="text-sm text-slate-600">Setiap komponen menggunakan rentang nilai 0–100. <a href="{{ route('admin.rubrik-penilaian') }}" class="font-semibold text-sky-800 underline underline-offset-2">Ubah panduan penilaian</a></p>
+        </section>
+
+        @if ($periodePkl)
+            <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan rekap nilai">
+                <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-sm font-semibold text-slate-500">Siswa ditempatkan</p><p class="mt-2 text-2xl font-bold text-slate-900">{{ count($rows) }}</p></article>
+                <article class="rounded-xl border border-amber-200 bg-amber-50 p-4"><p class="text-sm font-semibold text-amber-800">Nilai belum lengkap</p><p class="mt-2 text-2xl font-bold text-amber-900">{{ $missingCount }}</p></article>
+                <article class="rounded-xl border border-sky-200 bg-sky-50 p-4"><p class="text-sm font-semibold text-sky-800">Belum dikunci</p><p class="mt-2 text-2xl font-bold text-sky-900">{{ $unlockedCount }}</p></article>
+                <article class="rounded-xl border {{ $periodePkl->nilai_dirilis_at ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-white' }} p-4"><p class="text-sm font-semibold text-slate-500">Status rilis</p><p class="mt-2 text-base font-bold {{ $periodePkl->nilai_dirilis_at ? 'text-emerald-800' : 'text-slate-800' }}">{{ $periodePkl->nilai_dirilis_at ? 'Sudah dirilis' : 'Belum dirilis' }}</p></article>
+            </section>
+
+            <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5">
+                    <div><h2 class="text-lg font-bold text-slate-900">Nilai Siswa · {{ $periodePkl->tahun_ajaran }}</h2><p class="mt-1 text-sm text-slate-500">Nilai akhir dihitung dari bobot yang berlaku untuk jurusan siswa.</p></div>
+                    @if (! $periodePkl->nilai_dirilis_at && $rows->isNotEmpty())
+                        <form method="POST" action="{{ route('admin.rekapitulasi-nilai.release', $periodePkl) }}" onsubmit="return confirm('Rilis nilai periode ini kepada siswa dan orang tua?')">
+                            @csrf
+                            <button type="submit" class="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">Rilis nilai</button>
+                        </form>
+                    @endif
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[850px] text-left text-sm">
+                        <thead class="bg-slate-50 text-xs font-bold uppercase tracking-wide text-slate-500"><tr><th class="px-4 py-3">Siswa</th><th class="px-4 py-3">DUDI</th><th class="px-4 py-3">Guru</th><th class="px-4 py-3">Nilai akhir</th><th class="px-4 py-3">Status</th></tr></thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse ($rows as $row)
+                                @php($placement = $row['penempatan'])
+                                @php($dudiAssessment = $row['dudiAssessment'])
+                                @php($teacherAssessment = $row['teacherAssessment'])
+                                <tr class="align-top">
+                                    <td class="px-4 py-4"><p class="font-semibold text-slate-900">{{ $placement->siswa->nama ?: $placement->siswa->user?->name }}</p><p class="mt-1 text-xs text-slate-500">{{ $placement->siswa->nis }} · {{ $placement->siswa->jurusan }}</p></td>
+                                    <td class="px-4 py-4 text-slate-700">{{ $dudiAssessment ? $dudiAssessment->nilai_teknis.' / '.$dudiAssessment->nilai_non_teknis : 'Belum dinilai' }}</td>
+                                    <td class="px-4 py-4 text-slate-700">{{ $teacherAssessment ? $teacherAssessment->nilai_teknis.' / '.$teacherAssessment->nilai_non_teknis : 'Belum dinilai' }}</td>
+                                    <td class="px-4 py-4 font-bold text-slate-900">{{ $row['finalScore'] !== null ? number_format($row['finalScore'], 2, ',', '.') : '—' }}</td>
+                                    <td class="px-4 py-4"><span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $row['complete'] ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">{{ $row['complete'] ? ($placement->nilai_terkunci_at ? 'Terkunci' : 'Lengkap') : 'Menunggu nilai' }}</span></td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="5" class="px-4 py-10 text-center text-sm text-slate-500">Belum ada siswa dengan penempatan disetujui pada periode ini.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            @if ($auditHistory->isNotEmpty())
+                <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <h2 class="text-lg font-bold text-slate-900">Riwayat perubahan nilai</h2>
+                    <ul class="mt-3 divide-y divide-slate-100">
+                        @foreach ($auditHistory as $entry)
+                            <li class="flex flex-wrap justify-between gap-2 py-3 text-sm"><span class="text-slate-700">{{ str($entry->aksi)->replace('_', ' ')->ucfirst() }} · {{ $entry->nama_siswa ?? 'Siswa' }} <span class="text-slate-500">oleh {{ $entry->nama_user ?? 'Sistem' }}</span></span><time class="text-slate-500">{{ \Illuminate\Support\Carbon::parse($entry->created_at)->translatedFormat('d M Y, H:i') }}</time></li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+        @else
+            <section class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+                <h2 class="font-bold text-slate-800">Belum ada periode PKL</h2>
+                <p class="mt-1 text-sm text-slate-500">Rekap nilai akan tersedia setelah periode dibuat oleh sekolah.</p>
+            </section>
+        @endif
+    </div>
 @endsection
