@@ -11,7 +11,7 @@
         <header class="mb-6">
             <p class="text-xs font-bold uppercase tracking-[0.14em] text-sky-800">PKL.ID</p>
             <h1 class="mt-2 text-2xl font-extrabold tracking-tight">Daftarkan Sekolah</h1>
-            <p class="mt-1 text-sm text-slate-600">Isi data sekolah dan akun admin untuk mulai menggunakan PKL.ID.</p>
+            <p class="mt-1 text-sm text-slate-600">Isi data sekolah dan akun admin. Kode registrasi wajib diisi.</p>
         </header>
 
         @if ($errors->any())

@@ -7,10 +7,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
-<body class="h-screen overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
+<body class="h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
     @php($dudiProfile = auth()->user()->dudiProfiles->firstWhere('aktif', true) ?? auth()->user()->dudiProfiles->first())
-    <div class="flex h-screen min-h-0 overflow-hidden">
-        <aside class="hidden h-full w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 md:flex">
+    <div class="flex h-dvh min-h-0 overflow-hidden">
+        <aside class="hidden h-dvh w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 lg:flex">
             <div class="flex min-h-0 flex-1 flex-col p-5">
                 @include('layouts.partials.brand', ['href' => route('dudi.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
 
@@ -59,12 +59,15 @@
         </aside>
 
         <div class="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
-            <header class="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 py-3.5 sm:px-6">
-                <div class="flex items-center gap-3">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-700 md:hidden"><i class="fa-solid fa-graduation-cap"></i></div>
-                    <div>
+            <header class="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-3.5 sm:gap-4 sm:px-6">
+                <div class="flex min-w-0 items-center gap-2 sm:gap-3">
+                    <button type="button" data-mobile-sidebar-toggle="mobile-sidebar-dudi" aria-controls="mobile-sidebar-dudi" aria-expanded="false" aria-label="Buka menu DUDI" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-sky-600 lg:hidden">
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                    </button>
+                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-700 lg:hidden"><i class="fa-solid fa-graduation-cap"></i></div>
+                    <div class="min-w-0">
                         <p class="text-xs font-bold text-slate-800">Portal Penilaian &amp; Monitoring PKL</p>
-                        <p class="text-[10px] text-slate-500">{{ $dudiProfile?->nama_dudi ?? 'Pembimbing DUDI' }}</p>
+                        <p class="truncate text-[10px] text-slate-500">{{ $dudiProfile?->nama_dudi ?? 'Pembimbing DUDI' }}</p>
                     </div>
                 </div>
                 <form method="GET" action="{{ route('search') }}" class="hidden min-w-0 max-w-md flex-1 md:block">
@@ -73,8 +76,8 @@
                 </form>
                 <div class="flex items-center gap-2.5">
                     <a href="{{ route('notifications') }}" aria-label="Buka notifikasi, {{ $jumlahPemberitahuanBelumDibaca ?? 0 }} notifikasi masuk" class="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200"><i class="fa-regular fa-bell"></i>@include('shared.partials.notification-count')</a>
-                    <div class="text-right">
-                        <p class="text-xs font-extrabold text-slate-900">{{ auth()->user()->name }}</p>
+                    <div class="hidden max-w-36 min-w-0 text-right sm:block">
+                        <p class="truncate text-xs font-extrabold text-slate-900">{{ auth()->user()->name }}</p>
                         <p class="text-[10px] text-slate-500">Pembimbing DUDI</p>
                     </div>
                     <div class="flex h-9 w-9 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-800">
@@ -83,41 +86,27 @@
                 </div>
             </header>
 
-            <nav class="flex gap-1 overflow-x-auto border-b border-slate-200 bg-white px-3 py-2 md:hidden" aria-label="Navigasi Pembimbing DUDI">
-                @foreach ([
-                    ['dudi.dashboard', 'Beranda'],
-                    ['dudi.penempatan', 'Penempatan'],
-                    ['dudi.logbook', 'Logbook'],
-                    ['dudi.kehadiran', 'Check-in'],
-                    ['dudi.feedback', 'Umpan Balik'],
-                    ['dudi.penilaian', 'Penilaian'],
-                    ['dudi.sertifikat', 'Sertifikat'],
-                    ['dudi.pengaturan', 'Pengaturan'],
-                ] as [$routeName, $label])
-                    @if ($dudiProfile?->aktif || $routeName === 'dudi.dashboard')
-                    <a href="{{ route($routeName) }}" class="shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold {{ request()->routeIs($routeName) ? 'bg-sky-700 text-white' : 'text-slate-600 hover:bg-slate-100' }}">{{ $label }}</a>
-                    @endif
-                    ['dudi.dashboard', 'Beranda', null],
-                    ['dudi.penempatan', 'Penempatan', 'penempatan'],
-                    ['dudi.logbook', 'Logbook', 'logbook'],
-                    ['dudi.kehadiran', 'Check-in', 'kehadiran'],
-                    ['dudi.feedback', 'Umpan Balik', 'feedback'],
-                    ['dudi.penilaian', 'Penilaian', 'penilaian'],
-                    ['dudi.sertifikat', 'Sertifikat', null],
-                    ['dudi.pengaturan', 'Pengaturan', null],
-                ] as [$routeName, $label, $countKey])
-                    <a href="{{ route($routeName) }}" class="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[11px] font-bold {{ request()->routeIs($routeName) ? 'bg-sky-700 text-white' : 'text-slate-600 hover:bg-slate-100' }}">
-                        {{ $label }}
-                        @if ($countKey !== null && ($dudiNavigationCounts[$countKey] ?? 0) > 0)
-                            <span data-dudi-menu-count="{{ $countKey }}" aria-label="{{ $dudiNavigationCounts[$countKey] }} item" class="flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[8px] font-extrabold leading-none text-white">
-                                {{ $dudiNavigationCounts[$countKey] > 99 ? '99+' : $dudiNavigationCounts[$countKey] }}
-                            </span>
-                        @endif
-                    </a>
-                @endforeach
-            </nav>
+            @include('layouts.partials.mobile-sidebar', [
+                'id' => 'mobile-sidebar-dudi',
+                'title' => 'Menu Pembimbing DUDI',
+                'homeRoute' => 'dudi.dashboard',
+                'breakpointVisibility' => 'lg:hidden',
+                'footerTitle' => $dudiProfile?->nama_dudi ?? 'Mitra DUDI',
+                'footerCaption' => 'Pembimbing Lapangan',
+                'activeProfile' => (bool) $dudiProfile?->aktif,
+                'items' => [
+                    ['route' => 'dudi.dashboard', 'label' => 'Beranda / Dashboard', 'icon' => 'fa-house'],
+                    ['route' => 'dudi.penempatan', 'label' => 'Konfirmasi Penempatan', 'icon' => 'fa-clipboard-check', 'requiresActiveProfile' => true, 'count' => $dudiNavigationCounts['penempatan'] ?? 0],
+                    ['route' => 'dudi.logbook', 'label' => 'Pengesahan Logbook', 'icon' => 'fa-book-open', 'requiresActiveProfile' => true, 'count' => $dudiNavigationCounts['logbook'] ?? 0],
+                    ['route' => 'dudi.kehadiran', 'label' => 'Riwayat Check-in', 'icon' => 'fa-fingerprint', 'requiresActiveProfile' => true, 'count' => $dudiNavigationCounts['kehadiran'] ?? 0],
+                    ['route' => 'dudi.feedback', 'label' => 'Umpan Balik & Masalah', 'icon' => 'fa-triangle-exclamation', 'requiresActiveProfile' => true, 'count' => $dudiNavigationCounts['feedback'] ?? 0],
+                    ['route' => 'dudi.penilaian', 'label' => 'Penilaian Lapangan', 'icon' => 'fa-award', 'requiresActiveProfile' => true, 'count' => $dudiNavigationCounts['penilaian'] ?? 0],
+                    ['route' => 'dudi.sertifikat', 'label' => 'Sertifikat Siswa', 'icon' => 'fa-certificate', 'requiresActiveProfile' => true],
+                    ['route' => 'dudi.pengaturan', 'label' => 'Pengaturan', 'icon' => 'fa-gear', 'requiresActiveProfile' => true],
+                ],
+            ])
 
-            <main class="w-full flex-1 p-4 sm:p-6 lg:p-8">
+            <main class="w-full min-w-0 flex-1 p-3 sm:p-6 lg:p-8">
                 @if (session('status'))
                     <div class="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800" role="status">
                         <i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{ session('status') }}

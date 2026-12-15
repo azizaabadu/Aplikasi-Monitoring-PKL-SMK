@@ -21,10 +21,10 @@
 </head>
 <body class="bg-slate-100 font-sans text-slate-900 antialiased overflow-hidden selection:bg-sky-500 selection:text-white">
 
-  <div class="h-screen flex overflow-hidden">
+  <div class="flex h-dvh min-h-0 overflow-hidden">
 
     <!-- SIDEBAR NAVIGASI KIRI (SAMA PERSIS DENGAN ROLE LAINNYA) -->
-    <aside class="w-64 h-screen bg-[#0F1E38] text-slate-300 flex flex-col justify-between hidden lg:flex shrink-0 border-r border-slate-800 z-30">
+    <aside class="hidden h-dvh w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 lg:flex lg:z-30">
       <div class="p-6 space-y-6 overflow-y-auto">
         <!-- Logo Portal -->
         @include('layouts.partials.brand', ['href' => route('kepsek.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
@@ -98,15 +98,15 @@
     </aside>
 
     <!-- KONTEN UTAMA (TERMASUK HEADER TOPBAR) -->
-    <div class="flex-1 flex flex-col h-screen min-w-0 overflow-hidden">
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
 
       <!-- HEADER UTAMA -->
-      <header class="bg-white border-b border-slate-200/80 shrink-0 z-30 px-6 py-3.5 flex items-center justify-between gap-4 shadow-sm">
+      <header class="z-30 flex shrink-0 items-center justify-between gap-2 border-b border-slate-200/80 bg-white px-3 py-2.5 shadow-sm sm:gap-4 sm:px-6 sm:py-3.5">
         
         <!-- Sisi Kiri: Tombol Mobile Menu & Judul Panel -->
         <div class="flex items-center gap-3">
-          <button type="button" onclick="document.getElementById('mobileMenu').classList.toggle('hidden')" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 lg:hidden">
-            <i class="fa-solid fa-bars text-sm"></i>
+          <button type="button" data-mobile-sidebar-toggle="mobile-sidebar-kepsek" aria-controls="mobile-sidebar-kepsek" aria-expanded="false" aria-label="Buka menu kepala sekolah" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-sky-600 lg:hidden">
+            <i class="fa-solid fa-bars text-sm" aria-hidden="true"></i>
           </button>
           <div>
             <span class="text-xs font-black tracking-wider text-slate-900 uppercase">{{ $sekolahAktif?->nama_sekolah ?? 'Sekolah belum diatur' }}</span>
@@ -138,23 +138,26 @@
         </div>
       </header>
 
-      <!-- Menu Mobile Dropdown -->
-      <div id="mobileMenu" class="hidden border-b border-slate-200 bg-[#0F1E38] p-4 text-slate-300 lg:hidden space-y-2 text-xs font-bold">
-        <a href="{{ route('kepsek.dashboard') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Beranda / Dashboard</a>
-        <a href="{{ route('kepsek.penempatan') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Persetujuan Penempatan (T6)</a>
-        <a href="{{ route('kepsek.monitoring') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Monitoring Kehadiran</a>
-        <a href="{{ route('kepsek.feedback') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Umpan Balik DUDI</a>
-        <a href="{{ route('kepsek.penilaian') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Rekapitulasi Nilai</a>
-        <a href="{{ route('kepsek.mitra') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Data Mitra & DUDI</a>
-        <a href="{{ route('kepsek.pengaturan') }}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Pengaturan</a>
-        <form action="{{ route('logout') }}" method="POST" class="pt-2 border-t border-slate-700">
-          @csrf
-          <button type="submit" class="w-full text-left px-3 py-2 text-rose-400">Keluar / Log Out</button>
-        </form>
-      </div>
+      @include('layouts.partials.mobile-sidebar', [
+        'id' => 'mobile-sidebar-kepsek',
+        'title' => 'Navigasi Kepala Sekolah',
+        'homeRoute' => 'kepsek.dashboard',
+        'breakpointVisibility' => 'lg:hidden',
+        'footerTitle' => 'SMK Negeri 1 Batam',
+        'footerCaption' => 'Kepala Sekolah',
+        'items' => [
+          ['route' => 'kepsek.dashboard', 'label' => 'Beranda / Dashboard', 'icon' => 'fa-house'],
+          ['route' => 'kepsek.penempatan', 'label' => 'Persetujuan Penempatan', 'icon' => 'fa-clipboard-check'],
+          ['route' => 'kepsek.monitoring', 'label' => 'Monitoring Kehadiran', 'icon' => 'fa-chart-line'],
+          ['route' => 'kepsek.feedback', 'label' => 'Umpan Balik DUDI', 'icon' => 'fa-comment-dots'],
+          ['route' => 'kepsek.penilaian', 'label' => 'Rekapitulasi Nilai', 'icon' => 'fa-award'],
+          ['route' => 'kepsek.mitra', 'label' => 'Data Mitra & DUDI', 'icon' => 'fa-building'],
+          ['route' => 'kepsek.pengaturan', 'label' => 'Pengaturan', 'icon' => 'fa-gear'],
+        ],
+      ])
 
       <!-- Area Konten yang Bisa Di-scroll -->
-      <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+      <main class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-6 lg:p-8">
         @yield('content')
       </main>
 

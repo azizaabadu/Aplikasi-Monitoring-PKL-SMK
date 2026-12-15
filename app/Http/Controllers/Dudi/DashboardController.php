@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -691,14 +692,25 @@ class DashboardController extends Controller
                 ['sekolah_id' => $placement->sekolah_id, 'siswa_id' => $siswa->id, 'penilai' => 'Industri', 'periode_pkl_id' => $period->id],
                 ['sekolah_id' => $placement->sekolah_id, 'nilai_teknis' => (int) round($data['nilai_teknis']), 'nilai_non_teknis' => (int) round($data['nilai_non_teknis']), 'catatan' => $data['catatan'] ?? null]
             );
-            DB::table('audit_nilai_pkl')->insert([
-                'sekolah_id' => $placement->sekolah_id, 'periode_pkl_id' => $period->id, 'siswa_id' => $siswa->id,
-                'user_id' => $request->user()->id, 'aksi' => $previousAssessment ? 'nilai_dudi_diperbarui' : 'nilai_dudi_dimasukkan',
-                'alasan' => null, 'perubahan' => json_encode([
+            $auditRecord = [
+                'periode_pkl_id' => $period->id,
+                'siswa_id' => $siswa->id,
+                'user_id' => $request->user()->id,
+                'aksi' => $previousAssessment ? 'nilai_dudi_diperbarui' : 'nilai_dudi_dimasukkan',
+                'alasan' => null,
+                'perubahan' => json_encode([
                     'sebelum' => $previousAssessment?->only(['nilai_teknis', 'nilai_non_teknis', 'catatan']),
                     'sesudah' => $assessment->only(['nilai_teknis', 'nilai_non_teknis', 'catatan']),
-                ], JSON_THROW_ON_ERROR), 'created_at' => now(), 'updated_at' => now(),
-            ]);
+                ], JSON_THROW_ON_ERROR),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+
+            if (Schema::hasColumn('audit_nilai_pkl', 'sekolah_id')) {
+                $auditRecord['sekolah_id'] = $placement->sekolah_id;
+            }
+
+            DB::table('audit_nilai_pkl')->insert($auditRecord);
         });
 
         return back()->with('status', 'Penilaian lapangan untuk siswa '.$siswa->nama.' berhasil disimpan.');

@@ -29,13 +29,13 @@
         }
     </style>
 </head>
-<body class="min-h-screen bg-slate-100 font-sans text-slate-900 antialiased">
+<body class="min-h-dvh overflow-x-hidden bg-slate-100 font-sans text-slate-900 antialiased lg:h-dvh lg:overflow-hidden">
 
-  <div class="flex min-h-screen">
+  <div class="flex min-h-dvh flex-col overflow-x-hidden lg:h-dvh lg:min-h-0 lg:flex-row lg:overflow-hidden">
 
     <!-- SIDEBAR NAVIGASI KIRI (TETAP DIAM SAAT KONTEN DI-SCROLL) -->
-    <aside class="sticky top-0 h-screen w-64 bg-[#0F1E38] text-slate-300 flex flex-col justify-between hidden lg:flex shrink-0 border-r border-slate-800 z-30 self-start">
-      <div class="min-h-0 flex-1 p-6 space-y-6 overflow-y-auto">
+    <aside class="hidden h-dvh w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 lg:flex">
+      <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6">
         <!-- Logo Portal -->
         @include('layouts.partials.brand', ['href' => route('siswa.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
 
@@ -89,14 +89,20 @@
     </aside>
 
     <!-- KONTEN UTAMA (TERMASUK HEADER DINAMIS) -->
-    <div class="flex min-h-screen min-w-0 flex-1 flex-col">
+    <div class="flex min-h-dvh min-w-0 flex-1 flex-col lg:h-dvh lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
 
       <!-- HEADER UTAMA -->
-      <header class="bg-white border-b border-slate-200/80 shrink-0 z-30 px-6 py-3.5 flex items-center justify-between gap-4 shadow-sm">
+      <header class="sticky top-0 z-30 flex shrink-0 items-center justify-between gap-2 border-b border-slate-200/80 bg-white px-3 py-2.5 shadow-sm sm:gap-4 sm:px-6 sm:py-3.5">
         @php($siswaProfile = auth()->user()?->siswa)
 
         <!-- 1. Kotak Pencarian Global -->
-        <form method="GET" action="{{ route('search') }}" class="relative flex-1 max-w-md">
+        <div class="flex shrink-0 items-center gap-2 lg:hidden">
+          <button type="button" data-mobile-sidebar-toggle="mobile-sidebar-siswa" aria-controls="mobile-sidebar-siswa" aria-expanded="false" aria-label="Buka menu siswa" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-sky-600">
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+          </button>
+          <a href="{{ route('siswa.dashboard') }}" class="text-sm font-black text-[#0F1E38]">PKL.ID</a>
+        </div>
+        <form method="GET" action="{{ route('search') }}" class="relative hidden min-w-0 max-w-md flex-1 sm:block">
           <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
             <i class="fa-solid fa-magnifying-glass text-xs"></i>
           </span>
@@ -104,7 +110,7 @@
         </form>
 
         <!-- 2. Navigasi Kanan Header -->
-        <div class="flex items-center gap-3 shrink-0">
+        <div class="flex shrink-0 items-center gap-2 sm:gap-3">
 
           <!-- Indikator Tahun Ajaran / Periode PKL -->
           <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-extrabold">
@@ -132,8 +138,26 @@
         </div>
       </header>
 
+      @include('layouts.partials.mobile-sidebar', [
+        'id' => 'mobile-sidebar-siswa',
+        'title' => 'Navigasi Siswa',
+        'homeRoute' => 'siswa.dashboard',
+        'breakpointVisibility' => 'lg:hidden',
+        'footerTitle' => 'SMK Negeri 1 Batam',
+        'footerCaption' => 'NPSN: 10403982 • Terakreditasi',
+        'items' => [
+          ['route' => 'siswa.dashboard', 'label' => 'Beranda / Dashboard', 'icon' => 'fa-house'],
+          ['route' => 'siswa.checkin', 'label' => 'Presensi & Kehadiran', 'icon' => 'fa-fingerprint', 'count' => $dashboardNavigationCounts['attendance'] ?? 0],
+          ['route' => 'siswa.logbook', 'label' => 'Logbook PKL', 'icon' => 'fa-book-open', 'count' => $dashboardNavigationCounts['logbook'] ?? 0],
+          ['route' => 'siswa.penempatan', 'label' => 'Penempatan PKL', 'icon' => 'fa-building', 'count' => $dashboardNavigationCounts['placement'] ?? 0],
+          ['route' => 'siswa.penilaian', 'active' => ['siswa.penilaian', 'sertifikat.*'], 'label' => 'Penilaian & Sertifikat', 'icon' => 'fa-award', 'count' => $dashboardNavigationCounts['assessment'] ?? 0],
+          ['route' => 'siswa.laporan', 'label' => 'Laporan & Rekapitulasi', 'icon' => 'fa-file-pdf'],
+          ['route' => 'siswa.pengaturan', 'label' => 'Pengaturan', 'icon' => 'fa-gear'],
+        ],
+      ])
+
       <!-- KONTEN UTAMA HALAMAN -->
-      <main class="min-w-0 flex-1 p-6 sm:p-8">
+      <main class="min-w-0 flex-1 p-3 sm:p-6 lg:p-8">
         @yield('content')
       </main>
 
