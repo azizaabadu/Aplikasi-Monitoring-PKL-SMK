@@ -32,13 +32,9 @@ use App\Http\Controllers\Siswa\CheckinController as SiswaCheckinController;
 use App\Http\Controllers\Siswa\DashboardController as SiswaDashboardController;
 use App\Http\Controllers\Siswa\LaporanController as SiswaLaporanController;
 use App\Http\Controllers\Siswa\LogbookController as SiswaLogbookController;
-use App\Http\Controllers\Siswa\PilihanMitraController;
 use App\Http\Middleware\EvaluateAttendanceAlerts;
 use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SetCurrentAcademicYear;
-use App\Models\Dudi;
-use App\Models\PeriodePkl;
-use App\Support\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -227,11 +223,9 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::get('/checkin/{absensi}/foto', [SiswaCheckinController::class, 'foto'])->name('checkin.foto');
         Route::get('/logbook', [SiswaLogbookController::class, 'index'])->name('logbook');
         Route::post('/logbook', [SiswaLogbookController::class, 'store'])->name('logbook.store');
-        Route::get('/logbook/{jurnal}/foto', [SiswaLogbookController::class, 'foto'])->name('logbook.foto');
         Route::put('/logbook/{jurnal}', [SiswaLogbookController::class, 'update'])->name('logbook.update');
         Route::get('/logbook/{jurnal}/foto', [SiswaLogbookController::class, 'foto'])->name('logbook.foto');
         Route::get('/penempatan', [SiswaDashboardController::class, 'penempatan'])->name('penempatan');
-        Route::get('/pilihan-mitra', [PilihanMitraController::class, 'create'])->name('pilihan-mitra.page');
         Route::get('/penilaian', [SiswaDashboardController::class, 'penilaian'])->name('penilaian');
         Route::get('/laporan', [SiswaLaporanController::class, 'index'])->name('laporan');
         Route::get('/laporan/logbook.csv', [SiswaLaporanController::class, 'exportLogbooks'])->name('laporan.logbook');
@@ -239,27 +233,6 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::get('/pengaturan', [SiswaDashboardController::class, 'pengaturan'])->name('pengaturan');
         Route::put('/pengaturan/password', [SiswaDashboardController::class, 'updatePassword'])->name('pengaturan.password');
 
-        Route::get('/periode/{periodePkl}/pilihan-mitra', [PilihanMitraController::class, 'index'])
-            ->name('pilihan-mitra.index');
-        Route::put('/periode/{periodePkl}/pilihan-mitra', [PilihanMitraController::class, 'update'])
-            ->name('pilihan-mitra.update');
-
-        Route::get('/periode/{periodePkl}/dudis', function (int $periodePklId) {
-            $periodePkl = PeriodePkl::query()->findOrFail($periodePklId);
-            $dudis = Dudi::query()
-                ->availableForPlacement()
-                ->whereHas('kemitraanSekolah', fn ($query) => $query
-                    ->where('sekolah_id', app(TenantContext::class)->sekolahId())
-                    ->where('status', 'aktif'))
-                ->whereDoesntHave('kuotas', fn ($query) => $query
-                    ->where('periode_pkl_id', $periodePkl->id)
-                    ->where('kuota', 0))
-                ->with(['kuotas' => fn ($query) => $query->where('periode_pkl_id', $periodePkl->id)])
-                ->orderBy('nama_dudi')
-                ->paginate(20);
-
-            return response()->json($dudis);
-        })->name('dudis.index');
     });
 
     // RUTE DASHBOARD ORANG TUA

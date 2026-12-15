@@ -193,8 +193,9 @@ class LogbookController extends Controller
 
         abort_unless($jurnal->siswa_id === $siswa->id && $jurnal->foto !== null, 404);
 
-        abort_unless(Storage::disk('local')->exists($jurnal->foto), 404);
+        $disk = str_starts_with($jurnal->foto, 'logbook/') ? 'public' : 'local';
+        abort_unless(Storage::disk($disk)->exists($jurnal->foto), 404);
 
-        return Storage::disk('local')->response($jurnal->foto, headers: ['Content-Disposition' => 'inline']);
+        return Storage::disk($disk)->response($jurnal->foto, headers: ['Content-Disposition' => 'inline']);
     }
 }

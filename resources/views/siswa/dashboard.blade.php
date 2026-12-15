@@ -6,7 +6,7 @@
 <div class="space-y-4">
   @include('shared.partials.attendance-alerts')
 
-  <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+  <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
     <div class="space-y-4 lg:col-span-8">
       <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div class="space-y-3">

@@ -16,7 +16,7 @@ class PeriodePklController extends Controller
     {
         return response()->json(
             PeriodePkl::query()
-                ->withCount(['kuotas', 'pilihanMitras', 'penempatans'])
+                ->withCount(['kuotas', 'penempatans'])
                 ->orderByDesc('tanggal_mulai')
                 ->paginate(20)
         );
@@ -31,7 +31,7 @@ class PeriodePklController extends Controller
 
     public function show(PeriodePkl $periodePkl): JsonResponse
     {
-        return response()->json($periodePkl->loadCount(['kuotas', 'pilihanMitras', 'penempatans']));
+        return response()->json($periodePkl->loadCount(['kuotas', 'penempatans']));
     }
 
     public function update(Request $request, PeriodePkl $periodePkl): JsonResponse
@@ -57,7 +57,6 @@ class PeriodePklController extends Controller
             'tanggal_selesai' => [$required, 'date', 'after_or_equal:'.$tanggalMulai],
             'status' => ['sometimes', 'required', Rule::in(self::STATUSES)],
             'nilai_dirilis' => ['sometimes', 'boolean'],
-            'maks_pilihan_mitra' => [$required, 'integer', 'min:1', 'max:255'],
             'batas_hari_tidak_isi' => [$required, 'integer', 'min:0', 'max:30'],
             'batas_hari_isi_mundur' => [$required, 'integer', 'min:0', 'max:30'],
         ]);

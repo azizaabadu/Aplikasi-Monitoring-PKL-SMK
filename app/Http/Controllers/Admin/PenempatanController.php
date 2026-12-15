@@ -10,7 +10,6 @@ use App\Models\Guru;
 use App\Models\Penempatan;
 use App\Models\PenempatanHistory;
 use App\Models\PeriodePkl;
-use App\Models\PilihanMitra;
 use App\Models\Siswa;
 use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
@@ -35,7 +34,6 @@ class PenempatanController extends Controller
                 ->whereDoesntHave('penempatans', fn ($query) => $query
                     ->where('periode_pkl_id', $periodePkl->id)
                     ->where('status', '<>', 'ditolak'))
-                ->with(['pilihanMitras' => fn ($query) => $query->where('periode_pkl_id', $periodePkl->id)->with('dudi')])
                 ->with('guru:id,nama')
                 ->orderBy('nama')
                 ->get(['id', 'nis', 'nama', 'kelas', 'jurusan', 'guru_id'])
@@ -44,7 +42,7 @@ class PenempatanController extends Controller
         $penempatans = $periodePkl
             ? Penempatan::query()
                 ->where('periode_pkl_id', $periodePkl->id)
-                ->with(['siswa.guru', 'siswa.pilihanMitras.dudi', 'dudi'])
+                ->with(['siswa.guru', 'dudi'])
                 ->latest()
                 ->get()
             : collect();
@@ -111,7 +109,6 @@ class PenempatanController extends Controller
             'siswa_id' => ['required', 'integer', Rule::exists('siswas', 'id')->where('sekolah_id', app(TenantContext::class)->sekolahId())],
             'dudi_id' => ['required', 'integer', Rule::exists('dudi_sekolah', 'dudi_id')->where('sekolah_id', app(TenantContext::class)->sekolahId())->where('status', 'aktif')],
             'guru_id' => ['required', 'integer', Rule::exists('gurus', 'id')->where('sekolah_id', app(TenantContext::class)->sekolahId())],
-            'alasan' => ['nullable', 'string', 'min:5', 'max:1000'],
             'hari_kerja' => ['sometimes', 'array', 'min:1', 'max:7'],
             'hari_kerja.*' => ['required', 'integer', 'between:1,7', 'distinct'],
         ]);
@@ -127,20 +124,6 @@ class PenempatanController extends Controller
                 ->exists()) {
                 throw ValidationException::withMessages([
                     'siswa_id' => 'Siswa sudah memiliki penempatan pada periode ini.',
-                ]);
-            }
-
-            $pilihanMitraIds = PilihanMitra::query()
-                ->where('siswa_id', $siswa->id)
-                ->where('periode_pkl_id', $periodePkl->id)
-                ->pluck('dudi_id')
-                ->map(static fn (mixed $dudiId): int => (int) $dudiId);
-
-            if ($pilihanMitraIds->isNotEmpty()
-                && ! $pilihanMitraIds->contains((int) $data['dudi_id'])
-                && blank($data['alasan'] ?? null)) {
-                throw ValidationException::withMessages([
-                    'alasan' => 'Catat alasan jika penempatan final berbeda dari preferensi siswa.',
                 ]);
             }
 
@@ -189,9 +172,7 @@ class PenempatanController extends Controller
                 'hari_kerja' => $hariKerja,
                 'ditetapkan_oleh' => $request->user()->id,
                 'status' => 'menunggu_dudi',
-                'alasan_perubahan' => $pilihanMitraIds->isNotEmpty() && ! $pilihanMitraIds->contains($dudi->id)
-                    ? ($data['alasan'] ?? null)
-                    : null,
+                'alasan_perubahan' => null,
             ]);
 
             return $penempatan;

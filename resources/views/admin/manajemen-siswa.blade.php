@@ -36,7 +36,7 @@
           Kelola Periode &amp; Penempatan Siswa PKL
         </h1>
         <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-          Gunakan preferensi siswa sebagai bahan pertimbangan. Admin menetapkan DUDI dan guru pembimbing berdasarkan jurusan serta kuota; DUDI merespons, lalu Kepala Sekolah mengesahkan.
+          Admin menetapkan DUDI dan guru pembimbing berdasarkan jurusan, kemitraan aktif, dan kuota. DUDI merespons, lalu Kepala Sekolah mengesahkan.
         </p>
       </div>
     </div>
@@ -153,7 +153,6 @@
           <tr class="bg-slate-50/90 border-b border-slate-200/80 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
             <th class="py-3 pl-4 pr-2 w-8">#</th>
             <th class="py-3 px-3">SISWA &amp; JURUSAN</th>
-            <th class="py-3 px-3">PREFERENSI SISWA (ACUAN)</th>
             <th class="py-3 px-3">MITRA PENEMPATAN</th>
             <th class="py-3 px-3">GURU PEMBIMBING</th>
             <th class="py-3 px-3">STATUS PENEMPATAN</th>
@@ -168,7 +167,6 @@
             <tr class="siswa-row hover:bg-slate-50/70 align-top" data-locked="{{ $penempatan->status === 'disetujui' ? 'true' : 'false' }}">
               <td class="py-3.5 pl-4 pr-2"><input type="checkbox" value="{{ $siswaItem->id }}" class="siswa-check w-3.5 h-3.5 rounded border-slate-300 mt-1"></td>
               <td class="py-3.5 px-3"><div class="font-extrabold text-slate-900">{{ $siswaItem->nama }}</div><div class="text-[10px] text-slate-500">NIS: {{ $siswaItem->nis }} · {{ $siswaItem->kelas }} {{ $siswaItem->jurusan }}</div></td>
-              <td class="py-3.5 px-3 text-[11px] text-slate-600">@forelse ($siswaItem->pilihanMitras as $pilihan)<div>{{ $pilihan->prioritas }}. {{ $pilihan->dudi?->nama_dudi ?? 'Mitra pilihan' }}</div>@empty<span>Belum ada pilihan mitra</span>@endforelse</td>
               <td class="py-3.5 px-3 mitra-cell"><div class="font-extrabold text-slate-800">{{ $penempatan->dudi->nama_dudi }}</div><div class="text-[10px] text-slate-500">{{ count($penempatan->hari_kerja ?? [1, 2, 3, 4, 5]) }} hari masuk per minggu</div></td>
               <td class="py-3.5 px-3 guru-cell font-bold text-slate-800">{{ $siswaItem->guru?->nama ?? 'Belum ditetapkan' }}</td>
               <td class="py-3.5 px-3"><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full {{ $penempatan->status === 'disetujui' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-200 text-amber-800' }} border text-[10px] font-extrabold">{{ ucfirst($statusLabel) }}</span></td>
@@ -179,14 +177,13 @@
             <tr class="siswa-row hover:bg-slate-50/70 align-top" data-locked="false">
               <td class="py-3.5 pl-4 pr-2"><input type="checkbox" value="{{ $siswaItem->id }}" class="siswa-check w-3.5 h-3.5 rounded border-slate-300 mt-1"></td>
               <td class="py-3.5 px-3"><div class="font-extrabold text-slate-900">{{ $siswaItem->nama }}</div><div class="text-[10px] text-slate-500">NIS: {{ $siswaItem->nis }} · {{ $siswaItem->kelas }} {{ $siswaItem->jurusan }}</div></td>
-              <td class="py-3.5 px-3 text-[11px] text-slate-600">@forelse ($siswaItem->pilihanMitras as $pilihan)<div>{{ $pilihan->prioritas }}. {{ $pilihan->dudi?->nama_dudi ?? 'Mitra pilihan' }}</div>@empty<span>Belum ada pilihan mitra</span>@endforelse</td>
               <td class="py-3.5 px-3 mitra-cell"><div class="font-bold text-slate-600">Belum ditempatkan</div></td>
               <td class="py-3.5 px-3 guru-cell font-bold text-slate-800">{{ $siswaItem->guru?->nama ?? 'Belum ditetapkan' }}</td>
               <td class="py-3.5 px-3"><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-extrabold">Belum ditempatkan</span></td>
             </tr>
           @endforeach
           <tr id="siswaNoSearchResults" class="{{ $penempatans->isEmpty() && $siswasBelumDitempatkan->isEmpty() ? '' : 'hidden' }}">
-            <td colspan="6" class="py-6 text-center text-sm text-slate-500">
+            <td colspan="5" class="py-6 text-center text-sm text-slate-500">
               {{ $penempatans->isEmpty() && $siswasBelumDitempatkan->isEmpty() ? 'Belum ada data siswa untuk ditampilkan.' : 'Tidak ada siswa yang sesuai dengan pencarian atau filter.' }}
             </td>
           </tr>
@@ -231,10 +228,6 @@
             <option value="">Pilih guru pembimbing</option>
             @foreach ($gurus as $guru)<option value="{{ $guru->id }}">{{ $guru->nama }}{{ $guru->nip ? ' · NIP '.$guru->nip : '' }}</option>@endforeach
           </select>
-        </div>
-        <div>
-          <label for="alasanPenempatan" class="block font-bold text-slate-700 mb-1">Alasan jika berbeda dari preferensi siswa</label>
-          <textarea id="alasanPenempatan" rows="2" minlength="5" maxlength="1000" placeholder="Wajib diisi jika DUDI tujuan tidak ada dalam preferensi siswa" class="w-full px-3 py-2 border border-slate-200 rounded-xl"></textarea>
         </div>
         <div>
           <fieldset>
