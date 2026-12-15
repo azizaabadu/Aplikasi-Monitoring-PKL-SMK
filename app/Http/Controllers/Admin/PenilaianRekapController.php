@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Jurusan;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
+use App\Models\RubrikPenilaian;
 use App\Support\PenilaianFinalCalculator;
 use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
@@ -26,6 +27,11 @@ class PenilaianRekapController extends Controller
             ?? $periodes->firstWhere('status', 'berjalan')
             ?? $periodes->first();
         $jurusanList = Jurusan::query()->orderBy('nama_jurusan')->pluck('nama_jurusan');
+        $komponenRubrik = RubrikPenilaian::COMPONENTS;
+        $rubrikPenilaian = RubrikPenilaian::query()
+            ->orderBy('nilai_min')
+            ->get()
+            ->groupBy('komponen');
         $weights = $periodePkl
             ? DB::table('bobot_nilai_periode')->where('periode_pkl_id', $periodePkl->id)->get()->keyBy('jurusan')
             : collect();
@@ -66,7 +72,8 @@ class PenilaianRekapController extends Controller
             : collect();
 
         return view('admin.rekapitulasi-nilai', compact(
-            'periodes', 'periodePkl', 'jurusanList', 'weights', 'rows', 'missingCount', 'unlockedCount', 'auditHistory'
+            'periodes', 'periodePkl', 'jurusanList', 'weights', 'rows', 'missingCount', 'unlockedCount', 'auditHistory',
+            'komponenRubrik', 'rubrikPenilaian'
         ));
     }
 

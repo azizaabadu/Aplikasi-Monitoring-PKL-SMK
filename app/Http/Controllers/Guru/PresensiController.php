@@ -32,7 +32,7 @@ class PresensiController extends Controller
                 'absensis' => fn ($query) => $query->whereDate('tanggal', today()),
             ])
             ->orderBy('nama')
-            ->paginate(5, ['*'], 'presensi_page')
+            ->paginate(9, ['*'], 'presensi_page')
             ->withQueryString();
         $siswas = Siswa::query()
             ->where('guru_id', $guru->id)

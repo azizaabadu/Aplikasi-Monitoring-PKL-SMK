@@ -5,9 +5,8 @@
 @section('content')
 <div class="mx-auto max-w-5xl space-y-5">
     <header class="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 class="text-xl font-black text-slate-900">Penempatan PKL Saya</h1><p class="mt-1 text-sm text-slate-600">Lihat penempatan resmi yang sudah disetujui sekolah. Preferensi mitra hanya menjadi bahan pertimbangan admin.</p></div>
+        <div><h1 class="text-xl font-black text-slate-900">Penempatan PKL Saya</h1><p class="mt-1 text-sm text-slate-600">Lihat informasi penempatan resmi yang ditetapkan admin dan telah diproses DUDI serta sekolah.</p></div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('siswa.pilihan-mitra.page') }}" class="rounded-xl bg-sky-700 px-4 py-2 text-xs font-bold text-white hover:bg-sky-800">Ajukan Preferensi Mitra</a>
             @if ($penempatan)<button type="button" onclick="window.print()" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"><i class="fa-solid fa-print mr-1"></i> Cetak halaman</button>@endif
         </div>
     </header>

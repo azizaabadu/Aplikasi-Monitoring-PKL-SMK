@@ -16,15 +16,12 @@
     @endif
 
     <header class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div><h1 class="text-xl font-black text-slate-900">Jurnal &amp; Logbook Siswa Bimbingan</h1><p class="mt-1 max-w-3xl text-xs leading-relaxed text-slate-500">Pilih nama siswa untuk membuka jurnal, memeriksa pengesahan DUDI, dan memberi catatan pembinaan.</p></div>
-        <div class="w-fit rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-bold text-indigo-700">Guru Pembimbing: {{ $guru->nama ?? auth()->user()->name }}</div>
-    </header>
-
-
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <h1 class="text-xl font-black text-slate-900">Logbook Siswa Bimbingan</h1>
-            <p class="text-xs text-slate-500">Pantau pengisian kegiatan harian siswa bimbingan Anda, tinjau status pengesahan DUDI, dan berikan komentar pembinaan sesuai PRD L4.</p>
+            <p class="mt-1 max-w-3xl text-xs leading-relaxed text-slate-500">Pantau pengisian kegiatan harian siswa bimbingan Anda, tinjau status pengesahan DUDI, dan berikan komentar pembinaan sesuai PRD L4.</p>
+        </div>
+        <div class="w-fit rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-bold text-indigo-700">Guru Pembimbing: {{ $guru->nama ?? auth()->user()->name }}</div>
+    </header>
 
     <section aria-label="Ringkasan status logbook" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">

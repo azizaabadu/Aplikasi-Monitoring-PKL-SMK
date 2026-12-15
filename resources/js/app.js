@@ -1,5 +1,6 @@
 import './shared/ui.js';
 
+fitur-ui-siswa
 document.addEventListener('click', (event) => {
     const toggle = event.target.closest('[data-mobile-sidebar-toggle]');
     const close = event.target.closest('[data-mobile-sidebar-close]');
@@ -19,11 +20,59 @@ document.addEventListener('click', (event) => {
 
         if (isOpening) {
             drawer.querySelector('[data-mobile-sidebar-link]')?.focus();
+
+let mobileMenuLocksBodyScroll = false;
+
+const closeMobileMenu = () => {
+    const menu = document.querySelector('[data-mobile-menu]');
+    const toggle = document.querySelector('[data-mobile-menu-toggle]');
+    const backdrop = document.querySelector('[data-mobile-menu-close]');
+
+    if (!menu || !backdrop || !toggle) {
+        return;
+    }
+
+    menu.classList.add('-translate-x-full');
+    backdrop.classList.add('hidden');
+    toggle.setAttribute('aria-expanded', 'false');
+    if (mobileMenuLocksBodyScroll) {
+        document.body.classList.remove('overflow-hidden');
+        mobileMenuLocksBodyScroll = false;
+    }
+};
+
+document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) {
+        return;
+    }
+
+    const toggle = event.target.closest('[data-mobile-menu-toggle]');
+
+    if (toggle) {
+        const menu = document.querySelector('[data-mobile-menu]');
+        const backdrop = document.querySelector('[data-mobile-menu-close]');
+        const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+
+        if (!menu || !backdrop) {
+            return;
+        }
+
+        if (!isOpen) {
+            mobileMenuLocksBodyScroll = !document.body.classList.contains('overflow-hidden');
+        }
+
+        menu.classList.toggle('-translate-x-full', isOpen);
+        backdrop.classList.toggle('hidden', isOpen);
+        toggle.setAttribute('aria-expanded', String(!isOpen));
+        if (!isOpen) {
+            document.body.classList.add('overflow-hidden');
+        } else {
+            closeMobileMenu(); main
         }
 
         return;
     }
-
+ fitur-ui-siswa
     if (close || drawerLink) {
         const drawer = event.target.closest('[id][aria-hidden]') ?? document.querySelector('[id][aria-hidden="false"]');
 
@@ -32,10 +81,14 @@ document.addEventListener('click', (event) => {
             drawer.setAttribute('aria-hidden', 'true');
             document.querySelector(`[data-mobile-sidebar-toggle="${drawer.id}"]`)?.setAttribute('aria-expanded', 'false');
         }
+    if (event.target.closest('[data-mobile-menu-close]')) {
+        closeMobileMenu();
+ main
     }
 });
 
 document.addEventListener('keydown', (event) => {
+ fitur-ui-siswa
     if (event.key !== 'Escape') {
         return;
     }
@@ -48,6 +101,11 @@ document.addEventListener('keydown', (event) => {
         toggle.setAttribute('aria-expanded', 'false');
         toggle.focus();
     });
+
+    if (event.key === 'Escape') {
+        closeMobileMenu();
+    }
+ main
 });
 
 const pageModules = new Map([

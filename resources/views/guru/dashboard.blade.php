@@ -61,7 +61,7 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-slate-800">
-                        @forelse ($siswas as $siswa)
+                        @forelse ($siswasTable as $siswa)
                             @php
                                 $presensiHariIni = $siswa->absensis->first();
                                 $logbookHariIni = $siswa->jurnals->first();
@@ -95,6 +95,11 @@
                     </tbody>
                 </table>
             </div>
+            @if ($siswasTable->hasPages())
+                <div class="border-t border-slate-100 bg-white px-5 py-4">
+                    {{ $siswasTable->links('shared.partials.numbered-pagination') }}
+                </div>
+            @endif
         </section>
 
         <section aria-labelledby="perlu-perhatian" class="rounded-2xl border border-amber-200 bg-white p-5 shadow-sm">

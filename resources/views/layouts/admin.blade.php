@@ -28,13 +28,22 @@
       background: #94a3b8;
     }
   </style>
+  <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
+fitur-ui-siswa
 <body class="min-h-dvh overflow-x-hidden bg-[#F4F7FB] text-slate-800 antialiased">
+
+<body class="role-glass-shell bg-[#F4F7FB] text-slate-800 antialiased overflow-hidden">
+  @include('layouts.partials.mobile-menu-backdrop')
+ main
 
   <div class="flex min-h-dvh w-full flex-col overflow-x-hidden lg:h-dvh lg:min-h-0 lg:flex-row lg:overflow-hidden">
 
     <!-- SIDEBAR ADMIN: Tetap diam & memenuhi tinggi layar -->
+ fitur-ui-siswa
     <aside class="hidden w-64 shrink-0 select-none flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-white lg:flex lg:h-dvh">
+
+    <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-screen w-72 shrink-0 -translate-x-full select-none flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-white transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-64 lg:translate-x-0"> main
       <div class="flex min-h-0 flex-1 flex-col">
         <!-- Brand Header -->
         <div class="px-5 py-4 border-b border-white/10">
@@ -129,6 +138,7 @@
     <div class="min-w-0 flex-1 bg-[#F4F7FB] lg:h-dvh lg:overflow-y-auto lg:overscroll-contain">
 
       <!-- TOPBAR ADMIN -->
+fitur-ui-siswa
       <header class="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-slate-200/90 bg-white/95 px-3 py-2.5 backdrop-blur sm:gap-4 sm:px-5">
         <div class="flex shrink-0 items-center gap-2 lg:hidden">
           <button type="button" data-mobile-sidebar-toggle="mobile-sidebar-admin" aria-controls="mobile-sidebar-admin" aria-expanded="false" aria-label="Buka menu admin" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-sky-600">
@@ -137,6 +147,14 @@
           <span class="text-sm font-black text-[#0F1E38]">PKL.ID</span>
         </div>
         <form method="GET" action="{{ route('search') }}" class="relative hidden min-w-0 w-full max-w-md flex-1 sm:block">
+
+      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/90 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <button type="button" data-mobile-menu-toggle aria-controls="mobile-navigation" aria-expanded="false" aria-label="Buka menu navigasi" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 lg:hidden"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+          <a href="{{ route('admin.dashboard') }}" class="flex items-center lg:hidden"><img src="{{ asset('images/pkl-id-icon.svg') }}" alt="" aria-hidden="true" class="h-10 w-10 rounded-xl shadow-sm"></a>
+        </div>
+        <form method="GET" action="{{ route('search') }}" class="relative order-last w-full max-w-md sm:order-none sm:flex-1">
+ main
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
           <input
             id="globalSearchInput"
