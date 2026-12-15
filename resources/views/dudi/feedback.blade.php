@@ -22,19 +22,6 @@
 
             <section class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-3">
                 <div><h2 class="text-sm font-black text-slate-900">Riwayat umpan balik</h2><p class="mt-1 text-[11px] text-slate-500">Catatan dari sekolah mitra aktif.</p></div>
-                <form method="GET" action="{{ route('dudi.feedback') }}" class="flex flex-wrap items-end gap-3 rounded-xl bg-slate-50 p-3">
-                    <div>
-                        <label for="filter-sekolah_id" class="mb-1 block text-[11px] font-bold text-slate-600">Sekolah mitra</label>
-                        <select id="filter-sekolah_id" name="sekolah_id" class="min-w-52 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
-                            <option value="">Semua sekolah</option>
-                            @foreach ($partnerSchools as $school)
-                                <option value="{{ $school->id }}" @selected($selectedSchoolId === $school->id)>{{ $school->nama_sekolah }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <button type="submit" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-white">Terapkan</button>
-                    <a href="{{ route('dudi.feedback') }}" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700">Reset</a>
-                </form>
                 @forelse ($feedbacks as $feedback)
                     <article class="rounded-xl border border-slate-200 p-4">
                         <div class="flex flex-wrap items-start justify-between gap-2"><div><span class="rounded-full px-2.5 py-1 text-[10px] font-bold {{ $feedback->kategori === 'Pelanggaran' ? 'bg-rose-100 text-rose-800' : ($feedback->kategori === 'Saran perbaikan' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800') }}">{{ $feedback->kategori }}</span><h3 class="mt-2 text-xs font-extrabold text-slate-900">{{ $feedback->judul }}</h3></div><time class="text-[10px] text-slate-500">{{ $feedback->created_at->translatedFormat('d M Y, H:i') }}</time></div>

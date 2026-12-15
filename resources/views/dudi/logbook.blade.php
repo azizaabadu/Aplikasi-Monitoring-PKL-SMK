@@ -8,32 +8,27 @@
             <div><p class="text-xs font-semibold text-slate-500">DUDI <span class="px-1">/</span> Pengesahan Logbook</p><h1 class="mt-1 text-2xl font-black text-slate-900">Pengesahan Logbook</h1><p class="mt-1 text-sm text-slate-500">Tinjau jurnal kegiatan dan beri persetujuan atau catatan revisi.</p></div>
             <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800">{{ $dudi->nama_dudi }}</span>
         </div>
-        <form method="GET" action="{{ route('dudi.logbook') }}" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-3">
-            <input type="hidden" name="status" value="{{ $status }}">
-            <div>
-                <label for="sekolah_id" class="mb-1 block text-[11px] font-bold text-slate-600">Sekolah mitra</label>
-                <select id="sekolah_id" name="sekolah_id" class="min-w-52 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
-                    <option value="">Semua sekolah</option>
-                    @foreach ($partnerSchools as $school)
-                        <option value="{{ $school->id }}" @selected($selectedSchoolId === $school->id)>{{ $school->nama_sekolah }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <label for="urutan" class="mb-1 block text-[11px] font-bold text-slate-600">Urutan data masuk</label>
-                <select id="urutan" name="urutan" class="min-w-52 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" onchange="this.form.submit()">
-                    <option value="terbaru" @selected($sortDirection === 'desc')>Terbaru</option>
-                    <option value="terlama" @selected($sortDirection === 'asc')>Terlama</option>
-                </select>
-            </div>
-            <button type="submit" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-white">Terapkan</button>
-        </form>
+        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+            <form method="GET" action="{{ route('dudi.logbook') }}" class="flex flex-wrap items-end gap-3">
+                <input type="hidden" name="status" value="{{ $status }}">
+                <div>
+                    <label for="urutan" class="mb-1 block text-[11px] font-bold text-slate-600">Urutan data masuk</label>
+                    <select id="urutan" name="urutan" class="min-w-52 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" onchange="this.form.submit()">
+                        <option value="terbaru" @selected($sortDirection === 'desc')>Terbaru</option>
+                        <option value="terlama" @selected($sortDirection === 'asc')>Terlama</option>
+                    </select>
+                </div>
+                <button type="submit" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-white">Terapkan</button>
+            </form>
 
-        <nav class="flex flex-wrap gap-2" aria-label="Filter status logbook">
-            @foreach (['Pending' => 'Menunggu', 'Disetujui' => 'Disetujui', 'Ditolak' => 'Perlu Revisi', 'all' => 'Semua'] as $value => $label)
-                <a href="{{ route('dudi.logbook', ['status' => $value, 'urutan' => $sortDirection === 'asc' ? 'terlama' : 'terbaru', 'sekolah_id' => $selectedSchoolId]) }}" class="rounded-full border px-3.5 py-2 text-xs font-bold {{ $status === $value ? 'border-sky-700 bg-sky-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">{{ $label }}</a>
-            @endforeach
-        </nav>
+            <nav class="flex flex-wrap justify-end gap-2" aria-label="Filter status logbook">
+                @foreach (['Pending' => 'Menunggu', 'Disetujui' => 'Disetujui', 'Ditolak' => 'Perlu Revisi', 'all' => 'Semua'] as $value => $label)
+                    <a href="{{ route('dudi.logbook', ['status' => $value, 'urutan' => $sortDirection === 'asc' ? 'terlama' : 'terbaru']) }}" class="rounded-full border px-3.5 py-2 text-xs font-bold {{ $status === $value ? 'border-sky-700 bg-sky-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">{{ $label }}</a>
+                @endforeach
+            </nav>
+            </div>
+        </section>
 
         <div class="space-y-4">
             @forelse ($logbooks as $logbook)
