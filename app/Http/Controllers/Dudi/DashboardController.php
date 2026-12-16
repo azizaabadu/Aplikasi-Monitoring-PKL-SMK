@@ -21,8 +21,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -49,9 +49,15 @@ class DashboardController extends Controller
             ->with(['requester:id,name', 'sekolah:id,nama_sekolah'])
             ->latest('requested_at')
             ->first();
+        $dashboardSchools = $selectedSchoolId === null
+            ? $partnerSchools
+            : $partnerSchools->where('id', $selectedSchoolId)->values();
+        $periodIdsBySchool = $dashboardSchools->mapWithKeys(fn (Sekolah $school): array => [
+            (int) $school->id => $this->defaultPeriod($dudi, (int) $school->id)?->id,
+        ])->filter(fn (?int $periodId): bool => $periodId !== null)->all();
         $selectedPeriod = $selectedSchoolId === null ? null : $this->defaultPeriod($dudi, $selectedSchoolId);
         $periodId = $selectedPeriod?->id;
-        $siswas = $this->assignedStudents($dudi, $periodId, $selectedSchoolId)
+        $siswas = $this->assignedStudents($dudi, $periodId, $selectedSchoolId, $selectedSchoolId === null ? $periodIdsBySchool : null)
             ->with(['user', 'sekolah:id,nama_sekolah'])
             ->orderBy('nama')->get();
         $pendingLogbooksQuery = Jurnal::query()
@@ -63,6 +69,7 @@ class DashboardController extends Controller
                 ->whereColumn('penempatans.sekolah_id', 'jurnals.sekolah_id')
                 ->when($selectedSchoolId !== null, fn ($query) => $query->where('sekolah_id', $selectedSchoolId))
                 ->when($periodId !== null, fn ($query) => $query->where('periode_pkl_id', $periodId))
+                ->when($selectedSchoolId === null, fn ($query) => $this->constrainSchoolPeriods($query, $periodIdsBySchool, 'penempatans'))
                 ->whereHas('periodePkl', fn ($periodQuery) => $periodQuery
                     ->whereColumn('jurnals.tanggal', '>=', 'periode_pkl.tanggal_mulai')
                     ->whereColumn('jurnals.tanggal', '<=', 'periode_pkl.tanggal_selesai')))
@@ -82,6 +89,7 @@ class DashboardController extends Controller
             ->where('status', 'disetujui')
             ->when($selectedSchoolId !== null, fn ($query) => $query->where('sekolah_id', $selectedSchoolId))
             ->when($periodId !== null, fn ($query) => $query->where('periode_pkl_id', $periodId))
+            ->when($selectedSchoolId === null, fn ($query) => $this->constrainSchoolPeriods($query, $periodIdsBySchool, 'penempatans'))
             ->whereExists(fn ($query) => $query
                 ->selectRaw('1')
                 ->from('penilaians')
@@ -100,6 +108,7 @@ class DashboardController extends Controller
                 ->whereColumn('penempatans.sekolah_id', 'absensis.sekolah_id')
                 ->when($selectedSchoolId !== null, fn ($query) => $query->where('sekolah_id', $selectedSchoolId))
                 ->when($periodId !== null, fn ($query) => $query->where('periode_pkl_id', $periodId))
+                ->when($selectedSchoolId === null, fn ($query) => $this->constrainSchoolPeriods($query, $periodIdsBySchool, 'penempatans'))
                 ->whereHas('periodePkl', fn ($periodQuery) => $periodQuery
                     ->whereColumn('absensis.tanggal', '>=', 'periode_pkl.tanggal_mulai')
                     ->whereColumn('absensis.tanggal', '<=', 'periode_pkl.tanggal_selesai')))
@@ -122,12 +131,16 @@ class DashboardController extends Controller
                     ->where('periode_pkl_id', $periodId))
                     ->orWhereNull('penempatan_id');
             }))
+            ->when($selectedSchoolId === null, fn ($query) => $query->where(function ($feedbackQuery) use ($periodIdsBySchool): void {
+                $feedbackQuery->whereNull('penempatan_id')->orWhereHas('penempatan', fn ($placementQuery) => $this->constrainSchoolPeriods($placementQuery, $periodIdsBySchool, 'penempatans'));
+            }))
             ->count();
         $pendingPlacements = $dudi->penempatans()
             ->forDudi($dudi->id)
             ->where('status', 'menunggu_dudi')
             ->when($selectedSchoolId !== null, fn ($query) => $query->where('sekolah_id', $selectedSchoolId))
             ->when($periodId !== null, fn ($query) => $query->where('periode_pkl_id', $periodId))
+            ->when($selectedSchoolId === null, fn ($query) => $this->constrainSchoolPeriods($query, $periodIdsBySchool, 'penempatans'))
             ->with(['siswa:id,nama,nis,kelas,sekolah_id', 'siswa.sekolah:id,nama_sekolah', 'sekolah:id,nama_sekolah', 'periodePkl:id,tahun_ajaran'])
             ->latest()
             ->take(5)
