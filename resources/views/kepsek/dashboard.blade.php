@@ -50,7 +50,7 @@
     @endif
 
     <!-- 3. KARTU STATISTIK MAKRO SEKOLAH -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 lg:grid-cols-4">
         <!-- Total Siswa -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
             <div class="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
@@ -134,7 +134,7 @@
                 <span class="text-xs font-bold text-slate-500">{{ now()->translatedFormat('d M Y') }}</span>
             </div>
 
-            <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="grid grid-cols-1 gap-3 text-center min-[360px]:grid-cols-3">
                 <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
                     <span class="text-[10px] font-bold text-emerald-800 uppercase block">Hadir</span>
                     <span class="text-2xl font-black text-emerald-700">{{ $hadirToday }}</span>
