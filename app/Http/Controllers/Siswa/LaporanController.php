@@ -24,11 +24,9 @@ class LaporanController extends Controller
             : null;
         $penempatan = $penempatanTerbaru?->status === 'disetujui' ? $penempatanTerbaru : null;
         $periodePkl = $penempatan?->periodePkl;
-        $logbooks = $siswa && $periodePkl
-            ? $this->approvedLogbooksQuery($siswa, $periodePkl)
-                ->paginate(5, ['*'], 'riwayat_page')
-                ->withQueryString()
-            : collect();
+        $approvedLogbooksCount = $siswa && $periodePkl
+            ? $this->approvedLogbooksQuery($siswa, $periodePkl)->count()
+            : 0;
         $recentLogbooks = $siswa && $periodePkl
             ? Jurnal::query()
                 ->where('siswa_id', $siswa->id)
@@ -62,24 +60,29 @@ class LaporanController extends Controller
         $nilaiAkhir = $nilaiDirilis && $siswa && $periodePkl
             ? $calculator->calculate($siswa, $periodePkl, $penilaians)
             : null;
+        $nilaiFinalTersedia = $nilaiDirilis && $nilaiAkhir !== null;
         $jumlahPenilaiLengkap = $penilaiSudahMengisi->intersect(['Industri', 'Guru'])->count();
         $nilaiIndustri = $penilaians->firstWhere('penilai', 'Industri');
         $nilaiGuru = $penilaians->firstWhere('penilai', 'Guru');
-        $latestSupervisorNote = $logbooks->last(fn (Jurnal $logbook): bool => filled($logbook->catatan_pembimbing));
+        $latestSupervisorNote = $siswa && $periodePkl
+            ? $this->approvedLogbooksQuery($siswa, $periodePkl)
+                ->whereNotNull('catatan_pembimbing')
+                ->first()
+            : null;
         $penempatanMenungguPersetujuan = in_array($penempatanTerbaru?->status, ['menunggu_dudi', 'menunggu_persetujuan'], true);
         $penempatanDitolak = $penempatanTerbaru?->status === 'ditolak';
-        $logbookSelesai = $submittedLogbooksCount > 0 && $submittedLogbooksCount === $logbooks->count();
+        $logbookSelesai = $submittedLogbooksCount > 0 && $submittedLogbooksCount === $approvedLogbooksCount;
         $persentaseLogbookDisetujui = $submittedLogbooksCount > 0
-            ? (int) round($logbooks->count() / $submittedLogbooksCount * 100)
-            : ($draftLogbooksCount > 0 ? 10 : 0);
+            ? (int) round($approvedLogbooksCount / $submittedLogbooksCount * 100)
+            : 0;
         $requirements = [
             [
                 'icon' => 'fa-book-open',
                 'title' => 'Logbook PKL yang disetujui',
-                'detail' => $logbooks->count().' catatan sah',
-                'status' => $logbooks->isNotEmpty() ? 'Tersedia' : 'Belum tersedia',
+                'detail' => $approvedLogbooksCount.' catatan sah',
+                'status' => $approvedLogbooksCount > 0 ? 'Tersedia' : 'Belum tersedia',
                 'href' => route('siswa.logbook'),
-                'tone' => $logbooks->isNotEmpty() ? 'text-emerald-700' : 'text-slate-500',
+                'tone' => $approvedLogbooksCount > 0 ? 'text-emerald-700' : 'text-slate-500',
             ],
             [
                 'icon' => 'fa-user-check',
@@ -92,10 +95,10 @@ class LaporanController extends Controller
             [
                 'icon' => 'fa-award',
                 'title' => 'Rilis nilai akhir oleh admin',
-                'detail' => $nilaiDirilis ? 'Nilai telah dibuka untuk siswa' : 'Nilai tampil setelah rilis admin',
-                'status' => $nilaiDirilis ? 'Selesai' : 'Menunggu',
+                'detail' => $nilaiFinalTersedia ? 'Nilai telah dibuka untuk siswa' : 'Nilai tampil setelah lengkap dan dirilis admin',
+                'status' => $nilaiFinalTersedia ? 'Selesai' : 'Menunggu',
                 'href' => route('siswa.laporan').'#rekap-nilai',
-                'tone' => $nilaiDirilis ? 'text-emerald-700' : 'text-amber-700',
+                'tone' => $nilaiFinalTersedia ? 'text-emerald-700' : 'text-amber-700',
             ],
         ];
         $scoreCards = [
@@ -106,55 +109,57 @@ class LaporanController extends Controller
 
         $statusCards = [
             [
-                'title' => 'Penempatan PKL',
-                'href' => route('siswa.penempatan'),
-                'status' => $penempatan !== null ? 'selesai' : (($penempatanMenungguPersetujuan || $penempatanDitolak) ? 'proses' : 'belum'),
-                'progress' => $penempatan !== null ? 100 : (($penempatanMenungguPersetujuan || $penempatanDitolak) ? 55 : 0),
-                'description' => $penempatan !== null
-                    ? 'Penempatan di '.$penempatan->dudi?->nama_dudi.' sudah disetujui.'
-                    : ($penempatanDitolak
-                        ? 'Penempatan ditolak DUDI. Menunggu admin mengajukan penempatan baru.'
-                        : ($penempatanMenungguPersetujuan
-                            ? 'Penempatan sedang menunggu konfirmasi DUDI atau persetujuan kepala sekolah.'
-                            : 'Belum ada penempatan PKL untuk periode ini.')),
-            ],
-            [
-                'title' => 'Jurnal & logbook',
+                'title' => 'Penyusunan Laporan PKL',
+                'icon' => 'fa-file-pen',
                 'href' => route('siswa.logbook'),
                 'status' => $logbookSelesai ? 'selesai' : (($submittedLogbooksCount > 0 || $draftLogbooksCount > 0) ? 'proses' : 'belum'),
-                'progress' => $logbookSelesai ? 100 : $persentaseLogbookDisetujui,
-                'description' => $periodePkl === null
-                    ? 'Mulai mengisi logbook setelah penempatan disetujui.'
+                'status_label' => $logbookSelesai ? 'Lengkap' : (($submittedLogbooksCount > 0 || $draftLogbooksCount > 0) ? 'Berjalan' : 'Belum dimulai'),
+                'metric' => $submittedLogbooksCount > 0
+                    ? $approvedLogbooksCount.' / '.$submittedLogbooksCount.' logbook'
+                    : ($draftLogbooksCount > 0 ? $draftLogbooksCount.' draf logbook' : 'Belum ada logbook'),
+                'progress' => $persentaseLogbookDisetujui,
+                'description' => $draftLogbooksCount > 0
+                    ? 'Draf masih perlu diajukan.'
                     : ($submittedLogbooksCount > 0
-                        ? $logbooks->count().' dari '.$submittedLogbooksCount.' logbook sudah disetujui pembimbing.'
-                        : ($draftLogbooksCount > 0
-                            ? $draftLogbooksCount.' draf logbook belum diajukan.'
-                            : 'Belum ada logbook yang diajukan pada periode ini.')),
+                        ? $approvedLogbooksCount.' disetujui pembimbing.'
+                        : 'Belum ada logbook pada periode ini.'),
             ],
             [
-                'title' => 'Penilaian pembimbing',
+                'title' => 'Telaah Guru Pembimbing',
+                'icon' => 'fa-magnifying-glass',
                 'href' => route('siswa.penilaian'),
-                'status' => $jumlahPenilaiLengkap === 2 ? 'selesai' : ($jumlahPenilaiLengkap > 0 ? 'proses' : 'belum'),
-                'progress' => $jumlahPenilaiLengkap * 50,
+                'status' => $penilaiSudahMengisi->contains('Guru') ? 'selesai' : 'proses',
+                'status_label' => $penilaiSudahMengisi->contains('Guru') ? 'Selesai' : 'Menunggu',
+                'metric' => $penilaiSudahMengisi->contains('Guru') ? 'Penilaian selesai' : 'Menunggu penilaian',
+                'progress' => $penilaiSudahMengisi->contains('Guru') ? 100 : 0,
                 'description' => $periodePkl === null
-                    ? 'Menunggu penempatan disetujui sebelum penilaian dimulai.'
-                    : $jumlahPenilaiLengkap.'/2 penilai sudah mengisi nilai untuk periode ini.',
+                    ? 'Penilaian tersedia setelah penempatan disetujui.'
+                    : 'Penilaian guru untuk periode ini.',
             ],
             [
-                'title' => 'Rekapitulasi nilai',
-                'href' => route('siswa.laporan').'#rekap-nilai',
-                'status' => $nilaiDirilis && $nilaiAkhir !== null ? 'selesai' : ($jumlahPenilaiLengkap > 0 ? 'proses' : 'belum'),
-                'progress' => $nilaiDirilis && $nilaiAkhir !== null ? 100 : ($jumlahPenilaiLengkap === 2 ? 80 : ($jumlahPenilaiLengkap > 0 ? 40 : 0)),
-                'description' => $nilaiDirilis && $nilaiAkhir !== null
-                    ? 'Nilai akhir sudah dirilis dan siap dilihat atau diunduh.'
-                    : ($jumlahPenilaiLengkap > 0
-                        ? 'Nilai sedang direkap; hasil tampil setelah admin merilisnya.'
-                        : 'Belum ada nilai yang dapat direkap pada periode ini.'),
+                'title' => 'Penilaian Pembimbing DUDI',
+                'icon' => 'fa-clipboard-check',
+                'href' => route('siswa.penilaian'),
+                'status' => $penilaiSudahMengisi->contains('Industri') ? 'selesai' : 'proses',
+                'status_label' => $penilaiSudahMengisi->contains('Industri') ? 'Selesai' : 'Menunggu',
+                'metric' => $penilaiSudahMengisi->contains('Industri') ? 'Penilaian selesai' : 'Menunggu penilaian',
+                'progress' => $penilaiSudahMengisi->contains('Industri') ? 100 : 0,
+                'description' => 'Penilaian pembimbing DUDI.',
+            ],
+            [
+                'title' => 'Presentasi Laporan PKL',
+                'icon' => 'fa-person-chalkboard',
+                'href' => null,
+                'status' => 'belum',
+                'status_label' => 'Belum dijadwalkan',
+                'metric' => 'Jadwal belum tersedia',
+                'progress' => 0,
+                'description' => 'Jadwal akan muncul setelah ditetapkan sekolah.',
             ],
         ];
 
         return view('siswa.laporan', compact(
-            'siswa', 'penempatan', 'periodePkl', 'logbooks', 'penilaians', 'nilaiDirilis', 'nilaiAkhir',
+            'siswa', 'penempatan', 'periodePkl', 'approvedLogbooksCount', 'penilaians', 'nilaiDirilis', 'nilaiFinalTersedia', 'nilaiAkhir',
             'submittedLogbooksCount', 'draftLogbooksCount', 'recentLogbooks', 'nilaiIndustri', 'nilaiGuru', 'statusCards',
             'latestSupervisorNote', 'requirements', 'scoreCards'
         ));

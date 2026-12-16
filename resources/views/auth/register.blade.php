@@ -166,6 +166,19 @@
         }
     </style>
 </head>
+fitur-ui-siswa
+<body class="min-h-screen bg-slate-100 px-4 py-10 text-slate-900">
+    <main class="mx-auto w-full max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <header class="mb-6">
+            <p class="text-xs font-bold uppercase tracking-[0.14em] text-sky-800">PKL.ID</p>
+            <h1 class="mt-2 text-2xl font-extrabold tracking-tight">Daftarkan Sekolah</h1>
+            <p class="mt-1 text-sm text-slate-600">Isi data sekolah dan akun admin. Kode registrasi wajib diisi.</p>
+        </header>
+
+        @if ($errors->any())
+            <div role="alert" class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                <ul class="list-inside list-disc space-y-1">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+
 <body class="min-h-screen px-4 py-8 text-slate-900 sm:px-6 sm:py-10">
     <main class="registration-shell mx-auto grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white shadow-2xl lg:min-h-[620px] lg:grid-cols-2">
                 <!-- PANEL KIRI: Logo di Kiri Atas + Animasi 3D Realistis Siswa & Siswi SMK -->
@@ -176,7 +189,7 @@
 
             <!-- Logo di Kiri Atas -->
             <div class="relative z-10 flex items-center justify-start">
-                @include('layouts.partials.brand', ['href' => route('login'), 'caption' => 'Portal Monitoring Vokasi'])
+                @include('layouts.partials.brand', ['href' => route('login'), 'caption' => 'Portal Monitoring Vokasi'])main
             </div>
 
             <!-- Animasi 3D Proporsi Remaja SMK -->

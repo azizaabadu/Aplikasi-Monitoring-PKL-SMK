@@ -17,12 +17,20 @@
     </style>
     <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
+ fitur-ui-siswa
+<body class="bg-[#f4f7fb] text-slate-900 antialiased selection:bg-sky-500 selection:text-white">
+    <div class="min-h-dvh overflow-x-hidden lg:flex lg:h-dvh lg:min-h-0 lg:overflow-hidden">
+        
+        <!-- SIDEBAR DESKTOP -->
+        <aside class="hidden h-dvh w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-gradient-to-b from-[#0B172E] via-[#0F1E38] to-[#13294B] text-slate-300 shadow-xl lg:flex">
+
 <body class="role-glass-shell bg-[#f4f7fb] text-slate-900 antialiased selection:bg-sky-500 selection:text-white">
     @include('layouts.partials.mobile-menu-backdrop')
     <div class="min-h-screen lg:flex lg:h-screen lg:overflow-hidden">
         
         <!-- SIDEBAR DESKTOP -->
         <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-screen w-72 shrink-0 -translate-x-full flex-col justify-between border-r border-slate-800 bg-gradient-to-b from-[#0B172E] via-[#0F1E38] to-[#13294B] text-slate-300 shadow-xl transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-64 lg:translate-x-0">
+ main
             <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5">
                 <!-- Brand Header -->
                 @include('layouts.partials.brand', ['href' => route('orangtua.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
@@ -117,15 +125,29 @@
         </aside>
 
         <!-- MAIN VIEWPORT WRAPPER -->
-        <div class="flex min-h-screen min-w-0 flex-1 flex-col lg:h-screen lg:min-h-0">
+        <div class="flex min-h-dvh min-w-0 flex-1 flex-col lg:h-dvh lg:min-h-0">
             
             <!-- TOP NAVBAR -->
             <header class="sticky top-0 z-30 flex min-h-[70px] items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur sm:px-6 lg:px-8">
                 <button type="button" data-mobile-menu-toggle aria-controls="mobile-navigation" aria-expanded="false" aria-label="Buka menu navigasi" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 lg:hidden"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
                 <!-- Mobile Brand -->
+ fitur-ui-siswa
+                <div class="flex shrink-0 items-center gap-2.5 lg:hidden">
+                    <button type="button" data-mobile-sidebar-toggle="mobile-sidebar-orangtua" aria-controls="mobile-sidebar-orangtua" aria-expanded="false" aria-label="Buka menu orang tua" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-sky-600">
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                    </button>
+                    <a href="{{ route('orangtua.dashboard') }}" class="flex items-center gap-2.5">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-sm">
+                        <i class="fa-solid fa-graduation-cap text-xs"></i>
+                    </div>
+                    <span class="text-xs font-black text-[#0F1E38]">PKL.ID</span>
+                    </a>
+                </div>
+
                 <a href="{{ route('orangtua.dashboard') }}" class="flex items-center lg:hidden">
                     <img src="{{ asset('images/pkl-id-icon.svg') }}" alt="" aria-hidden="true" class="h-10 w-10 rounded-xl shadow-sm">
                 </a>
+ main
 
                 <!-- Current Context Tag -->
                 <div class="hidden min-w-0 items-center gap-2 text-[11px] text-slate-500 sm:flex">
@@ -145,12 +167,36 @@
                     <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-[#0F1E38] to-[#1E3A6D] text-xs font-black text-white shadow-sm ring-2 ring-slate-100">
                         {{ collect(explode(' ', auth()->user()->name ?? 'Orang Tua'))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') }}
                     </div>
+ fitur-ui-siswa
+                    <div class="hidden max-w-40 min-w-0 text-left sm:block">
+                        <p class="truncate text-xs font-extrabold leading-tight text-slate-900">{{ auth()->user()->name }}</p>
+
                     <div class="hidden text-left sm:block">
                         <p class="text-xs font-extrabold leading-tight text-slate-900">{{ auth()->user()->name }}</p>
+ main
                         <p class="text-[10px] font-semibold text-sky-700">Orang tua / wali</p>
                     </div>
                 </div>
             </header>
+
+ fitur-ui-siswa
+            @include('layouts.partials.mobile-sidebar', [
+                'id' => 'mobile-sidebar-orangtua',
+                'title' => 'Navigasi Utama',
+                'homeRoute' => 'orangtua.dashboard',
+                'breakpointVisibility' => 'lg:hidden',
+                'footerTitle' => 'SMK Negeri 1 Batam',
+                'footerCaption' => 'NPSN: 10403982 • Terakreditasi A',
+                'items' => [
+                    ['route' => 'orangtua.dashboard', 'label' => 'Beranda / Ringkasan', 'icon' => 'fa-house'],
+                    ['route' => 'orangtua.kehadiran', 'label' => 'Presensi', 'icon' => 'fa-calendar-check', 'count' => $dashboardNavigationCounts['attendance'] ?? 0],
+                    ['route' => 'orangtua.logbook', 'label' => 'Logbook', 'icon' => 'fa-book-open', 'count' => $dashboardNavigationCounts['logbook'] ?? 0],
+                    ['route' => 'orangtua.penilaian', 'label' => 'Evaluasi & Nilai', 'icon' => 'fa-award', 'count' => $dashboardNavigationCounts['assessment'] ?? 0],
+                    ['route' => 'sertifikat.index', 'active' => 'sertifikat.*', 'label' => 'Sertifikat Digital', 'icon' => 'fa-certificate', 'count' => $dashboardNavigationCounts['certificate'] ?? 0],
+                    ['route' => 'orangtua.mitra', 'label' => 'Mitra & Pembimbing', 'icon' => 'fa-building-user', 'count' => $dashboardNavigationCounts['placement'] ?? 0],
+                    ['route' => 'orangtua.pengaturan', 'label' => 'Pengaturan', 'icon' => 'fa-gear'],
+                ],
+            ])
 
             <!-- MOBILE HORIZONTAL SCROLL NAV -->
             <nav aria-label="Navigasi portal orang tua" class="hidden">
@@ -195,6 +241,7 @@
                     Pengaturan
                 </a>
             </nav>
+ main
 
             <!-- MAIN CONTENT AREA -->
             <main class="parent-readable-content flex-1 overflow-y-auto bg-gradient-to-br from-slate-50 via-slate-50 to-sky-50/60 p-4 sm:p-6 lg:p-8">

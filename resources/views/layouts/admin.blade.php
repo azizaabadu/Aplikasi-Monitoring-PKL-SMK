@@ -30,13 +30,20 @@
   </style>
   <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
+fitur-ui-siswa
+<body class="min-h-dvh overflow-x-hidden bg-[#F4F7FB] text-slate-800 antialiased">
+
 <body class="role-glass-shell bg-[#F4F7FB] text-slate-800 antialiased overflow-hidden">
   @include('layouts.partials.mobile-menu-backdrop')
+ main
 
-  <div class="flex h-screen w-full overflow-hidden">
+  <div class="flex min-h-dvh w-full flex-col overflow-x-hidden lg:h-dvh lg:min-h-0 lg:flex-row lg:overflow-hidden">
 
     <!-- SIDEBAR ADMIN: Tetap diam & memenuhi tinggi layar -->
-    <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-screen w-72 shrink-0 -translate-x-full select-none flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-white transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-64 lg:translate-x-0">
+ fitur-ui-siswa
+    <aside class="hidden w-64 shrink-0 select-none flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-white lg:flex lg:h-dvh">
+
+    <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-screen w-72 shrink-0 -translate-x-full select-none flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-white transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-64 lg:translate-x-0"> main
       <div class="flex min-h-0 flex-1 flex-col">
         <!-- Brand Header -->
         <div class="px-5 py-4 border-b border-white/10">
@@ -66,7 +73,7 @@
 
           <a href="{{ route('admin.dudi-accounts') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.dudi-accounts*') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
             <i class="fa-solid fa-user-group w-4 text-center {{ request()->routeIs('admin.dudi-accounts*') ? 'text-sky-300' : 'text-slate-400' }}"></i>
-            <span>Akun Pembimbing DUDI</span>
+            <span>Akun per Peran</span>
           </a>
 
           <a href="{{ route('admin.feedback') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.feedback') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
@@ -93,14 +100,13 @@
           </a>
           <a href="{{ route('sertifikat.index') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('sertifikat.index') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition"><i class="fa-solid fa-certificate w-4 text-center text-slate-400"></i><span>Sertifikat DUDI</span>@include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['certificate'] ?? 0, 'menu' => 'certificate'])</a>
 
-          <details class="group" @if (request()->routeIs('admin.periode-pkl.page*', 'admin.pengaturan-akun')) open @endif>
+          <details class="group" @if (request()->routeIs('admin.periode-pkl.page*')) open @endif>
             <summary class="flex cursor-pointer list-none items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-slate-300 transition hover:bg-white/5 hover:text-white">
               <span class="flex items-center gap-2.5"><i class="fa-solid fa-gear w-4 text-center text-slate-400"></i><span>Pengaturan</span></span>
               <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition group-open:rotate-180"></i>
             </summary>
             <div class="ml-5 mt-1 space-y-1 border-l border-white/10 pl-2">
               <a href="{{ route('admin.periode-pkl.page') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] {{ request()->routeIs('admin.periode-pkl.page*') ? 'bg-sky-700 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition"><i class="fa-regular fa-calendar-days w-4 text-center text-slate-400"></i><span>Periode PKL</span></a>
-              <a href="{{ route('admin.pengaturan-akun') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] {{ request()->routeIs('admin.pengaturan-akun') ? 'bg-sky-700 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition"><i class="fa-solid fa-user-gear w-4 text-center text-slate-400"></i><span>Sekolah &amp; Akun</span></a>
             </div>
           </details>
         </nav>
@@ -129,15 +135,26 @@
     </aside>
 
     <!-- AREA KANAN: Topbar + Konten Utama (Hanya bagian ini yang bergerak/scroll) -->
-    <div class="flex-1 h-screen overflow-y-auto content-scroll bg-[#F4F7FB]">
+    <div class="min-w-0 flex-1 bg-[#F4F7FB] lg:h-dvh lg:overflow-y-auto lg:overscroll-contain">
 
       <!-- TOPBAR ADMIN -->
+fitur-ui-siswa
+      <header class="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-slate-200/90 bg-white/95 px-3 py-2.5 backdrop-blur sm:gap-4 sm:px-5">
+        <div class="flex shrink-0 items-center gap-2 lg:hidden">
+          <button type="button" data-mobile-sidebar-toggle="mobile-sidebar-admin" aria-controls="mobile-sidebar-admin" aria-expanded="false" aria-label="Buka menu admin" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-sky-600">
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+          </button>
+          <span class="text-sm font-black text-[#0F1E38]">PKL.ID</span>
+        </div>
+        <form method="GET" action="{{ route('search') }}" class="relative hidden min-w-0 w-full max-w-md flex-1 sm:block">
+
       <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/90 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex min-w-0 items-center gap-2.5">
           <button type="button" data-mobile-menu-toggle aria-controls="mobile-navigation" aria-expanded="false" aria-label="Buka menu navigasi" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 lg:hidden"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
           <a href="{{ route('admin.dashboard') }}" class="flex items-center lg:hidden"><img src="{{ asset('images/pkl-id-icon.svg') }}" alt="" aria-hidden="true" class="h-10 w-10 rounded-xl shadow-sm"></a>
         </div>
         <form method="GET" action="{{ route('search') }}" class="relative order-last w-full max-w-md sm:order-none sm:flex-1">
+ main
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
           <input
             id="globalSearchInput"
@@ -151,7 +168,7 @@
           >
         </form>
 
-        <div class="flex items-center gap-2.5 shrink-0">
+        <div class="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[10px] font-extrabold tracking-wide">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
             DAPODIK SINKRON
@@ -180,8 +197,29 @@
         </div>
       </header>
 
+      @include('layouts.partials.mobile-sidebar', [
+        'id' => 'mobile-sidebar-admin',
+        'title' => 'Navigasi Sistem',
+        'homeRoute' => 'admin.dashboard',
+        'breakpointVisibility' => 'lg:hidden',
+        'footerTitle' => 'SMK Negeri 1 Batam',
+        'footerCaption' => 'NPSN: 10403982 • Terakreditasi',
+        'items' => [
+          ['route' => 'admin.dashboard', 'label' => 'Beranda / Dashboard', 'icon' => 'fa-house'],
+          ['route' => 'admin.dudi-mou', 'label' => 'Kemitraan DUDI & MoU', 'icon' => 'fa-building'],
+          ['route' => 'admin.accounts.index', 'active' => 'admin.accounts.*', 'label' => 'Manajemen Akun', 'icon' => 'fa-users-gear'],
+          ['route' => 'admin.dudi-accounts', 'active' => 'admin.dudi-accounts*', 'label' => 'Akun per Peran', 'icon' => 'fa-user-group'],
+          ['route' => 'admin.feedback', 'label' => 'Umpan Balik', 'icon' => 'fa-comment-dots'],
+          ['route' => 'admin.monitoring-pembimbing', 'label' => 'Monitoring Pembimbing', 'icon' => 'fa-clipboard-check'],
+          ['route' => 'admin.manajemen-siswa', 'label' => 'Manajemen Siswa', 'icon' => 'fa-user-graduate'],
+          ['route' => 'admin.rekapitulasi-nilai', 'label' => 'Rekapitulasi Nilai', 'icon' => 'fa-chart-column'],
+          ['route' => 'sertifikat.index', 'active' => 'sertifikat.*', 'label' => 'Sertifikat', 'icon' => 'fa-certificate'],
+          ['route' => 'admin.periode-pkl.page', 'label' => 'Periode PKL', 'icon' => 'fa-calendar-days'],
+        ],
+      ])
+
       <!-- KONTEN UTAMA -->
-      <main class="w-full max-w-[1600px] mx-auto p-5 sm:p-6 space-y-5">
+      <main class="mx-auto w-full max-w-[1600px] space-y-4 p-3 sm:space-y-5 sm:p-5 lg:p-6">
         @yield('content')
       </main>
     </div>

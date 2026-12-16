@@ -195,7 +195,6 @@
 
                     @if ($isOwner)
                         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                            <a href="{{ route('admin.dudi-accounts') }}" class="text-sm font-semibold text-sky-800 underline">Kelola akun DUDI</a>
                             <details class="w-full rounded-lg border border-slate-200 p-4">
                                 <summary class="cursor-pointer text-sm font-semibold text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-700">Ubah profil DUDI</summary>
                                 <form method="POST" action="{{ route('admin.dudis.update', $dudi) }}" class="mt-4 grid gap-3 sm:grid-cols-2">

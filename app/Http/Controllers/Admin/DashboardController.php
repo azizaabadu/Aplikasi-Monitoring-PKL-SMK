@@ -39,7 +39,15 @@ class DashboardController extends Controller
 
         $totalPenempatan = (clone $penempatans)->count();
         $penempatanDisetujui = (clone $penempatans)->where('status', 'disetujui')->count();
-        $penempatanMenunggu = (clone $penempatans)->where('status', 'menunggu_persetujuan')->count();
+        $penempatanMenunggu = (clone $penempatans)->whereIn('status', ['menunggu_dudi', 'menunggu_persetujuan'])->count();
+        $siswaBelumDitempatkan = $periodeAktif === null
+            ? 0
+            : Siswa::query()
+                ->whereDoesntHave('penempatans', fn ($query) => $query
+                    ->where('periode_pkl_id', $periodeAktif->id)
+                    ->where('status', 'disetujui'))
+                ->count();
+        $kuotaTerpakai = $penempatanDisetujui;
         $totalSiswa = Siswa::query()->count();
         $activeDudiIds = DudiSekolah::query()
             ->where('sekolah_id', app(TenantContext::class)->sekolahId())
@@ -47,23 +55,43 @@ class DashboardController extends Controller
             ->select('dudi_id');
         $totalDudi = Dudi::query()->where('aktif', true)->whereIn('id', $activeDudiIds)->count();
         $totalKuotaDudi = $periodeAktif
-            ? DudiKuota::query()->where('periode_pkl_id', $periodeAktif->id)->sum('kuota')
+            ? DudiKuota::query()
+                ->where('periode_pkl_id', $periodeAktif->id)
+                ->where('sekolah_id', app(TenantContext::class)->sekolahId())
+                ->whereIn('dudi_id', $activeDudiIds)
+                ->sum('kuota')
             : 0;
 
+        $isPeriodToday = $periodeAktif !== null
+            && $periodeAktif->tanggal_mulai->lte(today())
+            && $periodeAktif->tanggal_selesai->gte(today());
         $todayAbsensis = Absensi::query()->whereDate('tanggal', today());
-        if ($periodeAktif) {
+        if ($isPeriodToday) {
             $todayAbsensis->whereHas('siswa.penempatans', fn ($query) => $query
                 ->where('periode_pkl_id', $periodeAktif->id)
                 ->where('status', 'disetujui'));
+        } else {
+            $todayAbsensis->whereRaw('1 = 0');
         }
         $hadirToday = (clone $todayAbsensis)->where('status', 'Hadir')->count();
         $izinSakitToday = (clone $todayAbsensis)->whereIn('status', ['Izin', 'Sakit'])->count();
+        $expectedStudentsToday = 0;
+        if ($isPeriodToday) {
+            $expectedStudentsToday = (clone $penempatans)
+                ->where('status', 'disetujui')
+                ->get(['siswa_id', 'hari_kerja'])
+                ->unique('siswa_id')
+                ->filter(fn (Penempatan $placement): bool => in_array(today()->dayOfWeekIso, $placement->hari_kerja ?? [1, 2, 3, 4, 5], true))
+                ->count();
+        }
 
         $logbookQuery = Jurnal::query()->whereDate('tanggal', today())->where('is_draft', false);
-        if ($periodeAktif) {
+        if ($isPeriodToday) {
             $logbookQuery->whereHas('siswa.penempatans', fn ($query) => $query
                 ->where('periode_pkl_id', $periodeAktif->id)
                 ->where('status', 'disetujui'));
+        } else {
+            $logbookQuery->whereRaw('1 = 0');
         }
         $logbookToday = $logbookQuery->count();
         $needsAttention = (clone $todayAbsensis)
@@ -89,9 +117,9 @@ class DashboardController extends Controller
             return [
                 'nama' => $jurusan->nama_jurusan,
                 'total' => $total,
-                'disetujui' => (clone $penempatanJurusan)->where('status', 'disetujui')->count(),
-                'menunggu' => (clone $penempatanJurusan)->where('status', 'menunggu_persetujuan')->count(),
-                'belum' => max(0, $total - (clone $penempatanJurusan)->count()),
+                'disetujui' => (clone $penempatanJurusan)->where('status', 'disetujui')->distinct('siswa_id')->count('siswa_id'),
+                'menunggu' => (clone $penempatanJurusan)->whereIn('status', ['menunggu_dudi', 'menunggu_persetujuan'])->distinct('siswa_id')->count('siswa_id'),
+                'belum' => max(0, $total - (clone $penempatanJurusan)->where('status', 'disetujui')->distinct('siswa_id')->count('siswa_id')),
             ];
         });
 
@@ -105,9 +133,12 @@ class DashboardController extends Controller
             'totalPenempatan',
             'penempatanDisetujui',
             'penempatanMenunggu',
+            'siswaBelumDitempatkan',
+            'kuotaTerpakai',
             'totalDudi',
             'totalKuotaDudi',
             'hadirToday',
+            'expectedStudentsToday',
             'izinSakitToday',
             'logbookToday',
             'kendalaToday',

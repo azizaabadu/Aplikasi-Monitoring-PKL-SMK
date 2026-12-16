@@ -93,7 +93,11 @@ class AuthAndAdminAccountsTest extends TestCase
             'sekolah_id' => $school->id,
         ]);
         $this->assertTrue(Hash::check('PasswordUji123', $user->password));
-        $this->get(route('login'))->assertViewHas('canRegisterAdmin', true);
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertViewHas('canRegisterAdmin', true)
+            ->assertSee('admin-registration-tab-template')
+            ->assertSee('Daftarkan sekolah dan akun admin');
 
         $this->post(route('register.store'), array_merge(
             $this->registrationPayload('33334444', 'adminkedua'),
@@ -135,7 +139,12 @@ class AuthAndAdminAccountsTest extends TestCase
     {
         Config::set('auth.admin_registration_code', '');
 
-        $this->get(route('register'))->assertRedirect(route('login'));
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertDontSee('admin-registration-tab-template');
+        $this->get(route('register'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('status', 'Pendaftaran sekolah belum dibuka.');
         $this->post(route('register.store'), $this->registrationPayload('99990000', 'admintertutup'))
             ->assertForbidden();
         $this->assertDatabaseMissing('sekolahs', ['npsn' => '99990000']);
