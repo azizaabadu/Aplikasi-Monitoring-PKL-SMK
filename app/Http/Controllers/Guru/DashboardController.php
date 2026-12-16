@@ -58,17 +58,23 @@ class DashboardController extends Controller
         }
 
         $today = today()->toDateString();
-        $siswas = Siswa::query()
-            ->where('guru_id', $guru->id)
-            ->with([
-                'dudi:id,nama_dudi,alamat',
-                'absensis' => fn ($query) => $query->whereDate('tanggal', $today),
-                'jurnals' => fn ($query) => $query->whereDate('tanggal', $today)->latest(),
-                'penempatans.periodePkl',
-                'penempatans.dudi',
-            ])
+        $studentQuery = Siswa::query()->where('guru_id', $guru->id);
+        $studentRelationships = [
+            'dudi:id,nama_dudi,alamat',
+            'absensis' => fn ($query) => $query->whereDate('tanggal', $today),
+            'jurnals' => fn ($query) => $query->whereDate('tanggal', $today)->latest(),
+            'penempatans.periodePkl',
+            'penempatans.dudi',
+        ];
+        $siswas = (clone $studentQuery)
+            ->with($studentRelationships)
             ->orderBy('nama')
             ->get();
+        $siswasTable = (clone $studentQuery)
+            ->with($studentRelationships)
+            ->orderBy('nama')
+            ->paginate(5, ['*'], 'dashboard_siswa')
+            ->withQueryString();
 
         $expectedToday = $siswas->filter(function (Siswa $siswa): bool {
             $penempatanAktif = $siswa->penempatans->first(
@@ -113,6 +119,7 @@ class DashboardController extends Controller
 
         return view('guru.dashboard', [
             'siswas' => $siswas,
+            'siswasTable' => $siswasTable,
             'totalSiswa' => $siswas->count(),
             'expectedToday' => $expectedToday->count(),
             'hadirToday' => $hadirToday,

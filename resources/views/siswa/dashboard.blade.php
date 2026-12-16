@@ -18,7 +18,7 @@
 
         </div>
 
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-4">
           <div class="flex min-h-28 flex-col justify-between rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 shadow-sm">
             <div class="text-[10px] font-bold uppercase text-slate-400">Tingkat Hadir</div>
             <div class="text-xl font-black text-slate-900">{{ $attendanceRate }}%</div>

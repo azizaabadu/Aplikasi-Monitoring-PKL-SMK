@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Jurusan;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
+use App\Models\RubrikPenilaian;
 use App\Support\PenilaianFinalCalculator;
 use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -25,8 +27,13 @@ class PenilaianRekapController extends Controller
             ?? $periodes->firstWhere('status', 'berjalan')
             ?? $periodes->first();
         $jurusanList = Jurusan::query()->orderBy('nama_jurusan')->pluck('nama_jurusan');
+        $komponenRubrik = RubrikPenilaian::COMPONENTS;
+        $rubrikPenilaian = RubrikPenilaian::query()
+            ->orderBy('nilai_min')
+            ->get()
+            ->groupBy('komponen');
         $weights = $periodePkl
-            ? DB::table('bobot_nilai_periode')->where('sekolah_id', $periodePkl->sekolah_id)->where('periode_pkl_id', $periodePkl->id)->get()->keyBy('jurusan')
+            ? DB::table('bobot_nilai_periode')->where('periode_pkl_id', $periodePkl->id)->get()->keyBy('jurusan')
             : collect();
         $penempatans = $periodePkl
             ? Penempatan::query()
@@ -56,7 +63,6 @@ class PenilaianRekapController extends Controller
                 ->leftJoin('siswas', 'siswas.id', '=', 'audit_nilai_pkl.siswa_id')
                 ->leftJoin('users', 'users.id', '=', 'audit_nilai_pkl.user_id')
                 ->where('audit_nilai_pkl.periode_pkl_id', $periodePkl->id)
-                ->where('audit_nilai_pkl.sekolah_id', $periodePkl->sekolah_id)
                 ->orderByDesc('audit_nilai_pkl.created_at')
                 ->limit(30)
                 ->get([
@@ -66,7 +72,8 @@ class PenilaianRekapController extends Controller
             : collect();
 
         return view('admin.rekapitulasi-nilai', compact(
-            'periodes', 'periodePkl', 'jurusanList', 'weights', 'rows', 'missingCount', 'unlockedCount', 'auditHistory'
+            'periodes', 'periodePkl', 'jurusanList', 'weights', 'rows', 'missingCount', 'unlockedCount', 'auditHistory',
+            'komponenRubrik', 'rubrikPenilaian'
         ));
     }
 
@@ -90,17 +97,21 @@ class PenilaianRekapController extends Controller
             $period = PeriodePkl::query()->lockForUpdate()->findOrFail($periodePkl->id);
             abort_if($period->nilai_dirilis_at !== null, 409, 'Bobot tidak dapat diubah setelah nilai dirilis.');
 
-            DB::table('bobot_nilai_periode')->updateOrInsert(
-                ['sekolah_id' => $period->sekolah_id, 'periode_pkl_id' => $period->id, 'jurusan' => $data['jurusan']],
-                [
-                    'bobot_dudi_teknis' => $data['bobot_dudi_teknis'],
-                    'bobot_dudi_sikap' => $data['bobot_dudi_sikap'],
-                    'bobot_guru_laporan' => $data['bobot_guru_laporan'],
-                    'diubah_oleh' => $request->user()->id,
-                    'updated_at' => now(),
-                    'created_at' => now(),
-                ],
-            );
+            $uniqueBy = ['periode_pkl_id' => $period->id, 'jurusan' => $data['jurusan']];
+            $values = [
+                'bobot_dudi_teknis' => $data['bobot_dudi_teknis'],
+                'bobot_dudi_sikap' => $data['bobot_dudi_sikap'],
+                'bobot_guru_laporan' => $data['bobot_guru_laporan'],
+                'diubah_oleh' => $request->user()->id,
+                'updated_at' => now(),
+                'created_at' => now(),
+            ];
+
+            if (Schema::hasColumn('bobot_nilai_periode', 'sekolah_id')) {
+                $values['sekolah_id'] = $period->sekolah_id;
+            }
+
+            DB::table('bobot_nilai_periode')->updateOrInsert($uniqueBy, $values);
         });
 
         return to_route('admin.rekapitulasi-nilai', ['periode_id' => $periodePkl->id])->with('status', 'Bobot nilai berhasil disimpan.');
@@ -136,15 +147,20 @@ class PenilaianRekapController extends Controller
             $period->update(['nilai_dirilis_at' => now(), 'nilai_dirilis_oleh' => $request->user()->id]);
 
             foreach ($placements as $placement) {
-                DB::table('audit_nilai_pkl')->insert([
-                    'sekolah_id' => $placement->sekolah_id,
+                $auditRecord = [
                     'periode_pkl_id' => $period->id,
                     'siswa_id' => $placement->siswa_id,
                     'user_id' => $request->user()->id,
                     'aksi' => 'nilai_dirilis',
                     'created_at' => now(),
                     'updated_at' => now(),
-                ]);
+                ];
+
+                if (Schema::hasColumn('audit_nilai_pkl', 'sekolah_id')) {
+                    $auditRecord['sekolah_id'] = $placement->sekolah_id;
+                }
+
+                DB::table('audit_nilai_pkl')->insert($auditRecord);
             }
         });
 
@@ -160,8 +176,7 @@ class PenilaianRekapController extends Controller
             $lockedPlacement = Penempatan::query()->lockForUpdate()->findOrFail($penempatan->id);
             abort_if($lockedPlacement->nilai_terkunci_at === null, 409, 'Nilai siswa ini belum dikunci.');
             $lockedPlacement->update(['nilai_terkunci_at' => null, 'nilai_terkunci_oleh' => null]);
-            DB::table('audit_nilai_pkl')->insert([
-                'sekolah_id' => $lockedPlacement->sekolah_id,
+            $auditRecord = [
                 'periode_pkl_id' => $lockedPlacement->periode_pkl_id,
                 'siswa_id' => $lockedPlacement->siswa_id,
                 'user_id' => $request->user()->id,
@@ -169,7 +184,13 @@ class PenilaianRekapController extends Controller
                 'alasan' => $data['alasan'],
                 'created_at' => now(),
                 'updated_at' => now(),
-            ]);
+            ];
+
+            if (Schema::hasColumn('audit_nilai_pkl', 'sekolah_id')) {
+                $auditRecord['sekolah_id'] = $lockedPlacement->sekolah_id;
+            }
+
+            DB::table('audit_nilai_pkl')->insert($auditRecord);
         });
 
         return to_route('admin.rekapitulasi-nilai', ['periode_id' => $penempatan->periode_pkl_id])->with('status', 'Kunci nilai dibuka kembali dengan alasan tercatat. Pembimbing dapat memperbarui nilai.');

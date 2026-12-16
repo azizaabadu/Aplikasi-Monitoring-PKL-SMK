@@ -22,14 +22,13 @@
     <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
 <body class="role-glass-shell bg-slate-100 font-sans text-slate-900 antialiased overflow-hidden selection:bg-sky-500 selection:text-white">
-  @include('layouts.partials.mobile-menu-backdrop')
 
   @php($periodeParam = request()->filled('periode_id') ? ['periode_id' => request('periode_id')] : [])
 
-  <div class="h-screen flex overflow-hidden">
+  <div class="flex h-dvh min-h-0 overflow-hidden">
 
     <!-- SIDEBAR NAVIGASI KIRI (SAMA PERSIS DENGAN ROLE LAINNYA) -->
-    <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-screen w-72 shrink-0 -translate-x-full flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 transition-transform duration-300 lg:sticky lg:top-0 lg:z-30 lg:h-screen lg:w-64 lg:translate-x-0">
+    <aside class="hidden h-dvh w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 lg:flex lg:z-30">
       <div class="p-6 space-y-6 overflow-y-auto">
         <!-- Logo Portal -->
         @include('layouts.partials.brand', ['href' => route('kepsek.dashboard', $periodeParam), 'caption' => 'Portal Monitoring Vokasi'])
@@ -107,15 +106,15 @@
     </aside>
 
     <!-- KONTEN UTAMA (TERMASUK HEADER TOPBAR) -->
-    <div class="flex-1 flex flex-col h-screen min-w-0 overflow-hidden">
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
 
       <!-- HEADER UTAMA -->
-      <header class="sticky top-0 bg-white/95 backdrop-blur border-b border-slate-200/80 shrink-0 z-30 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <header class="z-30 flex shrink-0 items-center justify-between gap-2 border-b border-slate-200/80 bg-white px-3 py-2.5 shadow-sm sm:gap-4 sm:px-6 sm:py-3.5">
         
         <!-- Sisi Kiri: Tombol Mobile Menu & Judul Panel -->
         <div class="flex items-center gap-3">
-          <button type="button" data-mobile-menu-toggle aria-controls="mobile-navigation" aria-expanded="false" aria-label="Buka menu navigasi" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 lg:hidden">
-            <i class="fa-solid fa-bars text-sm"></i>
+          <button type="button" data-mobile-sidebar-toggle="mobile-sidebar-kepsek" aria-controls="mobile-sidebar-kepsek" aria-expanded="false" aria-label="Buka menu kepala sekolah" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-sky-600 lg:hidden">
+            <i class="fa-solid fa-bars text-sm" aria-hidden="true"></i>
           </button>
           <a href="{{ route('kepsek.dashboard') }}" class="flex items-center lg:hidden"><img src="{{ asset('images/pkl-id-icon.svg') }}" alt="" aria-hidden="true" class="h-10 w-10 rounded-xl shadow-sm"></a>
           <div class="hidden sm:block">
@@ -168,8 +167,26 @@
         </div>
       </header>
 
+      @include('layouts.partials.mobile-sidebar', [
+        'id' => 'mobile-sidebar-kepsek',
+        'title' => 'Navigasi Kepala Sekolah',
+        'homeRoute' => 'kepsek.dashboard',
+        'breakpointVisibility' => 'lg:hidden',
+        'footerTitle' => 'SMK Negeri 1 Batam',
+        'footerCaption' => 'Kepala Sekolah',
+        'items' => [
+          ['route' => 'kepsek.dashboard', 'label' => 'Beranda / Dashboard', 'icon' => 'fa-house'],
+          ['route' => 'kepsek.penempatan', 'label' => 'Persetujuan Penempatan', 'icon' => 'fa-clipboard-check'],
+          ['route' => 'kepsek.monitoring', 'label' => 'Monitoring Kehadiran', 'icon' => 'fa-chart-line'],
+          ['route' => 'kepsek.feedback', 'label' => 'Umpan Balik DUDI', 'icon' => 'fa-comment-dots'],
+          ['route' => 'kepsek.penilaian', 'label' => 'Rekapitulasi Nilai', 'icon' => 'fa-award'],
+          ['route' => 'kepsek.mitra', 'label' => 'Data Mitra & DUDI', 'icon' => 'fa-building'],
+          ['route' => 'kepsek.pengaturan', 'label' => 'Pengaturan', 'icon' => 'fa-gear'],
+        ],
+      ])
+
       <!-- Area Konten yang Bisa Di-scroll -->
-      <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+      <main class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-6 lg:p-8">
         @yield('content')
       </main>
 
