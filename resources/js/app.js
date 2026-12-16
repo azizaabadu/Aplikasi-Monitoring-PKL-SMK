@@ -1,26 +1,5 @@
 import './shared/ui.js';
 
-fitur-ui-siswa
-document.addEventListener('click', (event) => {
-    const toggle = event.target.closest('[data-mobile-sidebar-toggle]');
-    const close = event.target.closest('[data-mobile-sidebar-close]');
-    const drawerLink = event.target.closest('[data-mobile-sidebar-link]');
-
-    if (toggle) {
-        const drawer = document.getElementById(toggle.dataset.mobileSidebarToggle);
-
-        if (!drawer) {
-            return;
-        }
-
-        const isOpening = drawer.classList.contains('hidden');
-        drawer.classList.toggle('hidden', !isOpening);
-        drawer.setAttribute('aria-hidden', String(!isOpening));
-        toggle.setAttribute('aria-expanded', String(isOpening));
-
-        if (isOpening) {
-            drawer.querySelector('[data-mobile-sidebar-link]')?.focus();
-
 let mobileMenuLocksBodyScroll = false;
 
 const closeMobileMenu = () => {
@@ -46,12 +25,45 @@ document.addEventListener('click', (event) => {
         return;
     }
 
-    const toggle = event.target.closest('[data-mobile-menu-toggle]');
+    const sidebarToggle = event.target.closest('[data-mobile-sidebar-toggle]');
+    const sidebarClose = event.target.closest('[data-mobile-sidebar-close]');
+    const drawerLink = event.target.closest('[data-mobile-sidebar-link]');
 
-    if (toggle) {
+    if (sidebarToggle) {
+        const drawer = document.getElementById(sidebarToggle.dataset.mobileSidebarToggle);
+
+        if (!drawer) {
+            return;
+        }
+
+        const isOpening = drawer.classList.contains('hidden');
+        drawer.classList.toggle('hidden', !isOpening);
+        drawer.setAttribute('aria-hidden', String(!isOpening));
+        sidebarToggle.setAttribute('aria-expanded', String(isOpening));
+
+        if (isOpening) {
+            drawer.querySelector('[data-mobile-sidebar-link]')?.focus();
+        }
+
+        return;
+    }
+
+    if (sidebarClose || drawerLink) {
+        const drawer = event.target.closest('[id][aria-hidden]') ?? document.querySelector('[id][aria-hidden="false"]');
+
+        if (drawer) {
+            drawer.classList.add('hidden');
+            drawer.setAttribute('aria-hidden', 'true');
+            document.querySelector(`[data-mobile-sidebar-toggle="${drawer.id}"]`)?.setAttribute('aria-expanded', 'false');
+        }
+    }
+
+    const menuToggle = event.target.closest('[data-mobile-menu-toggle]');
+
+    if (menuToggle) {
         const menu = document.querySelector('[data-mobile-menu]');
         const backdrop = document.querySelector('[data-mobile-menu-close]');
-        const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+        const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
 
         if (!menu || !backdrop) {
             return;
@@ -63,32 +75,22 @@ document.addEventListener('click', (event) => {
 
         menu.classList.toggle('-translate-x-full', isOpen);
         backdrop.classList.toggle('hidden', isOpen);
-        toggle.setAttribute('aria-expanded', String(!isOpen));
+        menuToggle.setAttribute('aria-expanded', String(!isOpen));
         if (!isOpen) {
             document.body.classList.add('overflow-hidden');
         } else {
-            closeMobileMenu(); main
+            closeMobileMenu();
         }
 
         return;
     }
- fitur-ui-siswa
-    if (close || drawerLink) {
-        const drawer = event.target.closest('[id][aria-hidden]') ?? document.querySelector('[id][aria-hidden="false"]');
 
-        if (drawer) {
-            drawer.classList.add('hidden');
-            drawer.setAttribute('aria-hidden', 'true');
-            document.querySelector(`[data-mobile-sidebar-toggle="${drawer.id}"]`)?.setAttribute('aria-expanded', 'false');
-        }
     if (event.target.closest('[data-mobile-menu-close]')) {
         closeMobileMenu();
- main
     }
 });
 
 document.addEventListener('keydown', (event) => {
- fitur-ui-siswa
     if (event.key !== 'Escape') {
         return;
     }
@@ -102,10 +104,7 @@ document.addEventListener('keydown', (event) => {
         toggle.focus();
     });
 
-    if (event.key === 'Escape') {
-        closeMobileMenu();
-    }
- main
+    closeMobileMenu();
 });
 
 const pageModules = new Map([
