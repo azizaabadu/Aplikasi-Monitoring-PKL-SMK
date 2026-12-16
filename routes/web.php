@@ -35,6 +35,7 @@ use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SetCurrentAcademicYear;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\View;
 
 Route::get('/', function () {
     return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
@@ -118,7 +119,11 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::post('/rekapitulasi-nilai/{periodePkl}/rilis', [PenilaianRekapController::class, 'release'])->name('rekapitulasi-nilai.release');
         Route::patch('/rekapitulasi-nilai/penempatan/{penempatan}/buka', [PenilaianRekapController::class, 'reopen'])->name('rekapitulasi-nilai.reopen');
         Route::get('/laporan/nilai.csv', [AdminExportController::class, 'grades'])->name('laporan.nilai');
-        Route::redirect('/pengaturan-akun', '/admin/accounts')->name('pengaturan-akun');
+        Route::get('/informasi-sekolah', function (Request $request): View {
+            return view('admin.informasi-sekolah', [
+                'sekolah' => $request->user()->sekolah,
+            ]);
+        })->name('informasi-sekolah');
 
         Route::apiResource('dudis', DudiController::class)->except(['store', 'destroy']);
 

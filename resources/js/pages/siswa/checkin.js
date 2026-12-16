@@ -3,7 +3,7 @@ const radar = document.getElementById('student-geofence-radar');
 const LOCATION_READING_KEY = 'student-geofence-reading';
 
 if (form && radar) {
-    const radiusMeters = Number(radar.dataset.radiusMeters || 5);
+    const radiusMeters = Number(radar.dataset.radiusMeters || 100);
     const locationButton = document.getElementById('scan-student-location');
     const locationMessage = document.getElementById('geofence-message');
     const zoneStatus = document.getElementById('geofence-zone-status');
@@ -33,6 +33,25 @@ if (form && radar) {
             * Math.sin(longitudeDelta / 2) ** 2;
 
         return earthRadiusMeters * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
+    }
+
+    function placeRadarMarker(marker, latitudeDifference, longitudeDifference, distance, insideZone) {
+        const stage = radar.querySelector('[data-radar-stage]');
+        const zone = radar.querySelector('[data-geofence-zone]');
+        const direction = Math.atan2(-latitudeDifference, longitudeDifference);
+        const markerRadius = marker.offsetWidth / 2;
+        const zoneRadius = zone.offsetWidth / 2;
+        const maximumRadius = Math.min(stage.clientWidth, stage.clientHeight) / 2 - markerRadius - 8;
+        const markerDistance = insideZone
+            ? Math.min(zoneRadius - markerRadius - 4, (distance / radiusMeters) * (zoneRadius - markerRadius - 4))
+            : Math.min(maximumRadius, zoneRadius + markerRadius + 8);
+
+        marker.style.left = `${stage.clientWidth / 2 + Math.cos(direction) * markerDistance}px`;
+        marker.style.top = `${stage.clientHeight / 2 + Math.sin(direction) * markerDistance}px`;
+        marker.classList.toggle('bg-emerald-500', insideZone);
+        marker.classList.toggle('ring-emerald-500/20', insideZone);
+        marker.classList.toggle('bg-rose-600', !insideZone);
+        marker.classList.toggle('ring-rose-600/20', !insideZone);
     }
 
     function writeLocationToForm(reading) {
@@ -178,12 +197,9 @@ if (form && radar) {
         const longitudeDifference = (longitude - officeLongitude) * Math.PI / 180
             * 6371000 * Math.cos(officeLatitude * Math.PI / 180);
         const marker = document.getElementById('student-radar-marker');
-        const markerLeft = Math.max(3, Math.min(97, 50 + longitudeDifference / (radiusMeters * 2) * 100));
-        const markerTop = Math.max(3, Math.min(97, 50 - latitudeDifference / (radiusMeters * 2) * 100));
 
         marker.classList.remove('hidden');
-        marker.style.left = `${markerLeft}%`;
-        marker.style.top = `${markerTop}%`;
+        placeRadarMarker(marker, latitudeDifference, longitudeDifference, distance, insideZone);
         document.getElementById('gps-accuracy').textContent = `Akurasi GPS ± ${Math.round(accuracy)} meter`;
         document.getElementById('geofence-coordinates').textContent = `${Math.abs(latitude).toFixed(6)}° ${latitude >= 0 ? 'N' : 'S'}, ${Math.abs(longitude).toFixed(6)}° ${longitude >= 0 ? 'E' : 'W'}`;
         document.getElementById('geofence-distance').textContent = `${Math.round(distance)} meter (${insideZone ? 'Aman' : 'Di luar zona'})`;
