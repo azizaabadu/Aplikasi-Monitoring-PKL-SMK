@@ -120,7 +120,7 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::get('/laporan/nilai.csv', [AdminExportController::class, 'grades'])->name('laporan.nilai');
         Route::redirect('/pengaturan-akun', '/admin/accounts')->name('pengaturan-akun');
 
-        Route::apiResource('dudis', DudiController::class)->except('destroy');
+        Route::apiResource('dudis', DudiController::class)->except(['store', 'destroy']);
 
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
@@ -187,7 +187,6 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::get('/kehadiran', [DudiDashboardController::class, 'kehadiran'])->name('kehadiran');
         Route::get('/umpan-balik', [DudiDashboardController::class, 'feedback'])->name('feedback');
         Route::post('/umpan-balik', [DudiDashboardController::class, 'storeFeedback'])->name('feedback.store');
-        Route::get('/umpan-balik/create', fn () => redirect()->route('dudi.feedback'))->name('umpan-balik.create');
         Route::get('/penilaian', [DudiDashboardController::class, 'penilaian'])->name('penilaian');
         Route::post('/penilaian/{siswa}', [DudiDashboardController::class, 'storePenilaian'])->name('penilaian.store');
         Route::put('/penilaian/{siswa}', [DudiDashboardController::class, 'storePenilaian'])->name('penilaian.update');

@@ -287,7 +287,7 @@ class DashboardController extends Controller
      */
     public function pengaturan(Request $request): View
     {
-        $user = $request->user();
+        $user = $request->user()->load('sekolah');
 
         return view('kepsek.pengaturan', compact('user'));
     }

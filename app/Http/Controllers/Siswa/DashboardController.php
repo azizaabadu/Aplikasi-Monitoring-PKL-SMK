@@ -69,8 +69,10 @@ class DashboardController extends Controller
 
     public function pengaturan(Request $request): View
     {
+        $user = $request->user();
+        $siswa = $user->siswa()->with(['guru', 'dudi'])->first();
 
-        return view('siswa.pengaturan', ['user' => $request->user()]);
+        return view('siswa.pengaturan', compact('user', 'siswa'));
     }
 
     public function updatePassword(Request $request): RedirectResponse

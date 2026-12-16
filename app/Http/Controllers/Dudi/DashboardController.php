@@ -611,7 +611,8 @@ class DashboardController extends Controller
         $location = $request->validate([
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
-            'accuracy_meters' => ['required', 'numeric', 'min:0', 'max:5'],
+            'source' => ['required', Rule::in(['gps', 'google_maps'])],
+            'accuracy_meters' => [Rule::requiredIf($request->input('source') === 'gps'), 'nullable', 'numeric', 'min:0', 'max:5'],
         ]);
         $now = now();
 

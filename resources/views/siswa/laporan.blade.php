@@ -20,9 +20,49 @@
 
         @if (! $siswa)
             <section class="rounded-3xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Profil siswa belum terhubung ke akun ini. Hubungi admin sekolah agar data dapat ditautkan.</section>
-        @elseif (! $periodePkl)
-            <section class="rounded-3xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Belum ada penempatan yang disetujui. Laporan dan rekap nilai akan tersedia setelah penempatan Anda disahkan.</section>
         @else
+            <section class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="timeline-title">
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-sky-700"><span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span>Progres PKL</p>
+                        <h2 id="timeline-title" class="mt-1 text-base font-extrabold text-slate-900">Tahapan Laporan &amp; Rekapitulasi</h2>
+                    </div>
+                    @if ($periodePkl)
+                        <span class="rounded-full bg-sky-50 px-3 py-1 text-[10px] font-extrabold text-sky-700">TA {{ $periodePkl->tahun_ajaran }}</span>
+                    @endif
+                </div>
+                <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    @foreach ($statusCards as $statusCard)
+                        @php
+                            $statusTone = match ($statusCard['status']) {
+                                'selesai' => ['card' => 'border-emerald-200 bg-emerald-50/60', 'badge' => 'bg-emerald-100 text-emerald-800', 'bar' => 'bg-emerald-500'],
+                                'proses' => ['card' => 'border-amber-200 bg-amber-50/60', 'badge' => 'bg-amber-100 text-amber-800', 'bar' => 'bg-amber-500'],
+                                default => ['card' => 'border-slate-200 bg-slate-50/80', 'badge' => 'bg-slate-200 text-slate-700', 'bar' => 'bg-slate-400'],
+                            };
+                            $statusLabel = match ($statusCard['status']) {
+                                'selesai' => 'Selesai',
+                                'proses' => 'Dalam proses',
+                                default => 'Belum dimulai',
+                            };
+                        @endphp
+                        <a href="{{ $statusCard['href'] }}" class="flex min-h-36 flex-col justify-between gap-3 rounded-2xl border p-4 transition hover:-translate-y-0.5 hover:shadow-sm {{ $statusTone['card'] }}">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/80 text-slate-700"><i class="fa-solid {{ $statusCard['status'] === 'selesai' ? 'fa-circle-check' : ($statusCard['status'] === 'proses' ? 'fa-clock' : 'fa-circle') }} text-sm" aria-hidden="true"></i></span>
+                                <span class="rounded-full px-2.5 py-1 text-[10px] font-extrabold {{ $statusTone['badge'] }}">{{ $statusLabel }}</span>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-900">{{ $statusCard['title'] }}</h3>
+                                <p class="mt-1 min-h-8 text-xs leading-relaxed text-slate-600">{{ $statusCard['description'] }}</p>
+                                <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-white/80"><div class="h-full rounded-full {{ $statusTone['bar'] }}" style="width: {{ max(0, min(100, (int) $statusCard['progress'])) }}%"></div></div>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+
+            @if (! $periodePkl)
+                <section class="rounded-3xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Belum ada penempatan yang disetujui. Isi rekap logbook dan nilai akan tersedia setelah penempatan Anda disahkan.</section>
+            @else
             <section class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
                 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                     <div><p class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-600"><span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>Progres Data PKL</p><h2 class="mt-1 text-base font-extrabold text-slate-900">Status Logbook &amp; Rekap Nilai</h2></div>
@@ -120,6 +160,7 @@
                     <div class="border-t border-slate-100 p-4">{{ $logbooks->links('shared.partials.numbered-pagination') }}</div>
                 @endif
             </section>
+            @endif
         @endif
     </div>
 
