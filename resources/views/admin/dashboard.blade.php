@@ -84,7 +84,7 @@
       </div>
       <div class="text-[10px] text-slate-500 flex items-center justify-between">
         <span>Menunggu persetujuan: <strong class="text-amber-600">{{ $penempatanMenunggu }}</strong></span>
-        <span>Belum ditempatkan: <strong class="text-rose-600">{{ max(0, $totalSiswa - $totalPenempatan) }}</strong></span>
+        <span>Belum ditempatkan: <strong class="text-rose-600">{{ $siswaBelumDitempatkan }}</strong></span>
       </div>
       <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
         <div class="h-full rounded-full bg-[#13294B]" style="width: {{ $totalSiswa > 0 ? min(100, round(($penempatanDisetujui / $totalSiswa) * 100, 1)) : 0 }}%"></div>
@@ -100,12 +100,12 @@
         </span>
       </div>
       <div class="flex items-baseline gap-1.5">
-        <span class="text-3xl font-black text-slate-900">{{ $totalPenempatan }}</span>
+        <span class="text-3xl font-black text-slate-900">{{ $kuotaTerpakai }}</span>
         <span class="text-xs font-bold text-emerald-600">/ {{ $totalKuotaDudi }} Kursi ({{ $totalDudi }} Mitra)</span>
       </div>
-      <div class="text-[10px] text-slate-500">Sisa kuota tersedia: <strong class="text-slate-800">{{ max(0, $totalKuotaDudi - $totalPenempatan) }} kursi</strong> lintas jurusan</div>
+      <div class="text-[10px] text-slate-500">Sisa kuota tersedia: <strong class="text-slate-800">{{ max(0, $totalKuotaDudi - $kuotaTerpakai) }} kursi</strong> lintas jurusan</div>
       <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-        <div class="h-full rounded-full bg-emerald-500" style="width: {{ $totalKuotaDudi > 0 ? min(100, round(($totalPenempatan / $totalKuotaDudi) * 100, 1)) : 0 }}%"></div>
+        <div class="h-full rounded-full bg-emerald-500" style="width: {{ $totalKuotaDudi > 0 ? min(100, round(($kuotaTerpakai / $totalKuotaDudi) * 100, 1)) : 0 }}%"></div>
       </div>
     </div>
 
@@ -118,15 +118,16 @@
         </span>
       </div>
       <div class="flex items-baseline gap-1.5">
-        <span class="text-3xl font-black text-slate-900">{{ $totalSiswa > 0 ? round(($hadirToday / $totalSiswa) * 100, 1) : 0 }}%</span>
+        <span class="text-3xl font-black text-slate-900">{{ $expectedStudentsToday > 0 ? round(($hadirToday / $expectedStudentsToday) * 100, 1) : 0 }}%</span>
         <span class="text-xs font-semibold text-slate-400">Hadir Check-in</span>
       </div>
       <div class="text-[10px] text-slate-500 flex items-center justify-between">
-        <span>Logbook terkirim: <strong class="text-teal-700">{{ $logbookToday }}</strong></span>
+        <span>{{ $hadirToday }}/{{ $expectedStudentsToday }} hadir</span>
+        <span>Logbook: <strong class="text-teal-700">{{ $logbookToday }}</strong></span>
         <span>Izin/Sakit: <strong class="text-amber-600">{{ $izinSakitToday }}</strong></span>
       </div>
       <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-        <div class="h-full rounded-full bg-teal-600" style="width: {{ $totalSiswa > 0 ? min(100, round(($hadirToday / $totalSiswa) * 100, 1)) : 0 }}%"></div>
+        <div class="h-full rounded-full bg-teal-600" style="width: {{ $expectedStudentsToday > 0 ? min(100, round(($hadirToday / $expectedStudentsToday) * 100, 1)) : 0 }}%"></div>
       </div>
     </div>
 

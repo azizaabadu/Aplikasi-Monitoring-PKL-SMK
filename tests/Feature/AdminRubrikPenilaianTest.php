@@ -33,7 +33,7 @@ class AdminRubrikPenilaianTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.rekapitulasi-nilai'))
             ->assertOk()
-            ->assertSee('Panduan Penilaian DUDI')
+            ->assertSee('Panduan Penilaian')
             ->assertSee('href="'.route('admin.rubrik-penilaian').'"', false);
     }
 

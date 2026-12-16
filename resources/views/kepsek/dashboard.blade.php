@@ -17,7 +17,7 @@
                     Selamat Datang, {{ auth()->user()->name ?? 'Bapak Kepala Sekolah' }}
                 </h1>
                 <p class="max-w-2xl text-xs text-slate-300 sm:text-sm leading-relaxed">
-                    Ringkasan eksekutif pemantauan Praktik Kerja Lapangan (PKL) seluruh kompetensi keahlian SMKN 1 Batam periode <strong class="text-white">{{ $periodeAktif->tahun_ajaran ?? config('app.academic_year') }}</strong>.
+                    Ringkasan eksekutif pemantauan Praktik Kerja Lapangan (PKL) kompetensi keahlian {{ $sekolah?->nama_sekolah ?? 'sekolah Anda' }} periode <strong class="text-white">{{ $periodeAktif?->tahun_ajaran ?? config('app.academic_year', 'belum ditetapkan') }}</strong>.
                 </p>
             </div>
 
@@ -54,11 +54,11 @@
         <!-- Total Siswa -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
             <div class="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
-                <span>Total Siswa PKL</span>
+                <span>Total Siswa Terdaftar</span>
                 <i class="fa-solid fa-users text-sky-600 text-base"></i>
             </div>
             <div class="text-3xl font-black text-slate-900">{{ $totalSiswa }}</div>
-            <div class="text-[11px] text-slate-500 font-medium">Terdaftar pada periode aktif</div>
+            <div class="text-[11px] text-slate-500 font-medium">Seluruh siswa di sekolah</div>
         </div>
 
         <!-- Penempatan Disetujui -->

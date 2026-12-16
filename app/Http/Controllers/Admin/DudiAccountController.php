@@ -12,28 +12,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 
 class DudiAccountController extends Controller
 {
-    public function index(): View
+    public function index(): RedirectResponse
     {
-        $schoolId = $this->schoolId();
-        abort_unless(Sekolah::query()->whereKey($schoolId)->where('aktif', true)->exists(), 403);
-        $accountsByRole = User::query()
-            ->where(function ($query) use ($schoolId): void {
-                $query->where('sekolah_id', $schoolId)
-                    ->orWhereHas('dudiProfiles', fn ($profiles) => $profiles->where('dibuat_oleh_sekolah_id', $schoolId));
-            })
-            ->with('dudiProfiles:id,nama_dudi')
-            ->orderBy('name')
-            ->get()
-            ->groupBy('peran');
-
-        return view('admin.dudi-accounts', [
-            'accountsByRole' => $accountsByRole,
-            'roles' => User::ROLES,
-        ]);
+        return to_route('admin.accounts.index');
     }
 
     public function store(Request $request): RedirectResponse
