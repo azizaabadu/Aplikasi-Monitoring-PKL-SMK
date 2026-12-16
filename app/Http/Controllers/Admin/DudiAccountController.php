@@ -12,32 +12,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 
 class DudiAccountController extends Controller
 {
-    public function index(): View
+    public function index(): RedirectResponse
     {
-        $schoolId = $this->schoolId();
-        abort_unless(Sekolah::query()->whereKey($schoolId)->where('aktif', true)->exists(), 403);
-        $dudis = Dudi::query()->where('dibuat_oleh_sekolah_id', $schoolId)
-            ->whereHas('dibuatOlehSekolah', fn ($query) => $query->where('aktif', true))
-            ->with(['users', 'latestPartnershipRequest'])
-            ->orderBy('nama_dudi')
-            ->paginate(12);
-        $availableDudis = Dudi::query()
-            ->where('dibuat_oleh_sekolah_id', $schoolId)
-            ->where('aktif', true)
-            ->orderBy('nama_dudi')
-            ->get(['id', 'nama_dudi']);
-        $availableUsers = User::query()
-            ->where('peran', 'pembimbing_dudi')
-            ->where('aktif', true)
-            ->whereDoesntHave('dudiProfiles')
-            ->orderBy('name')
-            ->get(['id', 'name', 'username', 'email']);
-
-        return view('admin.dudi-accounts', compact('dudis', 'availableDudis', 'availableUsers'));
+        return to_route('admin.accounts.index');
     }
 
     public function store(Request $request): RedirectResponse

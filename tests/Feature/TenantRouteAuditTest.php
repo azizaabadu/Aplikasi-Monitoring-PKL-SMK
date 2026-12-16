@@ -108,12 +108,15 @@ class TenantRouteAuditTest extends TestCase
         $admin = User::factory()->create(['peran' => 'admin', 'sekolah_id' => $school->id]);
         $student = User::factory()->create(['peran' => 'siswa', 'sekolah_id' => $school->id]);
 
-        foreach (['admin.monitoring-pembimbing', 'admin.rekapitulasi-nilai'] as $routeName) {
+        foreach ([
+            'admin.monitoring-pembimbing' => 'Belum ada data guru pembimbing.',
+            'admin.rekapitulasi-nilai' => 'Belum ada penempatan disetujui pada periode ini.',
+        ] as $routeName => $emptyState) {
             $this->actingAs($admin)->get(route($routeName))
                 ->assertOk()
                 ->assertDontSee('Dra. Sri Wahyuni, M.Pd')
                 ->assertDontSee('382')
-                ->assertSee('database');
+                ->assertSee($emptyState);
         }
 
         $this->actingAs($admin)->get(route('admin.pengaturan-akun'))
@@ -123,7 +126,7 @@ class TenantRouteAuditTest extends TestCase
             ->assertOk()
             ->assertDontSee('Rizky Pratama')
             ->assertDontSee('Laporan_PKL_RizkyPratama')
-            ->assertSee('database');
+            ->assertSee('Laporan Akhir & Rekapitulasi PKL');
     }
 
     private function school(string $name, string $npsn): Sekolah

@@ -11,6 +11,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        html { scroll-padding-block: 1rem; }
+        input, select { scroll-margin-block: 1rem; }
 
         @keyframes breath-left {
             0%, 100% { transform: translateY(0px); }
@@ -86,17 +88,26 @@
                 animation: none;
             }
         }
+
+        @media (max-width: 639px) {
+            .char-3d-left,
+            .char-3d-right { animation-duration: 6s; }
+            .hand-a,
+            .hand-b { animation-duration: 0.9s; }
+            .ambient-float { animation: none; }
+            .screen-glow { animation-duration: 3.5s; }
+        }
     </style>
 </head>
-<body class="flex min-h-screen items-center justify-center bg-slate-100 p-4 text-slate-900 antialiased sm:p-6">
-    <div class="grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white shadow-2xl lg:min-h-[620px] lg:grid-cols-2">
+<body class="flex min-h-[100svh] items-start justify-center overflow-y-auto bg-slate-100 p-3 text-slate-900 antialiased sm:min-h-screen sm:p-6 lg:items-center">
+    <div class="grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl sm:rounded-[2rem] lg:min-h-[620px] lg:grid-cols-2">
 
         <!-- PANEL KANAN: Form Masuk -->
-        <section class="order-2 flex flex-col justify-between bg-white p-6 sm:p-10 lg:order-2 lg:px-12 lg:py-11">
-            <div class="max-w-md w-full mx-auto space-y-5 my-auto">
+        <section class="order-2 flex flex-col justify-between bg-white p-4 sm:p-10 lg:order-2 lg:px-12 lg:py-11">
+            <div class="my-0 mx-auto w-full max-w-md space-y-4 sm:my-auto sm:space-y-5">
                 <!-- Judul Sambutan -->
                 <div class="space-y-1.5 pt-1">
-                    <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Selamat Datang Kembali!</h1>
+                    <h1 class="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">Selamat Datang Kembali!</h1>
                     <p class="text-xs text-slate-500 leading-relaxed">
                         Masuk ke portal PKL SMK untuk mengakses presensi, logbook, dan lembar penilaian berkala.
                     </p>
@@ -123,7 +134,7 @@
                 @endif
 
                 <!-- Form Login -->
-                <form action="{{ route('login.store') }}" method="POST" class="space-y-4">
+                <form action="{{ route('login.store') }}" method="POST" class="space-y-3 sm:space-y-4">
                     @csrf
 
                     <!-- Pilih Peran -->
@@ -131,7 +142,7 @@
                         <label for="peran" class="block text-xs font-bold text-slate-700 mb-1.5">Masuk Sebagai / Peran Akun</label>
                         <div class="relative">
                             <i class="fa-regular fa-id-badge text-slate-400 text-sm absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
-                            <select id="peran" name="peran" required class="w-full appearance-none rounded-xl border border-slate-200 bg-white pl-10 pr-9 py-2.5 text-xs font-semibold text-slate-800 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-500/15 transition">
+                            <select id="peran" name="peran" required class="min-h-12 w-full appearance-none rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-9 text-sm font-semibold text-slate-800 transition focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-500/15 sm:min-h-0 sm:py-2.5 sm:text-xs">
                                 @foreach ($roles as $role => $label)
                                     <option value="{{ $role }}" @selected(old('peran', 'siswa') === $role)>{{ $label }}</option>
                                 @endforeach
@@ -145,7 +156,7 @@
                         <label for="username" class="block text-xs font-bold text-slate-700 mb-1.5">NISN / NIP / Username</label>
                         <div class="relative">
                             <i class="fa-regular fa-circle-user text-slate-400 text-sm absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
-                            <input id="username" name="username" type="text" value="{{ old('username') }}" maxlength="255" autocomplete="username" placeholder="Contoh: 0058291823" required class="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-500/15 transition">
+                            <input id="username" name="username" type="text" value="{{ old('username') }}" maxlength="255" autocomplete="username" placeholder="Contoh: 0058291823" required class="min-h-12 w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-3.5 text-base font-semibold text-slate-800 placeholder:text-slate-400 transition focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-500/15 sm:min-h-0 sm:py-2.5 sm:text-xs">
                         </div>
                     </div>
 
@@ -157,8 +168,8 @@
                         </div>
                         <div class="relative">
                             <i class="fa-solid fa-lock text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
-                            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••••••" required class="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-10 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-500/15 transition">
-                            <button type="button" id="togglePasswordBtn" aria-label="Tampilkan atau sembunyikan kata sandi" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
+                            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••••••" required class="min-h-12 w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-12 text-base font-semibold text-slate-800 placeholder:text-slate-400 transition focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-500/15 sm:min-h-0 sm:py-2.5 sm:pr-10 sm:text-xs">
+                            <button type="button" id="togglePasswordBtn" aria-label="Tampilkan atau sembunyikan kata sandi" class="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center text-slate-400 hover:text-slate-700 sm:right-3 sm:h-auto sm:w-auto sm:p-1">
                                 <i id="togglePasswordIcon" class="fa-regular fa-eye text-sm" aria-hidden="true"></i>
                             </button>
                         </div>
@@ -173,7 +184,7 @@
                     </div>
 
                     <!-- Tombol Masuk -->
-                    <button type="submit" class="w-full py-3 rounded-xl bg-[#0F2444] hover:bg-[#17335E] text-white text-xs font-bold shadow-md shadow-slate-900/10 transition flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2">
+                    <button type="submit" class="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0F2444] py-3 text-sm font-bold text-white shadow-md shadow-slate-900/10 transition hover:bg-[#17335E] focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 sm:min-h-0 sm:text-xs">
                         <span>Masuk ke Dashboard</span>
                         <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
                     </button>
@@ -196,7 +207,7 @@
                 @endif
 
                 <!-- Info Kendala Kredensial -->
-                <div id="kendala-kredensial" class="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3.5 flex items-start gap-3">
+                <div id="kendala-kredensial" class="hidden items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3.5 sm:flex">
                     <div class="w-6 h-6 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5 text-xs">
                         <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
                     </div>
@@ -210,7 +221,7 @@
             </div>
 
             <!-- Footer Kanan -->
-            <div class="max-w-md w-full mx-auto pt-6 mt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
+            <div class="mx-auto mt-4 hidden w-full max-w-md flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-6 text-[10px] text-slate-400 sm:flex">
                 <div>
                     <div class="font-semibold text-slate-500">&copy; {{ date('Y') }} PKL.ID</div>
                     <div>Kemendikbudristek RI</div>
@@ -226,7 +237,7 @@
         </section>
 
         <!-- PANEL KIRI: Logo di Kiri Atas + Animasi 3D Realistis Siswa & Siswi SMK -->
-        <section aria-label="Portal Monitoring Vokasi untuk siswa SMK" class="relative order-1 flex min-h-[380px] flex-col justify-between overflow-hidden bg-gradient-to-b from-[#08264E] via-[#0E437A] to-[#0A5FA0] p-6 text-white sm:p-8 lg:order-1 lg:min-h-[620px]">
+        <section aria-label="Portal Monitoring Vokasi untuk siswa SMK" class="relative order-1 flex min-h-[140px] flex-col justify-between overflow-hidden bg-gradient-to-b from-[#08264E] via-[#0E437A] to-[#0A5FA0] p-3 text-white sm:min-h-[380px] sm:p-8 lg:order-1 lg:min-h-[620px]">
             <!-- Cahaya Latar -->
             <div class="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rounded-full bg-sky-300/15 blur-3xl"></div>
             <div class="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-cyan-400/20 blur-3xl"></div>
@@ -237,8 +248,8 @@
             </div>
 
             <!-- Animasi 3D Proporsi Remaja SMK -->
-            <div class="relative z-10 my-auto flex flex-col items-center justify-center py-2 text-center">
-                <svg viewBox="0 0 480 350" role="img" aria-labelledby="smk-3d-title smk-3d-desc" class="w-full max-w-[385px] drop-shadow-2xl">
+            <div class="relative z-10 my-auto flex flex-col items-center justify-center py-1 text-center sm:py-2">
+                <svg viewBox="0 0 480 350" role="img" aria-labelledby="smk-3d-title smk-3d-desc" class="w-full max-w-[96px] drop-shadow-2xl sm:max-w-[300px] lg:max-w-[385px]">
                     <title id="smk-3d-title">Animasi 3D siswa dan siswi SMK dengan laptop</title>
                     <desc id="smk-3d-desc">Ilustrasi 3D berproporsi remaja siswa laki-laki dan siswi SMK berseragam putih abu-abu bekerja dengan laptop di meja.</desc>
                     <defs>
@@ -412,7 +423,7 @@
                 </svg>
 
                 <!-- Badge & Judul Bawah -->
-                <div class="relative z-10 mt-1 max-w-sm">
+                <div class="relative z-10 mt-1 hidden max-w-sm sm:block">
                     <span class="inline-flex items-center gap-2 rounded-full border border-sky-200/25 bg-[#1B4A77]/80 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-sky-100 backdrop-blur-sm">
                         <span class="h-1.5 w-1.5 rounded-full bg-cyan-300"></span> SMK Teknologi &amp; Industri
                     </span>
@@ -422,7 +433,7 @@
             </div>
 
             <!-- Footer Kiri -->
-            <div class="relative z-10 flex items-center justify-between border-t border-white/15 pt-3.5 text-[10px] font-medium text-sky-100/75">
+            <div class="relative z-10 hidden items-center justify-between border-t border-white/15 pt-3.5 text-[10px] font-medium text-sky-100/75 sm:flex">
                 <span>Portal Monitoring Vokasi</span>
                 <span>PKL.ID</span>
             </div>

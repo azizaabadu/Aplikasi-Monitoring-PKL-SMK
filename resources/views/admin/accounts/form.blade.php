@@ -92,7 +92,7 @@
                             <select id="jurusan" name="jurusan" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100">
                                 <option value="">Pilih jurusan</option>
                                 @foreach ($jurusanOptions as $jurusan)
-                                    <option value="{{ $jurusan->nama_jurusan }}" @selected(old('jurusan', $user?->siswa?->jurusan) === $jurusan->nama_jurusan)>{{ $jurusan->nama_jurusan }}</option>
+                                    <option value="{{ $jurusan }}" @selected(old('jurusan', $user?->siswa?->jurusan) === $jurusan)>{{ $jurusan }}</option>
                                 @endforeach
                             </select>
                             @error('jurusan')<p class="mt-1 text-xs text-rose-700">{{ $message }}</p>@enderror
