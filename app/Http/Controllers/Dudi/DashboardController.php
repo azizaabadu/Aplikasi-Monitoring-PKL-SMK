@@ -102,30 +102,30 @@ class DashboardController extends Controller
     protected function assignedStudents(Dudi $dudi, ?int $periodId = null, ?int $schoolId = null, array $periodIdsBySchool = []): Builder
     {
         return Siswa::query()
-            ->whereHas('penempatans', function ($query) use ($dudi, $periodId, $schoolId, $periodIdsBySchool): void {
+            ->whereHas('penempatans', function (Builder $query) use ($dudi, $periodId, $schoolId, $periodIdsBySchool): void {
                 $query->where('dudi_id', $dudi->id)
                     ->where('status', 'disetujui')
-                    ->when($schoolId !== null, fn ($q) => $q->where('sekolah_id', $schoolId))
-                    ->when($periodId !== null, fn ($q) => $q->where('periode_pkl_id', $periodId));
+                    ->when($schoolId !== null, fn (Builder $q) => $q->where('sekolah_id', $schoolId))
+                    ->when($periodId !== null, fn (Builder $q) => $q->where('periode_pkl_id', $periodId));
 
                 if ($periodId === null && ! empty($periodIdsBySchool)) {
-                    $this->constrainSchoolPeriods($query->getQuery(), $periodIdsBySchool, 'penempatans');
+                    $this->constrainSchoolPeriods($query, $periodIdsBySchool, 'penempatans');
                 }
             });
     }
 
-    protected function constrainSchoolPeriods(QueryBuilder $query, array $periodIdsBySchool, string $table): QueryBuilder
+    protected function constrainSchoolPeriods(mixed $query, array $periodIdsBySchool, string $table): mixed
     {
         if (empty($periodIdsBySchool)) {
             return $query;
         }
 
-        return $query->where(function (QueryBuilder $nested) use ($periodIdsBySchool, $table): void {
+        return $query->where(function ($nested) use ($periodIdsBySchool, $table): void {
             foreach ($periodIdsBySchool as $schoolId => $periodId) {
                 if ($periodId === null) {
                     continue;
                 }
-                $nested->orWhere(function (QueryBuilder $item) use ($table, $schoolId, $periodId): void {
+                $nested->orWhere(function ($item) use ($table, $schoolId, $periodId): void {
                     $item->where("{$table}.sekolah_id", (int) $schoolId)
                         ->where("{$table}.periode_pkl_id", (int) $periodId);
                 });
@@ -153,7 +153,7 @@ class DashboardController extends Controller
             ->exists();
     }
 
-    protected function markDudiMenuItemsAsRead(int $userId, string $menu, Builder $itemsQuery): void
+    protected function markDudiMenuItemsAsRead(int $userId, string $menu, Builder|QueryBuilder $itemsQuery): void
     {
         // Hook opsional jika proyek memakai tabel penanda baca menu DUDI.
     }
@@ -678,12 +678,12 @@ class DashboardController extends Controller
                 'penempatans' => function ($query) use ($dudi, $periodIdsBySchool, $selectedSchoolId): void {
                     $query->forDudi($dudi->id)->where('dudi_id', $dudi->id)->where('status', 'disetujui')
                         ->when($selectedSchoolId !== null, fn ($placementQuery) => $placementQuery->where('sekolah_id', $selectedSchoolId));
-                    $this->constrainSchoolPeriods($query->getQuery(), $periodIdsBySchool, 'penempatans');
+                    $this->constrainSchoolPeriods($query, $periodIdsBySchool, 'penempatans');
                     $query->with('periodePkl:id,sekolah_id,nilai_dirilis_at');
                 },
                 'penilaians' => function ($query) use ($partnerSchools, $periodIdsBySchool): void {
                     $query->where('penilai', 'Industri')->whereIn('sekolah_id', $partnerSchools->modelKeys());
-                    $this->constrainSchoolPeriods($query->getQuery(), $periodIdsBySchool, 'penilaians');
+                    $this->constrainSchoolPeriods($query, $periodIdsBySchool, 'penilaians');
                 },
             ])
             ->orderBy('nama')->paginate(15);
