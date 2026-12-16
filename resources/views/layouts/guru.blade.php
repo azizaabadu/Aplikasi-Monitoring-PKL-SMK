@@ -4,24 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard Guru Pembimbing - PKL.ID')</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
+    @vite('resources/css/app.css')
 </head>
- fitur-ui-siswa
 <body class="bg-slate-100 font-sans antialiased text-slate-900">
     <div class="flex min-h-dvh flex-col overflow-x-hidden lg:h-dvh lg:min-h-0 lg:flex-row lg:overflow-hidden">
         <!-- Sidebar Guru Pembimbing -->
         <aside class="hidden w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 lg:flex lg:h-dvh">
-
-<body class="role-glass-shell bg-slate-100 font-sans antialiased text-slate-900">
-    @include('layouts.partials.mobile-menu-backdrop')
-    <div class="flex h-dvh min-h-0 overflow-hidden">
-        <!-- Sidebar Guru Pembimbing -->
-        <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-dvh w-72 shrink-0 -translate-x-full flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:w-64 lg:translate-x-0">
- main
             <div class="flex min-h-0 flex-1 flex-col gap-6 p-5">
                 <!-- Brand / Logo -->
                 @include('layouts.partials.brand', ['href' => route('guru.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
@@ -88,7 +78,6 @@
         <!-- Main Content Area -->
         <div class="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
             <!-- Topbar -->
- fitur-ui-siswa
             <header class="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2.5 shadow-xs sm:px-6 sm:py-3">
                 <div class="flex shrink-0 items-center gap-2 lg:hidden">
                     <button type="button" data-mobile-sidebar-toggle="mobile-sidebar-guru" aria-controls="mobile-sidebar-guru" aria-expanded="false" aria-label="Buka menu guru" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-sky-600">
@@ -97,13 +86,6 @@
                     <span class="text-sm font-black text-[#0F1E38]">PKL.ID</span>
                 </div>
                 <form method="GET" action="{{ route('search') }}" class="hidden min-w-0 w-full max-w-md flex-1 sm:block">
-            <header class="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-3 py-2.5 shadow-sm backdrop-blur sm:px-6">
-                <div class="flex min-w-0 items-center gap-2.5">
-                    <button type="button" data-mobile-menu-toggle aria-controls="mobile-navigation" aria-expanded="false" aria-label="Buka menu navigasi" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 lg:hidden"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
-                    <a href="{{ route('guru.dashboard') }}" class="flex items-center lg:hidden"><img src="{{ asset('images/pkl-id-icon.svg') }}" alt="" aria-hidden="true" class="h-10 w-10 rounded-xl shadow-sm"></a>
-                </div>
-                <form method="GET" action="{{ route('search') }}" class="order-last w-full sm:order-none sm:ml-4 sm:mr-auto sm:w-1/3">
- main
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
                         <input name="q" type="text" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, logbook..." class="w-full bg-slate-100 text-xs rounded-xl pl-9 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500/20 border border-slate-200">
@@ -134,8 +116,8 @@
                 'title' => 'Navigasi Guru',
                 'homeRoute' => 'guru.dashboard',
                 'breakpointVisibility' => 'lg:hidden',
-                'footerTitle' => auth()->user()->name ?? 'Guru Pembimbing',
-                'footerCaption' => 'Guru Pembimbing',
+                'footerTitle' => $sekolahAktif?->nama_sekolah ?? 'Sekolah belum diatur',
+                'footerCaption' => $sekolahAktif?->npsn ? 'NPSN: '.$sekolahAktif->npsn : 'Guru Pembimbing',
                 'items' => [
                     ['route' => 'guru.dashboard', 'label' => 'Beranda / Dashboard', 'icon' => 'fa-house'],
                     ['route' => 'guru.presensi', 'label' => 'Presensi & Kehadiran', 'icon' => 'fa-clipboard-check'],

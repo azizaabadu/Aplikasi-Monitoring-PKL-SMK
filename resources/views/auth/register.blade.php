@@ -166,7 +166,6 @@
         }
     </style>
 </head>
-fitur-ui-siswa
 <body class="min-h-screen bg-slate-100 px-4 py-10 text-slate-900">
     <main class="mx-auto w-full max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <header class="mb-6">
