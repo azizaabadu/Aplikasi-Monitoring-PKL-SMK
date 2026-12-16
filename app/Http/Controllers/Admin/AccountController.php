@@ -190,7 +190,7 @@ class AccountController extends Controller
             'roles' => User::ROLES,
             'studentOptions' => Siswa::query()->orderBy('nama')->get(['id', 'nama', 'nis', 'kelas']),
             'teacherOptions' => Guru::query()->whereHas('user', fn (Builder $query) => $query->where('aktif', true))->orderBy('nama')->get(['id', 'nama', 'nip']),
-            'jurusanOptions' => Jurusan::query()->orderBy('nama_jurusan')->get(['id', 'nama_jurusan']),
+            'jurusanOptions' => $this->availableMajors(),
             'dudiOptions' => Dudi::query()
                 ->where('aktif', true)
                 ->where('dibuat_oleh_sekolah_id', app(TenantContext::class)->sekolahId())
@@ -199,6 +199,26 @@ class AccountController extends Controller
                 ->get(['id', 'nama_dudi']),
             'linkedStudentIds' => $user?->orangTua->pluck('siswa_id')->all() ?? [],
         ];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function availableMajors(): array
+    {
+        return Jurusan::query()
+            ->pluck('nama_jurusan')
+            ->merge(Siswa::query()
+                ->whereNotNull('jurusan')
+                ->where('jurusan', '<>', '')
+                ->distinct()
+                ->pluck('jurusan'))
+            ->map(fn (string $major): string => trim($major))
+            ->filter()
+            ->unique(fn (string $major): string => mb_strtolower($major))
+            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
+            ->all();
     }
 
     private function accountsForCurrentSchool(): Builder
@@ -239,7 +259,7 @@ class AccountController extends Controller
             'siswa' => [
                 'nis' => ['required', 'string', 'max:255', Rule::unique('siswas', 'nis')->where('sekolah_id', $sekolahId)->ignore($user?->siswa?->id)],
                 'kelas' => ['required', 'string', 'max:255'],
-                'jurusan' => ['required', 'string', 'max:255', Rule::exists('jurusan', 'nama_jurusan')->where('sekolah_id', $sekolahId)],
+                'jurusan' => ['required', 'string', 'max:255', Rule::in($this->availableMajors())],
                 'alamat' => ['nullable', 'string', 'max:5000'],
                 'kontak' => ['nullable', 'string', 'max:255'],
                 'guru_id' => [
