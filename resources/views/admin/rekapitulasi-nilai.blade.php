@@ -3,7 +3,6 @@
 @section('title', 'Rekapitulasi Nilai PKL - PKL.ID')
 
 @section('content')
- fitur-ui-siswa
   <div class="space-y-5">
     <header class="flex flex-wrap items-end justify-between gap-3">
       <div><p class="text-xs font-semibold text-slate-500">Admin / Rekapitulasi Nilai</p><h1 id="page-title" class="mt-1 text-2xl font-black text-slate-900">Rekap Nilai PKL</h1><p class="mt-1 text-sm text-slate-600">Pantau kelengkapan nilai, atur bobot, dan rilis nilai periode.</p></div>
@@ -153,5 +152,4 @@
             </section>
         @endif
     </div>
- main
 @endsection
