@@ -202,7 +202,7 @@ class ParentPortalTest extends TestCase
         ]))
             ->assertOk()
             ->assertSee('Bukan hari kerja')
-            ->assertSee('Tanggal ini bukan jadwal masuk PKL ananda.');
+            ->assertSee('Tanggal ini bukan jadwal masuk PKL anak.');
 
         $this->get(route('orangtua.kehadiran', ['bulan' => $today->format('Y-m')]))
             ->assertOk()

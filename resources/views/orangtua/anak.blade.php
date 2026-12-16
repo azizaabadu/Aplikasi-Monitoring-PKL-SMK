@@ -25,7 +25,7 @@
         </p>
         <h1 class="mt-1 text-xl font-black text-slate-950 sm:text-2xl">{{ $siswa->nama }}</h1>
         <p class="mt-1 text-xs text-slate-600">{{ $siswa->kelas }} {{ $siswa->jurusan }} · Periode {{ $periodeAktif?->tahun_ajaran ?? 'belum tersedia' }}</p>
-        <p class="mt-2 text-xs leading-relaxed text-slate-700">Halaman ini menampilkan kehadiran, logbook, umpan balik yang boleh dilihat, dan nilai ananda. Akun orang tua tidak mengubah data.</p>
+        <p class="mt-2 text-xs leading-relaxed text-slate-700">Halaman ini menampilkan kehadiran, logbook, umpan balik yang boleh dilihat, dan nilai anak. Akun orang tua tidak mengubah data.</p>
     </section>
 
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">

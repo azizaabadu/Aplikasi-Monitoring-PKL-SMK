@@ -15,7 +15,7 @@
     @if (auth()->user()->peran === 'orang_tua')
         <section aria-labelledby="buat-percakapan" class="space-y-4">
             <div>
-                <h2 id="buat-percakapan" class="text-lg font-extrabold text-slate-950">Hubungi pembimbing ananda</h2>
+                <h2 id="buat-percakapan" class="text-lg font-extrabold text-slate-950">Hubungi pembimbing anak</h2>
                 <p class="mt-1 text-sm text-slate-600">Pilih guru atau pembimbing di tempat PKL untuk memulai percakapan pribadi.</p>
             </div>
             @forelse ($children as $child)

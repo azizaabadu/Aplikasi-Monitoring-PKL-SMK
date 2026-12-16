@@ -1,6 +1,6 @@
 @extends('layouts.orangtua')
 
-@section('title', 'Presensi & Kehadiran Ananda - Portal Orang Tua')
+@section('title', 'Presensi & Kehadiran Anak - Portal Orang Tua')
 
 @section('content')
 <div class="space-y-4">
@@ -216,7 +216,7 @@
                                     <p class="mt-2 text-xs leading-relaxed text-slate-700">Belum ada check-in tercatat pada jadwal hari kerja ini. Status ini belum otomatis ditetapkan sebagai Alfa.</p>
                                 @endif
                             @elseif ($anak['penempatan_aktif'])
-                                <p class="mt-2 text-xs leading-relaxed text-slate-700">Tanggal ini bukan jadwal masuk PKL ananda.</p>
+                                <p class="mt-2 text-xs leading-relaxed text-slate-700">Tanggal ini bukan jadwal masuk PKL anak.</p>
                             @else
                                 <p class="mt-2 text-xs leading-relaxed text-slate-700">Belum ada catatan presensi atau penempatan PKL yang disetujui untuk tanggal ini.</p>
                             @endif
@@ -229,7 +229,7 @@
         </div>
     @empty
         <section class="rounded-2xl border border-amber-200 bg-amber-50 p-8 text-center">
-            <h1 class="text-base font-extrabold text-slate-950">Data ananda belum terhubung</h1>
+            <h1 class="text-base font-extrabold text-slate-950">Data anak belum terhubung</h1>
             <p class="mt-2 text-xs text-slate-700">Hubungi administrator sekolah agar akun orang tua dihubungkan dengan profil siswa.</p>
         </section>
     @endforelse

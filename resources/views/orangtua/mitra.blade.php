@@ -1,6 +1,6 @@
 @extends('layouts.orangtua')
 
-@section('title', 'Mitra & Pembimbing Ananda - Portal Orang Tua')
+@section('title', 'Mitra & Pembimbing Anak - Portal Orang Tua')
 
 @section('content')
 <div class="space-y-4">
@@ -58,7 +58,7 @@
             </section>
         @else
             <section class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-xs text-amber-950">
-                Belum ada penempatan yang disetujui untuk ananda pada periode ini. Informasi mitra akan tampil setelah penempatan disetujui sekolah.
+                Belum ada penempatan yang disetujui untuk anak pada periode ini. Informasi mitra akan tampil setelah penempatan disetujui sekolah.
             </section>
         @endif
 
@@ -119,7 +119,7 @@
         </section>
     @empty
         <section class="rounded-2xl border border-amber-200 bg-amber-50 p-8 text-center">
-            <h1 class="text-base font-extrabold text-slate-950">Data ananda belum terhubung</h1>
+            <h1 class="text-base font-extrabold text-slate-950">Data anak belum terhubung</h1>
             <p class="mt-2 text-xs text-slate-700">Hubungi administrator sekolah agar akun orang tua dihubungkan dengan profil siswa.</p>
         </section>
     @endforelse

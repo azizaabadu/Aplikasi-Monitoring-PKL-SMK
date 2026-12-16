@@ -38,7 +38,7 @@
                         <span>Home</span>
                     </a>
 
-                    <!-- 2. Presensi & Kehadiran Ananda -->
+                    <!-- 2. Presensi & Kehadiran Anak -->
                     <a href="{{ route('orangtua.kehadiran') }}"
                        @if (request()->routeIs('orangtua.kehadiran')) aria-current="page" @endif
                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 {{ request()->routeIs('orangtua.kehadiran') ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-extrabold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">

@@ -1,6 +1,6 @@
 @extends('layouts.orangtua')
 
-@section('title', 'Logbook Ananda - Portal Orang Tua')
+@section('title', 'Logbook Anak - Portal Orang Tua')
 
 @section('content')
 <div class="space-y-4">
@@ -50,7 +50,7 @@
         <div class="grid gap-6 lg:grid-cols-3">
             <section class="space-y-4 lg:col-span-2">
                 <div>
-                    <h2 class="text-sm font-extrabold text-slate-950">Catatan kegiatan ananda</h2>
+                    <h2 class="text-sm font-extrabold text-slate-950">Catatan kegiatan anak</h2>
                     <p class="mt-1 text-sm text-slate-600">Catatan terkirim dapat menunggu pengesahan, disahkan, atau perlu revisi. Draf dan catatan internal pembimbing tidak ditampilkan.</p>
                 </div>
                 @forelse ($anak['recent_journals'] as $journal)
@@ -118,7 +118,7 @@
         </div>
     @empty
         <section class="rounded-2xl border border-amber-200 bg-amber-50 p-8 text-center">
-            <h1 class="text-base font-extrabold text-slate-950">Data ananda belum terhubung</h1>
+            <h1 class="text-base font-extrabold text-slate-950">Data anak belum terhubung</h1>
             <p class="mt-2 text-xs text-slate-700">Hubungi administrator sekolah agar akun orang tua dihubungkan dengan profil siswa.</p>
         </section>
     @endforelse

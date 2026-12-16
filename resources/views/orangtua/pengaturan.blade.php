@@ -37,7 +37,7 @@
 
     <section class="space-y-4">
         <div>
-            <h2 class="text-sm font-extrabold text-slate-950">Ananda yang terhubung</h2>
+            <h2 class="text-sm font-extrabold text-slate-950">Anak yang terhubung</h2>
             <p class="mt-1 text-xs text-slate-600">Informasi ini berasal dari profil orang tua/wali yang tercatat untuk masing-masing siswa.</p>
         </div>
         @forelse ($anakAnak as $anak)

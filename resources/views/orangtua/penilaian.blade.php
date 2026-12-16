@@ -1,6 +1,6 @@
 @extends('layouts.orangtua')
 
-@section('title', 'Penilaian PKL Ananda - Portal Orang Tua')
+@section('title', 'Penilaian PKL Anak - Portal Orang Tua')
 
 @section('content')
 <div class="mx-auto max-w-6xl space-y-4">
@@ -10,7 +10,7 @@
                 <a href="{{ route('orangtua.dashboard') }}" class="hover:text-sky-700">Beranda</a>
                 <span class="px-1">/</span> Evaluasi & Nilai
             </p>
-            <h1 class="mt-1 text-xl font-black text-slate-950 sm:text-2xl">Penilaian PKL Ananda</h1>
+            <h1 class="mt-1 text-xl font-black text-slate-950 sm:text-2xl">Penilaian PKL Anak</h1>
             <p class="mt-1 text-xs text-slate-600">Periode {{ $periodeAktif?->tahun_ajaran ?? 'belum tersedia' }}</p>
         </div>
         <button type="button" onclick="window.print()" class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">

@@ -1,6 +1,6 @@
 @extends('layouts.orangtua')
 
-@section('title', 'Ringkasan Magang Ananda - Portal Orang Tua')
+@section('title', 'Ringkasan Magang Anak - Portal Orang Tua')
 
 @section('content')
 <div class="mx-auto w-full max-w-7xl space-y-4 text-xs">
@@ -218,7 +218,7 @@
             <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-amber-700" aria-hidden="true">
                 <i class="fa-solid fa-user-group text-lg"></i>
             </span>
-            <h1 class="mt-4 text-base font-extrabold text-slate-950">Data ananda belum terhubung</h1>
+            <h1 class="mt-4 text-base font-extrabold text-slate-950">Data anak belum terhubung</h1>
             <p class="mt-2 text-xs leading-relaxed text-slate-700">Silakan hubungi Tata Usaha atau administrator PKL sekolah agar akun Bapak/Ibu dihubungkan dengan data siswa.</p>
         </section>
     @endforelse
