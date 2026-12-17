@@ -272,7 +272,7 @@ if (form && radar) {
         if (!locationIsRecent || !locationReading.insideZone) {
             event.preventDefault();
             locationMessage.textContent = 'Periksa lokasi terlebih dahulu. Lokasi wajib berada dalam radius kantor DUDI dan hanya berlaku 1 menit.';
-            radar.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            radar.scrollIntoView({ behavior: 'auto', block: 'start' });
 
             return;
         }
@@ -281,7 +281,7 @@ if (form && radar) {
             event.preventDefault();
             selfieStatus.textContent = 'Aktifkan kamera dan ambil foto selfie sebelum menyimpan presensi Hadir.';
             selfieStatus.classList.add('text-rose-600');
-            document.getElementById('selfie-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('attendance-selfie-section').scrollIntoView({ behavior: 'auto', block: 'start' });
         }
     });
 

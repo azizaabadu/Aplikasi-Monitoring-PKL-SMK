@@ -29,12 +29,12 @@
     </style>
     @vite('resources/css/app.css')
 </head>
-<body class="min-h-dvh overflow-x-hidden bg-slate-100 font-sans text-slate-900 antialiased lg:h-dvh lg:overflow-hidden">
+<body class="min-h-dvh overflow-x-hidden bg-slate-100 font-sans text-slate-900 antialiased">
 
-  <div class="flex min-h-dvh flex-col overflow-x-hidden lg:h-dvh lg:min-h-0 lg:flex-row lg:overflow-hidden">
+  <div class="flex min-h-dvh flex-col overflow-x-hidden lg:flex-row">
 
     <!-- SIDEBAR NAVIGASI KIRI (TETAP DIAM SAAT KONTEN DI-SCROLL) -->
-    <aside class="hidden h-dvh w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 lg:flex">
+    <aside class="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 lg:flex">
       <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6">
         <!-- Logo Portal -->
         @include('layouts.partials.brand', ['href' => route('siswa.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
@@ -89,7 +89,7 @@
     </aside>
 
     <!-- KONTEN UTAMA (TERMASUK HEADER DINAMIS) -->
-    <div class="flex min-h-dvh min-w-0 flex-1 flex-col lg:h-dvh lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
+    <div class="flex min-h-dvh min-w-0 flex-1 flex-col">
 
       <!-- HEADER UTAMA -->
       <header class="sticky top-0 z-30 flex shrink-0 items-center justify-between gap-2 border-b border-slate-200/80 bg-white px-3 py-2.5 shadow-sm sm:gap-4 sm:px-6 sm:py-3.5">

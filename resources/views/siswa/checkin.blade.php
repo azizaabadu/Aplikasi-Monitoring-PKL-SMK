@@ -58,7 +58,7 @@
     </div>
   @endif
 
-  <section id="student-geofence-radar" data-office-latitude="{{ $officeLocation?->latitude }}" data-office-longitude="{{ $officeLocation?->longitude }}" data-radius-meters="{{ $radiusMeters }}" data-temporary-test-location="{{ $temporaryOfficeLocation ? 'true' : 'false' }}" class="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:grid-cols-2 lg:p-6">
+  <section id="student-geofence-radar" data-office-latitude="{{ $officeLocation?->latitude }}" data-office-longitude="{{ $officeLocation?->longitude }}" data-radius-meters="{{ $radiusMeters }}" data-temporary-test-location="{{ $temporaryOfficeLocation ? 'true' : 'false' }}" class="scroll-mt-4 grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:grid-cols-2 lg:p-6">
     <div>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="flex items-center gap-2 text-sm font-extrabold text-slate-900"><i class="fa-solid fa-location-dot text-sky-700" aria-hidden="true"></i>Geofence &amp; Radar Posisi Siswa</h2>
@@ -227,7 +227,7 @@
           @enderror
         </div>
 
-        <section class="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4" aria-labelledby="selfie-title">
+        <section id="attendance-selfie-section" class="scroll-mt-4 space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4" aria-labelledby="selfie-title">
           <div>
             <h3 id="selfie-title" class="text-xs font-extrabold text-slate-900"><i class="fa-solid fa-camera mr-1.5 text-sky-700" aria-hidden="true"></i>Foto Selfie Presensi</h3>
             <p id="selfie-help" class="mt-1 text-[10px] leading-relaxed text-slate-500">Foto wajib untuk status Hadir. Aktifkan kamera, lalu ambil foto sebelum menyimpan presensi.</p>
@@ -393,7 +393,7 @@
   </div>
 
   <!-- RIWAYAT PRESENSI & TABEL -->
-  <div id="riwayat-presensi" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+  <div id="riwayat-presensi" class="scroll-mt-20 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
     <div class="p-5 border-b border-slate-100 flex items-center justify-between">
       <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
         <i class="fa-solid fa-list-check text-sky-600"></i>
