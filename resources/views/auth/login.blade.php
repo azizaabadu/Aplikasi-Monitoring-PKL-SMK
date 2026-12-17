@@ -229,8 +229,13 @@
             </div>
         </section>
 
+ fitur-ui-siswa
+        <!-- PANEL KIRI: Logo di Kiri Atas + Animasi Siswa & Siswi SMK PPLG Berdiri Memegang Laptop (Navy) -->
+        <section aria-label="Portal Monitoring Vokasi untuk siswa SMK" class="relative order-1 flex min-h-[140px] flex-col justify-between overflow-hidden bg-gradient-to-b from-[#08264E] via-[#0E437A] to-[#0A5FA0] p-3 text-white sm:min-h-[380px] sm:p-8 lg:order-1 lg:min-h-[620px]">
+
         <!-- PANEL KIRI: Logo di Kiri Atas + Animasi 3D Realistis Siswa & Siswi SMK -->
         <section aria-label="Portal Monitoring Vokasi untuk siswa SMK" class="relative order-1 flex min-h-[160px] flex-col justify-between overflow-hidden bg-gradient-to-b from-[#08264E] via-[#0E437A] to-[#0A5FA0] p-3 text-white sm:min-h-[380px] sm:p-8 lg:order-1 lg:min-h-[620px]">
+ main
             <!-- Cahaya Latar -->
             <div class="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rounded-full bg-sky-300/15 blur-3xl"></div>
             <div class="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-cyan-400/20 blur-3xl"></div>
@@ -240,11 +245,17 @@
                 @include('layouts.partials.brand', ['href' => route('login'), 'caption' => 'Portal Monitoring Vokasi'])
             </div>
 
-            <!-- Animasi 3D Proporsi Remaja SMK -->
+            <!-- Animasi Siswa & Siswi SMK PPLG Berdiri Memegang Laptop (Baju Navy, Layar Menghadap Siswa) -->
             <div class="relative z-10 my-auto flex flex-col items-center justify-center py-1 text-center sm:py-2">
+ fitur-ui-siswa
+                <svg viewBox="0 0 480 350" role="img" aria-labelledby="smk-3d-title smk-3d-desc" class="w-full max-w-[96px] drop-shadow-2xl sm:max-w-[300px] lg:max-w-[385px]">
+                    <title id="smk-3d-title">Animasi siswa dan siswi SMK PPLG berdiri sambil memegang laptop</title>
+                    <desc id="smk-3d-desc">Ilustrasi siswa laki-laki dan siswi SMK jurusan Pengembangan Perangkat Lunak dan Gim (PPLG) berseragam navy berdiri sambil memegang laptop dengan layar menghadap siswa.</desc>
+
                 <svg viewBox="0 0 480 350" role="img" aria-labelledby="smk-3d-title smk-3d-desc" class="hidden w-full max-w-[96px] drop-shadow-2xl sm:block sm:max-w-[300px] lg:max-w-[385px]">
                     <title id="smk-3d-title">Animasi 3D siswa dan siswi SMK dengan laptop</title>
                     <desc id="smk-3d-desc">Ilustrasi 3D berproporsi remaja siswa laki-laki dan siswi SMK berseragam putih abu-abu bekerja dengan laptop di meja.</desc>
+main
                     <defs>
                         <!-- Shading Kulit 3D -->
                         <linearGradient id="skin3d" x1="0" y1="0" x2="1" y2="1">
@@ -253,14 +264,14 @@
                             <stop offset="100%" stop-color="#C8825B" />
                         </linearGradient>
 
-                        <!-- Shading Kemeja Putih 3D -->
+                        <!-- Shading Baju Kejuruan PPLG Navy -->
                         <linearGradient id="shirt3d" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#FFFFFF" />
-                            <stop offset="70%" stop-color="#E2E8F0" />
-                            <stop offset="100%" stop-color="#CBD5E1" />
+                            <stop offset="0%" stop-color="#1E3A5F" />
+                            <stop offset="70%" stop-color="#0F2444" />
+                            <stop offset="100%" stop-color="#0A1A2E" />
                         </linearGradient>
 
-                        <!-- Shading Seragam Abu-abu / Gelap 3D -->
+                        <!-- Shading Celana/Rok Seragam Abu-abu Gelap -->
                         <linearGradient id="uniform3d" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0%" stop-color="#475569" />
                             <stop offset="55%" stop-color="#334155" />
@@ -274,16 +285,18 @@
                             <stop offset="100%" stop-color="#0F172A" />
                         </linearGradient>
 
-                        <!-- Shading Laptop Metal & Layar -->
+                        <!-- Shading Punggung Lid Laptop (menghadap siswa) -->
+                        <linearGradient id="lidBack3d" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#1B3556" />
+                            <stop offset="55%" stop-color="#0E2240" />
+                            <stop offset="100%" stop-color="#06122A" />
+                        </linearGradient>
+
+                        <!-- Shading Basis Laptop / Keyboard -->
                         <linearGradient id="laptopBody3d" x1="0" y1="0" x2="1" y2="1">
                             <stop offset="0%" stop-color="#F1F5F9" />
                             <stop offset="55%" stop-color="#CBD5E1" />
                             <stop offset="100%" stop-color="#64748B" />
-                        </linearGradient>
-
-                        <linearGradient id="screen3d" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#38BDF8" />
-                            <stop offset="100%" stop-color="#0369A1" />
                         </linearGradient>
 
                         <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
@@ -292,9 +305,10 @@
                         </radialGradient>
                     </defs>
 
-                    <!-- Lingkaran & Bayangan 3D -->
-                    <circle cx="240" cy="178" r="136" fill="#1E4E79" fill-opacity="0.38" />
-                    <ellipse cx="240" cy="316" rx="160" ry="18" fill="url(#floorShadow)" />
+                    <!-- Lingkaran Latar & Bayangan Lantai di Bawah Kaki -->
+                    <circle cx="240" cy="170" r="142" fill="#1E4E79" fill-opacity="0.38" />
+                    <ellipse cx="160" cy="322" rx="58" ry="9" fill="url(#floorShadow)" />
+                    <ellipse cx="325" cy="322" rx="58" ry="9" fill="url(#floorShadow)" />
 
                     <!-- Elemen Ikon Melayang -->
                     <g class="ambient-float">
@@ -307,118 +321,139 @@
                         <path d="M411 88v4M419 88v4M411 110v4M419 110v4" stroke="#E0F2FE" stroke-width="1.9" stroke-linecap="round" />
                     </g>
 
-                    <!-- KARAKTER KIRI: Siswa SMK Laki-laki (Proporsi Remaja) -->
+                    <!-- KARAKTER KIRI: Siswa SMK PPLG Laki-laki Berdiri Memegang Laptop -->
                     <g class="char-3d-left">
-                        <!-- Celana Panjang Seragam SMK -->
-                        <path d="M126 226h74l6 82h-25l-6-48-6 48h-25z" fill="url(#uniform3d)" />
+                        <!-- Celana Panjang Seragam SMK (Berdiri) -->
+                        <path d="M138 212 L142 308 L160 308 L162 220 Z" fill="url(#uniform3d)" />
+                        <path d="M168 220 L172 308 L190 308 L188 212 Z" fill="url(#uniform3d)" />
+                        <line x1="151" y1="220" x2="151" y2="305" stroke="#0F172A" stroke-width="1" opacity="0.4" />
+                        <line x1="180" y1="220" x2="180" y2="305" stroke="#0F172A" stroke-width="1" opacity="0.4" />
+                        <!-- Sepatu -->
+                        <ellipse cx="151" cy="312" rx="15" ry="6" fill="#0F172A" />
+                        <ellipse cx="181" cy="312" rx="15" ry="6" fill="#0F172A" />
+
+                        <!-- Torso Baju Kejuruan PPLG Navy -->
+                        <path d="M118 142 Q128 132 152 130 Q176 130 198 142 L204 218 L112 218 Z" fill="url(#shirt3d)" />
+                        <path d="M180 134 Q194 138 198 142 L204 218 L186 218 Z" fill="#06122A" opacity="0.4" />
+
                         <!-- Sabuk -->
-                        <rect x="126" y="223" width="74" height="6" rx="2" fill="#0F172A" />
-                        <rect x="158" y="222" width="10" height="8" rx="1.5" fill="#E2E8F0" />
+                        <rect x="118" y="210" width="86" height="7" rx="2" fill="#0F172A" />
+                        <rect x="155" y="210" width="12" height="7" rx="1.5" fill="#475569" />
 
-                        <!-- Torso Kemeja Putih Seragam SMK (Bahu Lebih Lebar & Proporsional) -->
-                        <path d="M112 162c12-10 30-14 51-14s39 4 51 14l8 63H104z" fill="url(#shirt3d)" />
-                        <!-- Bayangan Sisi Kanan Torso -->
-                        <path d="M188 150c11 3 19 8 26 12l8 63h-22z" fill="#94A3B8" opacity="0.28" />
-
-                        <!-- Kerah & Dasi SMK -->
-                        <polygon points="151,148 163,163 175,148" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1" />
-                        <polygon points="160,161 166,161 168,196 163,202 158,196" fill="#334155" />
-                        <!-- Badge Saku -->
-                        <rect x="178" y="176" width="14" height="15" rx="2" fill="#F1F5F9" stroke="#64748B" stroke-width="1" />
-                        <circle cx="185" cy="183.5" r="2.8" fill="#0284C7" />
+                        <!-- Kerah Baju (Putih Kontras) -->
+                        <polygon points="148,130 162,148 176,130" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1" />
+                        <!-- Aksen Garis PPLG (cyan tipis di dada atas) -->
+                        <rect x="138" y="150" width="48" height="2" rx="1" fill="#38BDF8" opacity="0.7" />
 
                         <!-- Leher & Kepala Proporsional Remaja -->
-                        <rect x="154" y="128" width="18" height="20" rx="7" fill="url(#skin3d)" />
-                        <path d="M137 94c0-18 11-30 26-30s26 12 26 30v14c0 17-11 28-26 28s-26-11-26-28z" fill="url(#skin3d)" />
+                        <rect x="152" y="115" width="20" height="20" rx="7" fill="url(#skin3d)" />
+                        <ellipse cx="162" cy="92" rx="26" ry="28" fill="url(#skin3d)" />
 
                         <!-- Rambut Remaja Bervolume 3D -->
-                        <path d="M134 92c-1-22 12-36 31-36 20 0 32 13 30 34-8-9-18-13-29-11-9 2-17 8-24 17-5-2-8-3-8-4z" fill="url(#hair3d)" />
-                        <path d="M144 65c8-5 19-6 28-2" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" opacity="0.55" />
+                        <path d="M134 88c-1-22 12-36 31-36 20 0 32 13 30 34-8-9-18-13-29-11-9 2-17 8-24 17-5-2-8-3-8-4z" fill="url(#hair3d)" />
+                        <path d="M144 60c8-5 19-6 28-2" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" opacity="0.55" />
 
-                        <!-- Mata & Ekspresi Tenang -->
-                        <ellipse cx="152" cy="100" rx="2.8" ry="3.4" fill="#0F172A" />
-                        <ellipse cx="174" cy="100" rx="2.8" ry="3.4" fill="#0F172A" />
-                        <circle cx="153" cy="99" r="1" fill="#FFFFFF" />
-                        <circle cx="175" cy="99" r="1" fill="#FFFFFF" />
-                        <path d="M147 92c3-2 6-2 9 0M170 92c3-2 6-2 9 0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" />
-                        <path d="M158 114c3.5 3.2 7.5 3.2 11 0" fill="none" stroke="#9A3412" stroke-width="2" stroke-linecap="round" />
+                        <!-- Mata (mengarah ke bawah, melihat laptop) & Ekspresi Tenang -->
+                        <ellipse cx="152" cy="99" rx="3" ry="2.4" fill="#FFFFFF" />
+                        <ellipse cx="174" cy="99" rx="3" ry="2.4" fill="#FFFFFF" />
+                        <circle cx="152" cy="100.5" r="1.8" fill="#0F172A" />
+                        <circle cx="174" cy="100.5" r="1.8" fill="#0F172A" />
+                        <circle cx="153" cy="100" r="0.7" fill="#FFFFFF" />
+                        <circle cx="175" cy="100" r="0.7" fill="#FFFFFF" />
+                        <path d="M147 90c3-2 6-2 9 0M170 90c3-2 6-2 9 0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" />
+                        <path d="M158 113c3.5 3.2 7.5 3.2 11 0" fill="none" stroke="#9A3412" stroke-width="2" stroke-linecap="round" />
 
-                        <!-- Lengan & Tangan Mengetik di Laptop -->
-                        <path d="M112 166l-14 42 22 9 14-35" fill="url(#shirt3d)" />
-                        <path d="M214 166l14 42-22 9-14-35" fill="url(#shirt3d)" />
-                        <circle cx="112" cy="216" r="7.5" fill="url(#skin3d)" class="hand-a" />
-                        <circle cx="212" cy="216" r="7.5" fill="url(#skin3d)" class="hand-b" />
+                        <!-- Lengan Turun Menjangkau Sisi Laptop -->
+                        <path d="M118 144 L108 175 L122 195 L138 195 L138 180 L128 165 L126 146 Z" fill="url(#shirt3d)" />
+                        <path d="M198 144 L210 175 L196 195 L182 195 L182 180 L192 165 L194 146 Z" fill="url(#shirt3d)" />
+
+                        <!-- Punggung Lid Laptop (Layar Menghadap Siswa, Terlihat dari Belakang) -->
+                        <polygon points="126,148 196,148 192,188 130,188" fill="url(#lidBack3d)" stroke="#2C4A75" stroke-width="1" />
+                        <polyline points="129,151 193,151" fill="none" stroke="#3B5A85" stroke-width="1" opacity="0.6" />
+                        <!-- Logo Merek Timbul (tidak menyala) di Punggung Lid -->
+                        <circle cx="161" cy="168" r="5" fill="#2C4A75" stroke="#1E3A5F" stroke-width="0.6" />
+                        <!-- Engsel Lid (garis tipis tempat lid menempel basis) -->
+                        <line x1="130" y1="188" x2="192" y2="188" stroke="#475569" stroke-width="1.5" />
+                        <!-- Basis Laptop / Keyboard (Menonjol ke Bawah) -->
+                        <polygon points="130,188 192,188 200,200 124,200" fill="url(#laptopBody3d)" />
+                        <!-- LED Daya Menyala (penanda laptop aktif; layar ada di sisi siswa) -->
+                        <circle cx="161" cy="194" r="1.6" fill="#7DD3FC" class="screen-glow" />
+
+                        <!-- Tangan Memegang Sisi Basis Laptop -->
+                        <circle cx="138" cy="192" r="7.5" fill="url(#skin3d)" class="hand-a" />
+                        <circle cx="186" cy="192" r="7.5" fill="url(#skin3d)" class="hand-b" />
                     </g>
 
-                    <!-- KARAKTER KANAN: Siswi SMK (Proporsi Remaja) -->
+                    <!-- KARAKTER KANAN: Siswi SMK PPLG Berdiri Memegang Laptop -->
                     <g class="char-3d-right">
-                        <!-- Rambut Panjang Terurai 3D -->
-                        <path d="M286 98c0-25 16-41 38-41s38 16 38 41v112c0 8-6 14-14 14h-48c-8 0-14-6-14-14z" fill="url(#hair3d)" />
+                        <!-- Rambut Panjang Terurai di Belakang 3D -->
+                        <path d="M298 92c0-22 14-36 32-36s32 14 32 36v128c0 6-4 10-10 10h-44c-6 0-10-4-10-10z" fill="url(#hair3d)" />
 
-                        <!-- Rok Seragam SMK 3D -->
-                        <path d="M292 226h64l8 64h-80z" fill="url(#uniform3d)" />
-                        <line x1="324" y1="226" x2="324" y2="290" stroke="#0F172A" stroke-width="1.6" />
-                        <path d="M294 290v18h11v-18M343 290v18h11v-18" fill="url(#skin3d)" />
+                        <!-- Sepatu -->
+                        <ellipse cx="321" cy="312" rx="14" ry="6" fill="#0F172A" />
+                        <ellipse cx="346" cy="312" rx="14" ry="6" fill="#0F172A" />
 
-                        <!-- Torso Kemeja Putih Seragam SMK -->
-                        <path d="M280 164c11-10 27-14 44-14s33 4 44 14l8 62h-104z" fill="url(#shirt3d)" />
-                        <path d="M348 152c10 3 17 8 22 12l8 62h-20z" fill="#94A3B8" opacity="0.25" />
+                        <!-- Kaki (Kulit) di Bawah Rok -->
+                        <path d="M310 268 L314 308 L328 308 L330 275 Z" fill="url(#skin3d)" />
+                        <path d="M338 275 L340 308 L354 308 L350 268 Z" fill="url(#skin3d)" />
 
-                        <!-- Kerah & Dasi SMK -->
-                        <polygon points="313,150 324,164 335,150" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1" />
-                        <polygon points="321,163 327,163 329,196 324,202 319,196" fill="#475569" />
-                        <!-- Badge Saku -->
-                        <rect x="338" y="176" width="13" height="14" rx="2" fill="#F1F5F9" stroke="#64748B" stroke-width="1" />
-                        <circle cx="344.5" cy="183" r="2.6" fill="#0284C7" />
+                        <!-- Rok Seragam SMK -->
+                        <path d="M298 210 L362 210 L372 270 L288 270 Z" fill="url(#uniform3d)" />
+                        <line x1="330" y1="210" x2="330" y2="270" stroke="#0F172A" stroke-width="1.5" />
+
+                        <!-- Torso Baju Kejuruan PPLG Navy -->
+                        <path d="M288 142 Q298 132 322 130 Q346 130 366 142 L372 218 L282 218 Z" fill="url(#shirt3d)" />
+                        <path d="M348 134 Q362 138 366 142 L372 218 L354 218 Z" fill="#06122A" opacity="0.4" />
+
+                        <!-- Kerah Baju (Putih Kontras) -->
+                        <polygon points="318,130 332,148 346,130" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1" />
+                        <!-- Aksen Garis PPLG (cyan tipis di dada atas) -->
+                        <rect x="308" y="150" width="48" height="2" rx="1" fill="#38BDF8" opacity="0.7" />
 
                         <!-- Leher & Kepala Proporsional Remaja -->
-                        <rect x="315" y="129" width="18" height="20" rx="7" fill="url(#skin3d)" />
-                        <path d="M299 96c0-18 11-29 25-29s25 11 25 29v13c0 17-11 28-25 28s-25-11-25-28z" fill="url(#skin3d)" />
+                        <rect x="322" y="115" width="20" height="20" rx="7" fill="url(#skin3d)" />
+                        <ellipse cx="332" cy="92" rx="26" ry="28" fill="url(#skin3d)" />
 
                         <!-- Poni & Rambut Depan 3D -->
-                        <path d="M296 95c1-21 13-35 30-35 17 0 28 12 27 31-8-8-18-12-28-10-10 2-19 8-29 14z" fill="url(#hair3d)" />
-                        <path d="M306 67c8-4 18-5 26-2" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" opacity="0.5" />
+                        <path d="M304 92c1-22 13-36 30-36 17 0 28 14 27 36-8-9-18-13-28-11-10 2-19 8-29 14z" fill="url(#hair3d)" />
+                        <path d="M312 62c8-4 18-5 26-2" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" opacity="0.5" />
 
-                        <!-- Mata & Senyum -->
-                        <ellipse cx="313" cy="101" rx="2.8" ry="3.4" fill="#0F172A" />
-                        <ellipse cx="335" cy="101" rx="2.8" ry="3.4" fill="#0F172A" />
-                        <circle cx="314" cy="100" r="1" fill="#FFFFFF" />
-                        <circle cx="336" cy="100" r="1" fill="#FFFFFF" />
-                        <path d="M308 93c3-2 6-2 9 0M331 93c3-2 6-2 9 0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" />
-                        <path d="M319 115c3.5 3 7.5 3 11 0" fill="none" stroke="#BE123C" stroke-width="2" stroke-linecap="round" />
+                        <!-- Mata (mengarah ke bawah, melihat laptop) & Senyum -->
+                        <ellipse cx="322" cy="99" rx="3" ry="2.4" fill="#FFFFFF" />
+                        <ellipse cx="344" cy="99" rx="3" ry="2.4" fill="#FFFFFF" />
+                        <circle cx="322" cy="100.5" r="1.8" fill="#0F172A" />
+                        <circle cx="344" cy="100.5" r="1.8" fill="#0F172A" />
+                        <circle cx="323" cy="100" r="0.7" fill="#FFFFFF" />
+                        <circle cx="345" cy="100" r="0.7" fill="#FFFFFF" />
+                        <path d="M317 90c3-2 6-2 9 0M340 90c3-2 6-2 9 0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" />
+                        <path d="M327 113c3.5 3 7.5 3 11 0" fill="none" stroke="#BE123C" stroke-width="2" stroke-linecap="round" />
 
-                        <!-- Lengan & Tangan Mengoperasikan Laptop -->
-                        <path d="M280 168l-14 40 22 9 14-34" fill="url(#shirt3d)" />
-                        <path d="M368 168l14 40-22 9-14-34" fill="url(#shirt3d)" />
-                        <circle cx="272" cy="216" r="7.5" fill="url(#skin3d)" class="hand-b" />
-                        <circle cx="372" cy="216" r="7.5" fill="url(#skin3d)" class="hand-a" />
+                        <!-- Lengan Turun Menjangkau Sisi Laptop -->
+                        <path d="M288 144 L278 175 L292 195 L308 195 L308 180 L298 165 L296 146 Z" fill="url(#shirt3d)" />
+                        <path d="M368 144 L378 175 L364 195 L350 195 L350 180 L360 165 L362 146 Z" fill="url(#shirt3d)" />
+
+                        <!-- Punggung Lid Laptop (Layar Menghadap Siswa, Terlihat dari Belakang) -->
+                        <polygon points="296,148 366,148 362,188 300,188" fill="url(#lidBack3d)" stroke="#2C4A75" stroke-width="1" />
+                        <polyline points="299,151 363,151" fill="none" stroke="#3B5A85" stroke-width="1" opacity="0.6" />
+                        <!-- Logo Merek Timbul (tidak menyala) di Punggung Lid -->
+                        <circle cx="331" cy="168" r="5" fill="#2C4A75" stroke="#1E3A5F" stroke-width="0.6" />
+                        <!-- Engsel Lid (garis tipis tempat lid menempel basis) -->
+                        <line x1="300" y1="188" x2="362" y2="188" stroke="#475569" stroke-width="1.5" />
+                        <!-- Basis Laptop / Keyboard (Menonjol ke Bawah) -->
+                        <polygon points="300,188 362,188 370,200 294,200" fill="url(#laptopBody3d)" />
+                        <!-- LED Daya Menyala (penanda laptop aktif; layar ada di sisi siswa) -->
+                        <circle cx="331" cy="194" r="1.6" fill="#7DD3FC" class="screen-glow" style="animation-delay: -1.1s" />
+
+                        <!-- Tangan Memegang Sisi Basis Laptop -->
+                        <circle cx="308" cy="192" r="7.5" fill="url(#skin3d)" class="hand-b" />
+                        <circle cx="356" cy="192" r="7.5" fill="url(#skin3d)" class="hand-a" />
                     </g>
-
-                    <!-- LAPTOP 3D DI ATAS MEJA -->
-                    <g>
-                        <!-- Laptop Kiri -->
-                        <polygon points="104,174 196,174 190,224 98,224" fill="url(#laptopBody3d)" />
-                        <polygon points="110,180 190,180 185,218 105,218" fill="url(#screen3d)" class="screen-glow" />
-                        <polyline points="118,205 132,193 146,199 168,186" fill="none" stroke="#E0F2FE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                        <polygon points="94,224 194,224 202,232 86,232" fill="#CBD5E1" />
-
-                        <!-- Laptop Kanan -->
-                        <polygon points="284,174 376,174 382,224 290,224" fill="url(#laptopBody3d)" />
-                        <polygon points="290,180 370,180 375,218 295,218" fill="url(#screen3d)" class="screen-glow" style="animation-delay: -1.1s" />
-                        <rect x="304" y="190" width="28" height="4" rx="2" fill="#E0F2FE" fill-opacity="0.85" />
-                        <rect x="304" y="199" width="44" height="4" rx="2" fill="#BAE6FD" fill-opacity="0.7" />
-                        <polygon points="278,224 378,224 394,232 286,232" fill="#CBD5E1" />
-                    </g>
-
-                    <!-- MEJA 3D DENGAN TEBAL PERMUKAAN -->
-                    <rect x="24" y="232" width="432" height="10" rx="4" fill="#E2E8F0" />
-                    <rect x="24" y="241" width="432" height="6" rx="2" fill="#64748B" />
                 </svg>
 
                 <!-- Badge & Judul Bawah -->
                 <div class="relative z-10 mt-1 hidden max-w-sm sm:block">
                     <span class="inline-flex items-center gap-2 rounded-full border border-sky-200/25 bg-[#1B4A77]/80 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-sky-100 backdrop-blur-sm">
-                        <span class="h-1.5 w-1.5 rounded-full bg-cyan-300"></span> SMK Teknologi &amp; Industri
+                        <span class="h-1.5 w-1.5 rounded-full bg-cyan-300"></span> SMK Jurusan PPLG
                     </span>
                     <h2 class="mt-3 text-xl font-extrabold tracking-tight text-white sm:text-2xl">Belajar, Berkarya, Siap Melangkah</h2>
                     <p class="mt-1.5 text-xs leading-relaxed text-sky-100/90 sm:text-sm">Pantau perjalanan praktik kerja lapanganmu dalam satu portal.</p>

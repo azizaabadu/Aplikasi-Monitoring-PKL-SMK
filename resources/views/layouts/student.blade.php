@@ -30,15 +30,6 @@
     </style>
     <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
-fitur-ui-siswa
-<body class="min-h-dvh overflow-x-hidden bg-slate-100 font-sans text-slate-900 antialiased">
-
-  <div class="flex min-h-dvh flex-col overflow-x-hidden lg:flex-row">
-
-    <!-- SIDEBAR NAVIGASI KIRI (TETAP DIAM SAAT KONTEN DI-SCROLL) -->
-    <aside class="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 lg:flex">
-      <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6">
-
 <body class="role-glass-shell h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
   @include('layouts.partials.mobile-menu-backdrop')
 
@@ -47,7 +38,6 @@ fitur-ui-siswa
     <!-- SIDEBAR NAVIGASI KIRI (TETAP DIAM SAAT KONTEN DI-SCROLL) -->
     <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-dvh w-72 shrink-0 -translate-x-full flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 transition-transform duration-300 lg:sticky lg:top-0 lg:z-30 lg:h-dvh lg:w-64 lg:translate-x-0">
       <div class="min-h-0 flex-1 p-6 space-y-6 overflow-y-auto">
- main
         <!-- Logo Portal -->
         @include('layouts.partials.brand', ['href' => route('siswa.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
 
@@ -101,11 +91,7 @@ fitur-ui-siswa
     </aside>
 
     <!-- KONTEN UTAMA (TERMASUK HEADER DINAMIS) -->
- fitur-ui-siswa
-    <div class="flex min-h-dvh min-w-0 flex-1 flex-col">
-
     <div class="flex h-dvh min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
- main
 
       <!-- HEADER UTAMA -->
       <header class="sticky top-0 bg-white/95 backdrop-blur border-b border-slate-200/80 shrink-0 z-30 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
