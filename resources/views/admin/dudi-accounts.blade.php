@@ -5,7 +5,7 @@
 @section('content')
     <div class="space-y-5">
         <div>
-            <p class="text-xs font-semibold text-slate-500">Admin <span class="px-1">/</span> Sekolah &amp; Akun</p>
+            <p class="text-xs font-semibold text-slate-500">Admin <span class="px-1">/</span> Akun Pembimbing DUDI</p>
             <h1 class="mt-1 text-2xl font-black text-slate-900">Akun Pengguna</h1>
             <p class="mt-1 text-sm text-slate-500">Daftar akun dikelompokkan menurut peran. Pengelolaan status dan profil tersedia di Manajemen Akun.</p>
         </div>
