@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
-<body class="bg-slate-100 font-sans antialiased text-slate-900">
+<body class="role-glass-shell bg-slate-100 font-sans antialiased text-slate-900">
     <div class="flex min-h-dvh flex-col overflow-x-hidden lg:h-dvh lg:min-h-0 lg:flex-row lg:overflow-hidden">
         <!-- Sidebar Guru Pembimbing -->
         <aside class="hidden w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 lg:flex lg:h-dvh">
@@ -143,6 +143,7 @@
             <!-- Page Content -->
             <main class="min-w-0 flex-1 p-3 sm:p-6">
                 @yield('content')
+                @include('layouts.partials.mobile-copyright')
             </main>
         </div>
     </div>

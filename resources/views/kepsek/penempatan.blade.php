@@ -45,23 +45,23 @@
     @endif
 
     <!-- 3 KARTU STATISTIK PENEMPATAN -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
-            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Penempatan Diajukan</span>
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <div class="space-y-1 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Penempatan Diajukan</span>
             <div class="text-2xl font-black text-slate-900">{{ $stats['total'] }}</div>
-            <span class="text-[11px] text-slate-500 font-medium">Siswa terploting oleh Admin PKL</span>
+            <span class="text-[11px] font-medium text-slate-600">Siswa terploting oleh Admin PKL</span>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
-            <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider block">Disahkan Kepala Sekolah</span>
+        <div class="space-y-1 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-700">Disahkan Kepala Sekolah</span>
             <div class="text-2xl font-black text-emerald-700">{{ $stats['disetujui'] }}</div>
             <span class="text-[11px] text-emerald-600 font-bold">Penempatan resmi dan aktif</span>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
-            <span class="text-[10px] font-bold text-amber-700 uppercase tracking-wider block">Menunggu Pengesahan</span>
+        <div class="col-span-2 space-y-1 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:col-span-1 sm:p-5">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-700">Menunggu Pengesahan</span>
             <div class="text-2xl font-black {{ $stats['menunggu'] > 0 ? 'text-amber-600' : 'text-slate-900' }}">{{ $stats['menunggu'] }}</div>
-            <span class="text-[11px] text-slate-500 font-medium">Belum disahkan pimpinan</span>
+            <span class="text-[11px] font-medium text-slate-600">Belum disahkan pimpinan</span>
         </div>
     </div>
 
@@ -93,7 +93,7 @@
             </form>
 
             <span class="text-xs font-semibold text-slate-500">
-                Menampilkan {{ $penempatans->count() }} data
+                Menampilkan {{ $penempatans->firstItem() ?? 0 }}–{{ $penempatans->lastItem() ?? 0 }} dari {{ $penempatans->total() }} data
             </span>
         </div>
 

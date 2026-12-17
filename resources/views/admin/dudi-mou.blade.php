@@ -10,7 +10,6 @@
                 <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">Direktori Mitra DUDI</h1>
                 <p class="mt-1 text-sm text-slate-600">Cari profil usaha, ajukan kemitraan, atau daftarkan DUDI baru untuk sekolah ini.</p>
             </div>
-            <span class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700">{{ $period?->tahun_ajaran ?? 'Belum ada periode aktif' }}</span>
         </header>
 
         @if (session('status'))
@@ -35,11 +34,11 @@
             </section>
         @endif
 
-        <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <article class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs font-semibold text-slate-500">Kemitraan aktif</p><p class="mt-2 text-2xl font-extrabold text-slate-900">{{ $totalDudiAktif }}</p></article>
-            <article class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs font-semibold text-slate-500">Menunggu persetujuan</p><p class="mt-2 text-2xl font-extrabold text-slate-900">{{ $totalUsulanMitra }}</p></article>
-            <article class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs font-semibold text-slate-500">Kuota sekolah untuk periode ini</p><p class="mt-2 text-2xl font-extrabold text-slate-900">{{ $totalKuota }}</p></article>
-            <article class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs font-semibold text-slate-500">Penempatan periode ini</p><p class="mt-2 text-2xl font-extrabold text-slate-900">{{ $totalTerisi }} <span class="text-sm font-semibold text-slate-500">({{ number_format($persentaseTerisi, 1, ',', '.') }}%)</span></p></article>
+        <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <article class="min-h-28 rounded-xl border border-slate-200 bg-white p-3 sm:p-4"><p class="min-h-8 text-[11px] font-semibold leading-4 text-slate-500 sm:text-xs">Kemitraan aktif</p><p class="mt-2 text-2xl font-extrabold text-slate-900">{{ $totalDudiAktif }}</p></article>
+            <article class="min-h-28 rounded-xl border border-slate-200 bg-white p-3 sm:p-4"><p class="min-h-8 text-[11px] font-semibold leading-4 text-slate-500 sm:text-xs">Menunggu persetujuan</p><p class="mt-2 text-2xl font-extrabold text-slate-900">{{ $totalUsulanMitra }}</p></article>
+            <article class="min-h-28 rounded-xl border border-slate-200 bg-white p-3 sm:p-4"><p class="min-h-8 text-[11px] font-semibold leading-4 text-slate-500 sm:text-xs">Kuota sekolah untuk periode ini</p><p class="mt-2 text-2xl font-extrabold text-slate-900">{{ $totalKuota }}</p></article>
+            <article class="min-h-28 rounded-xl border border-slate-200 bg-white p-3 sm:p-4"><p class="min-h-8 text-[11px] font-semibold leading-4 text-slate-500 sm:text-xs">Penempatan periode ini</p><p class="mt-2 text-2xl font-extrabold text-slate-900">{{ $totalTerisi }} <span class="text-sm font-semibold text-slate-500">({{ number_format($persentaseTerisi, 1, ',', '.') }}%)</span></p></article>
         </section>
 
         @if ($similarDudis->isNotEmpty())
@@ -96,10 +95,17 @@
             </form>
         </section>
 
-        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <details class="group">
-                <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-700">Daftarkan DUDI baru<span class="text-sm font-semibold text-slate-500">Sekolah ini menjadi pemilik profil</span></summary>
-                <form method="POST" action="{{ route('admin.dudi-mou.store') }}" class="grid gap-4 border-t border-slate-200 p-5 md:grid-cols-2">
+        <section class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+            <div><h2 class="font-bold text-slate-900">Belum menemukan mitra?</h2><p class="mt-1 text-sm text-slate-600">Daftarkan DUDI baru. Sekolah ini akan menjadi pemilik profilnya.</p></div>
+            <button type="button" id="open-register-dudi" class="inline-flex items-center gap-2 rounded-lg bg-[#13294B] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1E3F73] focus:outline-none focus:ring-2 focus:ring-sky-700 focus:ring-offset-2"><i class="fa-solid fa-plus" aria-hidden="true"></i>Daftarkan DUDI baru</button>
+        </section>
+
+        <dialog id="register-dudi-dialog" aria-labelledby="register-dudi-title" class="m-auto w-[min(42rem,calc(100%-2rem))] max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/50">
+            <div class="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
+                <div><h2 id="register-dudi-title" class="text-lg font-bold">Daftarkan DUDI baru</h2><p class="mt-1 text-sm text-slate-600">Sekolah ini menjadi pemilik profil DUDI.</p></div>
+                <button type="button" id="close-register-dudi" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-700" aria-label="Tutup popup"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </div>
+                <form method="POST" action="{{ route('admin.dudi-mou.store') }}" class="grid gap-4 p-5 md:grid-cols-2">
                     @csrf
                     @foreach ([['nama_dudi', 'Nama perusahaan', 'text'], ['nomor_identitas_usaha', 'Nomor identitas usaha', 'text'], ['bidang_usaha', 'Bidang usaha', 'text'], ['alamat', 'Alamat lengkap (termasuk kota)', 'text'], ['pimpinan', 'Nama pembimbing / PIC', 'text'], ['kontak', 'Kontak', 'tel'], ['jurusan', 'Bidang/jurusan yang sesuai', 'text'], ['username', 'Username akun DUDI', 'text']] as [$name, $label, $type])
                         <div>
@@ -116,8 +122,21 @@
                     <p class="text-sm text-slate-600 md:col-span-2">Password awal dibuat otomatis dan hanya ditampilkan sekali setelah profil tersimpan.</p>
                     <div class="flex justify-end md:col-span-2"><button type="submit" class="rounded-lg bg-[#13294B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1E3F73] focus:outline-none focus:ring-2 focus:ring-sky-700 focus:ring-offset-2">Buat Profil dan Akun</button></div>
                 </form>
-            </details>
-        </section>
+        </dialog>
+
+        <script>
+            const registerDudiDialog = document.getElementById('register-dudi-dialog');
+            document.getElementById('open-register-dudi')?.addEventListener('click', () => registerDudiDialog?.showModal());
+            document.getElementById('close-register-dudi')?.addEventListener('click', () => registerDudiDialog?.close());
+            registerDudiDialog?.addEventListener('click', (event) => {
+                if (event.target === registerDudiDialog) {
+                    registerDudiDialog.close();
+                }
+            });
+            @if ($errors->hasAny(['nama_dudi', 'nomor_identitas_usaha', 'bidang_usaha', 'alamat', 'pimpinan', 'kontak', 'jurusan', 'username', 'kuota']))
+                registerDudiDialog?.showModal();
+            @endif
+        </script>
 
         <section class="space-y-4">
             @forelse ($dudis as $dudi)

@@ -17,7 +17,7 @@
     </style>
     <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
-<body class="bg-[#f4f7fb] text-slate-900 antialiased selection:bg-sky-500 selection:text-white">
+<body class="role-glass-shell bg-[#f4f7fb] text-slate-900 antialiased selection:bg-sky-500 selection:text-white">
     <div class="min-h-dvh overflow-x-hidden lg:flex lg:h-dvh lg:min-h-0 lg:overflow-hidden">
 
         <!-- SIDEBAR DESKTOP -->
@@ -195,6 +195,7 @@
                 @endif
 
                 @yield('content')
+                @include('layouts.partials.mobile-copyright')
             </main>
 
         </div>

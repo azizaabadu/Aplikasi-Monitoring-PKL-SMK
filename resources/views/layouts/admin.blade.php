@@ -30,7 +30,7 @@
   </style>
   <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
-<body class="min-h-dvh overflow-x-hidden bg-[#F4F7FB] text-slate-800 antialiased">
+<body class="role-glass-shell min-h-dvh overflow-x-hidden bg-[#F4F7FB] text-slate-800 antialiased">
 
   <div class="flex min-h-dvh w-full flex-col overflow-x-hidden lg:h-dvh lg:min-h-0 lg:flex-row lg:overflow-hidden">
 
@@ -92,13 +92,14 @@
           </a>
           <a href="{{ route('sertifikat.index') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('sertifikat.index') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition"><i class="fa-solid fa-certificate w-4 text-center text-slate-400"></i><span>Sertifikat DUDI</span>@include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['certificate'] ?? 0, 'menu' => 'certificate'])</a>
 
-          <details class="group" @if (request()->routeIs('admin.periode-pkl.page*')) open @endif>
+          <details class="group" @if (request()->routeIs('admin.periode-pkl.page*') || request()->routeIs('admin.informasi-sekolah')) open @endif>
             <summary class="flex cursor-pointer list-none items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-slate-300 transition hover:bg-white/5 hover:text-white">
               <span class="flex items-center gap-2.5"><i class="fa-solid fa-gear w-4 text-center text-slate-400"></i><span>Pengaturan</span></span>
               <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition group-open:rotate-180"></i>
             </summary>
             <div class="ml-5 mt-1 space-y-1 border-l border-white/10 pl-2">
               <a href="{{ route('admin.periode-pkl.page') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] {{ request()->routeIs('admin.periode-pkl.page*') ? 'bg-sky-700 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition"><i class="fa-regular fa-calendar-days w-4 text-center text-slate-400"></i><span>Periode PKL</span></a>
+              <a href="{{ route('admin.informasi-sekolah') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] {{ request()->routeIs('admin.informasi-sekolah') ? 'bg-sky-700 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition"><i class="fa-solid fa-school w-4 text-center text-slate-400"></i><span>Informasi Sekolah</span></a>
             </div>
           </details>
         </nav>
@@ -198,12 +199,14 @@
           ['route' => 'admin.rekapitulasi-nilai', 'label' => 'Rekapitulasi Nilai', 'icon' => 'fa-chart-column'],
           ['route' => 'sertifikat.index', 'active' => 'sertifikat.*', 'label' => 'Sertifikat', 'icon' => 'fa-certificate'],
           ['route' => 'admin.periode-pkl.page', 'label' => 'Periode PKL', 'icon' => 'fa-calendar-days'],
+          ['route' => 'admin.informasi-sekolah', 'label' => 'Informasi Sekolah', 'icon' => 'fa-school'],
         ],
       ])
 
       <!-- KONTEN UTAMA -->
       <main class="mx-auto w-full max-w-[1600px] space-y-4 p-3 sm:space-y-5 sm:p-5 lg:p-6">
         @yield('content')
+        @include('layouts.partials.mobile-copyright')
       </main>
     </div>
 

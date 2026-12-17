@@ -57,41 +57,41 @@
   </div>
 
   <!-- 3. 4 KPI Status Penempatan (PRD 6.1) -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-2.5">
+  <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+    <div class="min-w-0 space-y-2 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:space-y-2.5 sm:p-5">
       <div class="flex items-start justify-between gap-2">
-        <span class="text-[11px] font-bold text-slate-500">Belum Ditempatkan</span>
-        <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-sm"><i class="fa-solid fa-user-clock"></i></span>
+        <span class="text-[10px] font-bold leading-4 text-slate-500 sm:text-[11px]">Belum Ditempatkan</span>
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-xs text-rose-600 sm:h-9 sm:w-9 sm:text-sm"><i class="fa-solid fa-user-clock"></i></span>
       </div>
-      <div class="text-3xl font-black text-rose-600">{{ $totalBelumDitempatkan }}</div>
-      <div class="text-[11px] text-slate-500">Belum memiliki penempatan pada periode ini</div>
+      <div class="text-2xl font-black text-rose-600 sm:text-3xl">{{ $totalBelumDitempatkan }}</div>
+      <div class="text-[9px] leading-4 text-slate-500 sm:text-[11px]">Belum memiliki penempatan pada periode ini</div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-2.5">
+    <div class="min-w-0 space-y-2 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:space-y-2.5 sm:p-5">
       <div class="flex items-start justify-between gap-2">
-        <span class="text-[11px] font-bold text-slate-500">Menunggu persetujuan</span>
-        <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-sm"><i class="fa-solid fa-building-circle-exclamation"></i></span>
+        <span class="text-[10px] font-bold leading-4 text-slate-500 sm:text-[11px]">Menunggu persetujuan</span>
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-xs text-amber-500 sm:h-9 sm:w-9 sm:text-sm"><i class="fa-solid fa-building-circle-exclamation"></i></span>
       </div>
-      <div class="text-3xl font-black text-amber-500">{{ $penempatanMenunggu }}</div>
-      <div class="text-[11px] text-slate-500">Menunggu DUDI atau Kepala Sekolah</div>
+      <div class="text-2xl font-black text-amber-500 sm:text-3xl">{{ $penempatanMenunggu }}</div>
+      <div class="text-[9px] leading-4 text-slate-500 sm:text-[11px]">Menunggu DUDI atau Kepala Sekolah</div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-2.5">
+    <div class="min-w-0 space-y-2 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:space-y-2.5 sm:p-5">
       <div class="flex items-start justify-between gap-2">
-        <span class="text-[11px] font-bold text-slate-500">Penempatan Disetujui</span>
-        <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-sm"><i class="fa-solid fa-file-signature"></i></span>
+        <span class="text-[10px] font-bold leading-4 text-slate-500 sm:text-[11px]">Penempatan Disetujui</span>
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-xs text-sky-600 sm:h-9 sm:w-9 sm:text-sm"><i class="fa-solid fa-file-signature"></i></span>
       </div>
-      <div class="text-3xl font-black text-sky-700">{{ $penempatanDisetujui }}</div>
-      <div class="text-[11px] text-slate-500">Telah disahkan dan dibagikan ke dashboard</div>
+      <div class="text-2xl font-black text-sky-700 sm:text-3xl">{{ $penempatanDisetujui }}</div>
+      <div class="text-[9px] leading-4 text-slate-500 sm:text-[11px]">Telah disahkan dan dibagikan ke dashboard</div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-2.5">
+    <div class="min-w-0 space-y-2 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:space-y-2.5 sm:p-5">
       <div class="flex items-start justify-between gap-2">
-        <span class="text-[11px] font-bold text-slate-500">Total Penempatan</span>
-        <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-lock"></i></span>
+        <span class="text-[10px] font-bold leading-4 text-slate-500 sm:text-[11px]">Total Penempatan</span>
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-xs text-emerald-600 sm:h-9 sm:w-9 sm:text-sm"><i class="fa-solid fa-lock"></i></span>
       </div>
-      <div class="text-3xl font-black text-emerald-600">{{ $penempatans->count() }}</div>
-      <div class="text-[11px] text-slate-500">Pada periode pengajuan yang dipilih</div>
+      <div class="text-2xl font-black text-emerald-600 sm:text-3xl">{{ $penempatans->count() }}</div>
+      <div class="text-[9px] leading-4 text-slate-500 sm:text-[11px]">Pada periode pengajuan yang dipilih</div>
     </div>
   </div>
 

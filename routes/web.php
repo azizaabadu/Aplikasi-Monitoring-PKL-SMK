@@ -37,6 +37,7 @@ use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SetCurrentAcademicYear;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\View;
 
 Route::get('/', function () {
     return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
@@ -121,8 +122,14 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::patch('/rekapitulasi-nilai/penempatan/{penempatan}/buka', [PenilaianRekapController::class, 'reopen'])->name('rekapitulasi-nilai.reopen');
         Route::get('/laporan/nilai.csv', [AdminExportController::class, 'grades'])->name('laporan.nilai');
         Route::redirect('/pengaturan-akun', '/admin/accounts')->name('pengaturan-akun');
+        Route::get('/informasi-sekolah', function (Request $request): View {
+            return view('admin.informasi-sekolah', [
+                'user' => $request->user(),
+                'sekolah' => $request->user()->sekolah,
+            ]);
+        })->name('informasi-sekolah');
 
-        Route::apiResource('dudis', DudiController::class)->except('destroy');
+        Route::apiResource('dudis', DudiController::class)->except(['store', 'destroy']);
 
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
@@ -197,7 +204,6 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::get('/kehadiran', [DudiDashboardController::class, 'kehadiran'])->name('kehadiran');
         Route::get('/umpan-balik', [DudiDashboardController::class, 'feedback'])->name('feedback');
         Route::post('/umpan-balik', [DudiDashboardController::class, 'storeFeedback'])->name('feedback.store');
-        Route::get('/umpan-balik/create', fn () => redirect()->route('dudi.feedback'))->name('umpan-balik.create');
         Route::get('/penilaian', [DudiDashboardController::class, 'penilaian'])->name('penilaian');
         Route::post('/penilaian/{siswa}', [DudiDashboardController::class, 'storePenilaian'])->name('penilaian.store');
         Route::put('/penilaian/{siswa}', [DudiDashboardController::class, 'storePenilaian'])->name('penilaian.update');

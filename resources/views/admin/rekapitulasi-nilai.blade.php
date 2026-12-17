@@ -60,18 +60,18 @@
             <p class="text-sm text-slate-600">Setiap komponen menggunakan rentang nilai 0–100. <a href="{{ route('admin.rubrik-penilaian') }}" class="font-semibold text-sky-800 underline underline-offset-2">Ubah panduan penilaian</a></p>
         </section>
 
-        <section class="grid gap-3 sm:grid-cols-3">
-            <article class="rounded-2xl border border-slate-200 bg-white p-4">
-                <p class="text-xs font-semibold text-slate-500">Penempatan disetujui</p>
+        <section class="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-label="Ringkasan penilaian">
+            <article class="min-h-24 rounded-2xl border border-slate-200 bg-white p-3 sm:p-4">
+                <p class="text-[11px] font-semibold leading-4 text-slate-500 sm:text-xs">Penempatan disetujui</p>
                 <p class="mt-2 text-2xl font-black">{{ $rows->count() }}</p>
             </article>
-            <article class="rounded-2xl border border-amber-200 bg-amber-50 p-4">
-                <p class="text-xs font-semibold text-amber-800">Nilai belum lengkap</p>
+            <article class="min-h-24 rounded-2xl border border-amber-200 bg-amber-50 p-3 sm:p-4">
+                <p class="text-[11px] font-semibold leading-4 text-amber-800 sm:text-xs">Nilai belum lengkap</p>
                 <p class="mt-2 text-2xl font-black text-amber-900">{{ $missingCount }}</p>
             </article>
-            <article class="rounded-2xl border border-sky-200 bg-sky-50 p-4">
-                <p class="text-xs font-semibold text-sky-800">Belum dikunci guru</p>
-                <p class="mt-2 text-2xl font-black text-sky-900">{{ $unlockedCount }}</p>
+            <article class="col-span-2 flex min-h-20 items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-3 sm:col-span-1 sm:block sm:min-h-24 sm:p-4">
+                <p class="text-[11px] font-semibold leading-4 text-sky-800 sm:text-xs">Belum dikunci guru</p>
+                <p class="text-2xl font-black text-sky-900 sm:mt-2">{{ $unlockedCount }}</p>
             </article>
         </section>
 

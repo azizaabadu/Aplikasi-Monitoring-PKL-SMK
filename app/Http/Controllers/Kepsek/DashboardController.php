@@ -13,7 +13,6 @@ use App\Models\PeriodePkl;
 use App\Models\Siswa;
 use App\Services\KepatuhanLogbookService;
 use App\Services\PerluPerhatianService;
-use App\Support\TenantContext;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,19 +48,19 @@ class DashboardController extends Controller
 
         if (! $periodeAktif) {
             return view('kepsek.dashboard', [
-                'daftarPeriode'    => $daftarPeriode,
-                'periodeAktif'     => null,
-                'sekolahAktif'     => $sekolahAktif,
-                'jurusanList'      => $jurusanList,
+                'daftarPeriode' => $daftarPeriode,
+                'periodeAktif' => null,
+                'sekolahAktif' => $sekolahAktif,
+                'jurusanList' => $jurusanList,
                 'statusPenempatan' => ['total_siswa' => 0, 'belum_ditempatkan' => 0, 'menunggu_dudi' => 0, 'menunggu_kepala_sekolah' => 0, 'disetujui' => 0],
-                'rekapJurusan'     => collect(),
-                'kuotaTotal'       => ['kuota' => 0, 'terisi' => 0, 'sisa' => 0, 'persen' => 0],
-                'kuotaPerMitra'    => collect(),
+                'rekapJurusan' => collect(),
+                'kuotaTotal' => ['kuota' => 0, 'terisi' => 0, 'sisa' => 0, 'persen' => 0],
+                'kuotaPerMitra' => collect(),
                 'kehadiranHariIni' => ['hadir' => 0, 'sakit' => 0, 'izin' => 0, 'belum' => 0, 'total' => 0],
                 'kepatuhanLogbook' => ['persentase_kepatuhan' => 0, 'total_terkirim' => 0, 'total_seharusnya' => 0, 'total_belum_diisi' => 0],
                 'pelanggaranStats' => ['ringan' => 0, 'sedang' => 0, 'berat' => 0, 'baru' => 0],
-                'pelanggaranBaru'  => collect(),
-                'perluPerhatian'   => collect(),
+                'pelanggaranBaru' => collect(),
+                'perluPerhatian' => collect(),
             ]);
         }
 
@@ -84,11 +83,11 @@ class DashboardController extends Controller
         $jumlahBelum = ($rawStatus['belum_ditempatkan'] ?? 0) + ($rawStatus['ditolak_dudi'] ?? 0);
 
         $statusPenempatan = [
-            'total_siswa'             => $rawStatus->sum(),
-            'belum_ditempatkan'       => $jumlahBelum,
-            'menunggu_dudi'           => $jumlahMenungguDudi,
+            'total_siswa' => $rawStatus->sum(),
+            'belum_ditempatkan' => $jumlahBelum,
+            'menunggu_dudi' => $jumlahMenungguDudi,
             'menunggu_kepala_sekolah' => $jumlahMenungguKepsek,
-            'disetujui'               => $jumlahDisetujui,
+            'disetujui' => $jumlahDisetujui,
         ];
 
         // 2. Ketercapaian penempatan per jurusan pada periode terpilih
@@ -167,12 +166,12 @@ class DashboardController extends Controller
                 });
         }
 
-        $totalKuota  = $kuotaPerMitra->sum('kuota');
+        $totalKuota = $kuotaPerMitra->sum('kuota');
         $totalTerisi = $kuotaPerMitra->sum('terisi');
-        $kuotaTotal  = [
-            'kuota'  => $totalKuota,
+        $kuotaTotal = [
+            'kuota' => $totalKuota,
             'terisi' => $totalTerisi,
-            'sisa'   => max(0, $totalKuota - $totalTerisi),
+            'sisa' => max(0, $totalKuota - $totalTerisi),
             'persen' => $totalKuota > 0 ? round(($totalTerisi / $totalKuota) * 100, 1) : 0,
         ];
 
@@ -196,7 +195,7 @@ class DashboardController extends Controller
         $kehadiranHariIni = [
             'hadir' => $rawCheckin['hadir'] ?? 0,
             'sakit' => $rawCheckin['sakit'] ?? 0,
-            'izin'  => $rawCheckin['izin'] ?? 0,
+            'izin' => $rawCheckin['izin'] ?? 0,
             'belum' => max(0, $totalSiswaAktif - $sudahCheckin),
             'total' => $totalSiswaAktif,
         ];
@@ -222,8 +221,8 @@ class DashboardController extends Controller
         $pelanggaranStats = [
             'ringan' => $pelanggaranPerTingkat['ringan'] ?? 0,
             'sedang' => $pelanggaranPerTingkat['sedang'] ?? 0,
-            'berat'  => $pelanggaranPerTingkat['berat'] ?? 0,
-            'baru'   => (clone $pelanggaranQuery)->whereRaw("LOWER(COALESCE(dudi_feedback.status, '')) = 'baru'")->distinct('dudi_feedback.id')->count('dudi_feedback.id'),
+            'berat' => $pelanggaranPerTingkat['berat'] ?? 0,
+            'baru' => (clone $pelanggaranQuery)->whereRaw("LOWER(COALESCE(dudi_feedback.status, '')) = 'baru'")->distinct('dudi_feedback.id')->count('dudi_feedback.id'),
         ];
 
         $pelanggaranBaru = (clone $pelanggaranQuery)
@@ -283,21 +282,21 @@ class DashboardController extends Controller
 
         if (! $periodeAktif) {
             return view('kepsek.penempatan', [
-                'periodeAktif'  => null,
-                'stats'         => ['total' => 0, 'disetujui' => 0, 'menunggu' => 0],
-                'jurusanList'   => $jurusanList,
+                'periodeAktif' => null,
+                'stats' => ['total' => 0, 'disetujui' => 0, 'menunggu' => 0],
+                'jurusanList' => $jurusanList,
                 'jurusanFilter' => $jurusanFilter,
-                'statusFilter'  => $statusFilter,
-                'penempatans'   => Penempatan::query()->whereRaw('1 = 0')->paginate(15),
+                'statusFilter' => $statusFilter,
+                'penempatans' => Penempatan::query()->whereRaw('1 = 0')->paginate(15),
             ]);
         }
 
         $baseQuery = Penempatan::query()->where('periode_pkl_id', $periodeAktif->id);
 
         $stats = [
-            'total'     => (clone $baseQuery)->count(),
+            'total' => (clone $baseQuery)->count(),
             'disetujui' => (clone $baseQuery)->whereIn('status', KepatuhanLogbookService::STATUS_DISETUJUI)->count(),
-            'menunggu'  => (clone $baseQuery)->whereIn('status', ['menunggu_persetujuan', 'menunggu_kepala_sekolah', 'menunggu_kepsek'])->count(),
+            'menunggu' => (clone $baseQuery)->whereIn('status', ['menunggu_persetujuan', 'menunggu_kepala_sekolah', 'menunggu_kepsek'])->count(),
         ];
 
         $penempatans = Penempatan::with(['siswa.guru', 'dudi'])
@@ -445,10 +444,10 @@ class DashboardController extends Controller
 
         $stats = [
             'total_absen' => $allToday->count(),
-            'hadir'       => $allToday->filter(fn ($i) => strtolower((string) $i->status) === 'hadir')->count(),
-            'izin'        => $allToday->filter(fn ($i) => strtolower((string) $i->status) === 'izin')->count(),
-            'sakit'       => $allToday->filter(fn ($i) => strtolower((string) $i->status) === 'sakit')->count(),
-            'kendala'     => $kendalaList->count(),
+            'hadir' => $allToday->filter(fn ($i) => strtolower((string) $i->status) === 'hadir')->count(),
+            'izin' => $allToday->filter(fn ($i) => strtolower((string) $i->status) === 'izin')->count(),
+            'sakit' => $allToday->filter(fn ($i) => strtolower((string) $i->status) === 'sakit')->count(),
+            'kendala' => $kendalaList->count(),
         ];
 
         $absensis = (clone $baseQuery)
@@ -499,11 +498,11 @@ class DashboardController extends Controller
 
         if (! $periodeAktif) {
             return view('kepsek.penilaian', [
-                'periodeAktif'  => null,
-                'nilaiDirilis'  => false,
-                'jurusanList'   => $jurusanList,
+                'periodeAktif' => null,
+                'nilaiDirilis' => false,
+                'jurusanList' => $jurusanList,
                 'jurusanFilter' => $jurusanFilter,
-                'siswas'        => Siswa::query()->whereRaw('1 = 0')->paginate(15),
+                'siswas' => Siswa::query()->whereRaw('1 = 0')->paginate(15),
             ]);
         }
 
@@ -563,10 +562,10 @@ class DashboardController extends Controller
             : collect();
 
         $stats = [
-            'total_mitra'        => Dudi::count(),
-            'mitra_aktif'        => Schema::hasColumn('dudis', 'aktif') ? Dudi::where('aktif', true)->count() : Dudi::count(),
+            'total_mitra' => Dudi::count(),
+            'mitra_aktif' => Schema::hasColumn('dudis', 'aktif') ? Dudi::where('aktif', true)->count() : Dudi::count(),
             'total_daya_tampung' => $kuotaPerDudi->sum(),
-            'total_terisi'       => $terisiPerDudi->sum(),
+            'total_terisi' => $terisiPerDudi->sum(),
         ];
 
         $dudis = Dudi::query()
@@ -591,9 +590,9 @@ class DashboardController extends Controller
         ));
     }
 
-    public function pengaturan()
+    public function pengaturan(Request $request)
     {
-        $user = auth()->user();
+        $user = $request->user()->load('sekolah');
 
         return view('kepsek.pengaturan', compact('user'));
     }
@@ -602,11 +601,11 @@ class DashboardController extends Controller
     {
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password'         => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', Password::min(8)],
         ], [
             'current_password.current_password' => 'Kata sandi saat ini tidak sesuai.',
-            'password.confirmed'                => 'Konfirmasi kata sandi baru tidak cocok.',
-            'password.min'                      => 'Kata sandi baru minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
+            'password.min' => 'Kata sandi baru minimal 8 karakter.',
         ]);
 
         $request->user()->update([

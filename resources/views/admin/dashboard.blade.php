@@ -41,23 +41,23 @@
       </p>
     </div>
 
-    <div class="flex flex-wrap sm:flex-nowrap lg:flex-col items-stretch gap-2 shrink-0 min-w-[215px]">
-      <a href="{{ route('admin.accounts.create') }}" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-2 shadow-xs transition">
+    <div class="grid w-full shrink-0 grid-cols-1 gap-2 min-[420px]:grid-cols-2 lg:w-64">
+      <a href="{{ route('admin.accounts.create') }}" class="col-span-1 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-center text-[11px] font-extrabold text-white shadow-xs transition hover:bg-sky-700 min-[420px]:col-span-2">
         <i class="fa-solid fa-user-plus text-xs"></i>
         <span>Tambah Akun Pengguna</span>
       </a>
 
-      <button type="button" onclick="openModal('modalNotifikasiSekolah')" class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 flex items-center justify-center gap-2 transition">
-        <i class="fa-solid fa-bell text-slate-500"></i>
+      <button type="button" onclick="openModal('modalNotifikasiSekolah')" class="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-center text-[11px] font-bold text-sky-900 transition hover:bg-sky-100">
+        <i class="fa-solid fa-bell text-sky-700"></i>
         <span>Kirim Pemberitahuan</span>
       </button>
 
-      <a href="{{ route('admin.laporan.dashboard') }}" class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 flex items-center justify-center gap-2 transition">
-        <i class="fa-solid fa-file-arrow-down text-slate-500"></i>
+      <a href="{{ route('admin.laporan.dashboard') }}" class="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-center text-[11px] font-bold text-sky-900 transition hover:bg-sky-100">
+        <i class="fa-solid fa-file-arrow-down text-sky-700"></i>
         <span>Unduh Ringkasan PKL</span>
       </a>
 
-      <a href="{{ route('admin.periode-pkl.page') }}" class="px-4 py-2.5 bg-[#13294B] hover:bg-[#1E3F73] text-white rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-2 shadow-xs transition">
+      <a href="{{ route('admin.periode-pkl.page') }}" class="col-span-1 mt-1 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#13294B] px-4 py-2.5 text-center text-[11px] font-extrabold text-white shadow-xs transition hover:bg-[#1E3F73] min-[420px]:col-span-2">
         <i class="fa-solid fa-arrow-right text-xs text-sky-300"></i>
         <span>Atur Tahun Ajaran PKL</span>
       </a>
@@ -69,20 +69,20 @@
   @endif
 
   <!-- 4 KPI Utama Sesuai PRD 5.8 -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+  <div class="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
     <!-- Penempatan Disetujui -->
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
+    <div class="min-w-0 space-y-2 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:space-y-3 sm:p-5">
       <div class="flex items-start justify-between gap-2">
-        <span class="text-[11px] font-bold text-slate-500">Penempatan Disetujui</span>
-        <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-sm">
+        <span class="text-[10px] font-bold leading-4 text-slate-500 sm:text-[11px]">Penempatan Disetujui</span>
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-xs text-sky-600 sm:h-9 sm:w-9 sm:text-sm">
           <i class="fa-solid fa-user-check"></i>
         </span>
       </div>
       <div class="flex items-baseline gap-1.5">
-        <span class="text-3xl font-black text-slate-900">{{ $penempatanDisetujui }}</span>
+        <span class="text-2xl font-black text-slate-900 sm:text-3xl">{{ $penempatanDisetujui }}</span>
         <span class="text-xs font-semibold text-slate-400">/ {{ $totalSiswa }} Siswa</span>
       </div>
-      <div class="text-[10px] text-slate-500 flex items-center justify-between">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] leading-4 text-slate-500 sm:justify-between sm:text-[10px]">
         <span>Menunggu persetujuan: <strong class="text-amber-600">{{ $penempatanMenunggu }}</strong></span>
         <span>Belum ditempatkan: <strong class="text-rose-600">{{ $siswaBelumDitempatkan }}</strong></span>
       </div>
@@ -92,36 +92,36 @@
     </div>
 
     <!-- Kuota Mitra Terisi -->
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
+    <div class="min-w-0 space-y-2 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:space-y-3 sm:p-5">
       <div class="flex items-start justify-between gap-2">
-        <span class="text-[11px] font-bold text-slate-500">Kuota Mitra DUDI Terisi</span>
-        <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">
+        <span class="text-[10px] font-bold leading-4 text-slate-500 sm:text-[11px]">Kuota Mitra DUDI Terisi</span>
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-xs text-emerald-600 sm:h-9 sm:w-9 sm:text-sm">
           <i class="fa-solid fa-building"></i>
         </span>
       </div>
       <div class="flex items-baseline gap-1.5">
-        <span class="text-3xl font-black text-slate-900">{{ $kuotaTerpakai }}</span>
-        <span class="text-xs font-bold text-emerald-600">/ {{ $totalKuotaDudi }} Kursi ({{ $totalDudi }} Mitra)</span>
+        <span class="text-2xl font-black text-slate-900 sm:text-3xl">{{ $kuotaTerpakai }}</span>
+        <span class="text-[10px] font-bold text-emerald-600 sm:text-xs">/ {{ $totalKuotaDudi }} Kursi ({{ $totalDudi }} Mitra)</span>
       </div>
-      <div class="text-[10px] text-slate-500">Sisa kuota tersedia: <strong class="text-slate-800">{{ max(0, $totalKuotaDudi - $kuotaTerpakai) }} kursi</strong> lintas jurusan</div>
+      <div class="text-[9px] leading-4 text-slate-500 sm:text-[10px]">Sisa kuota tersedia: <strong class="text-slate-800">{{ max(0, $totalKuotaDudi - $kuotaTerpakai) }} kursi</strong> lintas jurusan</div>
       <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
         <div class="h-full rounded-full bg-emerald-500" style="width: {{ $totalKuotaDudi > 0 ? min(100, round(($kuotaTerpakai / $totalKuotaDudi) * 100, 1)) : 0 }}%"></div>
       </div>
     </div>
 
     <!-- Kehadiran & Kepatuhan Logbook Hari Ini -->
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
+    <div class="min-w-0 space-y-2 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:space-y-3 sm:p-5">
       <div class="flex items-start justify-between gap-2">
-        <span class="text-[11px] font-bold text-slate-500">Kehadiran &amp; Logbook Hari Ini</span>
-        <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-sm">
+        <span class="text-[10px] font-bold leading-4 text-slate-500 sm:text-[11px]">Kehadiran &amp; Logbook Hari Ini</span>
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-xs text-teal-600 sm:h-9 sm:w-9 sm:text-sm">
           <i class="fa-solid fa-clipboard-check"></i>
         </span>
       </div>
       <div class="flex items-baseline gap-1.5">
-        <span class="text-3xl font-black text-slate-900">{{ $expectedStudentsToday > 0 ? round(($hadirToday / $expectedStudentsToday) * 100, 1) : 0 }}%</span>
-        <span class="text-xs font-semibold text-slate-400">Hadir Check-in</span>
+        <span class="text-2xl font-black text-slate-900 sm:text-3xl">{{ $expectedStudentsToday > 0 ? round(($hadirToday / $expectedStudentsToday) * 100, 1) : 0 }}%</span>
+        <span class="text-[10px] font-semibold text-slate-400 sm:text-xs">Hadir Check-in</span>
       </div>
-      <div class="text-[10px] text-slate-500 flex items-center justify-between">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] leading-4 text-slate-500 sm:justify-between sm:text-[10px]">
         <span>{{ $hadirToday }}/{{ $expectedStudentsToday }} hadir</span>
         <span>Logbook: <strong class="text-teal-700">{{ $logbookToday }}</strong></span>
         <span>Izin/Sakit: <strong class="text-amber-600">{{ $izinSakitToday }}</strong></span>
@@ -132,16 +132,16 @@
     </div>
 
     <!-- Pelanggaran DUDI & Siswa Perlu Perhatian -->
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
+    <div class="min-w-0 space-y-2 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:space-y-3 sm:p-5">
       <div class="flex items-start justify-between gap-2">
-        <span class="text-[11px] font-bold text-slate-500">Pelanggaran &amp; Perlu Perhatian</span>
-        <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-sm">
+        <span class="text-[10px] font-bold leading-4 text-slate-500 sm:text-[11px]">Pelanggaran &amp; Perlu Perhatian</span>
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-xs text-rose-600 sm:h-9 sm:w-9 sm:text-sm">
           <i class="fa-solid fa-triangle-exclamation"></i>
         </span>
       </div>
       <div class="flex items-baseline gap-2">
-        <span class="text-3xl font-black text-rose-600">{{ $kendalaToday }}</span>
-        <span class="text-xs font-bold text-slate-600">Siswa Perlu Perhatian</span>
+        <span class="text-2xl font-black text-rose-600 sm:text-3xl">{{ $kendalaToday }}</span>
+        <span class="text-[10px] font-bold text-slate-600 sm:text-xs">Siswa Perlu Perhatian</span>
       </div>
       <div class="flex flex-wrap gap-1 text-[9px] font-extrabold">
         <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">Kendala hari ini</span>

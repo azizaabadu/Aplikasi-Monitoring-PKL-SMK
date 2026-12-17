@@ -30,7 +30,7 @@
     </style>
     <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
-<body class="min-h-dvh overflow-x-hidden bg-slate-100 font-sans text-slate-900 antialiased lg:h-dvh lg:overflow-hidden">
+<body class="role-glass-shell min-h-dvh overflow-x-hidden bg-slate-100 font-sans text-slate-900 antialiased lg:h-dvh lg:overflow-hidden">
 
   <div class="flex min-h-dvh flex-col overflow-x-hidden lg:h-dvh lg:min-h-0 lg:flex-row lg:overflow-hidden">
 
@@ -160,6 +160,7 @@
       <!-- KONTEN UTAMA HALAMAN -->
       <main class="min-w-0 flex-1 p-3 sm:p-6 lg:p-8">
         @yield('content')
+        @include('layouts.partials.mobile-copyright')
       </main>
 
     </div>
