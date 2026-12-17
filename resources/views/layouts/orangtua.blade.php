@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Portal Orang Tua - PKL.ID')</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +14,7 @@
         .parent-readable-content [class~="text-[10px]"] { font-size: 0.75rem; line-height: 1rem; }
         .parent-readable-content [class~="text-[11px]"] { font-size: 0.8125rem; line-height: 1.25rem; }
     </style>
-    <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
+    @vite('resources/css/app.css')
 </head>
 <body class="role-glass-shell bg-[#f4f7fb] text-slate-900 antialiased selection:bg-sky-500 selection:text-white">
     @include('layouts.partials.mobile-menu-backdrop')
@@ -156,6 +155,24 @@
                     </div>
                 </div>
             </header>
+
+            @include('layouts.partials.mobile-sidebar', [
+                'id' => 'mobile-sidebar-orangtua',
+                'title' => 'Navigasi Utama',
+                'homeRoute' => 'orangtua.dashboard',
+                'breakpointVisibility' => 'lg:hidden',
+                'footerTitle' => $sekolahAktif?->nama_sekolah ?? 'Sekolah belum diatur',
+                'footerCaption' => $sekolahAktif?->npsn ? 'NPSN: ' . $sekolahAktif->npsn : 'Informasi sekolah belum tersedia',
+                'items' => [
+                    ['route' => 'orangtua.dashboard', 'label' => 'Beranda / Ringkasan', 'icon' => 'fa-house'],
+                    ['route' => 'orangtua.kehadiran', 'label' => 'Presensi', 'icon' => 'fa-calendar-check', 'count' => $dashboardNavigationCounts['attendance'] ?? 0],
+                    ['route' => 'orangtua.logbook', 'label' => 'Logbook', 'icon' => 'fa-book-open', 'count' => $dashboardNavigationCounts['logbook'] ?? 0],
+                    ['route' => 'orangtua.penilaian', 'label' => 'Evaluasi & Nilai', 'icon' => 'fa-award', 'count' => $dashboardNavigationCounts['assessment'] ?? 0],
+                    ['route' => 'sertifikat.index', 'active' => 'sertifikat.*', 'label' => 'Sertifikat Digital', 'icon' => 'fa-certificate', 'count' => $dashboardNavigationCounts['certificate'] ?? 0],
+                    ['route' => 'orangtua.mitra', 'label' => 'Mitra & Pembimbing', 'icon' => 'fa-building-user', 'count' => $dashboardNavigationCounts['placement'] ?? 0],
+                    ['route' => 'orangtua.pengaturan', 'label' => 'Pengaturan', 'icon' => 'fa-gear'],
+                ],
+            ])
 
             <!-- MAIN CONTENT AREA -->
             <main class="parent-readable-content flex-1 overflow-y-auto bg-gradient-to-br from-slate-50 via-slate-50 to-sky-50/60 p-4 sm:p-6 lg:p-8">

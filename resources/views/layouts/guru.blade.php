@@ -4,17 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard Guru Pembimbing - PKL.ID')</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
+    @vite('resources/css/app.css')
 </head>
 <body class="role-glass-shell bg-slate-100 font-sans text-slate-900 antialiased">
     @include('layouts.partials.mobile-menu-backdrop')
     <div class="flex h-dvh min-h-0 overflow-hidden">
         <!-- Sidebar Guru Pembimbing -->
-        <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-dvh w-72 shrink-0 -translate-x-full flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:w-64 lg:translate-x-0">
+        <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-dvh w-72 shrink-0 -translate-x-full flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 transition-transform duration-300 lg:static lg:top-0 lg:z-auto lg:h-dvh lg:w-64 lg:translate-x-0">
             <div class="flex min-h-0 flex-1 flex-col gap-6 p-5">
                 <!-- Brand / Logo -->
                 @include('layouts.partials.brand', ['href' => route('guru.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
@@ -121,8 +119,8 @@
                 'title' => 'Navigasi Guru',
                 'homeRoute' => 'guru.dashboard',
                 'breakpointVisibility' => 'lg:hidden',
-                'footerTitle' => auth()->user()->name ?? 'Guru Pembimbing',
-                'footerCaption' => 'Guru Pembimbing',
+                'footerTitle' => $sekolahAktif?->nama_sekolah ?? 'Sekolah belum diatur',
+                'footerCaption' => $sekolahAktif?->npsn ? 'NPSN: '.$sekolahAktif->npsn : 'Guru Pembimbing',
                 'items' => [
                     ['route' => 'guru.dashboard', 'label' => 'Beranda / Dashboard', 'icon' => 'fa-house'],
                     ['route' => 'guru.presensi', 'label' => 'Presensi & Kehadiran', 'icon' => 'fa-clipboard-check'],

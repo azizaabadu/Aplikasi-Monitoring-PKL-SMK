@@ -14,6 +14,7 @@ const closeMobileMenu = () => {
     menu.classList.add('-translate-x-full');
     backdrop.classList.add('hidden');
     toggle.setAttribute('aria-expanded', 'false');
+
     if (mobileMenuLocksBodyScroll) {
         document.body.classList.remove('overflow-hidden');
         mobileMenuLocksBodyScroll = false;
@@ -27,7 +28,7 @@ document.addEventListener('click', (event) => {
 
     const sidebarToggle = event.target.closest('[data-mobile-sidebar-toggle]');
     const sidebarClose = event.target.closest('[data-mobile-sidebar-close]');
-    const drawerLink = event.target.closest('[data-mobile-sidebar-link]');
+    const sidebarLink = event.target.closest('[data-mobile-sidebar-link]');
 
     if (sidebarToggle) {
         const drawer = document.getElementById(sidebarToggle.dataset.mobileSidebarToggle);
@@ -48,7 +49,7 @@ document.addEventListener('click', (event) => {
         return;
     }
 
-    if (sidebarClose || drawerLink) {
+    if (sidebarClose || sidebarLink) {
         const drawer = event.target.closest('[id][aria-hidden]') ?? document.querySelector('[id][aria-hidden="false"]');
 
         if (drawer) {
@@ -76,6 +77,7 @@ document.addEventListener('click', (event) => {
         menu.classList.toggle('-translate-x-full', isOpen);
         backdrop.classList.toggle('hidden', isOpen);
         menuToggle.setAttribute('aria-expanded', String(!isOpen));
+
         if (!isOpen) {
             document.body.classList.add('overflow-hidden');
         } else {

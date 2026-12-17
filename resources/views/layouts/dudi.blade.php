@@ -4,9 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Portal DUDI - PKL.ID')</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
+    @vite('resources/css/app.css')
 </head>
 <body class="role-glass-shell h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
     @include('layouts.partials.mobile-menu-backdrop')
@@ -74,7 +73,7 @@
                         <p class="truncate text-[10px] text-slate-500">{{ $dudiProfile?->nama_dudi ?? 'Pembimbing DUDI' }}</p>
                     </div>
                 </div>
-                <form method="GET" action="{{ route('search') }}" class="order-last min-w-0 w-full max-w-md lg:order-none lg:block">
+                <form method="GET" action="{{ route('search') }}" class="hidden min-w-0 max-w-md flex-1 md:block">
                     <label for="globalSearchInput" class="sr-only">Cari data</label>
                     <input id="globalSearchInput" name="q" type="search" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, atau logbook..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs focus:border-sky-500 focus:bg-white focus:outline-none">
                 </form>

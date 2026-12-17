@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Portal Kepala Sekolah - PKL.ID')</title>
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
     <!-- Font Awesome CDN (Icon Lengkap) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -18,10 +15,9 @@
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
-    <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
+    @vite('resources/css/app.css')
 </head>
-<body class="role-glass-shell bg-slate-100 font-sans text-slate-900 antialiased overflow-hidden selection:bg-sky-500 selection:text-white">
-  @include('layouts.partials.mobile-menu-backdrop')
+<body class="bg-slate-100 font-sans text-slate-900 antialiased overflow-hidden selection:bg-sky-500 selection:text-white">
 
   <div class="flex h-dvh min-h-0 overflow-hidden">
 
@@ -110,14 +106,13 @@
           <button type="button" data-mobile-menu-toggle aria-controls="mobile-navigation" aria-expanded="false" aria-label="Buka menu navigasi" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 lg:hidden">
             <i class="fa-solid fa-bars text-sm"></i>
           </button>
-          <a href="{{ route('kepsek.dashboard') }}" class="flex items-center lg:hidden"><img src="{{ asset('images/pkl-id-icon.svg') }}" alt="" aria-hidden="true" class="h-10 w-10 rounded-xl shadow-sm"></a>
-          <div class="hidden sm:block">
+          <div>
             <span class="text-xs font-black tracking-wider text-slate-900 uppercase">{{ $sekolahAktif?->nama_sekolah ?? 'Sekolah belum diatur' }}</span>
             <span class="hidden sm:inline-block ml-2 text-[10px] font-bold text-slate-400">| Panel Kepala Sekolah</span>
           </div>
         </div>
 
-        <form method="GET" action="{{ route('search') }}" class="order-last relative w-full max-w-xs md:order-none md:flex-1">
+        <form method="GET" action="{{ route('search') }}" class="hidden md:block relative flex-1 max-w-xs">
           <input type="search" name="q" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, atau tugas..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-4 pr-3 text-xs focus:border-sky-500 focus:bg-white focus:outline-none">
         </form>
 
@@ -141,6 +136,24 @@
           </div>
         </div>
       </header>
+
+      @include('layouts.partials.mobile-sidebar', [
+        'id' => 'mobile-sidebar-kepsek',
+        'title' => 'Navigasi Kepala Sekolah',
+        'homeRoute' => 'kepsek.dashboard',
+        'breakpointVisibility' => 'lg:hidden',
+        'footerTitle' => $sekolahAktif?->nama_sekolah ?? 'Sekolah belum diatur',
+        'footerCaption' => $sekolahAktif?->npsn ? 'NPSN: ' . $sekolahAktif->npsn : 'Kepala Sekolah',
+        'items' => [
+          ['route' => 'kepsek.dashboard', 'label' => 'Beranda / Dashboard', 'icon' => 'fa-house'],
+          ['route' => 'kepsek.penempatan', 'label' => 'Persetujuan Penempatan', 'icon' => 'fa-clipboard-check'],
+          ['route' => 'kepsek.monitoring', 'label' => 'Monitoring Kehadiran', 'icon' => 'fa-chart-line'],
+          ['route' => 'kepsek.feedback', 'label' => 'Umpan Balik DUDI', 'icon' => 'fa-comment-dots'],
+          ['route' => 'kepsek.penilaian', 'label' => 'Rekapitulasi Nilai', 'icon' => 'fa-award'],
+          ['route' => 'kepsek.mitra', 'label' => 'Data Mitra & DUDI', 'icon' => 'fa-building'],
+          ['route' => 'kepsek.pengaturan', 'label' => 'Pengaturan', 'icon' => 'fa-gear'],
+        ],
+      ])
 
       <!-- Area Konten yang Bisa Di-scroll -->
       <main class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-6 lg:p-8">

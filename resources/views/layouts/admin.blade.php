@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -28,7 +27,7 @@
       background: #94a3b8;
     }
   </style>
-  <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
+  @vite('resources/css/app.css')
 </head>
 <body class="role-glass-shell min-h-dvh overflow-x-hidden bg-[#F4F7FB] text-slate-800 antialiased lg:overflow-hidden">
   @include('layouts.partials.mobile-menu-backdrop')
@@ -192,6 +191,27 @@
           </div>
         </div>
       </header>
+
+      @include('layouts.partials.mobile-sidebar', [
+        'id' => 'mobile-sidebar-admin',
+        'title' => 'Navigasi Sistem',
+        'homeRoute' => 'admin.dashboard',
+        'breakpointVisibility' => 'lg:hidden',
+        'footerTitle' => $sekolahAktif?->nama_sekolah ?? 'Sekolah belum diatur',
+        'footerCaption' => $sekolahAktif?->npsn ? 'NPSN: ' . $sekolahAktif->npsn : 'Informasi sekolah belum tersedia',
+        'items' => [
+          ['route' => 'admin.dashboard', 'label' => 'Beranda / Dashboard', 'icon' => 'fa-house'],
+          ['route' => 'admin.dudi-mou', 'label' => 'Kemitraan DUDI & MoU', 'icon' => 'fa-building'],
+          ['route' => 'admin.accounts.index', 'active' => 'admin.accounts.*', 'label' => 'Manajemen Akun', 'icon' => 'fa-users-gear'],
+          ['route' => 'admin.dudi-accounts', 'active' => 'admin.dudi-accounts*', 'label' => 'Akun per Peran', 'icon' => 'fa-user-group'],
+          ['route' => 'admin.feedback', 'label' => 'Umpan Balik', 'icon' => 'fa-comment-dots'],
+          ['route' => 'admin.monitoring-pembimbing', 'label' => 'Monitoring Pembimbing', 'icon' => 'fa-clipboard-check'],
+          ['route' => 'admin.manajemen-siswa', 'label' => 'Manajemen Siswa', 'icon' => 'fa-user-graduate'],
+          ['route' => 'admin.rekapitulasi-nilai', 'label' => 'Rekapitulasi Nilai', 'icon' => 'fa-chart-column'],
+          ['route' => 'sertifikat.index', 'active' => 'sertifikat.*', 'label' => 'Sertifikat', 'icon' => 'fa-certificate'],
+          ['route' => 'admin.periode-pkl.page', 'label' => 'Periode PKL', 'icon' => 'fa-calendar-days'],
+        ],
+      ])
 
       <!-- KONTEN UTAMA -->
       <main class="mx-auto w-full max-w-[1600px] space-y-4 p-3 sm:space-y-5 sm:p-5 lg:p-6">

@@ -6,7 +6,6 @@
     <title>@yield('title', 'Portal PKL.ID - Vokasi Nasional')</title>
 
     <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
 
     <!-- Font Awesome CDN (Icon Lengkap) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -28,7 +27,7 @@
             .radar-pulse-ring { animation: none; opacity: .35; }
         }
     </style>
-    <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
+    @vite('resources/css/app.css')
 </head>
 <body class="role-glass-shell h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
   @include('layouts.partials.mobile-menu-backdrop')
@@ -37,7 +36,7 @@
 
     <!-- SIDEBAR NAVIGASI KIRI (TETAP DIAM SAAT KONTEN DI-SCROLL) -->
     <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-dvh w-72 shrink-0 -translate-x-full flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 transition-transform duration-300 lg:sticky lg:top-0 lg:z-30 lg:h-dvh lg:w-64 lg:translate-x-0">
-      <div class="min-h-0 flex-1 space-y-6 overflow-y-auto p-6">
+      <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6">
         <!-- Logo Portal -->
         @include('layouts.partials.brand', ['href' => route('siswa.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
 
@@ -97,12 +96,12 @@
       <header class="sticky top-0 z-30 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white/95 px-3 py-2.5 shadow-sm backdrop-blur sm:px-6">
         @php($siswaProfile = auth()->user()?->siswa)
 
-        <div class="flex min-w-0 items-center gap-2.5">
-          <button type="button" data-mobile-menu-toggle aria-controls="mobile-navigation" aria-expanded="false" aria-label="Buka menu navigasi" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 lg:hidden">
+        <div class="flex shrink-0 items-center gap-2.5 lg:hidden">
+          <button type="button" data-mobile-menu-toggle aria-controls="mobile-navigation" aria-expanded="false" aria-label="Buka menu navigasi" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50">
             <i class="fa-solid fa-bars" aria-hidden="true"></i>
           </button>
-          <a href="{{ route('siswa.dashboard') }}" class="flex flex-col items-center gap-0.5 lg:hidden">
-            <img src="{{ asset('images/pkl-id-icon.svg') }}" alt="" aria-hidden="true" class="h-9 w-9 rounded-xl shadow-sm">
+          <a href="{{ route('siswa.dashboard') }}" class="flex items-center">
+            <img src="{{ asset('images/pkl-id-icon.svg') }}" alt="" aria-hidden="true" class="h-10 w-10 rounded-xl shadow-sm">
           </a>
         </div>
 
@@ -142,6 +141,24 @@
 
         </div>
       </header>
+
+      @include('layouts.partials.mobile-sidebar', [
+        'id' => 'mobile-sidebar-siswa',
+        'title' => 'Navigasi Siswa',
+        'homeRoute' => 'siswa.dashboard',
+        'breakpointVisibility' => 'lg:hidden',
+        'footerTitle' => $sekolahAktif?->nama_sekolah ?? 'Sekolah belum diatur',
+        'footerCaption' => $sekolahAktif?->npsn ? 'NPSN: ' . $sekolahAktif->npsn : 'Informasi sekolah belum tersedia',
+        'items' => [
+          ['route' => 'siswa.dashboard', 'label' => 'Beranda / Dashboard', 'icon' => 'fa-house'],
+          ['route' => 'siswa.checkin', 'label' => 'Presensi & Kehadiran', 'icon' => 'fa-fingerprint', 'count' => $dashboardNavigationCounts['attendance'] ?? 0],
+          ['route' => 'siswa.logbook', 'label' => 'Logbook PKL', 'icon' => 'fa-book-open', 'count' => $dashboardNavigationCounts['logbook'] ?? 0],
+          ['route' => 'siswa.penempatan', 'label' => 'Penempatan PKL', 'icon' => 'fa-building', 'count' => $dashboardNavigationCounts['placement'] ?? 0],
+          ['route' => 'siswa.penilaian', 'active' => ['siswa.penilaian', 'sertifikat.*'], 'label' => 'Penilaian & Sertifikat', 'icon' => 'fa-award', 'count' => $dashboardNavigationCounts['assessment'] ?? 0],
+          ['route' => 'siswa.laporan', 'label' => 'Laporan & Rekapitulasi', 'icon' => 'fa-file-pdf'],
+          ['route' => 'siswa.pengaturan', 'label' => 'Pengaturan', 'icon' => 'fa-gear'],
+        ],
+      ])
 
       <!-- KONTEN UTAMA HALAMAN -->
       <main class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8">
