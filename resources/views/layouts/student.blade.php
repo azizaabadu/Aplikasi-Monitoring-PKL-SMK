@@ -94,7 +94,7 @@
     <div class="flex h-dvh min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
 
       <!-- HEADER UTAMA -->
-      <header class="sticky top-0 bg-white/95 backdrop-blur border-b border-slate-200/80 shrink-0 z-30 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <header class="sticky top-0 bg-white/95 backdrop-blur border-b border-slate-200/80 shrink-0 z-30 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-start gap-3 shadow-sm">
         @php($siswaProfile = auth()->user()?->siswa)
 
         <div class="flex min-w-0 items-center gap-2.5">
@@ -107,7 +107,7 @@
         </div>
 
         <!-- 1. Kotak Pencarian Global -->
-        <form method="GET" action="{{ route('search') }}" class="order-last relative w-full max-w-md sm:order-none sm:flex-1">
+        <form method="GET" action="{{ route('search') }}" class="order-last relative w-full sm:order-none sm:ml-2 sm:mr-auto sm:max-w-md">
           <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
             <i class="fa-solid fa-magnifying-glass text-xs"></i>
           </span>
@@ -115,7 +115,7 @@
         </form>
 
         <!-- 2. Navigasi Kanan Header -->
-        <div class="flex items-center gap-3 shrink-0">
+        <div class="ml-auto flex shrink-0 items-center gap-3">
 
           <!-- Indikator Tahun Ajaran / Periode PKL -->
           <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-extrabold">
