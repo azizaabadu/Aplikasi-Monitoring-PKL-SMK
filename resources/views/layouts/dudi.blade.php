@@ -133,6 +133,7 @@
                     </div>
                 @endif
                 @yield('content')
+                @include('layouts.partials.mobile-copyright')
             </main>
         </div>
     </div>

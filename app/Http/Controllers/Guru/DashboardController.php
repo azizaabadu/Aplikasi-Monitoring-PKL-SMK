@@ -28,7 +28,7 @@ class DashboardController extends Controller
     public function pengaturan(Request $request): View
     {
         $user = $request->user();
-        $guru = $user->guru()->with('sekolah')->first();
+        $guru = $user->guru()->with('sekolah')->withCount('siswas')->first();
 
         return view('guru.pengaturan', compact('user', 'guru'));
     }

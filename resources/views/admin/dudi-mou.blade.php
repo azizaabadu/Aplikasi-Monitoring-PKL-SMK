@@ -10,7 +10,6 @@
                 <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">Direktori Mitra DUDI</h1>
                 <p class="mt-1 text-sm text-slate-600">Cari profil usaha, ajukan kemitraan, atau daftarkan DUDI baru untuk sekolah ini.</p>
             </div>
-            <span class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700">{{ $period?->tahun_ajaran ?? 'Belum ada periode aktif' }}</span>
         </header>
 
         @if (session('status'))
@@ -35,11 +34,11 @@
             </section>
         @endif
 
-        <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <article class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs font-semibold text-slate-500">Kemitraan aktif</p><p class="mt-2 text-2xl font-extrabold text-slate-900">{{ $totalDudiAktif }}</p></article>
-            <article class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs font-semibold text-slate-500">Menunggu persetujuan</p><p class="mt-2 text-2xl font-extrabold text-slate-900">{{ $totalUsulanMitra }}</p></article>
-            <article class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs font-semibold text-slate-500">Kuota sekolah untuk periode ini</p><p class="mt-2 text-2xl font-extrabold text-slate-900">{{ $totalKuota }}</p></article>
-            <article class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs font-semibold text-slate-500">Penempatan periode ini</p><p class="mt-2 text-2xl font-extrabold text-slate-900">{{ $totalTerisi }} <span class="text-sm font-semibold text-slate-500">({{ number_format($persentaseTerisi, 1, ',', '.') }}%)</span></p></article>
+        <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <article class="min-h-28 rounded-xl border border-slate-200 bg-white p-3 sm:p-4"><p class="min-h-8 text-[11px] font-semibold leading-4 text-slate-500 sm:text-xs">Kemitraan aktif</p><p class="mt-2 text-2xl font-extrabold text-slate-900">{{ $totalDudiAktif }}</p></article>
+            <article class="min-h-28 rounded-xl border border-slate-200 bg-white p-3 sm:p-4"><p class="min-h-8 text-[11px] font-semibold leading-4 text-slate-500 sm:text-xs">Menunggu persetujuan</p><p class="mt-2 text-2xl font-extrabold text-slate-900">{{ $totalUsulanMitra }}</p></article>
+            <article class="min-h-28 rounded-xl border border-slate-200 bg-white p-3 sm:p-4"><p class="min-h-8 text-[11px] font-semibold leading-4 text-slate-500 sm:text-xs">Kuota sekolah untuk periode ini</p><p class="mt-2 text-2xl font-extrabold text-slate-900">{{ $totalKuota }}</p></article>
+            <article class="min-h-28 rounded-xl border border-slate-200 bg-white p-3 sm:p-4"><p class="min-h-8 text-[11px] font-semibold leading-4 text-slate-500 sm:text-xs">Penempatan periode ini</p><p class="mt-2 text-2xl font-extrabold text-slate-900">{{ $totalTerisi }} <span class="text-sm font-semibold text-slate-500">({{ number_format($persentaseTerisi, 1, ',', '.') }}%)</span></p></article>
         </section>
 
         @if ($similarDudis->isNotEmpty())

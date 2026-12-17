@@ -144,6 +144,7 @@
             .registration-shell { border-radius: 22px; }
             .registration-aside { min-height: 260px; }
             .registration-form { padding: 24px 20px; }
+            .registration-illustration { display: none !important; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -175,13 +176,13 @@
             <div class="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-cyan-400/20 blur-3xl"></div>
 
             <!-- Logo di Kiri Atas -->
-            <div class="relative z-10 flex items-center justify-start">
+            <div class="relative z-10 flex items-center justify-center lg:justify-start">
                 @include('layouts.partials.brand', ['href' => route('login'), 'caption' => 'Portal Monitoring Vokasi'])
             </div>
 
             <!-- Animasi 3D Proporsi Remaja SMK -->
             <div class="relative z-10 my-auto flex flex-col items-center justify-center py-2 text-center">
-                <svg viewBox="0 0 480 350" role="img" aria-labelledby="smk-3d-title smk-3d-desc" class="w-full max-w-[385px] drop-shadow-2xl">
+                <svg viewBox="0 0 480 350" role="img" aria-labelledby="smk-3d-title smk-3d-desc" class="registration-illustration hidden w-full max-w-[385px] drop-shadow-2xl sm:block">
                     <title id="smk-3d-title">Animasi 3D siswa dan siswi SMK dengan laptop</title>
                     <desc id="smk-3d-desc">Ilustrasi 3D berproporsi remaja siswa laki-laki dan siswi SMK berseragam putih abu-abu bekerja dengan laptop di meja.</desc>
                     <defs>
@@ -475,6 +476,10 @@
             </form>
 
             <p class="mt-5 text-center text-sm text-slate-600">Sudah memiliki akun? <a href="{{ route('login') }}" class="font-bold text-sky-800 hover:text-sky-950 hover:underline">Masuk ke akun</a></p>
+            <footer class="mt-5 flex items-center justify-center gap-1.5 border-t border-slate-100 pt-4 text-[10px] font-medium text-slate-400">
+                <i class="fa-regular fa-copyright" aria-hidden="true"></i>
+                <span>{{ date('Y') }} PKL.ID · Portal Monitoring Vokasi</span>
+            </footer>
         </section>
 
     </main>

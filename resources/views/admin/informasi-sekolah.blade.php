@@ -38,6 +38,22 @@
 
         <dl class="grid gap-x-8 gap-y-6 bg-slate-50/70 p-5 sm:grid-cols-2 sm:p-6">
           <div>
+            <dt class="text-xs font-bold uppercase tracking-wide text-slate-500">Nama admin</dt>
+            <dd class="mt-1.5 text-sm font-semibold text-slate-900">{{ $user->name ?: 'Belum diisi' }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-bold uppercase tracking-wide text-slate-500">Username akun</dt>
+            <dd class="mt-1.5 text-sm font-semibold text-slate-900">{{ $user->username ?: 'Belum tersedia' }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-bold uppercase tracking-wide text-slate-500">Email akun</dt>
+            <dd class="mt-1.5 text-sm text-slate-700">{{ $user->email ?: 'Belum terdaftar' }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-bold uppercase tracking-wide text-slate-500">Status akun</dt>
+            <dd class="mt-1.5 text-sm font-semibold {{ $user->aktif ? 'text-emerald-700' : 'text-rose-700' }}">{{ $user->aktif ? 'Aktif' : 'Tidak aktif' }}</dd>
+          </div>
+          <div>
             <dt class="text-xs font-bold uppercase tracking-wide text-slate-500">Nama sekolah</dt>
             <dd class="mt-1.5 text-sm font-semibold text-slate-900">{{ $sekolah->nama_sekolah }}</dd>
           </div>

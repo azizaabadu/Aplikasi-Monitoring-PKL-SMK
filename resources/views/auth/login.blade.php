@@ -96,6 +96,8 @@
             .hand-b { animation-duration: 0.9s; }
             .ambient-float { animation: none; }
             .screen-glow { animation-duration: 3.5s; }
+            .login-brand > a > span:first-child { width: 4rem; height: 4rem; }
+            .login-brand > a > span:last-child span { font-size: 0.75rem; }
         }
     </style>
 </head>
@@ -221,37 +223,39 @@
             </div>
 
             <!-- Footer Kanan -->
-            <div class="mx-auto mt-4 hidden w-full max-w-md flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-6 text-[10px] text-slate-400 sm:flex">
-                <div>
-                    <div class="font-semibold text-slate-500">&copy; {{ date('Y') }} PKL.ID</div>
-                    <div>Kemendikbudristek RI</div>
-                </div>
-                <div class="flex items-center gap-2 text-slate-400">
-                    <span>Privasi</span>
-                    <span>&bull;</span>
-                    <span>Ketentuan Layanan</span>
-                    <span>&bull;</span>
-                    <span>Pusat Bantuan</span>
-                </div>
+            <div class="mx-auto mt-5 flex w-full max-w-md items-center justify-center gap-1.5 border-t border-slate-100 pt-4 text-[10px] font-medium text-slate-400">
+                <i class="fa-regular fa-copyright" aria-hidden="true"></i>
+                <span>{{ date('Y') }} PKL.ID · Portal Monitoring Vokasi</span>
             </div>
         </section>
 
+ fitur-ui-siswa
         <!-- PANEL KIRI: Logo di Kiri Atas + Animasi Siswa & Siswi SMK PPLG Berdiri Memegang Laptop (Navy) -->
         <section aria-label="Portal Monitoring Vokasi untuk siswa SMK" class="relative order-1 flex min-h-[140px] flex-col justify-between overflow-hidden bg-gradient-to-b from-[#08264E] via-[#0E437A] to-[#0A5FA0] p-3 text-white sm:min-h-[380px] sm:p-8 lg:order-1 lg:min-h-[620px]">
+
+        <!-- PANEL KIRI: Logo di Kiri Atas + Animasi 3D Realistis Siswa & Siswi SMK -->
+        <section aria-label="Portal Monitoring Vokasi untuk siswa SMK" class="relative order-1 flex min-h-[160px] flex-col justify-between overflow-hidden bg-gradient-to-b from-[#08264E] via-[#0E437A] to-[#0A5FA0] p-3 text-white sm:min-h-[380px] sm:p-8 lg:order-1 lg:min-h-[620px]">
+ main
             <!-- Cahaya Latar -->
             <div class="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rounded-full bg-sky-300/15 blur-3xl"></div>
             <div class="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-cyan-400/20 blur-3xl"></div>
 
             <!-- Logo di Kiri Atas -->
-            <div class="relative z-10 flex items-center justify-start">
+            <div class="login-brand relative z-10 flex items-center justify-center lg:justify-start">
                 @include('layouts.partials.brand', ['href' => route('login'), 'caption' => 'Portal Monitoring Vokasi'])
             </div>
 
             <!-- Animasi Siswa & Siswi SMK PPLG Berdiri Memegang Laptop (Baju Navy, Layar Menghadap Siswa) -->
             <div class="relative z-10 my-auto flex flex-col items-center justify-center py-1 text-center sm:py-2">
+ fitur-ui-siswa
                 <svg viewBox="0 0 480 350" role="img" aria-labelledby="smk-3d-title smk-3d-desc" class="w-full max-w-[96px] drop-shadow-2xl sm:max-w-[300px] lg:max-w-[385px]">
                     <title id="smk-3d-title">Animasi siswa dan siswi SMK PPLG berdiri sambil memegang laptop</title>
                     <desc id="smk-3d-desc">Ilustrasi siswa laki-laki dan siswi SMK jurusan Pengembangan Perangkat Lunak dan Gim (PPLG) berseragam navy berdiri sambil memegang laptop dengan layar menghadap siswa.</desc>
+
+                <svg viewBox="0 0 480 350" role="img" aria-labelledby="smk-3d-title smk-3d-desc" class="hidden w-full max-w-[96px] drop-shadow-2xl sm:block sm:max-w-[300px] lg:max-w-[385px]">
+                    <title id="smk-3d-title">Animasi 3D siswa dan siswi SMK dengan laptop</title>
+                    <desc id="smk-3d-desc">Ilustrasi 3D berproporsi remaja siswa laki-laki dan siswi SMK berseragam putih abu-abu bekerja dengan laptop di meja.</desc>
+main
                     <defs>
                         <!-- Shading Kulit 3D -->
                         <linearGradient id="skin3d" x1="0" y1="0" x2="1" y2="1">
