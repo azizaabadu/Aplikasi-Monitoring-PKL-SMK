@@ -20,7 +20,7 @@ class DashboardController extends Controller
 {
     public function penempatan(Request $request): View
     {
-        $siswa = $request->user()->siswa()->with(['guru.user', 'dudi', 'penempatans.periodePkl', 'penempatans.dudi'])->first();
+        $siswa = $request->user()->siswa()->with(['guru.user', 'penempatans.periodePkl', 'penempatans.dudi'])->first();
         $penempatan = $siswa?->penempatans
             ->where('status', 'disetujui')
             ->sortBy(fn (Penempatan $item): int => match ($item->periodePkl?->status) {
@@ -41,6 +41,10 @@ class DashboardController extends Controller
 
     public function penilaian(Request $request, PenilaianFinalCalculator $calculator): View
     {
+        $siswa = $request->user()->siswa()->first();
+        $placement = $siswa?->penempatans()
+            ->where('status', 'disetujui')
+            ->with(['periodePkl', 'dudi:id,nama_dudi'])
         $siswa = $request->user()->siswa()->with('dudi')->first();
         $placement = $siswa?->penempatans()
             ->where('status', 'disetujui')
@@ -60,6 +64,7 @@ class DashboardController extends Controller
             ->paginate(6, ['*'], 'sertifikat_page');
 
         return view('siswa.penilaian', compact(
+            'siswa', 'penilaians', 'periodePkl', 'nilaiDirilis', 'nilaiAkhir', 'sertifikats', 'placement'
             'siswa', 'penilaians', 'periodePkl', 'nilaiDirilis', 'nilaiAkhir', 'sertifikats'
         ));
     }
@@ -88,6 +93,23 @@ class DashboardController extends Controller
             ->whereIn('status', ['menunggu_dudi', 'menunggu_persetujuan'])
             ->sortByDesc('id')
             ->first();
+        return view('siswa.pengaturan', compact('user', 'siswa', 'penempatanAktif', 'penempatanDalamProses'));
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ], [
+            'current_password.current_password' => 'Kata sandi saat ini tidak sesuai.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
+            'password.min' => 'Kata sandi baru minimal 8 karakter.',
+        ]);
+
+        $request->user()->update(['password' => Hash::make($validated['password'])]);
+
+        return to_route('siswa.pengaturan')->with('status', 'Kata sandi berhasil diperbarui.');
 
         return view('siswa.pengaturan', compact('user', 'siswa', 'penempatanAktif', 'penempatanDalamProses'));
     }
@@ -116,7 +138,7 @@ class DashboardController extends Controller
         // Ambil data siswa yang terhubung langsung dengan akun user yang login
         $siswa = Siswa::query()
             ->where('user_id', $user->id)
-            ->with(['dudi', 'guru.user', 'penempatans.dudi', 'penempatans.periodePkl'])
+            ->with(['guru.user', 'penempatans.dudi', 'penempatans.periodePkl'])
             ->first();
 
         if (! $siswa) {
