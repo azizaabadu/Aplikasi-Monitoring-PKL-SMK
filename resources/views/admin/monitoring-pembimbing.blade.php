@@ -10,10 +10,10 @@
       <p class="mt-1 text-sm text-slate-600">Pantau beban bimbingan, presensi siswa, dan kunjungan pembinaan{{ $periodeAktif ? ' untuk periode '.$periodeAktif->tahun_ajaran : '' }}.</p>
     </header>
 
-    <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan monitoring">
+    <section class="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="Ringkasan monitoring">
       @foreach ([['Guru pembimbing', $gurus->count(), 'fa-chalkboard-user'], ['Siswa aktif', $siswaAktifCount, 'fa-user-graduate'], ['Belum check-in hari kerja', $siswaBelumCheckin, 'fa-clock'], ['Siswa dengan kendala hari ini', $siswaAdaKendala, 'fa-triangle-exclamation']] as [$label, $value, $icon])
-        <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div class="flex items-center justify-between gap-2"><p class="text-xs font-semibold text-slate-500">{{ $label }}</p><i class="fa-solid {{ $icon }} text-sky-700" aria-hidden="true"></i></div>
+        <article class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+          <div class="flex items-start justify-between gap-2"><p class="text-[10px] font-semibold leading-4 text-slate-500 sm:text-xs">{{ $label }}</p><i class="fa-solid {{ $icon }} shrink-0 text-xs text-sky-700 sm:text-sm" aria-hidden="true"></i></div>
           <p class="mt-2 text-2xl font-black text-slate-900">{{ $value }}</p>
         </article>
       @endforeach

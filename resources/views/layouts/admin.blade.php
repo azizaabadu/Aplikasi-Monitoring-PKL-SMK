@@ -64,11 +64,6 @@
             <span>Kemitraan DUDI &amp; MoU</span>
           </a>
 
-          <a href="{{ route('admin.dudi-accounts') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.dudi-accounts*') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
-            <i class="fa-solid fa-user-group w-4 text-center {{ request()->routeIs('admin.dudi-accounts*') ? 'text-sky-300' : 'text-slate-400' }}"></i>
-            <span>Akun Pembimbing DUDI</span>
-          </a>
-
           <a href="{{ route('admin.feedback') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.feedback') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
             <i class="fa-solid fa-message w-4 text-center {{ request()->routeIs('admin.feedback') ? 'text-sky-300' : 'text-slate-400' }}"></i>
             <span>Umpan Balik DUDI</span>
@@ -157,11 +152,25 @@
             DAPODIK SINKRON
           </span>
 
-          <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[10px] font-bold">
-            <i class="fa-regular fa-calendar text-slate-400"></i>
-            <span>T.A. {{ config('app.academic_year') }}</span>
-            <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 ml-0.5"></i>
-          </div>
+          @if (request()->routeIs('admin.dudi-mou'))
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-[10px] font-bold text-sky-800 sm:px-3">
+              <i class="fa-regular fa-calendar text-sky-600" aria-hidden="true"></i>
+              <span>{{ $period?->tahun_ajaran ?? 'Periode belum diatur' }}</span>
+            </span>
+          @elseif (!request()->routeIs('admin.rekapitulasi-nilai'))
+            <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[10px] font-bold">
+              <i class="fa-regular fa-calendar text-slate-400"></i>
+              <span>T.A. {{ config('app.academic_year') }}</span>
+              <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 ml-0.5"></i>
+            </div>
+          @endif
+
+          @if (request()->routeIs('admin.rekapitulasi-nilai') && isset($periodePkl))
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-[10px] font-bold text-sky-800 sm:hidden" aria-label="Tahun ajaran {{ $periodePkl?->tahun_ajaran ?? 'belum diatur' }}">
+              <i class="fa-regular fa-calendar text-sky-600" aria-hidden="true"></i>
+              <span>{{ $periodePkl?->tahun_ajaran ?? '—' }}</span>
+            </span>
+          @endif
 
           <a href="{{ route('notifications') }}" aria-label="Buka notifikasi, {{ $jumlahPemberitahuanBelumDibaca ?? 0 }} pemberitahuan belum dibaca" class="relative w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600 transition">
             <i class="fa-regular fa-bell text-xs"></i>
@@ -183,6 +192,7 @@
       <!-- KONTEN UTAMA -->
       <main class="w-full max-w-[1600px] mx-auto p-5 sm:p-6 space-y-5">
         @yield('content')
+        @include('layouts.partials.mobile-copyright')
       </main>
     </div>
 

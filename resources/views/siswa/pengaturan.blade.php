@@ -29,9 +29,13 @@
                 <div><dt class="font-semibold text-slate-500">Email akun</dt><dd class="mt-1 text-slate-800">{{ $user->email ?: 'Belum terdaftar' }}</dd></div>
                 <div><dt class="font-semibold text-slate-500">Status akun</dt><dd class="mt-1 font-bold {{ $user->aktif ? 'text-emerald-700' : 'text-rose-700' }}">{{ $user->aktif ? 'Aktif' : 'Tidak aktif' }}</dd></div>
                 <div><dt class="font-semibold text-slate-500">Kelas dan jurusan</dt><dd class="mt-1 font-semibold text-slate-800">{{ $siswa ? trim(($siswa->kelas ?? '').' '.($siswa->jurusan ?? '')) : 'Profil siswa belum terhubung' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Sekolah</dt><dd class="mt-1 text-slate-800">{{ $siswa?->sekolah?->nama_sekolah ?: 'Belum tercatat' }}</dd></div>
                 <div><dt class="font-semibold text-slate-500">Kontak siswa</dt><dd class="mt-1 text-slate-800">{{ $siswa?->kontak ?: 'Belum tercatat' }}</dd></div>
                 <div><dt class="font-semibold text-slate-500">Guru pembimbing</dt><dd class="mt-1 text-slate-800">{{ $siswa?->guru?->nama ?: 'Belum ditetapkan' }}</dd></div>
-                <div><dt class="font-semibold text-slate-500">Mitra PKL</dt><dd class="mt-1 text-slate-800">{{ $siswa?->dudi?->nama_dudi ?: 'Belum ditetapkan' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Mitra PKL</dt><dd class="mt-1 text-slate-800">{{ $penempatanAktif?->dudi?->nama_dudi ?? $siswa?->dudi?->nama_dudi ?? ($penempatanDalamProses ? 'Menunggu persetujuan penempatan' : 'Belum ditetapkan') }}</dd></div>
+                @if ($penempatanAktif?->periodePkl)
+                    <div><dt class="font-semibold text-slate-500">Periode penempatan</dt><dd class="mt-1 text-slate-800">{{ $penempatanAktif->periodePkl->tahun_ajaran }}</dd></div>
+                @endif
             </dl>
             <p class="mt-5 text-sm text-slate-600">Jika nama atau identitas sekolah belum sesuai, hubungi admin sekolah agar data profil diperbarui.</p>
         </section>
