@@ -127,7 +127,7 @@
         @else
             @if ($anak['nilai_akhir'] !== null)
                 <p class="mt-3 text-2xl font-black text-slate-950">{{ number_format($anak['nilai_akhir'], 2, ',', '.') }}</p>
-                <p class="mt-1 text-slate-600">Nilai akhir dihitung dari rata-rata komponen teknis dan nonteknis yang sudah diisi.</p>
+                <p class="mt-1 text-slate-600">Nilai akhir resmi dihitung dari komponen penilai DUDI dan guru sesuai bobot yang ditetapkan sekolah.</p>
             @endif
             <div class="mt-4 grid gap-3 sm:grid-cols-2">
                 @foreach ($anak['assessments'] as $assessment)

@@ -18,6 +18,16 @@
             <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Admin sudah mengajukan penempatan Anda dan sedang menunggu konfirmasi DUDI. Nama mitra dan guru pembimbing akan ditampilkan setelah penempatan disetujui Kepala Sekolah.</div>
         @elseif ($penempatanDalamProses?->status === 'menunggu_persetujuan')
             <div class="rounded-2xl border border-sky-200 bg-sky-50 p-5 text-sm text-sky-900">DUDI sudah menerima pengajuan penempatan Anda. Saat ini pengajuan menunggu persetujuan Kepala Sekolah. Detail penempatan akan ditampilkan setelah disetujui.</div>
+        @elseif ($penempatanDitolak)
+            <div class="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-900">
+                <p class="font-bold">Penempatan Anda ditolak oleh {{ $penempatanDitolak->dudi?->nama_dudi ?? 'DUDI' }}.</p>
+                @if ($penempatanDitolak->catatan_penolakan)
+                    <p class="mt-2 leading-relaxed">Alasan: {{ $penempatanDitolak->catatan_penolakan }}</p>
+                @else
+                    <p class="mt-2 leading-relaxed">Alasan penolakan belum dicatat. Hubungi sekolah agar penempatan ulang dapat diproses.</p>
+                @endif
+                <p class="mt-2 text-xs font-semibold">Sekolah akan menetapkan mitra pengganti. Pantau halaman ini secara berkala.</p>
+            </div>
         @else
             <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Data siswa ditemukan, tetapi admin belum menetapkan penempatan untuk periode PKL. Silakan cek kembali nanti atau hubungi sekolah.</div>
         @endif

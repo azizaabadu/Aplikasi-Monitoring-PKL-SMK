@@ -152,6 +152,18 @@
 
                 <!-- Right Profile / User -->
                 <div class="ml-auto flex max-w-full flex-wrap items-center justify-end gap-3">
+                    @if (($periodeOptions ?? collect())->isNotEmpty())
+                        <form method="GET" action="{{ url()->current() }}" class="flex items-center gap-2">
+                            <label for="parent-periode-select" class="hidden text-[11px] font-bold text-slate-500 sm:block">Periode</label>
+                            <select id="parent-periode-select" name="periode_id" onchange="this.form.submit()" class="max-w-44 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 focus:border-sky-500 focus:bg-white focus:outline-none">
+                                @foreach ($periodeOptions as $periode)
+                                    <option value="{{ $periode->id }}" {{ ($periodeAktif ?? null)?->id === $periode->id ? 'selected' : '' }}>
+                                        {{ $periode->tahun_ajaran }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </form>
+                    @endif
                     <form method="GET" action="{{ route('search') }}" class="order-last w-full md:order-none md:block md:w-64">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
                         <input type="search" name="q" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, atau logbook..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs focus:border-sky-500 focus:bg-white focus:outline-none">
@@ -172,8 +184,8 @@
                 'title' => 'Navigasi Utama',
                 'homeRoute' => 'orangtua.dashboard',
                 'breakpointVisibility' => 'lg:hidden',
-                'footerTitle' => 'SMK Negeri 1 Batam',
-                'footerCaption' => 'NPSN: 10403982 • Terakreditasi A',
+                'footerTitle' => $sekolahAktif?->nama_sekolah ?? 'Portal Monitoring PKL',
+                'footerCaption' => $sekolahAktif ? 'NPSN: '.$sekolahAktif->npsn : 'Monitoring PKL siswa',
                 'items' => [
                     ['route' => 'orangtua.dashboard', 'label' => 'Beranda / Ringkasan', 'icon' => 'fa-house'],
                     ['route' => 'orangtua.kehadiran', 'label' => 'Presensi', 'icon' => 'fa-calendar-check', 'count' => $dashboardNavigationCounts['attendance'] ?? 0],

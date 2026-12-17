@@ -27,4 +27,9 @@ class Penilaian extends Model
     {
         return $this->belongsTo(PeriodePkl::class);
     }
+
+    public function dudi(): BelongsTo
+    {
+        return $this->belongsTo(Dudi::class);
+    }
 }

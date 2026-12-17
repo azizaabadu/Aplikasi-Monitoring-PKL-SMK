@@ -71,7 +71,7 @@
                         </article>
                     @endforeach
                 </div>
-                <p class="rounded-xl bg-sky-50 p-4 text-sm font-black text-sky-900">Nilai akhir berbobot: {{ $anak['nilai_akhir'] !== null ? number_format($anak['nilai_akhir'], 2, ',', '.') : 'Belum lengkap' }}</p>
+                <p class="rounded-xl bg-sky-50 p-4 text-sm font-black text-sky-900">Nilai akhir berbobot: {{ $anak['nilai_akhir'] !== null ? number_format($anak['nilai_akhir'], 2, ',', '.') : 'Belum tersedia — menunggu kelengkapan komponen dan bobot resmi sekolah' }}</p>
             @endif
         </section>
     @empty

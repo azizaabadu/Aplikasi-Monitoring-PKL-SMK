@@ -39,6 +39,32 @@ class PeriodePkl extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saving(function (PeriodePkl $periode): void {
+            if ($periode->isDirty('nilai_dirilis_at')) {
+                $periode->nilai_dirilis = $periode->nilai_dirilis_at !== null;
+
+                if ($periode->nilai_dirilis_at === null) {
+                    $periode->nilai_dirilis_oleh = null;
+                }
+
+                return;
+            }
+
+            if (! $periode->isDirty('nilai_dirilis')) {
+                return;
+            }
+
+            if ($periode->nilai_dirilis) {
+                $periode->nilai_dirilis_at ??= now();
+            } else {
+                $periode->nilai_dirilis_at = null;
+                $periode->nilai_dirilis_oleh = null;
+            }
+        });
+    }
+
     public function penempatan(): HasMany
     {
         return $this->penempatans();

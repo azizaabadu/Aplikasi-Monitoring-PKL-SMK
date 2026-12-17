@@ -7,6 +7,7 @@ use App\Models\Absensi;
 use App\Models\Dudi;
 use App\Models\DudiFeedback;
 use App\Models\OrangTua;
+use App\Models\Penilaian;
 use App\Models\PeriodePkl;
 use App\Models\Siswa;
 use App\Models\User;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -216,7 +218,9 @@ class DashboardController extends Controller
                 $approvedJournalCount = (int) $student->jurnals_disetujui_count;
                 $pendingJournalCount = (int) $student->jurnals_menunggu_count;
                 $revisionJournalCount = (int) $student->jurnals_ditolak_count;
-                $assessments = $nilaiDirilis ? $student->penilaians : collect();
+                $assessments = $nilaiDirilis
+                    ? $this->assessmentsForPlacement($student->penilaians, $penempatanAktif?->dudi_id)
+                    : collect();
                 $monthNames = [
                     'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
                     'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
@@ -280,8 +284,10 @@ class DashboardController extends Controller
                     'revision_journal_count' => $revisionJournalCount,
                     'approved_journal_rate' => $journalCount > 0 ? round(($approvedJournalCount / $journalCount) * 100) : 0,
                     'recent_journals' => $student->jurnals,
-                    'assessments' => $nilaiDirilis ? $student->penilaians : collect(),
-                    'nilai_akhir' => $nilaiDirilis && $periodeAktif ? $finalGradeCalculator->calculate($student, $periodeAktif, $student->penilaians) : null,
+                    'assessments' => $assessments,
+                    'nilai_akhir' => $nilaiDirilis && $periodeAktif
+                        ? $finalGradeCalculator->calculate($student, $periodeAktif, $assessments, $penempatanAktif?->dudi_id)
+                        : null,
                     'nilai_dirilis' => $nilaiDirilis,
                     'feedback' => $feedbackByStudentId->get($student->id, collect())->take(5)->values(),
                     'mentor' => $penempatanAktif?->dudi?->user,
@@ -300,6 +306,20 @@ class DashboardController extends Controller
             'previousMonth' => $previousMonth,
             'nextMonth' => $nextMonth,
         ];
+    }
+
+    /**
+     * @param  Collection<int, Penilaian>  $assessments
+     * @return Collection<int, Penilaian>
+     */
+    private function assessmentsForPlacement(Collection $assessments, ?int $dudiId): Collection
+    {
+        return $assessments
+            ->filter(fn (Penilaian $assessment): bool => $assessment->penilai !== 'Industri'
+                || $assessment->dudi_id === null
+                || $dudiId === null
+                || (int) $assessment->dudi_id === $dudiId)
+            ->values();
     }
 
     /**

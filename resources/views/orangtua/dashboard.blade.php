@@ -48,6 +48,9 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 pt-2 sm:pt-0">
+                    <a href="{{ route('orangtua.anak', $siswa) }}" class="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800 shadow-sm transition hover:bg-sky-100">
+                        <i class="fa-solid fa-id-card text-sky-600" aria-hidden="true"></i> Profil Anak
+                    </a>
                     <a href="{{ route('orangtua.kehadiran') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50">
                         <i class="fa-regular fa-calendar-check text-sky-600" aria-hidden="true"></i> Presensi
                     </a>

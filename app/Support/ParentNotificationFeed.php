@@ -97,7 +97,11 @@ class ParentNotificationFeed
 
         $releasedAssessments = Penilaian::query()
             ->whereIn('siswa_id', $this->studentIdsFor($parent))
-            ->whereHas('periodePkl', fn (Builder $query) => $query->where('status', 'selesai'))
+            ->whereHas('periodePkl', fn (Builder $query) => $query->where(
+                fn (Builder $releaseQuery) => $releaseQuery
+                    ->whereNotNull('nilai_dirilis_at')
+                    ->orWhere('nilai_dirilis', true),
+            ))
             ->where(function (Builder $query) use ($updatedSince): void {
                 $query->where('updated_at', '>=', $updatedSince)
                     ->orWhereHas('periodePkl', fn (Builder $periodQuery) => $periodQuery

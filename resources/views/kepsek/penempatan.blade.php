@@ -132,7 +132,7 @@
                                 <span class="font-semibold text-slate-800">{{ $pen->siswa->guru->nama ?? 'Guru belum ditetapkan' }}</span>
                             </td>
                             <td class="py-3.5 px-4 whitespace-nowrap">
-                                @if ($pen->status === 'disetujui')
+                                @if (in_array($pen->status, \App\Services\KepatuhanLogbookService::STATUS_DISETUJUI, true))
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                         <i class="fa-solid fa-check text-[9px]"></i> Disahkan Resmi
                                     </span>
@@ -145,6 +145,13 @@
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold bg-sky-50 text-sky-800 border border-sky-200">
                                         <i class="fa-solid fa-hourglass-half text-[9px]"></i> Menunggu Konfirmasi DUDI
                                     </span>
+                                @elseif (in_array($pen->status, ['ditolak', 'ditolak_dudi'], true))
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200">
+                                        <i class="fa-solid fa-circle-xmark text-[9px]"></i> Ditolak DUDI
+                                    </span>
+                                    @if ($pen->catatan_penolakan)
+                                        <span class="mt-1 block max-w-56 text-[9px] leading-snug text-rose-700">{{ $pen->catatan_penolakan }}</span>
+                                    @endif
                                 @else
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200">
                                         <i class="fa-solid fa-clock text-[9px]"></i> Menunggu Persetujuan
@@ -152,7 +159,7 @@
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 text-center">
-                                @if ($pen->status === 'menunggu_persetujuan')
+                                @if (in_array($pen->status, ['menunggu_persetujuan', 'menunggu_kepala_sekolah', 'menunggu_kepsek'], true))
                                     <form action="{{ route('kepsek.penempatan.setujui') }}" method="POST" onsubmit="return confirm('Sahkan penempatan siswa ini?')">
                                         @csrf
                                         <input type="hidden" name="action" value="single">
@@ -161,10 +168,12 @@
                                             <i class="fa-solid fa-check text-sky-400"></i> Sahkan
                                         </button>
                                     </form>
-                                @elseif ($pen->status === 'disetujui')
+                                @elseif (in_array($pen->status, \App\Services\KepatuhanLogbookService::STATUS_DISETUJUI, true))
                                     <span class="text-emerald-600 font-bold text-xs"><i class="fa-solid fa-circle-check"></i> Sah</span>
-                                @else
+                                @elseif ($pen->status === 'menunggu_dudi')
                                     <span class="text-slate-400 font-semibold text-[10px]">Menunggu keputusan DUDI</span>
+                                @else
+                                    <span class="text-rose-600 font-semibold text-[10px]">Perlu penempatan ulang</span>
                                 @endif
                             </td>
                         </tr>

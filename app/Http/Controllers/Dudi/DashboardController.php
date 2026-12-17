@@ -96,7 +96,10 @@ class DashboardController extends Controller
                 ->whereColumn('penilaians.siswa_id', 'penempatans.siswa_id')
                 ->whereColumn('penilaians.periode_pkl_id', 'penempatans.periode_pkl_id')
                 ->whereColumn('penilaians.sekolah_id', 'penempatans.sekolah_id')
-                ->where('penilaians.penilai', 'Industri'))
+                ->where('penilaians.penilai', 'Industri')
+                ->where(fn ($assessmentQuery) => $assessmentQuery
+                    ->where('penilaians.dudi_id', $dudi->id)
+                    ->orWhereNull('penilaians.dudi_id')))
             ->distinct()
             ->count('siswa_id');
         $unassessedCount = max(0, $siswas->count() - $assessedCount);
@@ -394,6 +397,7 @@ class DashboardController extends Controller
                 'dudi_dikonfirmasi_pada' => now(),
                 'catatan_penolakan' => $data['catatan_penolakan'],
             ]);
+            $lockedPlacement->siswa()->update(['dudi_id' => null]);
         });
 
         return back()->with('status', 'Penempatan ditolak. Siswa kini dapat diajukan ke mitra lain.');
@@ -624,8 +628,12 @@ class DashboardController extends Controller
                     $this->constrainSchoolPeriods($query->getQuery(), $periodIdsBySchool, 'penempatans');
                     $query->with('periodePkl:id,sekolah_id,nilai_dirilis_at');
                 },
-                'penilaians' => function ($query) use ($partnerSchools, $periodIdsBySchool): void {
-                    $query->where('penilai', 'Industri')->whereIn('sekolah_id', $partnerSchools->modelKeys());
+                'penilaians' => function ($query) use ($dudi, $partnerSchools, $periodIdsBySchool): void {
+                    $query->where('penilai', 'Industri')
+                        ->where(fn ($assessmentQuery) => $assessmentQuery
+                            ->where('dudi_id', $dudi->id)
+                            ->orWhereNull('dudi_id'))
+                        ->whereIn('sekolah_id', $partnerSchools->modelKeys());
                     $this->constrainSchoolPeriods($query->getQuery(), $periodIdsBySchool, 'penilaians');
                 },
             ])
@@ -640,7 +648,10 @@ class DashboardController extends Controller
                 ->whereColumn('penilaians.siswa_id', 'penempatans.siswa_id')
                 ->whereColumn('penilaians.periode_pkl_id', 'penempatans.periode_pkl_id')
                 ->whereColumn('penilaians.sekolah_id', 'penempatans.sekolah_id')
-                ->where('penilaians.penilai', 'Industri'));
+                ->where('penilaians.penilai', 'Industri')
+                ->where(fn ($assessmentQuery) => $assessmentQuery
+                    ->where('penilaians.dudi_id', $dudi->id)
+                    ->orWhereNull('penilaians.dudi_id')));
         $this->markDudiMenuItemsAsRead($request->user()->id, 'penilaian', $unassessedPlacements);
         $rubrikPenilaian = RubrikPenilaian::query()
             ->whereIn('sekolah_id', $partnerSchools->modelKeys())
@@ -758,12 +769,29 @@ class DashboardController extends Controller
             abort_unless($lockedPlacement->dudi_id === $dudi->id && $lockedPlacement->status === 'disetujui', 403);
             abort_if($lockedPlacement->nilai_terkunci_at !== null || $period->nilai_dirilis_at !== null, 409, 'Nilai sudah dikunci atau dirilis dan tidak dapat diubah.');
 
-            $previousAssessment = Penilaian::withoutGlobalScope('sekolah')->where('sekolah_id', $placement->sekolah_id)
-                ->where('siswa_id', $siswa->id)->where('penilai', 'Industri')->where('periode_pkl_id', $period->id)->first();
-            $assessment = Penilaian::withoutGlobalScope('sekolah')->updateOrCreate(
-                ['sekolah_id' => $placement->sekolah_id, 'siswa_id' => $siswa->id, 'penilai' => 'Industri', 'periode_pkl_id' => $period->id],
-                ['sekolah_id' => $placement->sekolah_id, 'nilai_teknis' => (int) round($data['nilai_teknis']), 'nilai_non_teknis' => (int) round($data['nilai_non_teknis']), 'catatan' => $data['catatan'] ?? null]
-            );
+            $previousAssessment = Penilaian::withoutGlobalScope('sekolah')
+                ->where('sekolah_id', $placement->sekolah_id)
+                ->where('siswa_id', $siswa->id)
+                ->where('penilai', 'Industri')
+                ->where('periode_pkl_id', $period->id)
+                ->where(fn ($query) => $query->where('dudi_id', $dudi->id)->orWhereNull('dudi_id'))
+                ->orderByRaw('CASE WHEN dudi_id IS NULL THEN 1 ELSE 0 END')
+                ->first();
+            $values = [
+                'sekolah_id' => $placement->sekolah_id,
+                'dudi_id' => $dudi->id,
+                'nilai_teknis' => (int) round($data['nilai_teknis']),
+                'nilai_non_teknis' => (int) round($data['nilai_non_teknis']),
+                'catatan' => $data['catatan'] ?? null,
+            ];
+            $assessment = $previousAssessment
+                ? tap($previousAssessment)->update($values)
+                : Penilaian::withoutGlobalScope('sekolah')->create([
+                    ...$values,
+                    'siswa_id' => $siswa->id,
+                    'penilai' => 'Industri',
+                    'periode_pkl_id' => $period->id,
+                ]);
             $auditRecord = [
                 'periode_pkl_id' => $period->id,
                 'siswa_id' => $siswa->id,

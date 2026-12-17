@@ -10,28 +10,28 @@ use Illuminate\Support\Facades\DB;
 
 class PenilaianFinalCalculator
 {
-    /** @var array<string, array{technical: int, behavior: int, report: int}> */
+    /** @var array<string, array{technical: int, behavior: int, report: int}|null> */
     private array $weightCache = [];
 
     /**
      * @param  Collection<int, Penilaian>  $penilaians
      */
-    public function calculate(Siswa $siswa, PeriodePkl $periodePkl, Collection $penilaians): ?float
+    public function calculate(Siswa $siswa, PeriodePkl $periodePkl, Collection $penilaians, ?int $dudiId = null): ?float
     {
-        $dudiAssessment = $penilaians->firstWhere('penilai', 'Industri');
+        $industryAssessments = $penilaians->where('penilai', 'Industri');
+        $dudiAssessment = $dudiId !== null
+            ? ($industryAssessments->firstWhere('dudi_id', $dudiId) ?? $industryAssessments->firstWhere('dudi_id', null))
+            : $industryAssessments->first();
         $teacherAssessment = $penilaians->firstWhere('penilai', 'Guru');
 
         if ($dudiAssessment === null || $teacherAssessment === null) {
-            $availableScores = $penilaians
-                ->flatMap(fn (Penilaian $assessment): array => [
-                    $assessment->nilai_teknis,
-                    $assessment->nilai_non_teknis,
-                ])
-                ->filter(fn ($score): bool => $score !== null);
+            return null;
+        }
 
-            return $availableScores->isEmpty()
-                ? null
-                : round((float) $availableScores->avg(), 2);
+        if ($dudiAssessment->nilai_teknis === null
+            || $dudiAssessment->nilai_non_teknis === null
+            || $teacherAssessment->nilai_teknis === null) {
+            return null;
         }
 
         $weightKey = $siswa->sekolah_id.'|'.$periodePkl->id.'|'.$siswa->jurusan;
@@ -41,21 +41,25 @@ class PenilaianFinalCalculator
                 ->where('periode_pkl_id', $periodePkl->id)
                 ->where('jurusan', $siswa->jurusan)
                 ->first();
-            $this->weightCache[$weightKey] = [
-                'technical' => (int) ($weights->bobot_dudi_teknis ?? 50),
-                'behavior' => (int) ($weights->bobot_dudi_sikap ?? 30),
-                'report' => (int) ($weights->bobot_guru_laporan ?? 20),
-            ];
+            $this->weightCache[$weightKey] = $weights === null
+                ? null
+                : [
+                    'technical' => (int) $weights->bobot_dudi_teknis,
+                    'behavior' => (int) $weights->bobot_dudi_sikap,
+                    'report' => (int) $weights->bobot_guru_laporan,
+                ];
         }
 
-        $technicalWeight = $this->weightCache[$weightKey]['technical'];
-        $workplaceBehaviorWeight = $this->weightCache[$weightKey]['behavior'];
-        $reportWeight = $this->weightCache[$weightKey]['report'];
+        $weights = $this->weightCache[$weightKey];
+
+        if ($weights === null || array_sum($weights) !== 100) {
+            return null;
+        }
 
         return round(
-            ((float) $dudiAssessment->nilai_teknis * $technicalWeight
-                + (float) $dudiAssessment->nilai_non_teknis * $workplaceBehaviorWeight
-                + (float) $teacherAssessment->nilai_teknis * $reportWeight) / 100,
+            ((float) $dudiAssessment->nilai_teknis * $weights['technical']
+                + (float) $dudiAssessment->nilai_non_teknis * $weights['behavior']
+                + (float) $teacherAssessment->nilai_teknis * $weights['report']) / 100,
             2,
         );
     }

@@ -169,7 +169,7 @@
               <td class="py-3.5 px-3"><div class="font-extrabold text-slate-900">{{ $siswaItem->nama }}</div><div class="text-[10px] text-slate-500">NIS: {{ $siswaItem->nis }} · {{ $siswaItem->kelas }} {{ $siswaItem->jurusan }}</div></td>
               <td class="py-3.5 px-3 mitra-cell"><div class="font-extrabold text-slate-800">{{ $penempatan->dudi->nama_dudi }}</div><div class="text-[10px] text-slate-500">{{ count($penempatan->hari_kerja ?? [1, 2, 3, 4, 5]) }} hari masuk per minggu</div></td>
               <td class="py-3.5 px-3 guru-cell font-bold text-slate-800">{{ $siswaItem->guru?->nama ?? 'Belum ditetapkan' }}</td>
-              <td class="py-3.5 px-3"><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full {{ $penempatan->status === 'disetujui' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-200 text-amber-800' }} border text-[10px] font-extrabold">{{ ucfirst($statusLabel) }}</span></td>
+              <td class="py-3.5 px-3"><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full {{ $penempatan->status === 'disetujui' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-200 text-amber-800' }} border text-[10px] font-extrabold">{{ ucfirst($statusLabel) }}</span>@if (in_array($penempatan->status, ['ditolak', 'ditolak_dudi'], true) && $penempatan->catatan_penolakan)<div class="mt-1 max-w-56 text-[10px] leading-snug text-rose-700"><strong>Alasan DUDI:</strong> {{ $penempatan->catatan_penolakan }}</div>@endif</td>
             </tr>
           @endforeach
 

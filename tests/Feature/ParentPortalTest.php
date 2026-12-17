@@ -14,6 +14,7 @@ use App\Models\PeriodePkl;
 use App\Models\Siswa;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ParentPortalTest extends TestCase
@@ -388,12 +389,38 @@ class ParentPortalTest extends TestCase
             'tanggal_selesai' => today()->subMonths(3)->toDateString(),
             'nilai_dirilis_at' => now(),
         ]);
+        $releasedDudi = Dudi::factory()->create();
+        Penempatan::factory()->create([
+            'siswa_id' => $student->id,
+            'periode_pkl_id' => $releasedPeriod->id,
+            'dudi_id' => $releasedDudi->id,
+            'status' => 'disetujui',
+            'disetujui_pada' => now(),
+        ]);
+        DB::table('bobot_nilai_periode')->insert([
+            'sekolah_id' => $student->sekolah_id,
+            'periode_pkl_id' => $releasedPeriod->id,
+            'jurusan' => $student->jurusan,
+            'bobot_dudi_teknis' => 40,
+            'bobot_dudi_sikap' => 30,
+            'bobot_guru_laporan' => 30,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
         Penilaian::query()->create([
             'siswa_id' => $student->id,
             'periode_pkl_id' => $unreleasedPeriod->id,
             'penilai' => 'Guru',
             'nilai_teknis' => 91,
             'nilai_non_teknis' => 92,
+        ]);
+        Penilaian::query()->create([
+            'siswa_id' => $student->id,
+            'periode_pkl_id' => $releasedPeriod->id,
+            'dudi_id' => $releasedDudi->id,
+            'penilai' => 'Industri',
+            'nilai_teknis' => 80,
+            'nilai_non_teknis' => 90,
         ]);
         Penilaian::query()->create([
             'siswa_id' => $student->id,
@@ -426,6 +453,7 @@ class ParentPortalTest extends TestCase
             'id' => $releasedPeriod->id,
             'nilai_dirilis' => true,
         ]);
+        $this->assertNotNull($releasedPeriod->fresh()->nilai_dirilis_at);
 
         $this->actingAs($parent)
             ->get(route('orangtua.penilaian', ['periode_id' => $unreleasedPeriod->id]))
@@ -437,7 +465,7 @@ class ParentPortalTest extends TestCase
             ->assertOk()
             ->assertSee('73')
             ->assertSee('74')
-            ->assertSee('73,50')
+            ->assertSee('80,90')
             ->assertDontSeeText('91');
     }
 

@@ -35,7 +35,11 @@
         </div>
     @else
         <div role="status" class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900">
-            Nilai akhir resmi belum tersedia. PRD mengharuskan perhitungan dari komponen dan bobot yang ditetapkan sekolah (total 100%), tetapi konfigurasi bobot dan hasil akhir belum tersimpan sebagai data aplikasi. Angka teknis dan nonteknis di bawah hanya rerata nilai penilai, bukan nilai akhir atau status kelulusan.
+            @if ($siswas->contains(fn ($s) => $s->nilai_akhir !== null))
+                Nilai akhir resmi dihitung dari bobot komponen yang ditetapkan sekolah. Angka rerata di bawah adalah rerata nilai penilai, bukan status kelulusan.
+            @else
+                Nilai akhir resmi belum tersedia. PRD mengharuskan perhitungan dari komponen dan bobot yang ditetapkan sekolah (total 100%), tetapi konfigurasi bobot dan hasil akhir belum tersimpan sebagai data aplikasi. Angka teknis dan nonteknis di bawah hanya rerata nilai penilai, bukan nilai akhir atau status kelulusan.
+            @endif
         </div>
     @endif
 
@@ -94,7 +98,11 @@
                                 {{ $nilaiDirilis && $s->nilai_non_teknis_akhir !== null ? number_format($s->nilai_non_teknis_akhir, 1, ',', '.') : '-' }}
                             </td>
                             <td class="py-3.5 px-4 text-center font-black text-slate-900 text-sm">
-                                <span class="text-slate-400 italic">Belum tersedia</span>
+                                @if ($nilaiDirilis && $s->nilai_akhir !== null)
+                                    {{ number_format($s->nilai_akhir, 1, ',', '.') }}
+                                @else
+                                    <span class="text-slate-400 italic">Belum tersedia</span>
+                                @endif
                             </td>
                         </tr>
                     @empty
