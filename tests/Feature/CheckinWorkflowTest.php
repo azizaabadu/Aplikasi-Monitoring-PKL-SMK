@@ -124,6 +124,23 @@ class CheckinWorkflowTest extends TestCase
                 ->whereDate('tanggal', today())
                 ->count()
         );
+
+        $this->actingAs($studentUser)
+            ->from(route('siswa.checkin'))
+            ->post(route('siswa.checkin.store'), [
+                'status' => 'Hadir',
+                'kondisi' => 'baik',
+                'foto_selifie' => UploadedFile::fake()->createWithContent(
+                    'selfie.png',
+                    base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO7+ZJ8AAAAASUVORK5CYII='),
+                ),
+                'latitude' => 1.1301,
+                'longitude' => 104.0531,
+                'accuracy_meters' => 3,
+                'location_checked_at' => now()->timestamp,
+            ])
+            ->assertRedirect(route('siswa.checkin'))
+            ->assertSessionHasErrors(['latitude']);
     }
 
     public function test_student_attendance_history_shows_whether_the_checkin_was_late(): void

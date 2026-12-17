@@ -20,7 +20,7 @@ class DashboardController extends Controller
 {
     public function penempatan(Request $request): View
     {
-        $siswa = $request->user()->siswa()->with(['guru.user', 'dudi', 'penempatans.periodePkl', 'penempatans.dudi'])->first();
+        $siswa = $request->user()->siswa()->with(['guru.user', 'penempatans.periodePkl', 'penempatans.dudi'])->first();
         $penempatan = $siswa?->penempatans
             ->where('status', 'disetujui')
             ->sortBy(fn (Penempatan $item): int => match ($item->periodePkl?->status) {
@@ -110,7 +110,6 @@ class DashboardController extends Controller
         $request->user()->update(['password' => Hash::make($validated['password'])]);
 
         return to_route('siswa.pengaturan')->with('status', 'Kata sandi berhasil diperbarui.');
-
     }
 
     public function __invoke(Request $request): View|RedirectResponse
@@ -120,7 +119,7 @@ class DashboardController extends Controller
         // Ambil data siswa yang terhubung langsung dengan akun user yang login
         $siswa = Siswa::query()
             ->where('user_id', $user->id)
-            ->with(['dudi', 'guru.user', 'penempatans.dudi', 'penempatans.periodePkl'])
+            ->with(['guru.user', 'penempatans.dudi', 'penempatans.periodePkl'])
             ->first();
 
         if (! $siswa) {

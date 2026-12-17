@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CheckinController extends Controller
 {
-    private const GEOFENCE_RADIUS_METERS = 100;
+    private const GEOFENCE_RADIUS_METERS = 15;
 
     public function index(Request $request): View
     {

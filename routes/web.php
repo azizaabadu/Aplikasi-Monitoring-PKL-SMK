@@ -79,6 +79,7 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
+        Route::redirect('/pengaturan-akun', '/admin/accounts')->name('pengaturan-akun');
         Route::get('/accounts/create', [AccountController::class, 'create'])->name('accounts.create');
         Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store');
         Route::get('/accounts/import', [AccountImportController::class, 'index'])->name('accounts.import');

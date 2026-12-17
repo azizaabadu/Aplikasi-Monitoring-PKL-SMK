@@ -476,7 +476,7 @@ class DashboardController extends Controller
                 ->unique()
             : collect();
 
-        $baseQuery = Absensi::with(['siswa.dudi', 'siswa.guru'])
+        $baseQuery = Absensi::with(['siswa.penempatans' => fn ($q) => $q->where('status', 'disetujui')->latest('id'), 'siswa.guru'])
             ->whereDate('tanggal', $today)
             ->when($siswaAktifIds->isNotEmpty(), fn ($q) => $q->whereIn('siswa_id', $siswaAktifIds));
 

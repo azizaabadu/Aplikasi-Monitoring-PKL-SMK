@@ -40,7 +40,7 @@
                 <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-4 transition hover:bg-slate-50 sm:px-5 [&::-webkit-details-marker]:hidden">
                     <span class="flex min-w-0 items-center gap-3">
                         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-extrabold text-indigo-700">{{ strtoupper(substr($siswa->nama, 0, 2)) }}</span>
-                        <span class="min-w-0 text-left"><span class="block truncate text-sm font-extrabold text-slate-900">{{ $siswa->nama }}</span><span class="mt-0.5 block truncate text-[11px] text-slate-500">{{ $siswa->dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }} · {{ $siswa->kelas }} {{ $siswa->jurusan }}</span></span>
+                        <span class="min-w-0 text-left"><span class="block truncate text-sm font-extrabold text-slate-900">{{ $siswa->nama }}</span><span class="mt-0.5 block truncate text-[11px] text-slate-500">{{ $siswa->penempatans->first()?->dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }} · {{ $siswa->kelas }} {{ $siswa->jurusan }}</span></span>
                     </span>
                     <span class="flex shrink-0 items-center gap-3"><span class="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-bold text-slate-600">{{ $siswa->jurnals->count() }} Jurnal</span><i class="fa-solid fa-chevron-down text-xs text-slate-400 transition group-open:rotate-180"></i></span>
                 </summary>
