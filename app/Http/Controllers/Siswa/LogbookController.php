@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LogbookController extends Controller
 {
@@ -23,7 +24,6 @@ class LogbookController extends Controller
             ->where('user_id', $user->id)
             ->with('guru.user')
             ->first();
-
         if (! $siswa) {
             session()->flash('warning', 'Akun Anda belum terhubung dengan data profil siswa. Silakan hubungi Administrator sekolah.');
         }
@@ -56,7 +56,9 @@ class LogbookController extends Controller
         $today = now()->toDateString();
         $todayLogbook = $allLogbooks->firstWhere('tanggal', $today);
 
-        return view('siswa.logbook', compact('siswa', 'logbooks', 'stats', 'todayLogbook', 'statusFilter'));
+        return view('siswa.logbook', compact(
+            'siswa', 'logbooks', 'stats', 'todayLogbook', 'statusFilter'
+        ));
     }
 
     /**
@@ -111,7 +113,7 @@ class LogbookController extends Controller
 
         $fotoPath = null;
         if ($request->hasFile('foto')) {
-            $fotoPath = $request->file('foto')->store('logbook', 'public');
+            $fotoPath = $request->file('foto')->store('sekolah_'.$siswa->sekolah_id.'/logbook', 'local');
         }
 
         Jurnal::create([
@@ -162,10 +164,13 @@ class LogbookController extends Controller
         ]);
 
         if ($request->hasFile('foto')) {
-            if ($jurnal->foto && Storage::disk('public')->exists($jurnal->foto)) {
-                Storage::disk('public')->delete($jurnal->foto);
+            if ($jurnal->foto !== null) {
+                $disk = str_starts_with($jurnal->foto, 'logbook/') ? 'public' : 'local';
+                if (Storage::disk($disk)->exists($jurnal->foto)) {
+                    Storage::disk($disk)->delete($jurnal->foto);
+                }
             }
-            $jurnal->foto = $request->file('foto')->store('logbook', 'public');
+            $jurnal->foto = $request->file('foto')->store('sekolah_'.$siswa->sekolah_id.'/logbook', 'local');
         }
 
         $jurnal->jam_mulai = $validated['jam_mulai'];
@@ -180,5 +185,17 @@ class LogbookController extends Controller
         $jurnal->save();
 
         return redirect()->route('siswa.logbook')->with('status', 'Logbook berhasil diperbarui.');
+    }
+
+    public function foto(Request $request, Jurnal $jurnal): StreamedResponse
+    {
+        $siswa = Siswa::query()->where('user_id', $request->user()->id)->firstOrFail();
+
+        abort_unless($jurnal->siswa_id === $siswa->id && $jurnal->foto !== null, 404);
+
+        $disk = str_starts_with($jurnal->foto, 'logbook/') ? 'public' : 'local';
+        abort_unless(Storage::disk($disk)->exists($jurnal->foto), 404);
+
+        return Storage::disk($disk)->response($jurnal->foto, headers: ['Content-Disposition' => 'inline']);
     }
 }

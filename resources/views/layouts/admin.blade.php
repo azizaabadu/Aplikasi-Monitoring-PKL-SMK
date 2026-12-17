@@ -28,13 +28,15 @@
       background: #94a3b8;
     }
   </style>
+  <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
-<body class="bg-[#F4F7FB] text-slate-800 antialiased overflow-hidden">
+<body class="role-glass-shell bg-[#F4F7FB] text-slate-800 antialiased overflow-hidden">
+  @include('layouts.partials.mobile-menu-backdrop')
 
   <div class="flex h-screen w-full overflow-hidden">
 
     <!-- SIDEBAR ADMIN: Tetap diam & memenuhi tinggi layar -->
-    <aside class="w-64 shrink-0 bg-[#0F1E38] text-white flex flex-col justify-between h-screen select-none border-r border-slate-800">
+    <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-screen w-72 shrink-0 -translate-x-full select-none flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-white transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-64 lg:translate-x-0">
       <div class="flex min-h-0 flex-1 flex-col">
         <!-- Brand Header -->
         <div class="px-5 py-4 border-b border-white/10">
@@ -48,18 +50,18 @@
           </div>
 
           <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.dashboard') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
-            <i class="fa-solid fa-table-cells-large w-4 text-center {{ request()->routeIs('admin.dashboard') ? 'text-sky-300' : 'text-slate-400' }}"></i>
+            <i class="fa-solid fa-house w-4 text-center {{ request()->routeIs('admin.dashboard') ? 'text-sky-300' : 'text-slate-400' }}"></i>
             <span>Beranda / Dashboard</span>
+          </a>
+
+          <a href="{{ route('admin.accounts.index') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.accounts.*') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
+            <i class="fa-solid fa-users-gear w-4 text-center {{ request()->routeIs('admin.accounts.*') ? 'text-sky-300' : 'text-slate-400' }}"></i>
+            <span>Manajemen Akun</span>
           </a>
 
           <a href="{{ route('admin.dudi-mou') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.dudi-mou') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
             <i class="fa-solid fa-building w-4 text-center {{ request()->routeIs('admin.dudi-mou') ? 'text-sky-300' : 'text-slate-400' }}"></i>
             <span>Kemitraan DUDI &amp; MoU</span>
-          </a>
-
-          <a href="{{ route('admin.dudi-accounts') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.dudi-accounts*') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
-            <i class="fa-solid fa-user-group w-4 text-center {{ request()->routeIs('admin.dudi-accounts*') ? 'text-sky-300' : 'text-slate-400' }}"></i>
-            <span>Akun Pembimbing DUDI</span>
           </a>
 
           <a href="{{ route('admin.feedback') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.feedback') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
@@ -79,22 +81,21 @@
             <span>Manajemen Siswa &amp; Penempatan</span>
             @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['placement'] ?? 0, 'menu' => 'placement'])
           </a>
-          <a href="{{ route('admin.impor-siswa') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.impor-siswa*') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition"><i class="fa-solid fa-file-import w-4 text-center text-slate-400"></i><span>Impor Data Siswa</span></a>
           <a href="{{ route('admin.rekapitulasi-nilai') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.rekapitulasi-nilai') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
             <i class="fa-solid fa-award w-4 text-center {{ request()->routeIs('admin.rekapitulasi-nilai') ? 'text-sky-300' : 'text-slate-400' }}"></i>
-            <span>Rekapitulasi Nilai &amp; Sertifikat</span>
+            <span>Rekapitulasi Nilai</span>
             @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['assessment'] ?? 0, 'menu' => 'assessment'])
           </a>
           <a href="{{ route('sertifikat.index') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg {{ request()->routeIs('sertifikat.index') ? 'bg-sky-700 text-white font-bold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition"><i class="fa-solid fa-certificate w-4 text-center text-slate-400"></i><span>Sertifikat DUDI</span>@include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['certificate'] ?? 0, 'menu' => 'certificate'])</a>
 
-          <details class="group" @if (request()->routeIs('admin.periode-pkl.page*', 'admin.pengaturan-akun')) open @endif>
+          <details class="group" @if (request()->routeIs('admin.periode-pkl.page*', 'admin.informasi-sekolah')) open @endif>
             <summary class="flex cursor-pointer list-none items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-slate-300 transition hover:bg-white/5 hover:text-white">
               <span class="flex items-center gap-2.5"><i class="fa-solid fa-gear w-4 text-center text-slate-400"></i><span>Pengaturan</span></span>
               <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition group-open:rotate-180"></i>
             </summary>
             <div class="ml-5 mt-1 space-y-1 border-l border-white/10 pl-2">
               <a href="{{ route('admin.periode-pkl.page') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] {{ request()->routeIs('admin.periode-pkl.page*') ? 'bg-sky-700 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition"><i class="fa-regular fa-calendar-days w-4 text-center text-slate-400"></i><span>Periode PKL</span></a>
-              <a href="{{ route('admin.pengaturan-akun') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] {{ request()->routeIs('admin.pengaturan-akun') ? 'bg-sky-700 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition"><i class="fa-solid fa-user-gear w-4 text-center text-slate-400"></i><span>Sekolah &amp; Akun</span></a>
+              <a href="{{ route('admin.informasi-sekolah') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] {{ request()->routeIs('admin.informasi-sekolah') ? 'bg-sky-700 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition"><i class="fa-solid fa-school w-4 text-center text-slate-400"></i><span>Informasi Sekolah</span></a>
             </div>
           </details>
         </nav>
@@ -107,8 +108,8 @@
             <i class="fa-solid fa-graduation-cap"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-[11px] font-bold text-white truncate">SMK Negeri Teladan</div>
-            <div class="text-[9px] text-slate-300/80 truncate">NPSN: 10403982 &bull; Terakreditasi</div>
+            <div class="text-[11px] font-bold text-white truncate">{{ $sekolahAktif?->nama_sekolah ?? 'Sekolah belum diatur' }}</div>
+            <div class="text-[9px] text-slate-300/80 truncate">NPSN: {{ $sekolahAktif?->npsn ?? '—' }}</div>
           </div>
         </div>
 
@@ -126,8 +127,12 @@
     <div class="flex-1 h-screen overflow-y-auto content-scroll bg-[#F4F7FB]">
 
       <!-- TOPBAR ADMIN -->
-      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200/90 px-5 py-2.5 flex items-center justify-between gap-4">
-        <form method="GET" action="{{ route('search') }}" class="relative w-full max-w-md">
+      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/90 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <button type="button" data-mobile-menu-toggle aria-controls="mobile-navigation" aria-expanded="false" aria-label="Buka menu navigasi" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 lg:hidden"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+          <a href="{{ route('admin.dashboard') }}" class="flex items-center lg:hidden"><img src="{{ asset('images/pkl-id-icon.svg') }}" alt="" aria-hidden="true" class="h-10 w-10 rounded-xl shadow-sm"></a>
+        </div>
+        <form method="GET" action="{{ route('search') }}" class="relative order-last w-full max-w-md sm:order-none sm:flex-1">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
           <input
             id="globalSearchInput"
@@ -147,11 +152,25 @@
             DAPODIK SINKRON
           </span>
 
-          <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[10px] font-bold">
-            <i class="fa-regular fa-calendar text-slate-400"></i>
-            <span>T.A. {{ config('app.academic_year') }}</span>
-            <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 ml-0.5"></i>
-          </div>
+          @if (request()->routeIs('admin.dudi-mou'))
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-[10px] font-bold text-sky-800 sm:px-3">
+              <i class="fa-regular fa-calendar text-sky-600" aria-hidden="true"></i>
+              <span>{{ $period?->tahun_ajaran ?? 'Periode belum diatur' }}</span>
+            </span>
+          @elseif (!request()->routeIs('admin.rekapitulasi-nilai'))
+            <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[10px] font-bold">
+              <i class="fa-regular fa-calendar text-slate-400"></i>
+              <span>T.A. {{ config('app.academic_year') }}</span>
+              <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 ml-0.5"></i>
+            </div>
+          @endif
+
+          @if (request()->routeIs('admin.rekapitulasi-nilai') && isset($periodePkl))
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-[10px] font-bold text-sky-800 sm:hidden" aria-label="Tahun ajaran {{ $periodePkl?->tahun_ajaran ?? 'belum diatur' }}">
+              <i class="fa-regular fa-calendar text-sky-600" aria-hidden="true"></i>
+              <span>{{ $periodePkl?->tahun_ajaran ?? '—' }}</span>
+            </span>
+          @endif
 
           <a href="{{ route('notifications') }}" aria-label="Buka notifikasi, {{ $jumlahPemberitahuanBelumDibaca ?? 0 }} pemberitahuan belum dibaca" class="relative w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600 transition">
             <i class="fa-regular fa-bell text-xs"></i>
@@ -160,11 +179,11 @@
 
           <div class="flex items-center gap-2.5 pl-2.5 border-l border-slate-200">
             <div class="text-right hidden lg:block leading-tight">
-              <div class="text-[11px] font-extrabold text-slate-800">{{ auth()->user()->name ?? 'Drs. H. Mulyadi, M.T.' }}</div>
-              <div class="text-[9px] font-semibold text-slate-400">Koordinator Hubin &amp; Kurikulum</div>
+              <div class="text-[11px] font-extrabold text-slate-800">{{ auth()->user()->name ?? 'Administrator' }}</div>
+              <div class="text-[9px] font-semibold text-slate-400">{{ \App\Models\User::ROLES[auth()->user()->peran] ?? 'Pengguna' }}</div>
             </div>
             <div class="w-8 h-8 rounded-full bg-[#13294B] text-white text-[11px] font-extrabold flex items-center justify-center">
-              HM
+              {{ mb_strtoupper(mb_substr(auth()->user()->name ?? 'A', 0, 2)) }}
             </div>
           </div>
         </div>
@@ -173,6 +192,7 @@
       <!-- KONTEN UTAMA -->
       <main class="w-full max-w-[1600px] mx-auto p-5 sm:p-6 space-y-5">
         @yield('content')
+        @include('layouts.partials.mobile-copyright')
       </main>
     </div>
 

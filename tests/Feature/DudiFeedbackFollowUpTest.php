@@ -108,7 +108,7 @@ class DudiFeedbackFollowUpTest extends TestCase
             ->get(route('kepsek.feedback'))
             ->assertOk()
             ->assertSee($schoolFeedback->judul)
-            ->assertSee('Masukan umum sekolah');
+            ->assertSee('Masukan untuk sekolah');
 
         $this->actingAs($head)
             ->post(route('kepsek.feedback.update', $schoolFeedback))
@@ -139,7 +139,7 @@ class DudiFeedbackFollowUpTest extends TestCase
             ->get(route('guru.feedback'))
             ->assertOk()
             ->assertSee($feedback->judul)
-            ->assertSee('Masukan umum sekolah');
+            ->assertSee('Masukan Umum untuk Sekolah');
 
         $this->actingAs($user)
             ->post(route('guru.feedback.update', $feedback), ['status' => 'dibaca'])

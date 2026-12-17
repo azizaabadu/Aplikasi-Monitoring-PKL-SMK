@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class CheckinController extends Controller
 {
     private const GEOFENCE_RADIUS_METERS = 15;
-
+    private const GEOFENCE_RADIUS_METERS = 100;
     public function index(Request $request): View
     {
         $user = $request->user();
@@ -146,6 +146,16 @@ class CheckinController extends Controller
             'status.required' => 'Pilih status kehadiran Anda hari ini.',
             'kondisi.required' => 'Pilih kondisi fisik/keadaan Anda hari ini.',
             'foto_selifie.required_with' => 'Ambil foto selfie melalui kamera sebelum menyimpan presensi Hadir.',
+
+            'foto_selifie' => ['required_if:status,Hadir', 'nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'latitude' => ['required_if:status,Hadir', 'nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['required_if:status,Hadir', 'nullable', 'numeric', 'between:-180,180'],
+            'accuracy_meters' => ['required_if:status,Hadir', 'nullable', 'numeric', 'min:0', 'max:10000'],
+            'location_checked_at' => ['required_if:status,Hadir', 'nullable', 'integer'],
+        ], [
+            'status.required' => 'Pilih status kehadiran Anda hari ini.',
+            'kondisi.required' => 'Pilih kondisi fisik/keadaan Anda hari ini.',
+            'foto_selifie.required_if' => 'Ambil foto selfie melalui kamera sebelum menyimpan presensi Hadir.',
         ]);
 
         $penempatanAktif = $siswa->penempatans()
@@ -167,6 +177,7 @@ class CheckinController extends Controller
             || $request->has('location_checked_at');
 
         if ($validated['status'] === 'Hadir' && $hasLocationData) {
+        if ($validated['status'] === 'Hadir') {
             $location = $this->validateAttendanceLocation($validated, $penempatanAktif?->dudi_id);
             $locationText = sprintf(
                 '%s (%.6f, %.6f; akurasi ±%.0f m)',
@@ -277,6 +288,7 @@ class CheckinController extends Controller
         if (! Schema::hasTable('dudi_locations')) {
             return null;
         }
+
 
         $officeLocation = DB::table('dudi_locations')->where('dudi_id', $dudiId)->first();
 

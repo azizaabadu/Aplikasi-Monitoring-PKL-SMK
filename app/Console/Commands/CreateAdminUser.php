@@ -2,20 +2,31 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Sekolah;
 use App\Models\User;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 #[Signature('app:create-admin')]
-#[Description('Buat akun administrator pertama untuk aplikasi.')]
+#[Description('Buat akun administrator untuk sekolah aktif.')]
 class CreateAdminUser extends Command
 {
     public function handle(): int
     {
-        if (User::query()->where('peran', 'admin')->exists()) {
-            $this->components->error('Akun administrator sudah tersedia.');
+        $schoolNpsn = trim((string) $this->ask('NPSN sekolah'));
+        $school = Sekolah::query()->where('npsn', $schoolNpsn)->where('aktif', true)->first();
+
+        if ($school === null) {
+            $this->components->error('Sekolah aktif dengan NPSN tersebut tidak ditemukan.');
+
+            return self::FAILURE;
+        }
+
+        if (User::query()->where('peran', 'admin')->where('sekolah_id', $school->id)->exists()) {
+            $this->components->error('Admin sekolah tersebut sudah tersedia.');
 
             return self::FAILURE;
         }
@@ -37,7 +48,7 @@ class CreateAdminUser extends Command
         $validator = Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:255', 'unique:users,username'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->where('sekolah_id', $school->id)],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -56,6 +67,7 @@ class CreateAdminUser extends Command
             'password' => $password,
             'peran' => 'admin',
             'aktif' => true,
+            'sekolah_id' => $school->id,
         ]);
 
         $this->components->info('Akun administrator berhasil dibuat.');

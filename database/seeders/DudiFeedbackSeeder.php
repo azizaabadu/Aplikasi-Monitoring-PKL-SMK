@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\DudiFeedback;
+use App\Models\Sekolah;
 use Illuminate\Database\Seeder;
 
 class DudiFeedbackSeeder extends Seeder
@@ -12,6 +13,8 @@ class DudiFeedbackSeeder extends Seeder
      */
     public function run(): void
     {
-        DudiFeedback::factory()->count(10)->create();
+        $sekolahId = Sekolah::query()->where('npsn', '10403982')->value('id');
+
+        DudiFeedback::factory()->count(10)->create(['sekolah_id' => $sekolahId]);
     }
 }

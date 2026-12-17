@@ -1,6 +1,6 @@
 @extends('layouts.student')
 
-@section('title', 'Jurnal Aktivitas & Logbook Harian - Portal PKL.ID')
+@section('title', 'Logbook Harian - Portal PKL.ID')
 
 @section('content')
 <div class="space-y-6">
@@ -11,15 +11,15 @@
       <div class="flex items-center gap-2 text-xs text-slate-500 font-medium mb-1">
         <span>Beranda</span>
         <span>/</span>
-        <span class="text-slate-800 font-semibold">Jurnal & Logbook</span>
+        <span class="text-slate-800 font-semibold">Logbook PKL</span>
       </div>
-      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Jurnal Aktivitas & Logbook Harian</h1>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Logbook Harian</h1>
       <p class="text-xs text-slate-500 mt-1">Pencatatan rekapitulasi pekerjaan teknis industri dan validasi pembimbing sesuai PRD Bagian 5 (L1, L2, L3).</p>
     </div>
     <div class="flex flex-wrap items-center gap-2.5">
       <button type="button" onclick="openCreateModal()" class="px-4 py-2.5 bg-[#0F1E38] hover:bg-[#1E3A6D] text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-2">
         <i class="fa-solid fa-plus text-sky-400"></i>
-        Tulis Jurnal Hari Ini
+        Isi Logbook Hari Ini
       </button>
     </div>
   </div>
@@ -60,7 +60,7 @@
         <i class="fa-solid fa-book-bookmark text-sky-600"></i>
       </div>
       <div class="text-2xl font-black text-slate-900">{{ $stats['total'] }}</div>
-      <div class="text-[11px] text-slate-500 font-medium">Jurnal terdata</div>
+      <div class="text-[11px] text-slate-500 font-medium">Logbook terdata</div>
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-1">
@@ -91,11 +91,12 @@
     </div>
   </div>
 
+
   <!-- 3. FILTER TAB -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
     <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
       <a href="{{ route('siswa.logbook') }}" class="px-4 py-2 rounded-xl transition {{ empty($statusFilter) ? 'bg-[#0F1E38] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}">
-        Semua Jurnal ({{ $stats['total'] }})
+        Semua Logbook ({{ $stats['total'] }})
       </a>
       <a href="{{ route('siswa.logbook', ['status' => 'disetujui']) }}" class="px-4 py-2 rounded-xl transition {{ $statusFilter === 'disetujui' ? 'bg-[#0F1E38] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}">
         Disetujui ({{ $stats['disetujui'] }})
@@ -118,7 +119,7 @@
     </div>
   </div>
 
-  <!-- 4. DAFTAR KARTU JURNAL HARIAN -->
+  <!-- 4. DAFTAR KARTU LOGBOOK HARIAN -->
   <div class="space-y-4">
     @forelse ($logbooks as $logbook)
       <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-4 transition hover:border-slate-300">
@@ -161,15 +162,16 @@
           </div>
 
           <div class="flex items-center gap-2">
-            @if ($logbook->is_draft || $logbook->status !== 'Disetujui')
+            @if ($logbook->is_draft || $logbook->status === 'Ditolak')
               <button type="button" onclick="openEditModal({{ $logbook->toJson() }})" class="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition">
-                <i class="fa-solid fa-pen-to-square text-sky-600"></i> Sunting
+                <i class="fa-solid {{ $logbook->status === 'Ditolak' ? 'fa-rotate-right' : 'fa-pen-to-square' }} text-sky-600"></i>
+                {{ $logbook->status === 'Ditolak' ? 'Ulangi' : 'Sunting Draf' }}
               </button>
             @endif
           </div>
         </div>
 
-        <!-- Konten Jurnal -->
+        <!-- Konten Logbook -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div class="lg:col-span-8 space-y-3">
             <div>
@@ -220,10 +222,10 @@
           <div class="lg:col-span-4 bg-slate-50 p-4 rounded-xl border border-slate-200/60 space-y-3">
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Bukti Dokumentasi Pekerjaan</span>
             @if ($logbook->foto)
-              <a href="{{ asset('storage/' . $logbook->foto) }}" target="_blank" class="block rounded-xl overflow-hidden border border-slate-200 shadow-xs hover:opacity-90 transition">
-                <img src="{{ asset('storage/' . $logbook->foto) }}" alt="Dokumentasi PKL" class="w-full h-36 object-cover" />
+              <a href="{{ route('siswa.logbook.foto', $logbook) }}" target="_blank" rel="noopener noreferrer" class="block rounded-xl overflow-hidden border border-slate-200 shadow-xs hover:opacity-90 transition">
+                <img src="{{ route('siswa.logbook.foto', $logbook) }}" alt="Dokumentasi PKL" class="w-full h-36 object-cover" />
               </a>
-              <a href="{{ asset('storage/' . $logbook->foto) }}" target="_blank" class="text-[11px] font-bold text-sky-600 hover:underline flex items-center gap-1">
+              <a href="{{ route('siswa.logbook.foto', $logbook) }}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-sky-600 hover:underline flex items-center gap-1">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i> Lihat Foto Resolusi Penuh
               </a>
             @else
@@ -268,8 +270,12 @@
       </button>
     </div>
 
-    <form action="{{ route('siswa.logbook.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
+    <form id="createLogbookForm" action="{{ route('siswa.logbook.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
       @csrf
+      <input type="hidden" name="latitude">
+      <input type="hidden" name="longitude">
+      <input type="hidden" name="accuracy_meters">
+      <input type="hidden" name="location_checked_at">
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
@@ -337,6 +343,10 @@
     <form id="editForm" method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
       @csrf
       @method('PUT')
+      <input type="hidden" name="latitude">
+      <input type="hidden" name="longitude">
+      <input type="hidden" name="accuracy_meters">
+      <input type="hidden" name="location_checked_at">
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>

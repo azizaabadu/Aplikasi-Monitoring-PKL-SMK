@@ -10,7 +10,7 @@
             <p class="mt-1 text-sm text-slate-500">Filter kehadiran berdasarkan tanggal atau siswa yang ditempatkan di mitra Anda.</p>
         </div>
 
-        <form method="GET" action="{{ route('dudi.kehadiran') }}" class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-3">
+        <form method="GET" action="{{ route('dudi.kehadiran') }}" class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 xl:grid-cols-3">
             <div>
                 <label for="tanggal" class="mb-1 block text-[11px] font-bold text-slate-700">Tanggal</label>
                 <input id="tanggal" name="tanggal" type="date" value="{{ $filters['tanggal'] ?? '' }}" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs">
@@ -39,7 +39,7 @@
                     @forelse ($attendanceRecords as $attendance)
                         <tr>
                             <td class="px-4 py-3">{{ $attendance->tanggal?->translatedFormat('d M Y') }}<span class="block text-[10px] text-slate-500">{{ $attendance->jam_masuk ?: '—' }}</span></td>
-                            <td class="px-4 py-3 font-bold text-slate-800">{{ $attendance->siswa?->nama ?: 'Siswa' }}<span class="block text-[10px] font-normal text-slate-500">{{ $attendance->siswa?->nis }} · {{ $attendance->siswa?->kelas }}</span></td>
+                            <td class="px-4 py-3 font-bold text-slate-800">{{ $attendance->siswa?->nama ?: 'Siswa' }}<span class="block text-[10px] font-normal text-slate-500">{{ $attendance->sekolah?->nama_sekolah }} · {{ $attendance->siswa?->nis }} · {{ $attendance->siswa?->kelas }}</span></td>
                             <td class="px-4 py-3">{{ $attendance->status }}</td>
                             <td class="px-4 py-3">{{ $attendance->kondisi ?: '—' }}</td>
                             <td class="px-4 py-3">{{ $attendance->lokasi ?: '—' }}</td>

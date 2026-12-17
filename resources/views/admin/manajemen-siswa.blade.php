@@ -19,7 +19,7 @@
     <div class="flex flex-wrap items-center gap-2.5 text-[11px]">
       <span id="badgeMasaPengajuan" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-extrabold">
         <i class="fa-solid fa-lock-open text-[9px]"></i>
-        <span>Masa Pengajuan Pilihan Mitra: DIBUKA</span>
+        <span>{{ $periodePkl ? 'Periode penempatan: '.ucfirst($periodePkl->status) : 'Belum ada periode PKL aktif' }}</span>
       </span>
       <a href="{{ route('admin.periode-pkl.page') }}" class="px-3 py-1 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[10px] font-extrabold transition">Atur Periode</a>
     </div>
@@ -36,20 +36,20 @@
           Kelola Periode &amp; Penempatan Siswa PKL
         </h1>
         <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-          Atur masa pengajuan pilihan mitra siswa (maks. 3 pilihan), bagi penempatan siswa sesuai kuota jurusan, dan tetapkan guru pembimbing sebelum persetujuan akhir Kepala Sekolah.
+          Admin menetapkan DUDI dan guru pembimbing berdasarkan jurusan, kemitraan aktif, dan kuota. DUDI merespons, lalu Kepala Sekolah mengesahkan.
         </p>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-      <a href="{{ route('admin.impor-siswa') }}" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 border border-emerald-700 rounded-xl text-[11px] font-bold text-white flex items-center gap-1.5 transition"><i class="fa-solid fa-file-import"></i><span>Impor Excel</span></a>
+    <div class="flex w-full flex-col items-stretch gap-2.5 shrink-0 lg:w-auto lg:min-w-48">
+      <a href="{{ route('admin.impor-siswa') }}" class="w-full px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 border border-emerald-700 rounded-xl text-[11px] font-bold text-white flex items-center justify-center gap-1.5 transition"><i class="fa-solid fa-file-import"></i><span>Impor Excel</span></a>
 
-      <a href="{{ route('admin.laporan.penempatan') }}" class="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 flex items-center gap-1.5 transition">
+      <a href="{{ route('admin.laporan.penempatan') }}" class="w-full px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1.5 transition">
         <i class="fa-solid fa-file-excel text-emerald-600 text-xs"></i>
         <span>Ekspor Penempatan</span>
       </a>
 
-      <button type="button" onclick="openModal('modalPlottingMasal')" class="px-4 py-2.5 bg-[#13294B] hover:bg-[#1E3F73] text-white rounded-xl text-[11px] font-extrabold flex items-center gap-1.5 shadow-xs transition">
+      <button type="button" onclick="openModal('modalPlottingMasal')" class="w-full px-4 py-2.5 bg-[#13294B] hover:bg-[#1E3F73] text-white rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition">
         <i class="fa-solid fa-user-plus text-xs"></i>
         <span>Bagi Siswa ke Mitra</span>
       </button>
@@ -57,41 +57,41 @@
   </div>
 
   <!-- 3. 4 KPI Status Penempatan (PRD 6.1) -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-2.5">
+  <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+    <div class="min-w-0 space-y-2 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:space-y-2.5 sm:p-5">
       <div class="flex items-start justify-between gap-2">
-        <span class="text-[11px] font-bold text-slate-500">Belum Ditempatkan</span>
-        <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-sm"><i class="fa-solid fa-user-clock"></i></span>
+        <span class="text-[10px] font-bold leading-4 text-slate-500 sm:text-[11px]">Belum Ditempatkan</span>
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-xs text-rose-600 sm:h-9 sm:w-9 sm:text-sm"><i class="fa-solid fa-user-clock"></i></span>
       </div>
-      <div class="text-3xl font-black text-rose-600">{{ $totalBelumDitempatkan }}</div>
-      <div class="text-[11px] text-slate-500">Belum memiliki penempatan pada periode ini</div>
+      <div class="text-2xl font-black text-rose-600 sm:text-3xl">{{ $totalBelumDitempatkan }}</div>
+      <div class="text-[9px] leading-4 text-slate-500 sm:text-[11px]">Belum memiliki penempatan pada periode ini</div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-2.5">
+    <div class="min-w-0 space-y-2 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:space-y-2.5 sm:p-5">
       <div class="flex items-start justify-between gap-2">
-        <span class="text-[11px] font-bold text-slate-500">Menunggu Kepala Sekolah</span>
-        <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-sm"><i class="fa-solid fa-building-circle-exclamation"></i></span>
+        <span class="text-[10px] font-bold leading-4 text-slate-500 sm:text-[11px]">Menunggu persetujuan</span>
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-xs text-amber-500 sm:h-9 sm:w-9 sm:text-sm"><i class="fa-solid fa-building-circle-exclamation"></i></span>
       </div>
-      <div class="text-3xl font-black text-amber-500">{{ $penempatanMenunggu }}</div>
-      <div class="text-[11px] text-slate-500">Pengajuan penempatan menunggu persetujuan</div>
+      <div class="text-2xl font-black text-amber-500 sm:text-3xl">{{ $penempatanMenunggu }}</div>
+      <div class="text-[9px] leading-4 text-slate-500 sm:text-[11px]">Menunggu DUDI atau Kepala Sekolah</div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-2.5">
+    <div class="min-w-0 space-y-2 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:space-y-2.5 sm:p-5">
       <div class="flex items-start justify-between gap-2">
-        <span class="text-[11px] font-bold text-slate-500">Penempatan Disetujui</span>
-        <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-sm"><i class="fa-solid fa-file-signature"></i></span>
+        <span class="text-[10px] font-bold leading-4 text-slate-500 sm:text-[11px]">Penempatan Disetujui</span>
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-xs text-sky-600 sm:h-9 sm:w-9 sm:text-sm"><i class="fa-solid fa-file-signature"></i></span>
       </div>
-      <div class="text-3xl font-black text-sky-700">{{ $penempatanDisetujui }}</div>
-      <div class="text-[11px] text-slate-500">Telah disahkan dan dibagikan ke dashboard</div>
+      <div class="text-2xl font-black text-sky-700 sm:text-3xl">{{ $penempatanDisetujui }}</div>
+      <div class="text-[9px] leading-4 text-slate-500 sm:text-[11px]">Telah disahkan dan dibagikan ke dashboard</div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-2.5">
+    <div class="min-w-0 space-y-2 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:space-y-2.5 sm:p-5">
       <div class="flex items-start justify-between gap-2">
-        <span class="text-[11px] font-bold text-slate-500">Total Penempatan</span>
-        <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-lock"></i></span>
+        <span class="text-[10px] font-bold leading-4 text-slate-500 sm:text-[11px]">Total Penempatan</span>
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-xs text-emerald-600 sm:h-9 sm:w-9 sm:text-sm"><i class="fa-solid fa-lock"></i></span>
       </div>
-      <div class="text-3xl font-black text-emerald-600">{{ $penempatans->count() }}</div>
-      <div class="text-[11px] text-slate-500">Pada periode pengajuan yang dipilih</div>
+      <div class="text-2xl font-black text-emerald-600 sm:text-3xl">{{ $penempatans->count() }}</div>
+      <div class="text-[9px] leading-4 text-slate-500 sm:text-[11px]">Pada periode pengajuan yang dipilih</div>
     </div>
   </div>
 
@@ -114,7 +114,8 @@
       <select id="siswaStatusSelect" onchange="filterSiswaTable()" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700">
         <option value="">Semua Status</option>
         <option value="Belum ditempatkan">Belum ditempatkan</option>
-        <option value="menunggu persetujuan">Menunggu persetujuan</option>
+        <option value="menunggu dudi">Menunggu DUDI</option>
+        <option value="menunggu persetujuan">Menunggu Kepala Sekolah</option>
         <option value="disetujui">Disetujui</option>
       </select>
     </div>
@@ -152,14 +153,13 @@
           <tr class="bg-slate-50/90 border-b border-slate-200/80 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
             <th class="py-3 pl-4 pr-2 w-8">#</th>
             <th class="py-3 px-3">SISWA &amp; JURUSAN</th>
-            <th class="py-3 px-3">PILIHAN MITRA SISWA (T2)</th>
             <th class="py-3 px-3">MITRA PENEMPATAN</th>
             <th class="py-3 px-3">GURU PEMBIMBING</th>
             <th class="py-3 px-3">STATUS PENEMPATAN</th>
           </tr>
         </thead>
         <tbody id="siswaTableBody" class="divide-y divide-slate-100">
-          @forelse ($penempatans as $penempatan)
+          @foreach ($penempatans as $penempatan)
             @php
               $siswaItem = $penempatan->siswa;
               $statusLabel = str_replace('_', ' ', $penempatan->status);
@@ -167,27 +167,30 @@
             <tr class="siswa-row hover:bg-slate-50/70 align-top" data-locked="{{ $penempatan->status === 'disetujui' ? 'true' : 'false' }}">
               <td class="py-3.5 pl-4 pr-2"><input type="checkbox" value="{{ $siswaItem->id }}" class="siswa-check w-3.5 h-3.5 rounded border-slate-300 mt-1"></td>
               <td class="py-3.5 px-3"><div class="font-extrabold text-slate-900">{{ $siswaItem->nama }}</div><div class="text-[10px] text-slate-500">NIS: {{ $siswaItem->nis }} · {{ $siswaItem->kelas }} {{ $siswaItem->jurusan }}</div></td>
-              <td class="py-3.5 px-3 text-[11px] text-slate-600">@forelse ($siswaItem->pilihanMitras as $pilihan)<div>{{ $pilihan->prioritas }}. {{ $pilihan->dudi?->nama_dudi ?? 'Mitra pilihan' }}</div>@empty<span>Belum ada pilihan mitra</span>@endforelse</td>
               <td class="py-3.5 px-3 mitra-cell"><div class="font-extrabold text-slate-800">{{ $penempatan->dudi->nama_dudi }}</div><div class="text-[10px] text-slate-500">{{ count($penempatan->hari_kerja ?? [1, 2, 3, 4, 5]) }} hari masuk per minggu</div></td>
               <td class="py-3.5 px-3 guru-cell font-bold text-slate-800">{{ $siswaItem->guru?->nama ?? 'Belum ditetapkan' }}</td>
               <td class="py-3.5 px-3"><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full {{ $penempatan->status === 'disetujui' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-200 text-amber-800' }} border text-[10px] font-extrabold">{{ ucfirst($statusLabel) }}</span></td>
             </tr>
-          @empty
-            <tr><td colspan="6" class="py-6 text-center text-sm text-slate-500">Belum ada penempatan pada periode ini.</td></tr>
-          @endforelse
+          @endforeach
 
           @foreach ($siswasBelumDitempatkan as $siswaItem)
             <tr class="siswa-row hover:bg-slate-50/70 align-top" data-locked="false">
               <td class="py-3.5 pl-4 pr-2"><input type="checkbox" value="{{ $siswaItem->id }}" class="siswa-check w-3.5 h-3.5 rounded border-slate-300 mt-1"></td>
               <td class="py-3.5 px-3"><div class="font-extrabold text-slate-900">{{ $siswaItem->nama }}</div><div class="text-[10px] text-slate-500">NIS: {{ $siswaItem->nis }} · {{ $siswaItem->kelas }} {{ $siswaItem->jurusan }}</div></td>
-              <td class="py-3.5 px-3 text-[11px] text-slate-600">@forelse ($siswaItem->pilihanMitras as $pilihan)<div>{{ $pilihan->prioritas }}. {{ $pilihan->dudi?->nama_dudi ?? 'Mitra pilihan' }}</div>@empty<span>Belum ada pilihan mitra</span>@endforelse</td>
               <td class="py-3.5 px-3 mitra-cell"><div class="font-bold text-slate-600">Belum ditempatkan</div></td>
               <td class="py-3.5 px-3 guru-cell font-bold text-slate-800">{{ $siswaItem->guru?->nama ?? 'Belum ditetapkan' }}</td>
               <td class="py-3.5 px-3"><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-extrabold">Belum ditempatkan</span></td>
             </tr>
-          @endforeach</tbody>
+          @endforeach
+          <tr id="siswaNoSearchResults" class="{{ $penempatans->isEmpty() && $siswasBelumDitempatkan->isEmpty() ? '' : 'hidden' }}">
+            <td colspan="5" class="py-6 text-center text-sm text-slate-500">
+              {{ $penempatans->isEmpty() && $siswasBelumDitempatkan->isEmpty() ? 'Belum ada data siswa untuk ditampilkan.' : 'Tidak ada siswa yang sesuai dengan pencarian atau filter.' }}
+            </td>
+          </tr>
+        </tbody>
       </table>
     </div>
+    <div id="siswaPagination" class="border-t border-slate-100 p-4"></div>
   </section>
 
   <!-- Modal Bagi Siswa ke Mitra (PRD T3) -->
@@ -204,7 +207,7 @@
           <select id="inputSiswaId" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" {{ !$periodePkl || $siswas->isEmpty() ? 'disabled' : '' }}>
             <option value="">{{ !$periodePkl ? 'Belum ada periode PKL aktif' : ($siswas->isEmpty() ? 'Semua siswa sudah ditempatkan' : 'Pilih siswa') }}</option>
             @foreach ($siswas as $siswaItem)
-              <option value="{{ $siswaItem->id }}" data-search="{{ strtolower($siswaItem->nama.' '.$siswaItem->nis.' '.$siswaItem->kelas.' '.$siswaItem->jurusan) }}" data-mitra-ids="{{ $siswaItem->pilihanMitras->pluck('dudi_id')->implode(',') }}">{{ $siswaItem->nama }} — {{ $siswaItem->nis }} ({{ $siswaItem->kelas }} {{ $siswaItem->jurusan }})</option>
+              <option value="{{ $siswaItem->id }}" data-search="{{ strtolower($siswaItem->nama.' '.$siswaItem->nis.' '.$siswaItem->kelas.' '.$siswaItem->jurusan) }}" data-jurusan="{{ $siswaItem->jurusan }}">{{ $siswaItem->nama }} — {{ $siswaItem->nis }} ({{ $siswaItem->kelas }} {{ $siswaItem->jurusan }})</option>
             @endforeach
           </select>
         </div>
@@ -213,8 +216,17 @@
           <select id="inputMitraSiswa" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" {{ $dudis->isEmpty() ? 'disabled' : '' }}>
             <option value="">Pilih mitra</option>
             @foreach ($dudis as $dudiItem)
-              <option value="{{ $dudiItem->id }}">{{ $dudiItem->nama_dudi }}</option>
+              @php($quota = $dudiItem->kuotas->first())
+              @php($remainingCapacity = $quota ? max(0, (int) $quota->kuota - (int) $dudiItem->jumlah_ditempatkan) : 0)
+              <option value="{{ $dudiItem->id }}" data-jurusan="{{ $dudiItem->jurusan }}" @disabled(! $quota || $remainingCapacity === 0)>{{ $dudiItem->nama_dudi }} · {{ $quota ? $remainingCapacity.' sisa kuota' : 'kuota belum diatur' }}</option>
             @endforeach
+          </select>
+        </div>
+        <div>
+          <label for="inputGuruPembimbing" class="block font-bold text-slate-700 mb-1">Guru Pembimbing</label>
+          <select id="inputGuruPembimbing" required class="w-full px-3 py-2 border border-slate-200 rounded-xl" {{ $gurus->isEmpty() ? 'disabled' : '' }}>
+            <option value="">Pilih guru pembimbing</option>
+            @foreach ($gurus as $guru)<option value="{{ $guru->id }}">{{ $guru->nama }}{{ $guru->nip ? ' · NIP '.$guru->nip : '' }}</option>@endforeach
           </select>
         </div>
         <div>
@@ -255,6 +267,7 @@
         <div>
           <label class="block font-bold text-slate-700 mb-1">Alasan Perubahan (tersimpan di catatan penempatan)</label>
           <textarea name="alasan" rows="2" required minlength="5" placeholder="Jelaskan alasan perubahan mitra..." class="w-full px-3 py-2 border border-slate-200 rounded-xl"></textarea>
+          <p class="mt-1 text-[10px] text-slate-500">Perubahan akan menunggu persetujuan DUDI, lalu Kepala Sekolah.</p>
         </div>
         <div class="flex justify-end gap-2">
           <button type="button" onclick="closeModal('modalPindahMitra')" class="px-3.5 py-2 rounded-xl border border-slate-200 font-bold">Batal</button>

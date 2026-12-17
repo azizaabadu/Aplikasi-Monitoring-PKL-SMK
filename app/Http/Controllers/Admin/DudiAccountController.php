@@ -4,38 +4,57 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Dudi;
+use App\Models\Sekolah;
 use App\Models\User;
+use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 
 class DudiAccountController extends Controller
 {
-    public function index(): View
+    public function index(): RedirectResponse
     {
-        $dudis = Dudi::query()
-            ->where(function ($query): void {
-                $query->where('aktif', true)
-                    ->orWhereHas('partnershipRequests', fn ($requestQuery) => $requestQuery->where('status', 'menunggu'));
-            })
-            ->with(['users', 'latestPartnershipRequest'])
-            ->orderBy('nama_dudi')
-            ->paginate(12);
-        $availableUsers = User::query()
-            ->where('peran', 'pembimbing_dudi')
-            ->where('aktif', true)
-            ->whereDoesntHave('dudiProfiles')
-            ->orderBy('name')
-            ->get(['id', 'name', 'email']);
+        return to_route('admin.accounts.index');
+    }
 
-        return view('admin.dudi-accounts', compact('dudis', 'availableUsers'));
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'dudi_id' => ['required', 'integer', Rule::exists('dudis', 'id')->where('aktif', true)->where('dibuat_oleh_sekolah_id', $this->schoolId())],
+            'name' => ['required', 'string', 'max:255'],
+            'username' => ['required', 'string', 'max:255', 'unique:users,username'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        DB::transaction(function () use ($data): void {
+            $dudi = Dudi::query()->lockForUpdate()->findOrFail($data['dudi_id']);
+            $this->authorizeOwner($dudi);
+            $user = User::query()->create([
+                'name' => $data['name'],
+                'username' => $data['username'],
+                'email' => $data['email'],
+                'password' => $data['password'],
+                'peran' => 'pembimbing_dudi',
+                'aktif' => true,
+            ]);
+
+            $dudi->users()->syncWithoutDetaching([$user->id]);
+
+            if ($dudi->user_id === null) {
+                $dudi->update(['user_id' => $user->id]);
+            }
+        });
+
+        return to_route('admin.dudi-accounts')->with('status', 'Akun Pembimbing DUDI berhasil dibuat dan dihubungkan ke mitra.');
     }
 
     public function attach(Request $request, Dudi $dudi): RedirectResponse
     {
+        $this->authorizeOwner($dudi);
         $data = $request->validate([
             'user_id' => [
                 'required',
@@ -48,11 +67,10 @@ class DudiAccountController extends Controller
 
         DB::transaction(function () use ($data, $dudi): void {
             $lockedDudi = Dudi::query()->lockForUpdate()->findOrFail($dudi->id);
+            $this->authorizeOwner($lockedDudi);
             $user = User::query()->lockForUpdate()->findOrFail($data['user_id']);
 
-            $hasPendingPartnership = $lockedDudi->partnershipRequests()->where('status', 'menunggu')->exists();
-
-            if ((! $lockedDudi->aktif && ! $hasPendingPartnership) || $user->peran !== 'pembimbing_dudi' || ! $user->aktif) {
+            if (! $lockedDudi->aktif || $user->peran !== 'pembimbing_dudi' || ! $user->aktif) {
                 throw ValidationException::withMessages([
                     'user_id' => 'Pilih akun Pembimbing DUDI aktif dan mitra aktif atau menunggu konfirmasi kerja sama.',
                 ]);
@@ -76,10 +94,12 @@ class DudiAccountController extends Controller
 
     public function detach(Dudi $dudi, User $user): RedirectResponse
     {
+        $this->authorizeOwner($dudi);
         abort_unless($dudi->users()->whereKey($user->id)->exists(), 404);
 
         DB::transaction(function () use ($dudi, $user): void {
             $lockedDudi = Dudi::query()->lockForUpdate()->findOrFail($dudi->id);
+            $this->authorizeOwner($lockedDudi);
             abort_unless($lockedDudi->users()->whereKey($user->id)->exists(), 404);
 
             $lockedDudi->users()->detach($user->id);
@@ -92,5 +112,20 @@ class DudiAccountController extends Controller
         });
 
         return to_route('admin.dudi-accounts')->with('status', 'Akun pembimbing berhasil dilepas dari mitra.');
+    }
+
+    private function schoolId(): int
+    {
+        $schoolId = app(TenantContext::class)->sekolahId();
+        abort_if($schoolId === null, 403);
+
+        return $schoolId;
+    }
+
+    private function authorizeOwner(Dudi $dudi): void
+    {
+        $schoolId = $this->schoolId();
+        abort_unless((int) $dudi->dibuat_oleh_sekolah_id === $schoolId, 403);
+        abort_unless(Sekolah::query()->whereKey($schoolId)->where('aktif', true)->exists(), 403);
     }
 }

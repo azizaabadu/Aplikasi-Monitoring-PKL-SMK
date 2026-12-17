@@ -11,13 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('gurus', function (Blueprint $table) {
-            $table->id();
-$table->foreignId('user_id')->constrained()->onDelete('cascade');
-$table->string('nip')->unique()->nullable();
-$table->string('nama');
-$table->string('kontak')->nullable();
-$table->timestamps();
+        Schema::table('dudis', function (Blueprint $table) {
+            $table->uuid('submission_token')->nullable()->unique();
         });
     }
 
@@ -26,6 +21,9 @@ $table->timestamps();
      */
     public function down(): void
     {
-        Schema::dropIfExists('gurus');
+        Schema::table('dudis', function (Blueprint $table) {
+            $table->dropUnique(['submission_token']);
+            $table->dropColumn('submission_token');
+        });
     }
 };

@@ -6,11 +6,13 @@
     <title>@yield('title', 'Portal DUDI - PKL.ID')</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
-<body class="min-h-screen bg-slate-100 font-sans text-slate-900 antialiased">
+<body class="role-glass-shell h-screen overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
+    @include('layouts.partials.mobile-menu-backdrop')
     @php($dudiProfile = auth()->user()->dudiProfiles->firstWhere('aktif', true) ?? auth()->user()->dudiProfiles->first())
-    <div class="flex min-h-screen">
-        <aside class="hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 md:flex">
+    <div class="flex h-screen min-h-0 overflow-hidden">
+        <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-screen w-72 shrink-0 -translate-x-full flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-full lg:w-64 lg:translate-x-0">
             <div class="flex min-h-0 flex-1 flex-col p-5">
                 @include('layouts.partials.brand', ['href' => route('dudi.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
 
@@ -58,16 +60,17 @@
             </div>
         </aside>
 
-        <div class="flex h-screen min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
-            <header class="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 py-3.5 sm:px-6">
-                <div class="flex items-center gap-3">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-700 md:hidden"><i class="fa-solid fa-graduation-cap"></i></div>
-                    <div>
+        <div class="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
+            <header class="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-3 py-2.5 shadow-sm backdrop-blur sm:px-6">
+                <div class="flex min-w-0 items-center gap-2.5">
+                    <button type="button" data-mobile-menu-toggle aria-controls="mobile-navigation" aria-expanded="false" aria-label="Buka menu navigasi" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 lg:hidden"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+                    <a href="{{ route('dudi.dashboard') }}" class="flex items-center lg:hidden"><img src="{{ asset('images/pkl-id-icon.svg') }}" alt="" aria-hidden="true" class="h-10 w-10 rounded-xl shadow-sm"></a>
+                    <div class="hidden sm:block">
                         <p class="text-xs font-bold text-slate-800">Portal Penilaian &amp; Monitoring PKL</p>
                         <p class="text-[10px] text-slate-500">{{ $dudiProfile?->nama_dudi ?? 'Pembimbing DUDI' }}</p>
                     </div>
                 </div>
-                <form method="GET" action="{{ route('search') }}" class="hidden min-w-0 max-w-md flex-1 md:block">
+                <form method="GET" action="{{ route('search') }}" class="order-last min-w-0 w-full max-w-md lg:order-none lg:block">
                     <label for="globalSearchInput" class="sr-only">Cari data</label>
                     <input id="globalSearchInput" name="q" type="search" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, atau logbook..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs focus:border-sky-500 focus:bg-white focus:outline-none">
                 </form>
@@ -83,7 +86,7 @@
                 </div>
             </header>
 
-            <nav class="flex gap-1 overflow-x-auto border-b border-slate-200 bg-white px-3 py-2 md:hidden" aria-label="Navigasi Pembimbing DUDI">
+            <nav class="hidden" aria-label="Navigasi Pembimbing DUDI">
                 @foreach ([
                     ['dudi.dashboard', 'Beranda'],
                     ['dudi.penempatan', 'Penempatan'],
@@ -130,6 +133,7 @@
                     </div>
                 @endif
                 @yield('content')
+                @include('layouts.partials.mobile-copyright')
             </main>
         </div>
     </div>

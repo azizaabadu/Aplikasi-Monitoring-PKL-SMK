@@ -13,12 +13,12 @@ return new class extends Migration
     {
         Schema::create('dudis', function (Blueprint $table) {
             $table->id();
-    $table->string('nama_dudi'); // Kolom untuk nama perusahaan/instansi
-    $table->text('alamat'); // Kolom untuk alamat lengkap DUDI
-    $table->string('pimpinan')->nullable(); // Kolom untuk nama pimpinan
-    $table->string('kontak')->nullable(); // Kolom untuk nomor HP/Telepon
-    $table->integer('kuota')->default(0); // Kolom untuk kuota siswa
-    $table->timestamps();
+            $table->string('nama_dudi'); // Kolom untuk nama perusahaan/instansi
+            $table->text('alamat'); // Kolom untuk alamat lengkap DUDI
+            $table->string('pimpinan')->nullable(); // Kolom untuk nama pimpinan
+            $table->string('kontak')->nullable(); // Kolom untuk nomor HP/Telepon
+            $table->integer('kuota')->default(0); // Kolom untuk kuota siswa
+            $table->timestamps();
         });
     }
 

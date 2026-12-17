@@ -10,8 +10,9 @@ use App\Models\Siswa;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
-
 class CheckinWorkflowTest extends TestCase
 {
     use RefreshDatabase;
@@ -43,6 +44,7 @@ class CheckinWorkflowTest extends TestCase
 
     public function test_student_can_submit_checkin_for_an_active_placement(): void
     {
+        Storage::fake('local');
         $studentUser = User::factory()->create(['peran' => 'siswa']);
         $dudi = Dudi::factory()->create();
         $student = Siswa::factory()->create([
@@ -61,6 +63,15 @@ class CheckinWorkflowTest extends TestCase
             'status' => 'disetujui',
             'hari_kerja' => [1, 2, 3, 4, 5, 6, 7],
         ]);
+        DB::table('dudi_locations')->insert([
+            'dudi_id' => $dudi->id,
+            'latitude' => 1.1298,
+            'longitude' => 104.0531,
+            'accuracy_meters' => 3,
+            'captured_by' => $studentUser->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
         $response = $this->actingAs($studentUser)
             ->from(route('siswa.checkin'))
@@ -68,6 +79,14 @@ class CheckinWorkflowTest extends TestCase
                 'status' => 'Hadir',
                 'kondisi' => 'baik',
                 'catatan' => 'Memulai kegiatan praktik.',
+                'foto_selifie' => UploadedFile::fake()->createWithContent(
+                    'selfie.png',
+                    base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO7+ZJ8AAAAASUVORK5CYII='),
+                ),
+                'latitude' => 1.1298,
+                'longitude' => 104.0531,
+                'accuracy_meters' => 3,
+                'location_checked_at' => now()->timestamp,
             ]);
 
         $response->assertRedirect(route('siswa.checkin'));
@@ -76,8 +95,8 @@ class CheckinWorkflowTest extends TestCase
             'status' => 'Hadir',
             'kondisi' => 'baik',
             'catatan' => 'Memulai kegiatan praktik.',
-            'lokasi' => $dudi->nama_dudi,
         ]);
+        $this->assertStringStartsWith($dudi->nama_dudi, (string) Absensi::query()->where('siswa_id', $student->id)->value('lokasi'));
         $this->assertSame(
             1,
             Absensi::query()

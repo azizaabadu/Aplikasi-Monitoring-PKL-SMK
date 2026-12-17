@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToSekolah;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Penempatan extends Model
 {
-    use HasFactory;
+    use BelongsToSekolah, HasFactory;
 
     protected $table = 'penempatans';
 
@@ -24,18 +25,27 @@ class Penempatan extends Model
         'dudi_dikonfirmasi_pada',
         'catatan_penolakan',
         'alasan_perubahan',
+        'sekolah_id',
+        'nilai_terkunci_at',
+        'nilai_terkunci_oleh',
     ];
 
     protected $casts = [
         'disetujui_pada' => 'datetime',
         'dudi_dikonfirmasi_pada' => 'datetime',
         'hari_kerja' => 'array',
+        'nilai_terkunci_at' => 'datetime',
     ];
 
     // Relasi Eloquent
     public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class);
+    }
+
+    public function sekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class);
     }
 
     public function dudi(): BelongsTo

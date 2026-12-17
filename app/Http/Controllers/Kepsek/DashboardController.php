@@ -6,10 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Absensi;
 use App\Models\Dudi;
 use App\Models\DudiFeedback;
+use App\Models\DudiKuota;
+use App\Models\DudiSekolah;
 use App\Models\Jurusan;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
+use App\Models\Sekolah;
 use App\Models\Siswa;
+use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,28 +31,60 @@ class DashboardController extends Controller
         $periodeAktif = PeriodePkl::query()
             ->where('status', 'berjalan')
             ->orderByDesc('tanggal_mulai')
-            ->first() ?? PeriodePkl::first();
+            ->first() ?? PeriodePkl::query()->latest('tanggal_mulai')->first();
 
+        $sekolahId = app(TenantContext::class)->sekolahId();
+        $sekolah = $sekolahId === null ? null : Sekolah::query()->find($sekolahId);
         $totalSiswa = Siswa::count();
-        $totalPenempatan = Penempatan::count();
-        $penempatanDisetujui = Penempatan::where('status', 'disetujui')->count();
-        $penempatanMenunggu = Penempatan::where('status', 'menunggu_persetujuan')->count();
-        $siswaBelumPenempatan = max(0, $totalSiswa - $totalPenempatan);
+        $penempatanPeriode = Penempatan::query()
+            ->when($periodeAktif !== null, fn ($query) => $query->where('periode_pkl_id', $periodeAktif->id), fn ($query) => $query->whereRaw('1 = 0'));
+        $totalPenempatan = (clone $penempatanPeriode)->count();
+        $penempatanDisetujui = (clone $penempatanPeriode)->where('status', 'disetujui')->count();
+        $penempatanMenunggu = (clone $penempatanPeriode)->where('status', 'menunggu_persetujuan')->count();
+        $siswaBelumPenempatan = $periodeAktif === null
+            ? 0
+            : Siswa::query()
+                ->whereDoesntHave('penempatans', fn ($query) => $query
+                    ->where('periode_pkl_id', $periodeAktif->id)
+                    ->where('status', 'disetujui'))
+                ->count();
 
-        $totalDudi = Dudi::where('aktif', true)->count();
-        $totalKuotaDudi = Dudi::where('aktif', true)->sum('kuota');
+        $activeDudiIds = DudiSekolah::query()
+            ->where('sekolah_id', app(TenantContext::class)->sekolahId())
+            ->where('status', 'aktif')
+            ->select('dudi_id');
+        $totalDudi = Dudi::query()->where('aktif', true)->whereIn('id', $activeDudiIds)->count();
+        $totalKuotaDudi = DudiKuota::query()
+            ->whereIn('dudi_id', $activeDudiIds)
+            ->when($periodeAktif !== null, fn ($query) => $query->where('periode_pkl_id', $periodeAktif->id))
+            ->sum('kuota');
 
         // Rekapitulasi Presensi Hari Ini (PRD K1)
         $today = now()->toDateString();
-        $todayAbsensis = Absensi::where('tanggal', $today)->get();
+        $todayAbsensis = Absensi::query()
+            ->whereDate('tanggal', $today)
+            ->when($periodeAktif !== null, fn ($query) => $query->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery
+                ->where('periode_pkl_id', $periodeAktif->id)
+                ->where('status', 'disetujui')
+                ->whereHas('periodePkl', fn ($periodQuery) => $periodQuery
+                    ->whereDate('tanggal_mulai', '<=', $today)
+                    ->whereDate('tanggal_selesai', '>=', $today))), fn ($query) => $query->whereRaw('1 = 0'))
+            ->get();
         $hadirToday = $todayAbsensis->where('status', 'Hadir')->count();
         $izinToday = $todayAbsensis->where('status', 'Izin')->count();
         $sakitToday = $todayAbsensis->where('status', 'Sakit')->count();
 
         // Siswa yang melaporkan kendala atau sakit hari ini (PRD K1 monitoring)
         $kendalaToday = Absensi::with(['siswa.penempatans' => fn ($query) => $query->where('status', 'disetujui')->where('periode_pkl_id', $periodeAktif?->id)->latest('id')->limit(1)->with('dudi:id,nama_dudi'), 'siswa.guru'])
+        $kendalaToday = Absensi::with(['siswa.dudi', 'siswa.guru'])
             ->whereDate('tanggal', $today)
             ->whereIn('kondisi', ['kurang_sehat', 'ada_kendala'])
+            ->when($periodeAktif !== null, fn ($query) => $query->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery
+                ->where('periode_pkl_id', $periodeAktif->id)
+                ->where('status', 'disetujui')
+                ->whereHas('periodePkl', fn ($periodQuery) => $periodQuery
+                    ->whereDate('tanggal_mulai', '<=', $today)
+                    ->whereDate('tanggal_selesai', '>=', $today))), fn ($query) => $query->whereRaw('1 = 0'))
             ->get();
 
         // Rekap per jurusan
@@ -56,7 +92,11 @@ class DashboardController extends Controller
         $rekapJurusan = [];
         foreach ($jurusanList as $jur) {
             $countSiswaJur = Siswa::where('jurusan', $jur->nama_jurusan)->count();
-            $countPlacedJur = Siswa::where('jurusan', $jur->nama_jurusan)->has('penempatans')->count();
+            $countPlacedJur = (clone $penempatanPeriode)
+                ->where('status', 'disetujui')
+                ->whereHas('siswa', fn ($query) => $query->where('jurusan', $jur->nama_jurusan))
+                ->distinct('siswa_id')
+                ->count('siswa_id');
             $rekapJurusan[] = [
                 'nama' => $jur->nama_jurusan,
                 'total_siswa' => $countSiswaJur,
@@ -66,13 +106,14 @@ class DashboardController extends Controller
         }
 
         // 5 Penempatan Terbaru
-        $recentPenempatans = Penempatan::with(['siswa', 'dudi'])
+        $recentPenempatans = (clone $penempatanPeriode)->with(['siswa', 'dudi'])
             ->latest()
-            ->take(5)
-            ->get();
+            ->paginate(3)
+            ->withQueryString();
 
         return view('kepsek.dashboard', compact(
             'periodeAktif',
+            'sekolah',
             'totalSiswa',
             'totalPenempatan',
             'penempatanDisetujui',
@@ -130,7 +171,14 @@ class DashboardController extends Controller
         $action = $request->input('action'); // 'single' atau 'all'
 
         if ($action === 'all') {
-            $penempatansMenunggu = Penempatan::where('status', 'menunggu_persetujuan')->get();
+            $penempatansMenunggu = Penempatan::query()
+                ->with('siswa:id,guru_id')
+                ->where('status', 'menunggu_persetujuan')
+                ->get();
+
+            if ($penempatansMenunggu->contains(fn (Penempatan $penempatan): bool => $penempatan->siswa?->guru_id === null)) {
+                return back()->with('error', 'Tetapkan guru pembimbing untuk setiap siswa sebelum mengesahkan seluruh penempatan.');
+            }
 
             DB::transaction(function () use ($penempatansMenunggu): void {
                 foreach ($penempatansMenunggu as $penempatan) {
@@ -138,7 +186,6 @@ class DashboardController extends Controller
                         'status' => 'disetujui',
                         'disetujui_pada' => now(),
                     ]);
-                    $penempatan->siswa?->update(['dudi_id' => $penempatan->dudi_id]);
                 }
             });
 
@@ -146,16 +193,19 @@ class DashboardController extends Controller
         }
 
         if ($penempatanId) {
-            $penempatan = Penempatan::findOrFail($penempatanId);
+            $penempatan = Penempatan::with('siswa:id,guru_id')->findOrFail($penempatanId);
 
             abort_unless($penempatan->status === 'menunggu_persetujuan', 409);
+
+            if ($penempatan->siswa?->guru_id === null) {
+                return back()->with('error', 'Tetapkan guru pembimbing untuk siswa ini sebelum mengesahkan penempatan.');
+            }
 
             DB::transaction(function () use ($penempatan): void {
                 $penempatan->update([
                     'status' => 'disetujui',
                     'disetujui_pada' => now(),
                 ]);
-                $penempatan->siswa?->update(['dudi_id' => $penempatan->dudi_id]);
             });
 
             return back()->with('status', "Penempatan siswa {$penempatan->siswa?->nama} di {$penempatan->dudi?->nama_dudi} berhasil disahkan.");
@@ -244,14 +294,19 @@ class DashboardController extends Controller
      */
     public function mitra(Request $request): View
     {
-        $dudis = Dudi::withCount('siswas')
+        $activeDudiIds = DudiSekolah::query()
+            ->where('sekolah_id', app(TenantContext::class)->sekolahId())
+            ->where('status', 'aktif')
+            ->select('dudi_id');
+        $dudis = Dudi::withCount('penempatans')
+            ->whereIn('id', $activeDudiIds)
             ->orderBy('nama_dudi')
             ->paginate(12);
 
         $stats = [
-            'total_mitra' => Dudi::count(),
-            'mitra_aktif' => Dudi::where('aktif', true)->count(),
-            'total_daya_tampung' => Dudi::where('aktif', true)->sum('kuota'),
+            'total_mitra' => Dudi::whereIn('id', $activeDudiIds)->count(),
+            'mitra_aktif' => Dudi::where('aktif', true)->whereIn('id', $activeDudiIds)->count(),
+            'total_daya_tampung' => DudiKuota::whereIn('dudi_id', $activeDudiIds)->sum('kuota'),
             'total_terisi' => Penempatan::count(),
         ];
 
@@ -263,7 +318,7 @@ class DashboardController extends Controller
      */
     public function pengaturan(Request $request): View
     {
-        $user = $request->user();
+        $user = $request->user()->load('sekolah');
 
         return view('kepsek.pengaturan', compact('user'));
     }

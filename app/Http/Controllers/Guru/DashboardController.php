@@ -7,18 +7,48 @@ use App\Models\Absensi;
 use App\Models\DudiFeedback;
 use App\Models\Guru;
 use App\Models\Jurnal;
+use App\Models\Penempatan;
 use App\Models\Penilaian;
 use App\Models\PeriodePkl;
+use App\Models\SertifikatDudi;
 use App\Models\Siswa;
+use App\Support\PenilaianFinalCalculator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    public function pengaturan(Request $request): View
+    {
+        $user = $request->user();
+        $guru = $user->guru()->with('sekolah')->withCount('siswas')->first();
+
+        return view('guru.pengaturan', compact('user', 'guru'));
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ], [
+            'current_password.current_password' => 'Kata sandi saat ini tidak sesuai.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
+            'password.min' => 'Kata sandi baru minimal 8 karakter.',
+        ]);
+
+        $request->user()->update(['password' => Hash::make($validated['password'])]);
+
+        return to_route('guru.pengaturan')->with('status', 'Kata sandi berhasil diperbarui.');
+    }
+
     /**
      * Dashboard Guru Pembimbing (PRD 5.8)
      */
@@ -42,6 +72,7 @@ class DashboardController extends Controller
                 ->where('periode_pkl_id', $periodeAktif->id)
                 ->where('status', 'disetujui')), fn ($query) => $query->whereRaw('1 = 0'));
         $studentRelationships = [
+            'dudi:id,nama_dudi,alamat',
             'absensis' => fn ($query) => $query->whereDate('tanggal', $today),
             'jurnals' => fn ($query) => $query->whereDate('tanggal', $today)->latest(),
             'penempatans.periodePkl',
@@ -51,10 +82,15 @@ class DashboardController extends Controller
             ->with($studentRelationships)
             ->orderBy('nama')
             ->get();
+        $siswasTable = (clone $studentQuery)
+            ->with($studentRelationships)
+            ->orderBy('nama')
+            ->paginate(5, ['*'], 'dashboard_siswa')
+            ->withQueryString();
 
-        $expectedToday = $siswas->filter(function (Siswa $siswa): bool {
+        $expectedToday = $siswas->filter(function (Siswa $siswa) use ($periodeAktif): bool {
             $penempatanAktif = $siswa->penempatans->first(
-                fn ($penempatan): bool => $penempatan->status === 'disetujui' && $penempatan->periodePkl?->status === 'berjalan',
+                fn ($penempatan): bool => $penempatan->status === 'disetujui' && (int) $penempatan->periode_pkl_id === (int) $periodeAktif?->id,
             );
             $periodePkl = $penempatanAktif?->periodePkl;
 
@@ -71,10 +107,18 @@ class DashboardController extends Controller
             ->whereIn('siswa_id', $siswas->modelKeys())
             ->where('is_draft', false)
             ->where('status', 'Pending')
+            ->when($periodeAktif !== null, fn ($query) => $query
+                ->whereBetween('tanggal', [$periodeAktif->tanggal_mulai, $periodeAktif->tanggal_selesai])
+                ->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery
+                    ->where('periode_pkl_id', $periodeAktif->id)
+                    ->where('status', 'disetujui')), fn ($query) => $query->whereRaw('1 = 0'))
             ->count();
         $needsAttention = Absensi::query()
             ->whereIn('siswa_id', $siswas->modelKeys())
             ->whereDate('tanggal', $today)
+            ->when($periodeAktif !== null, fn ($query) => $query->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery
+                ->where('periode_pkl_id', $periodeAktif->id)
+                ->where('status', 'disetujui')), fn ($query) => $query->whereRaw('1 = 0'))
             ->where(function ($query): void {
                 $query->whereIn('status', ['Izin', 'Sakit', 'Alfa'])
                     ->orWhereIn('kondisi', ['kurang_sehat', 'ada_kendala']);
@@ -84,7 +128,10 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
         $dudiFeedbackQuery = DudiFeedback::query()
-            ->whereHas('siswa', fn ($query) => $query->where('guru_id', $guru->id));
+            ->whereHas('siswa', fn ($query) => $query->where('guru_id', $guru->id))
+            ->when($periodeAktif !== null, fn ($query) => $query->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery
+                ->where('periode_pkl_id', $periodeAktif->id)
+                ->where('status', 'disetujui')), fn ($query) => $query->whereRaw('1 = 0'));
         $newDudiFeedbackCount = (clone $dudiFeedbackQuery)->where('status', 'baru')->count();
         $dudiFeedbacks = (clone $dudiFeedbackQuery)
             ->with(['siswa:id,nama,kelas,jurusan', 'siswa.penempatans' => fn ($query) => $query->where('status', 'disetujui')->latest('id')->limit(1)->with('dudi:id,nama_dudi'), 'dudi:id,nama_dudi'])
@@ -93,7 +140,9 @@ class DashboardController extends Controller
             ->get();
 
         return view('guru.dashboard', [
+            'periodeAktif' => $periodeAktif,
             'siswas' => $siswas,
+            'siswasTable' => $siswasTable,
             'totalSiswa' => $siswas->count(),
             'expectedToday' => $expectedToday->count(),
             'hadirToday' => $hadirToday,
@@ -115,18 +164,16 @@ class DashboardController extends Controller
 
         $siswas = Siswa::query()
             ->where('guru_id', $guru->id)
-            ->with('dudi:id,nama_dudi,alamat,kontak')
+            ->with([
+                'sekolah:id,nama_sekolah',
+                'penempatans' => fn ($query) => $query->where('status', 'disetujui')->latest('id'),
+                'penempatans.dudi:id,nama_dudi,bidang_usaha,alamat,pimpinan,kontak',
+            ])
             ->orderBy('nama')
-            ->get();
-        $feedbackQuery = DudiFeedback::query()
-            ->whereHas('siswa', fn ($query) => $query->where('guru_id', $guru->id));
-        $newFeedbackCount = (clone $feedbackQuery)->where('status', 'baru')->count();
-        $feedbacks = (clone $feedbackQuery)
-            ->with(['siswa:id,nama,kelas,jurusan,dudi_id', 'dudi:id,nama_dudi'])
-            ->latest()
-            ->paginate(10);
+            ->paginate(5, ['*'], 'siswa_page')
+            ->withQueryString();
 
-        return view('guru.siswa-dudi', compact('guru', 'siswas', 'feedbacks', 'newFeedbackCount'));
+        return view('guru.siswa-dudi', compact('guru', 'siswas'));
     }
 
     public function markDudiFeedbackRead(Request $request, DudiFeedback $feedback): RedirectResponse
@@ -142,6 +189,7 @@ class DashboardController extends Controller
         }
 
         return to_route('guru.siswa-dudi')->with('status', 'Umpan balik DUDI ditandai sudah dibaca.');
+
     }
 
     /**
@@ -161,6 +209,7 @@ class DashboardController extends Controller
         $siswas = (clone $studentQuery)
             ->with([
                 'penempatans' => fn ($query) => $query->where('status', 'disetujui')->latest('id')->limit(1)->with('dudi:id,nama_dudi'),
+                'dudi:id,nama_dudi',
                 'jurnals' => fn ($query) => $query
                     ->where('is_draft', false)
                     ->orderByDesc('tanggal')
@@ -184,7 +233,7 @@ class DashboardController extends Controller
             'pendingLogbooks',
             'rejectedLogbooks',
             'approvedLogbooks',
-        ));
+            'guru', 'siswas', 'totalStudents', 'totalLogbooks', 'pendingLogbooks', 'rejectedLogbooks', 'approvedLogbooks'        ));
     }
 
     /**
@@ -216,7 +265,7 @@ class DashboardController extends Controller
     /**
      * Halaman Penilaian Siswa Bimbingan (PRD N3, N4)
      */
-    public function penilaian(Request $request): View
+    public function penilaian(Request $request, PenilaianFinalCalculator $calculator): View
     {
         $user = $request->user();
         $guru = Guru::query()->where('user_id', $user->id)->first();
@@ -225,26 +274,54 @@ class DashboardController extends Controller
             abort(403, 'Profil guru pembimbing tidak ditemukan.');
         }
 
-        // Ambil siswa bimbingan beserta riwayat penilaian DUDI dan Guru
+        $periodeOptions = PeriodePkl::query()
+            ->whereHas('penempatans', fn ($query) => $query
+                ->where('status', 'disetujui')
+                ->whereHas('siswa', fn ($studentQuery) => $studentQuery->where('guru_id', $guru->id)))
+            ->orderByDesc('tanggal_mulai')
+            ->get();
+        $periodePkl = $periodeOptions->firstWhere('id', (int) $request->query('periode_id'))
+            ?? $periodeOptions->firstWhere('status', 'penilaian')
+            ?? $periodeOptions->firstWhere('status', 'berjalan')
+            ?? $periodeOptions->first();
+
+        // Ambil siswa bimbingan beserta nilai pada periode yang dipilih.
         $siswas = Siswa::query()
             ->where('guru_id', $guru->id)
+            ->whereHas('penempatans', fn ($query) => $query
+                ->where('periode_pkl_id', $periodePkl?->id)
+                ->where('status', 'disetujui'))
             ->with([
+                'dudi', 
                 'penilaians' => fn ($query) => $query->where('periode_pkl_id', $periodePkl?->id),
                 'penempatans' => fn ($query) => $query
                     ->where('periode_pkl_id', $periodePkl?->id)
                     ->where('status', 'disetujui')
                     ->with(['periodePkl', 'dudi:id,nama_dudi']),
+
+                    ->with('periodePkl'),
+
             ])
             ->get();
-        $siswas->each(function (Siswa $siswa): void {
-            $periodId = $siswa->penempatans->first()?->periode_pkl_id;
+        $siswas->each(function (Siswa $siswa) use ($calculator): void {
+            $placement = $siswa->penempatans->first();
+            $periodId = $placement?->periode_pkl_id;
             $siswa->setRelation(
                 'penilaians',
                 $siswa->penilaians->where('periode_pkl_id', $periodId)->values()
             );
+            $siswa->setAttribute('nilai_akhir', $placement?->periodePkl
+                ? $calculator->calculate($siswa, $placement->periodePkl, $siswa->penilaians)
+                : null);
         });
 
-        return view('guru.penilaian', compact('guru', 'siswas'));
+        $sertifikats = SertifikatDudi::query()
+            ->whereHas('siswa', fn ($query) => $query->where('guru_id', $guru->id))
+            ->with(['siswa:id,nama,nis', 'dudi:id,nama_dudi'])
+            ->latest()
+            ->paginate(6, ['*'], 'sertifikat_page');
+
+        return view('guru.penilaian', compact('guru', 'siswas', 'periodeOptions', 'periodePkl', 'sertifikats'));
     }
 
     /**
@@ -265,34 +342,124 @@ class DashboardController extends Controller
                 'nullable',
                 'integer',
                 Rule::exists('penempatans', 'periode_pkl_id')
+                    ->where('sekolah_id', $request->user()->sekolah_id)
                     ->where('siswa_id', $siswa->id)
                     ->where('status', 'disetujui'),
             ],
             'nilai_teknis' => ['required', 'numeric', 'min:0', 'max:100'],
-            'nilai_non_teknis' => ['required', 'numeric', 'min:0', 'max:100'],
+            'nilai_non_teknis' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'catatan' => ['nullable', 'string', 'max:1000'],
         ], [
             'nilai_teknis.required' => 'Nilai aspek laporan/teknis wajib diisi.',
-            'nilai_non_teknis.required' => 'Nilai aspek bimbingan wajib diisi.',
         ]);
         $periodId = isset($validated['periode_pkl_id'])
             ? (int) $validated['periode_pkl_id']
             : $siswa->penempatans()->where('status', 'disetujui')->latest('id')->value('periode_pkl_id');
 
-        Penilaian::updateOrCreate(
-            [
-                'siswa_id' => $siswa->id,
-                'penilai' => 'Guru',
+        if ($periodId === null) {
+            throw ValidationException::withMessages(['periode_pkl_id' => 'Siswa belum memiliki penempatan yang disetujui untuk dinilai.']);
+        }
+
+        $penempatan = Penempatan::query()
+            ->with('periodePkl:id,nilai_dirilis_at')
+            ->where('siswa_id', $siswa->id)
+            ->where('periode_pkl_id', $periodId)
+            ->where('status', 'disetujui')
+            ->firstOrFail();
+        DB::transaction(function () use ($periodId, $siswa, $validated, $penempatan, $request): void {
+            $period = PeriodePkl::query()->lockForUpdate()->findOrFail($periodId);
+            $lockedPlacement = Penempatan::query()->lockForUpdate()->findOrFail($penempatan->id);
+            abort_if($lockedPlacement->nilai_terkunci_at !== null || $period->nilai_dirilis_at !== null, 409, 'Nilai sudah dikunci atau dirilis dan tidak dapat diubah.');
+            $previousAssessment = Penilaian::query()
+                ->where('siswa_id', $siswa->id)
+                ->where('penilai', 'Guru')
+                ->where('periode_pkl_id', $periodId)
+                ->first();
+            $assessment = Penilaian::updateOrCreate(
+                ['siswa_id' => $siswa->id, 'penilai' => 'Guru', 'periode_pkl_id' => $periodId],
+                [
+                    'nilai_teknis' => round($validated['nilai_teknis']),
+                    'nilai_non_teknis' => isset($validated['nilai_non_teknis'])
+                        ? round($validated['nilai_non_teknis'])
+                        : ($previousAssessment?->nilai_non_teknis ?? 0),
+                    'catatan' => $validated['catatan'] ?? null,
+                ]
+            );
+            $auditRecord = [
                 'periode_pkl_id' => $periodId,
-            ],
-            [
-                'nilai_teknis' => round($validated['nilai_teknis']),
-                'nilai_non_teknis' => round($validated['nilai_non_teknis']),
-                'catatan' => $validated['catatan'] ?? null,
-            ]
-        );
+                'siswa_id' => $siswa->id,
+                'user_id' => $request->user()->id,
+                'aksi' => $previousAssessment ? 'nilai_guru_diperbarui' : 'nilai_guru_dimasukkan',
+                'alasan' => null,
+                'perubahan' => json_encode([
+                    'sebelum' => $previousAssessment?->only(['nilai_teknis', 'nilai_non_teknis', 'catatan']),
+                    'sesudah' => $assessment->only(['nilai_teknis', 'nilai_non_teknis', 'catatan']),
+                ], JSON_THROW_ON_ERROR),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+
+            if (Schema::hasColumn('audit_nilai_pkl', 'sekolah_id')) {
+                $auditRecord['sekolah_id'] = $penempatan->sekolah_id;
+            }
+
+            DB::table('audit_nilai_pkl')->insert($auditRecord);
+        });
 
         return back()->with('status', 'Penilaian untuk siswa '.$siswa->nama.' berhasil disimpan.');
+    }
+
+    public function lockPenilaian(Request $request, Siswa $siswa): RedirectResponse
+    {
+        $guru = Guru::query()->where('user_id', $request->user()->id)->first();
+        abort_unless($guru !== null && $siswa->guru_id === $guru->id, 403);
+
+        $data = $request->validate([
+            'periode_pkl_id' => ['required', 'integer', Rule::exists('penempatans', 'periode_pkl_id')->where('siswa_id', $siswa->id)->where('status', 'disetujui')],
+        ]);
+        $penempatan = Penempatan::query()
+            ->with('periodePkl:id,nilai_dirilis_at')
+            ->where('siswa_id', $siswa->id)
+            ->where('periode_pkl_id', $data['periode_pkl_id'])
+            ->where('status', 'disetujui')
+            ->firstOrFail();
+        abort_if($penempatan->periodePkl?->nilai_dirilis_at !== null, 409, 'Nilai sudah dirilis.');
+
+        DB::transaction(function () use ($penempatan, $siswa, $request): void {
+            $period = PeriodePkl::query()->lockForUpdate()->findOrFail($penempatan->periode_pkl_id);
+            abort_if($period->nilai_dirilis_at !== null, 409, 'Nilai sudah dirilis.');
+            $lockedPlacement = Penempatan::query()->lockForUpdate()->findOrFail($penempatan->id);
+            abort_if($lockedPlacement->nilai_terkunci_at !== null, 409, 'Nilai sudah dikunci.');
+            $assessments = Penilaian::query()
+                ->where('siswa_id', $siswa->id)
+                ->where('periode_pkl_id', $lockedPlacement->periode_pkl_id)
+                ->pluck('penilai');
+
+            if (! $assessments->contains('Industri') || ! $assessments->contains('Guru')) {
+                throw ValidationException::withMessages(['nilai' => 'Nilai DUDI dan guru harus lengkap sebelum dikunci.']);
+            }
+
+            $lockedPlacement->update([
+                'nilai_terkunci_at' => now(),
+                'nilai_terkunci_oleh' => $request->user()->id,
+            ]);
+            $auditRecord = [
+                'periode_pkl_id' => $lockedPlacement->periode_pkl_id,
+                'siswa_id' => $siswa->id,
+                'user_id' => $request->user()->id,
+                'aksi' => 'nilai_dikunci_guru',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+
+            if (Schema::hasColumn('audit_nilai_pkl', 'sekolah_id')) {
+                $auditRecord['sekolah_id'] = $lockedPlacement->sekolah_id;
+            }
+
+            DB::table('audit_nilai_pkl')->insert($auditRecord);
+        });
+
+        return back()->with('status', 'Nilai akhir siswa berhasil dikunci.');
     }
 
     public function feedback(Request $request): View
@@ -315,6 +482,7 @@ class DashboardController extends Controller
             ->where('guru_id', $guru->id)
             ->with([
                 'penempatans' => fn ($query) => $query->where('status', 'disetujui')->latest('id')->limit(1)->with('dudi:id,nama_dudi'),
+                'dudi:id,nama_dudi',
                 'umpanBalikDudi' => fn ($query) => $query
                     ->with(['dudi', 'penulis'])
                     ->latest(),
@@ -326,7 +494,8 @@ class DashboardController extends Controller
             ->whereNull('siswa_id')
             ->with(['dudi', 'penulis'])
             ->latest()
-            ->paginate(15);
+            ->paginate(5, ['*'], 'umum_page')
+            ->withQueryString();
 
         return view('guru.feedback', compact('guru', 'siswas', 'generalFeedbacks', 'newFeedbackCount'));
     }

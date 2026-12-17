@@ -1,7 +1,5 @@
 @extends('layouts.student')
-
 @section('title', 'Penilaian PKL - PKL.ID')
-
 @section('content')
     <div class="mx-auto max-w-6xl space-y-6">
         <div>
@@ -13,6 +11,7 @@
         @if ($siswa)
             <section class="rounded-2xl bg-gradient-to-br from-[#0F1E38] to-sky-800 p-6 text-white shadow-lg">
                 <p class="text-xs font-bold uppercase tracking-wider text-sky-200">{{ $periodePkl?->tahun_ajaran ?? 'Periode PKL' }} · {{ $placement?->dudi?->nama_dudi ?? 'Tempat PKL belum terhubung' }}</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-sky-200">{{ $periodePkl?->tahun_ajaran ?? 'Periode PKL' }} · {{ $siswa->dudi?->nama_dudi ?? 'Tempat PKL belum terhubung' }}</p>
                 <h2 class="mt-2 text-xl font-black">{{ $siswa->nama ?: auth()->user()->name }}</h2>
                 <p class="mt-1 text-xs text-sky-100">{{ $siswa->kelas }} · {{ $siswa->jurusan }} · NIS {{ $siswa->nis }}</p>
                 <p class="mt-4 max-w-2xl text-xs leading-relaxed text-sky-100">{{ $nilaiDirilis ? 'Nilai akhir resmi: '.number_format($nilaiAkhir ?? 0, 2, ',', '.') : 'Nilai belum dapat dilihat sampai admin sekolah merilis hasil periode.' }}</p>

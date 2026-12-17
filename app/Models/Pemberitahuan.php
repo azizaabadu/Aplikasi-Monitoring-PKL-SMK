@@ -2,15 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToSekolah;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Pemberitahuan extends Model
 {
+    use BelongsToSekolah;
+
     protected $table = 'pemberitahuan';
 
     protected $fillable = [
+        'sekolah_id',
         'created_by',
         'judul',
         'isi',
@@ -31,6 +35,11 @@ class Pemberitahuan extends Model
     public function pembuat(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function sekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class);
     }
 
     public function scopeTerbit(Builder $query): Builder

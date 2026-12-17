@@ -21,10 +21,14 @@ class PresensiController extends Controller
             abort(403, 'Profil guru pembimbing tidak ditemukan.');
         }
 
-        $siswas = Siswa::query()
+        $presensiSiswas = Siswa::query()
             ->where('guru_id', $guru->id)
             ->with([
-                'dudi:id,nama_dudi',
+                'penempatans' => fn ($query) => $query
+                    ->where('status', 'disetujui')
+                    ->latest('id')
+                    ->limit(1)
+                    ->with('dudi:id,nama_dudi'),
                 'absensis' => fn ($query) => $query->whereDate('tanggal', today()),
             ])
             ->orderBy('nama')
@@ -35,14 +39,18 @@ class PresensiController extends Controller
             ->with(['penempatans' => fn ($query) => $query->where('status', 'disetujui')->latest('id')->limit(1)->with('dudi:id,nama_dudi')])
             ->orderBy('nama')
             ->get(['id', 'guru_id', 'nama']);
+            ->with('dudi:id,nama_dudi')
+            ->orderBy('nama')
+            ->get(['id', 'guru_id', 'nama', 'dudi_id']);
         $kunjungans = KunjunganMonitoring::query()
             ->where('guru_id', $guru->id)
             ->with(['siswa:id,nama,kelas,jurusan', 'dudi:id,nama_dudi'])
             ->orderByDesc('tanggal')
             ->orderByDesc('created_at')
-            ->paginate(10);
+            ->paginate(10, ['*'], 'kunjungan_page')
+            ->withQueryString();
 
-        return view('guru.presensi', compact('guru', 'siswas', 'kunjungans'));
+        return view('guru.presensi', compact('guru', 'siswas', 'presensiSiswas', 'kunjungans'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -57,7 +65,9 @@ class PresensiController extends Controller
             'siswa_id' => [
                 'required',
                 'integer',
-                Rule::exists('siswas', 'id')->where('guru_id', $guru->id),
+                Rule::exists('siswas', 'id')
+                    ->where('sekolah_id', $request->user()->sekolah_id)
+                    ->where('guru_id', $guru->id),
             ],
             'tanggal' => ['required', 'date'],
             'kondisi_siswa' => ['required', 'string', 'min:5', 'max:3000'],
@@ -73,12 +83,13 @@ class PresensiController extends Controller
 
         $siswa = Siswa::query()
             ->where('guru_id', $guru->id)
+            ->with(['penempatans' => fn ($query) => $query->where('status', 'disetujui')->latest('id')->limit(1)])
             ->findOrFail($validated['siswa_id']);
 
         KunjunganMonitoring::query()->create([
             'guru_id' => $guru->id,
             'siswa_id' => $siswa->id,
-            'dudi_id' => $siswa->dudi_id,
+            'dudi_id' => $siswa->penempatans->first()?->dudi_id,
             'tanggal' => $validated['tanggal'],
             'kondisi_siswa' => $validated['kondisi_siswa'],
             'kondisi_tempat' => $validated['kondisi_tempat'],

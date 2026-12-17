@@ -14,6 +14,8 @@ class Dudi extends Model
 {
     use HasFactory;
 
+    protected $hidden = ['user_id', 'dibuat_oleh_sekolah_id', 'user', 'users'];
+
     protected $fillable = [
         'user_id',
         'nama_dudi',
@@ -44,6 +46,16 @@ class Dudi extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function dibuatOlehSekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class, 'dibuat_oleh_sekolah_id');
+    }
+
+    public function kemitraanSekolah(): HasMany
+    {
+        return $this->hasMany(DudiSekolah::class);
     }
 
     public function users(): BelongsToMany
