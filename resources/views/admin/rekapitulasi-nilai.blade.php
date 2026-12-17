@@ -10,12 +10,11 @@
     </header>
     @if (session('status'))<div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">{{ session('status') }}</div>@endif
     @if ($errors->any())<div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $errors->first() }}</div>@endif
-    <form method="GET" action="{{ route('admin.rekapitulasi-nilai') }}" class="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4">
-      <label class="min-w-56 flex-1 text-xs font-bold text-slate-600">Periode PKL<select name="periode_id" class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900">@foreach($periodes as $periode)<option value="{{ $periode->id }}" @selected($periodePkl?->id === $periode->id)>{{ $periode->tahun_ajaran }} · {{ ucfirst($periode->status) }}</option>@endforeach</select></label>
-      <button class="rounded-lg bg-slate-800 px-4 py-2.5 text-sm font-bold text-white">Tampilkan</button>
-      <span class="text-xs text-slate-500">{{ $periodePkl?->nilai_dirilis_at ? 'Nilai sudah dirilis' : 'Nilai belum dirilis' }}</span>
-    </form>
-    <section class="grid gap-3 sm:grid-cols-3"><article class="rounded-2xl border border-slate-200 bg-white p-4"><p class="text-xs font-semibold text-slate-500">Penempatan disetujui</p><p class="mt-2 text-2xl font-black">{{ $rows->count() }}</p></article><article class="rounded-2xl border border-amber-200 bg-amber-50 p-4"><p class="text-xs font-semibold text-amber-800">Nilai belum lengkap</p><p class="mt-2 text-2xl font-black text-amber-900">{{ $missingCount }}</p></article><article class="rounded-2xl border border-sky-200 bg-sky-50 p-4"><p class="text-xs font-semibold text-sky-800">Belum dikunci guru</p><p class="mt-2 text-2xl font-black text-sky-900">{{ $unlockedCount }}</p></article></section>
+    <section class="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-label="Ringkasan penilaian">
+      <article class="min-h-24 rounded-2xl border border-slate-200 bg-white p-3 sm:p-4"><p class="text-[11px] font-semibold leading-4 text-slate-500 sm:text-xs">Penempatan disetujui</p><p class="mt-2 text-2xl font-black">{{ $rows->count() }}</p></article>
+      <article class="min-h-24 rounded-2xl border border-amber-200 bg-amber-50 p-3 sm:p-4"><p class="text-[11px] font-semibold leading-4 text-amber-800 sm:text-xs">Nilai belum lengkap</p><p class="mt-2 text-2xl font-black text-amber-900">{{ $missingCount }}</p></article>
+      <article class="col-span-2 flex min-h-20 items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-3 sm:col-span-1 sm:block sm:min-h-24 sm:p-4"><p class="text-[11px] font-semibold leading-4 text-sky-800 sm:text-xs">Belum dikunci guru</p><p class="text-2xl font-black text-sky-900 sm:mt-2">{{ $unlockedCount }}</p></article>
+    </section>
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4"><div><h2 class="font-extrabold text-slate-900">Rekapitulasi siswa</h2><p class="mt-1 text-xs text-slate-500">Nilai akhir dihitung dari bobot jurusan untuk periode terpilih.</p></div>
         @if($periodePkl && !$periodePkl->nilai_dirilis_at)<form method="POST" action="{{ route('admin.rekapitulasi-nilai.release', $periodePkl) }}" onsubmit="return confirm('Rilis nilai periode ini kepada siswa dan orang tua?')">@csrf<button @disabled($rows->isEmpty() || $missingCount > 0 || $unlockedCount > 0) class="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">Rilis nilai</button></form>@endif
@@ -95,11 +94,11 @@
         </section>
 
         @if ($periodePkl)
-            <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan rekap nilai">
-                <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-sm font-semibold text-slate-500">Siswa ditempatkan</p><p class="mt-2 text-2xl font-bold text-slate-900">{{ count($rows) }}</p></article>
-                <article class="rounded-xl border border-amber-200 bg-amber-50 p-4"><p class="text-sm font-semibold text-amber-800">Nilai belum lengkap</p><p class="mt-2 text-2xl font-bold text-amber-900">{{ $missingCount }}</p></article>
-                <article class="rounded-xl border border-sky-200 bg-sky-50 p-4"><p class="text-sm font-semibold text-sky-800">Belum dikunci</p><p class="mt-2 text-2xl font-bold text-sky-900">{{ $unlockedCount }}</p></article>
-                <article class="rounded-xl border {{ $periodePkl->nilai_dirilis_at ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-white' }} p-4"><p class="text-sm font-semibold text-slate-500">Status rilis</p><p class="mt-2 text-base font-bold {{ $periodePkl->nilai_dirilis_at ? 'text-emerald-800' : 'text-slate-800' }}">{{ $periodePkl->nilai_dirilis_at ? 'Sudah dirilis' : 'Belum dirilis' }}</p></article>
+            <section class="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="Ringkasan rekap nilai">
+                <article class="min-h-24 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"><p class="text-[11px] font-semibold leading-4 text-slate-500 sm:text-sm">Siswa ditempatkan</p><p class="mt-2 text-2xl font-bold text-slate-900">{{ count($rows) }}</p></article>
+                <article class="min-h-24 rounded-xl border border-amber-200 bg-amber-50 p-3 sm:p-4"><p class="text-[11px] font-semibold leading-4 text-amber-800 sm:text-sm">Nilai belum lengkap</p><p class="mt-2 text-2xl font-bold text-amber-900">{{ $missingCount }}</p></article>
+                <article class="min-h-24 rounded-xl border border-sky-200 bg-sky-50 p-3 sm:p-4"><p class="text-[11px] font-semibold leading-4 text-sky-800 sm:text-sm">Belum dikunci</p><p class="mt-2 text-2xl font-bold text-sky-900">{{ $unlockedCount }}</p></article>
+                <article class="min-h-24 rounded-xl border {{ $periodePkl->nilai_dirilis_at ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-white' }} p-3 sm:p-4"><p class="text-[11px] font-semibold leading-4 text-slate-500 sm:text-sm">Status rilis</p><p class="mt-2 text-sm font-bold {{ $periodePkl->nilai_dirilis_at ? 'text-emerald-800' : 'text-slate-800' }} sm:text-base">{{ $periodePkl->nilai_dirilis_at ? 'Sudah dirilis' : 'Belum dirilis' }}</p></article>
             </section>
 
             <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

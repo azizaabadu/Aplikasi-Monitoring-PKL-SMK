@@ -8,8 +8,24 @@
   <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
     <div class="space-y-4 lg:col-span-8">
       <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div class="space-y-3">
-        <p class="bg-gradient-to-r from-[#0F1E38] to-sky-500 bg-clip-text text-3xl font-bold leading-tight text-transparent">Selamat datang, {{ $siswa->nama ?? 'Siswa' }}.</p>
+        <div class="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F1E38] via-[#12345B] to-[#075985] px-5 py-5 text-white shadow-md sm:px-6 sm:py-6">
+          <div aria-hidden="true" class="pointer-events-none absolute -right-8 -top-12 -z-10 h-40 w-40 rounded-full border-[18px] border-white/5"></div>
+          <div aria-hidden="true" class="pointer-events-none absolute -bottom-16 right-20 -z-10 h-36 w-36 rounded-full bg-sky-300/10 blur-2xl"></div>
+          <div class="flex items-center justify-between gap-4">
+            <div class="min-w-0">
+              <span class="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-sky-100">
+                <i class="fa-solid fa-sun text-sky-300" aria-hidden="true"></i>
+                Dashboard Siswa
+              </span>
+              <p class="text-sm font-medium text-sky-100 sm:text-base">Selamat datang,</p>
+              <h2 class="mt-1 break-words text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">{{ $siswa->nama ?? 'Siswa' }}</h2>
+            </div>
+            <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-2xl text-sky-100 shadow-inner sm:h-16 sm:w-16" aria-hidden="true">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </span>
+          </div>
+        </div>
+        <div>
         <span class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold {{ $penempatanAktif ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-800' }}">
           <span class="h-2 w-2 rounded-full {{ $penempatanAktif ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
           {{ $penempatanAktif?->periodePkl?->status === 'berjalan' ? 'PKL sedang berjalan' : ($penempatanAktif ? 'Penempatan disetujui' : 'Penempatan belum aktif') }}

@@ -107,8 +107,8 @@ class DashboardController extends Controller
         // 5 Penempatan Terbaru
         $recentPenempatans = (clone $penempatanPeriode)->with(['siswa', 'dudi'])
             ->latest()
-            ->take(5)
-            ->get();
+            ->paginate(3)
+            ->withQueryString();
 
         return view('kepsek.dashboard', compact(
             'periodeAktif',

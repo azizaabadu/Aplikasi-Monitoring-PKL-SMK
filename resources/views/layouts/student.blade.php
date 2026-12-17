@@ -160,6 +160,7 @@ fitur-ui-siswa
       <!-- KONTEN UTAMA HALAMAN -->
       <main class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8">
         @yield('content')
+        @include('layouts.partials.mobile-copyright')
       </main>
 
     </div>

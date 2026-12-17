@@ -121,6 +121,7 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::get('/laporan/nilai.csv', [AdminExportController::class, 'grades'])->name('laporan.nilai');
         Route::get('/informasi-sekolah', function (Request $request): View {
             return view('admin.informasi-sekolah', [
+                'user' => $request->user(),
                 'sekolah' => $request->user()->sekolah,
             ]);
         })->name('informasi-sekolah');
