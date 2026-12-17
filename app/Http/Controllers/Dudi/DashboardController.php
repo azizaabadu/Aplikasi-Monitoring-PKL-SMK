@@ -20,8 +20,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -185,7 +183,7 @@ class DashboardController extends Controller
         ])->filter(fn (?int $periodId): bool => $periodId !== null)->all();
         $selectedPeriod = $selectedSchoolId === null ? null : $this->defaultPeriod($dudi, $selectedSchoolId);
         $periodId = $selectedPeriod?->id;
-        $siswas = $this->assignedStudents($dudi, $periodId, $selectedSchoolId, $selectedSchoolId === null ? $periodIdsBySchool : null)
+        $siswas = $this->assignedStudents($dudi, $periodId, $selectedSchoolId, $selectedSchoolId === null ? $periodIdsBySchool : [])
             ->with(['user', 'sekolah:id,nama_sekolah'])
             ->orderBy('nama')->get();
         $pendingLogbooksQuery = Jurnal::query()
@@ -742,14 +740,42 @@ class DashboardController extends Controller
             ->where('dudi_id', $dudi->id)
             ->first();
         $radiusMeters = self::GEOFENCE_RADIUS_METERS;
+        $user = $request->user();
 
         return view('dudi.pengaturan', compact(
             'dudi',
             'officeLocation',
             'radiusMeters',
             'partnerSchools',
-            'selectedSchoolId'
+            'selectedSchoolId',
+            'user'
         ));
+    }
+
+    public function updateOfficeLocation(Request $request): RedirectResponse
+    {
+        $dudi = $this->dudiOrFail($request);
+        $location = $request->validate([
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'source' => ['required', Rule::in(['gps', 'google_maps'])],
+            'accuracy_meters' => [Rule::requiredIf($request->input('source') === 'gps'), 'nullable', 'numeric', 'min:0', 'max:5'],
+        ]);
+        $now = now();
+
+        DB::table('dudi_locations')->updateOrInsert(
+            ['dudi_id' => $dudi->id],
+            [
+                'latitude' => $location['latitude'],
+                'longitude' => $location['longitude'],
+                'accuracy_meters' => $location['accuracy_meters'] ?? null,
+                'captured_by' => $request->user()->id,
+                'updated_at' => $now,
+                'created_at' => $now,
+            ]
+        );
+
+        return to_route('dudi.pengaturan')->with('status', 'Titik kantor DUDI berhasil disimpan untuk radar jurnal siswa.');
     }
 
     public function updatePengaturan(Request $request): RedirectResponse

@@ -6,6 +6,7 @@
     <title>@yield('title', 'Portal PKL.ID - Vokasi Nasional')</title>
 
     <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
 
     <!-- Font Awesome CDN (Icon Lengkap) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -27,7 +28,7 @@
             .radar-pulse-ring { animation: none; opacity: .35; }
         }
     </style>
-    @vite('resources/css/app.css')
+    <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
 <body class="role-glass-shell h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
   @include('layouts.partials.mobile-menu-backdrop')
@@ -114,7 +115,7 @@
         </form>
 
         <!-- 2. Navigasi Kanan Header -->
-        <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div class="ml-auto flex shrink-0 items-center gap-3">
 
           <!-- Indikator Tahun Ajaran / Periode PKL -->
           <div class="hidden items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-extrabold text-sky-800 sm:flex">
@@ -163,6 +164,7 @@
       <!-- KONTEN UTAMA HALAMAN -->
       <main class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8">
         @yield('content')
+        @include('layouts.partials.mobile-copyright')
       </main>
 
     </div>

@@ -272,6 +272,10 @@
 
     <form id="createLogbookForm" action="{{ route('siswa.logbook.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
       @csrf
+      <input type="hidden" name="latitude">
+      <input type="hidden" name="longitude">
+      <input type="hidden" name="accuracy_meters">
+      <input type="hidden" name="location_checked_at">
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
@@ -339,6 +343,10 @@
     <form id="editForm" method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
       @csrf
       @method('PUT')
+      <input type="hidden" name="latitude">
+      <input type="hidden" name="longitude">
+      <input type="hidden" name="accuracy_meters">
+      <input type="hidden" name="location_checked_at">
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Portal Orang Tua - PKL.ID')</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +15,7 @@
         .parent-readable-content [class~="text-[10px]"] { font-size: 0.75rem; line-height: 1rem; }
         .parent-readable-content [class~="text-[11px]"] { font-size: 0.8125rem; line-height: 1.25rem; }
     </style>
-    @vite('resources/css/app.css')
+    <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
 <body class="role-glass-shell bg-[#f4f7fb] text-slate-900 antialiased selection:bg-sky-500 selection:text-white">
     @include('layouts.partials.mobile-menu-backdrop')
@@ -119,38 +120,39 @@
         <div class="flex min-h-dvh min-w-0 flex-1 flex-col lg:h-dvh lg:min-h-0">
 
             <!-- TOP NAVBAR -->
-            <header class="sticky top-0 z-30 flex min-h-[70px] items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur sm:px-6 lg:px-8">
+            <header class="sticky top-0 z-30 flex min-h-[70px] flex-wrap items-center gap-x-3 gap-y-3 border-b border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur sm:px-6 lg:flex-nowrap lg:gap-4 lg:px-8">
                 <div class="flex shrink-0 items-center gap-2.5 lg:hidden">
-                    <button type="button" data-mobile-menu-toggle aria-controls="mobile-navigation" aria-expanded="false" aria-label="Buka menu navigasi" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50">
+                    <button type="button" data-mobile-menu-toggle aria-controls="mobile-navigation" aria-expanded="false" aria-label="Buka menu navigasi" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50">
                         <i class="fa-solid fa-bars" aria-hidden="true"></i>
                     </button>
                     <a href="{{ route('orangtua.dashboard') }}" class="flex items-center">
-                        <img src="{{ asset('images/pkl-id-icon.svg') }}" alt="" aria-hidden="true" class="h-10 w-10 rounded-xl shadow-sm">
+                        <img src="{{ asset('images/pkl-id-icon.svg') }}" alt="PKL.ID" class="h-10 w-10 rounded-xl shadow-sm">
                     </a>
                 </div>
 
                 <!-- Current Context Tag -->
-                <div class="hidden min-w-0 items-center gap-2 text-[11px] text-slate-500 sm:flex">
+                <div class="hidden min-w-0 items-center gap-2 text-[11px] text-slate-500 lg:flex">
                     <span class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 font-bold text-slate-700">
                         <i class="fa-solid fa-shield-halved text-sky-600"></i>
                         Portal Orang Tua / Wali
                     </span>
                 </div>
 
+                <form method="GET" action="{{ route('search') }}" class="relative order-3 basis-full sm:order-none sm:ml-auto sm:w-64 sm:basis-auto lg:ml-auto">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+                    <input type="search" name="q" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, atau logbook..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-xs focus:border-sky-500 focus:bg-white focus:outline-none">
+                </form>
+
                 <!-- Right Profile / User -->
-                <div class="ml-auto flex max-w-full flex-wrap items-center justify-end gap-3">
-                    <form method="GET" action="{{ route('search') }}" class="relative order-last w-full md:order-none md:block md:w-64">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
-                        <input type="search" name="q" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, atau logbook..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs focus:border-sky-500 focus:bg-white focus:outline-none">
-                    </form>
+                <div class="ml-auto flex shrink-0 items-center justify-end gap-2.5 sm:ml-0 sm:gap-3">
                     <a href="{{ route('notifications') }}" aria-label="Buka notifikasi, {{ $jumlahPemberitahuanBelumDibaca ?? 0 }} pemberitahuan belum dibaca" class="relative flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50 text-slate-600 hover:bg-slate-100">
                         <i class="fa-regular fa-bell"></i>@include('shared.partials.notification-count')
                     </a>
                     <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-[#0F1E38] to-[#1E3A6D] text-xs font-black text-white shadow-sm ring-2 ring-slate-100">
                         {{ collect(explode(' ', auth()->user()->name ?? 'Orang Tua'))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') }}
                     </div>
-                    <div class="hidden max-w-40 min-w-0 text-left sm:block">
-                        <p class="truncate text-xs font-extrabold leading-tight text-slate-900">{{ auth()->user()->name }}</p>
+                    <div class="hidden text-left sm:block">
+                        <p class="text-xs font-extrabold leading-tight text-slate-900">{{ auth()->user()->name }}</p>
                         <p class="text-[10px] font-semibold text-sky-700">Orang tua / wali</p>
                     </div>
                 </div>
@@ -184,6 +186,7 @@
                 @endif
 
                 @yield('content')
+                @include('layouts.partials.mobile-copyright')
             </main>
 
         </div>

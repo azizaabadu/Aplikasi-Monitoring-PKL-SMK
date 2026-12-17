@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -27,12 +28,12 @@
       background: #94a3b8;
     }
   </style>
-  @vite('resources/css/app.css')
+  <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
 <body class="role-glass-shell min-h-dvh overflow-x-hidden bg-[#F4F7FB] text-slate-800 antialiased lg:overflow-hidden">
   @include('layouts.partials.mobile-menu-backdrop')
 
-  <div class="flex min-h-dvh w-full flex-col overflow-x-hidden lg:h-dvh lg:min-h-0 lg:flex-row lg:overflow-hidden">
+  <div class="flex h-dvh w-full overflow-hidden">
 
     <!-- SIDEBAR ADMIN -->
     <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-dvh w-72 shrink-0 -translate-x-full select-none flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-white transition-transform duration-300 lg:static lg:top-0 lg:z-auto lg:h-dvh lg:w-64 lg:translate-x-0">
@@ -98,7 +99,7 @@
             @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['certificate'] ?? 0, 'menu' => 'certificate'])
           </a>
 
-          <details class="group" @if (request()->routeIs('admin.periode-pkl.page*')) open @endif>
+          <details class="group" @if (request()->routeIs('admin.periode-pkl.page*', 'admin.informasi-sekolah')) open @endif>
             <summary class="flex cursor-pointer list-none items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-slate-300 transition hover:bg-white/5 hover:text-white">
               <span class="flex items-center gap-2.5"><i class="fa-solid fa-gear w-4 text-center text-slate-400"></i><span>Pengaturan</span></span>
               <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition group-open:rotate-180"></i>
@@ -107,6 +108,10 @@
               <a href="{{ route('admin.periode-pkl.page') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] {{ request()->routeIs('admin.periode-pkl.page*') ? 'bg-sky-700 font-bold text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
                 <i class="fa-regular fa-calendar-days w-4 text-center text-slate-400"></i>
                 <span>Periode PKL</span>
+              </a>
+              <a href="{{ route('admin.informasi-sekolah') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-[10px] {{ request()->routeIs('admin.informasi-sekolah') ? 'bg-sky-700 font-bold text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} transition">
+                <i class="fa-solid fa-school w-4 text-center text-slate-400"></i>
+                <span>Informasi Sekolah</span>
               </a>
             </div>
           </details>
@@ -169,11 +174,25 @@
             DAPODIK SINKRON
           </span>
 
-          <div class="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1 text-[10px] font-bold text-slate-700 md:inline-flex">
-            <i class="fa-regular fa-calendar text-slate-400"></i>
-            <span>T.A. {{ config('app.academic_year') }}</span>
-            <i class="fa-solid fa-chevron-down ml-0.5 text-[9px] text-slate-400"></i>
-          </div>
+          @if (request()->routeIs('admin.dudi-mou'))
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-[10px] font-bold text-sky-800 sm:px-3">
+              <i class="fa-regular fa-calendar text-sky-600" aria-hidden="true"></i>
+              <span>{{ $period?->tahun_ajaran ?? 'Periode belum diatur' }}</span>
+            </span>
+          @elseif (!request()->routeIs('admin.rekapitulasi-nilai'))
+            <div class="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1 text-[10px] font-bold text-slate-700 md:inline-flex">
+              <i class="fa-regular fa-calendar text-slate-400"></i>
+              <span>T.A. {{ config('app.academic_year') }}</span>
+              <i class="fa-solid fa-chevron-down ml-0.5 text-[9px] text-slate-400"></i>
+            </div>
+          @endif
+
+          @if (request()->routeIs('admin.rekapitulasi-nilai') && isset($periodePkl))
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-[10px] font-bold text-sky-800 sm:hidden" aria-label="Tahun ajaran {{ $periodePkl?->tahun_ajaran ?? 'belum diatur' }}">
+              <i class="fa-regular fa-calendar text-sky-600" aria-hidden="true"></i>
+              <span>{{ $periodePkl?->tahun_ajaran ?? '—' }}</span>
+            </span>
+          @endif
 
           <a href="{{ route('notifications') }}" aria-label="Buka notifikasi, {{ $jumlahPemberitahuanBelumDibaca ?? 0 }} pemberitahuan belum dibaca" class="relative flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100">
             <i class="fa-regular fa-bell text-xs"></i>
@@ -210,12 +229,14 @@
           ['route' => 'admin.rekapitulasi-nilai', 'label' => 'Rekapitulasi Nilai', 'icon' => 'fa-chart-column'],
           ['route' => 'sertifikat.index', 'active' => 'sertifikat.*', 'label' => 'Sertifikat', 'icon' => 'fa-certificate'],
           ['route' => 'admin.periode-pkl.page', 'label' => 'Periode PKL', 'icon' => 'fa-calendar-days'],
+          ['route' => 'admin.informasi-sekolah', 'label' => 'Informasi Sekolah', 'icon' => 'fa-school'],
         ],
       ])
 
       <!-- KONTEN UTAMA -->
-      <main class="mx-auto w-full max-w-[1600px] space-y-4 p-3 sm:space-y-5 sm:p-5 lg:p-6">
+      <main class="w-full max-w-[1600px] mx-auto p-5 sm:p-6 space-y-5">
         @yield('content')
+        @include('layouts.partials.mobile-copyright')
       </main>
     </div>
 

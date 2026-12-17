@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Portal DUDI - PKL.ID')</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    @vite('resources/css/app.css')
+    <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
 <body class="role-glass-shell h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
     @include('layouts.partials.mobile-menu-backdrop')
@@ -70,10 +71,10 @@
                     </a>
                     <div class="hidden sm:block">
                         <p class="text-xs font-bold text-slate-800">Portal Penilaian &amp; Monitoring PKL</p>
-                        <p class="truncate text-[10px] text-slate-500">{{ $dudiProfile?->nama_dudi ?? 'Pembimbing DUDI' }}</p>
+                        <p class="text-[10px] text-slate-500">{{ $dudiProfile?->nama_dudi ?? 'Pembimbing DUDI' }}</p>
                     </div>
                 </div>
-                <form method="GET" action="{{ route('search') }}" class="hidden min-w-0 max-w-md flex-1 md:block">
+                <form method="GET" action="{{ route('search') }}" class="order-last min-w-0 w-full max-w-md lg:order-none lg:block">
                     <label for="globalSearchInput" class="sr-only">Cari data</label>
                     <input id="globalSearchInput" name="q" type="search" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, atau logbook..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs focus:border-sky-500 focus:bg-white focus:outline-none">
                 </form>
@@ -91,27 +92,31 @@
                 </div>
             </header>
 
-            @include('layouts.partials.mobile-sidebar', [
-                'id' => 'mobile-sidebar-dudi',
-                'title' => 'Menu Pembimbing DUDI',
-                'homeRoute' => 'dudi.dashboard',
-                'breakpointVisibility' => 'lg:hidden',
-                'footerTitle' => $dudiProfile?->nama_dudi ?? 'Mitra DUDI',
-                'footerCaption' => 'Pembimbing Lapangan',
-                'activeProfile' => (bool) $dudiProfile?->aktif,
-                'items' => [
-                    ['route' => 'dudi.dashboard', 'label' => 'Beranda / Dashboard', 'icon' => 'fa-house'],
-                    ['route' => 'dudi.penempatan', 'label' => 'Konfirmasi Penempatan', 'icon' => 'fa-clipboard-check', 'requiresActiveProfile' => true, 'count' => $dudiNavigationCounts['penempatan'] ?? 0],
-                    ['route' => 'dudi.logbook', 'label' => 'Pengesahan Logbook', 'icon' => 'fa-book-open', 'requiresActiveProfile' => true, 'count' => $dudiNavigationCounts['logbook'] ?? 0],
-                    ['route' => 'dudi.kehadiran', 'label' => 'Riwayat Check-in', 'icon' => 'fa-fingerprint', 'requiresActiveProfile' => true, 'count' => $dudiNavigationCounts['kehadiran'] ?? 0],
-                    ['route' => 'dudi.feedback', 'label' => 'Umpan Balik & Masalah', 'icon' => 'fa-triangle-exclamation', 'requiresActiveProfile' => true, 'count' => $dudiNavigationCounts['feedback'] ?? 0],
-                    ['route' => 'dudi.penilaian', 'label' => 'Penilaian Lapangan', 'icon' => 'fa-award', 'requiresActiveProfile' => true, 'count' => $dudiNavigationCounts['penilaian'] ?? 0],
-                    ['route' => 'dudi.sertifikat', 'label' => 'Sertifikat Siswa', 'icon' => 'fa-certificate', 'requiresActiveProfile' => true],
-                    ['route' => 'dudi.pengaturan', 'label' => 'Pengaturan', 'icon' => 'fa-gear', 'requiresActiveProfile' => true],
-                ],
-            ])
+            <nav class="hidden" aria-label="Navigasi Pembimbing DUDI">
+                @foreach ([
+                    ['dudi.dashboard', 'Beranda', null],
+                    ['dudi.penempatan', 'Penempatan', 'penempatan'],
+                    ['dudi.logbook', 'Logbook', 'logbook'],
+                    ['dudi.kehadiran', 'Check-in', 'kehadiran'],
+                    ['dudi.feedback', 'Umpan Balik', 'feedback'],
+                    ['dudi.penilaian', 'Penilaian', 'penilaian'],
+                    ['dudi.sertifikat', 'Sertifikat', null],
+                    ['dudi.pengaturan', 'Pengaturan', null],
+                ] as [$routeName, $label, $countKey])
+                    @if ($dudiProfile?->aktif || $routeName === 'dudi.dashboard')
+                        <a href="{{ route($routeName) }}" class="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[11px] font-bold {{ request()->routeIs($routeName) ? 'bg-sky-700 text-white' : 'text-slate-600 hover:bg-slate-100' }}">
+                            {{ $label }}
+                            @if ($countKey !== null && ($dudiNavigationCounts[$countKey] ?? 0) > 0)
+                                <span data-dudi-menu-count="{{ $countKey }}" aria-label="{{ $dudiNavigationCounts[$countKey] }} item" class="flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[8px] font-extrabold leading-none text-white">
+                                    {{ $dudiNavigationCounts[$countKey] > 99 ? '99+' : $dudiNavigationCounts[$countKey] }}
+                                </span>
+                            @endif
+                        </a>
+                    @endif
+                @endforeach
+            </nav>
 
-            <main class="w-full min-w-0 flex-1 p-3 sm:p-6 lg:p-8">
+            <main class="w-full flex-1 p-4 sm:p-6 lg:p-8">
                 @if (session('status'))
                     <div class="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800" role="status">
                         <i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{ session('status') }}
@@ -124,6 +129,7 @@
                     </div>
                 @endif
                 @yield('content')
+                @include('layouts.partials.mobile-copyright')
             </main>
         </div>
     </div>

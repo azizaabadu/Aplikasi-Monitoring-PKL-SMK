@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Portal Kepala Sekolah - PKL.ID')</title>
 
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
     <!-- Font Awesome CDN (Icon Lengkap) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -15,11 +18,12 @@
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
-    @vite('resources/css/app.css')
+    <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
-<body class="bg-slate-100 font-sans text-slate-900 antialiased overflow-hidden selection:bg-sky-500 selection:text-white">
+<body class="role-glass-shell bg-slate-100 font-sans text-slate-900 antialiased overflow-hidden selection:bg-sky-500 selection:text-white">
+  @include('layouts.partials.mobile-menu-backdrop')
 
-  <div class="flex h-dvh min-h-0 overflow-hidden">
+  <div class="h-screen flex overflow-hidden">
 
     <!-- SIDEBAR NAVIGASI KIRI -->
     <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-dvh w-72 shrink-0 -translate-x-full flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 transition-transform duration-300 lg:static lg:top-0 lg:z-30 lg:h-dvh lg:w-64 lg:translate-x-0">
@@ -96,7 +100,7 @@
     </aside>
 
     <!-- KONTEN UTAMA (TERMASUK HEADER TOPBAR) -->
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+    <div class="flex-1 flex flex-col h-screen min-w-0 overflow-hidden">
 
       <!-- HEADER UTAMA -->
       <header class="sticky top-0 bg-white/95 backdrop-blur border-b border-slate-200/80 shrink-0 z-30 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
@@ -106,14 +110,18 @@
           <button type="button" data-mobile-menu-toggle aria-controls="mobile-navigation" aria-expanded="false" aria-label="Buka menu navigasi" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 lg:hidden">
             <i class="fa-solid fa-bars text-sm"></i>
           </button>
-          <div>
+          <a href="{{ route('kepsek.dashboard') }}" class="flex items-center lg:hidden"><img src="{{ asset('images/pkl-id-icon.svg') }}" alt="" aria-hidden="true" class="h-10 w-10 rounded-xl shadow-sm"></a>
+          <div class="hidden sm:block">
             <span class="text-xs font-black tracking-wider text-slate-900 uppercase">{{ $sekolahAktif?->nama_sekolah ?? 'Sekolah belum diatur' }}</span>
             <span class="hidden sm:inline-block ml-2 text-[10px] font-bold text-slate-400">| Panel Kepala Sekolah</span>
           </div>
         </div>
 
-        <form method="GET" action="{{ route('search') }}" class="hidden md:block relative flex-1 max-w-xs">
-          <input type="search" name="q" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, atau tugas..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-4 pr-3 text-xs focus:border-sky-500 focus:bg-white focus:outline-none">
+        <form method="GET" action="{{ route('search') }}" class="order-last w-full md:order-none md:ml-4 md:flex-1">
+          <div class="relative w-full">
+            <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-400" aria-hidden="true"></i>
+            <input type="search" name="q" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, atau tugas..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-11 pr-4 text-sm focus:border-sky-500 focus:bg-white focus:outline-none">
+          </div>
         </form>
 
         <!-- Sisi Kanan: Periode Aktif & User Avatar -->
@@ -156,8 +164,9 @@
       ])
 
       <!-- Area Konten yang Bisa Di-scroll -->
-      <main class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-6 lg:p-8">
+      <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
         @yield('content')
+        @include('layouts.partials.mobile-copyright')
       </main>
 
     </div>

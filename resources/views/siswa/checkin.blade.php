@@ -58,22 +58,22 @@
     </div>
   @endif
 
-  <section id="student-geofence-radar" data-office-latitude="{{ $officeLocation?->latitude }}" data-office-longitude="{{ $officeLocation?->longitude }}" data-radius-meters="{{ $radiusMeters }}" data-temporary-test-location="{{ $temporaryOfficeLocation ? 'true' : 'false' }}" class="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:grid-cols-2 lg:p-6">
+  <section id="student-geofence-radar" data-office-latitude="{{ $officeLocation?->latitude }}" data-office-longitude="{{ $officeLocation?->longitude }}" data-radius-meters="{{ $radiusMeters }}" data-temporary-test-location="{{ $temporaryOfficeLocation ? 'true' : 'false' }}" class="scroll-mt-4 grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:grid-cols-2 lg:p-6">
     <div>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="flex items-center gap-2 text-sm font-extrabold text-slate-900"><i class="fa-solid fa-location-dot text-sky-700" aria-hidden="true"></i>Geofence &amp; Radar Posisi Siswa</h2>
         <span id="gps-accuracy" class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">Akurasi GPS ± — meter</span>
       </div>
-      <div class="relative mt-4 flex min-h-56 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 p-4">
+      <div data-radar-stage class="relative mt-4 flex min-h-56 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 p-4">
         <span id="geofence-zone-status" class="absolute right-3 top-3 z-10 rounded-full bg-slate-500 px-3 py-1 text-[11px] font-extrabold text-white">Lokasi belum diperiksa</span>
-        <div class="relative flex h-44 w-44 items-center justify-center rounded-full border-2 border-sky-500/40 bg-sky-300/20">
-          <div aria-hidden="true" class="radar-pulse-ring absolute h-32 w-32 rounded-full border border-sky-500/30 bg-sky-300/20"></div>
-          <div aria-hidden="true" class="radar-pulse-ring radar-pulse-ring-delayed absolute h-20 w-20 rounded-full border border-sky-500/20 bg-sky-300/20"></div>
+        <div data-geofence-zone class="relative flex h-36 w-36 items-center justify-center rounded-full border-2 border-sky-500/50 bg-sky-300/20">
+          <div aria-hidden="true" class="radar-pulse-ring absolute h-20 w-20 rounded-full border border-sky-500/30 bg-sky-300/20"></div>
+          <div aria-hidden="true" class="radar-pulse-ring radar-pulse-ring-delayed absolute h-14 w-14 rounded-full border border-sky-500/20 bg-sky-300/20"></div>
           <span class="relative z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[#0F1E38] text-white shadow-lg"><i class="fa-solid fa-building" aria-hidden="true"></i></span>
-          <span id="student-radar-marker" class="absolute left-1/2 top-1/2 z-20 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-emerald-500 shadow ring-4 ring-emerald-500/20"></span>
         </div>
-        <span class="absolute bottom-3 left-3 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">Radius kerja: maks. {{ $radiusMeters }} meter</span>
+        <span id="student-radar-marker" aria-hidden="true" class="absolute left-1/2 top-1/2 z-20 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-emerald-500 shadow ring-4 ring-emerald-500/20"></span>
       </div>
+      <p class="mt-2 inline-flex rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700">Radius kerja: maks. {{ $radiusMeters }} meter</p>
       <p id="geofence-message" role="status" class="mt-3 text-xs text-slate-600">Periksa lokasi saat berada di kantor DUDI sebelum mengisi presensi Hadir.</p>
       @error('latitude')
         <p role="alert" class="mt-2 text-[11px] font-medium text-rose-600">{{ $message }}</p>
@@ -227,7 +227,7 @@
           @enderror
         </div>
 
-        <section class="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4" aria-labelledby="selfie-title">
+        <section id="attendance-selfie-section" class="scroll-mt-4 space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4" aria-labelledby="selfie-title">
           <div>
             <h3 id="selfie-title" class="text-xs font-extrabold text-slate-900"><i class="fa-solid fa-camera mr-1.5 text-sky-700" aria-hidden="true"></i>Foto Selfie Presensi</h3>
             <p id="selfie-help" class="mt-1 text-[10px] leading-relaxed text-slate-500">Foto wajib untuk status Hadir. Aktifkan kamera, lalu ambil foto sebelum menyimpan presensi.</p>
@@ -262,7 +262,7 @@
     </div>
 
     <!-- Kartu Kanan: Informasi Penempatan & Pembimbing PKL (5 Kolom) -->
-    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-5 flex flex-col justify-between">
+    <div class="lg:col-span-5 flex h-full flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
       <div class="space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <div class="text-xs font-extrabold text-slate-800 flex items-center gap-2">
@@ -335,6 +335,55 @@
         </div>
       </div>
 
+      <section aria-label="Ringkasan Kehadiran" class="grid gap-3 lg:flex-1 lg:grid-rows-4">
+        <article class="flex min-h-[88px] flex-col justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <span>Tingkat Kehadiran</span>
+            <i class="fa-solid fa-chart-pie text-sky-600" aria-hidden="true"></i>
+          </div>
+          <div class="flex items-baseline justify-between gap-3">
+            <strong class="text-xl font-black text-slate-900">{{ $attendanceRate }}%</strong>
+            <span class="text-[10px] text-slate-500">{{ $presentCount }} dari {{ $totalDays > 0 ? $totalDays : 1 }} hari tercatat</span>
+          </div>
+          <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+            <div class="h-full rounded-full bg-emerald-500" style="width: {{ min(100, $attendanceRate) }}%"></div>
+          </div>
+        </article>
+
+        <article class="flex min-h-[88px] flex-col justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <span>Total Kehadiran</span>
+            <i class="fa-solid fa-circle-check text-emerald-600" aria-hidden="true"></i>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <strong class="text-xl font-black text-slate-900">{{ $presentCount }}</strong>
+            <span class="text-xs font-semibold text-slate-500">Hari</span>
+          </div>
+          <p class="text-[10px] font-semibold text-emerald-700">Hadir di lokasi kerja PKL</p>
+        </article>
+
+        <article class="flex min-h-[88px] flex-col justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <span>Izin / Sakit</span>
+            <i class="fa-solid fa-notes-medical text-amber-600" aria-hidden="true"></i>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <strong class="text-xl font-black text-slate-900">{{ $permitCount }}</strong>
+            <span class="text-xs font-semibold text-slate-500">Hari</span>
+          </div>
+          <p class="text-[10px] text-slate-500">Izin resmi atau sakit</p>
+        </article>
+
+        <article class="flex min-h-[88px] flex-col justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <span>Kondisi Diri</span>
+            <i class="fa-solid fa-shield-heart text-sky-600" aria-hidden="true"></i>
+          </div>
+          <strong class="text-lg font-black text-slate-900">{{ $todayCheckin ? ucfirst(str_replace('_', ' ', $todayCheckin->kondisi)) : 'Belum Lapor' }}</strong>
+          <p class="text-[10px] text-slate-500">Laporan status hari ini</p>
+        </article>
+      </section>
+
       <!-- Panduan PRD -->
       <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-[11px] leading-relaxed">
         <strong class="font-bold block mb-0.5"><i class="fa-solid fa-circle-info mr-1"></i> Ketentuan PRD:</strong>
@@ -344,56 +393,8 @@
 
   </div>
 
-  <!-- 4 KARTU STATISTIK RINGKASAN KEHADIRAN -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-    <!-- Tingkat Kehadiran -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-2">
-      <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
-        <span>Tingkat Kehadiran</span>
-        <i class="fa-solid fa-chart-pie text-sky-600"></i>
-      </div>
-      <div class="text-2xl font-black text-slate-900">{{ $attendanceRate }}%</div>
-      <div class="text-[11px] text-slate-500 font-medium">{{ $presentCount }} dari {{ $totalDays > 0 ? $totalDays : 1 }} Hari Tercatat</div>
-      <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-        <div class="bg-emerald-500 h-full rounded-full" style="width: {{ min(100, $attendanceRate) }}%"></div>
-      </div>
-    </div>
-
-    <!-- Total Kehadiran -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-2">
-      <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
-        <span>Total Kehadiran</span>
-        <i class="fa-solid fa-circle-check text-emerald-600"></i>
-      </div>
-      <div class="text-2xl font-black text-slate-900">{{ $presentCount }} <span class="text-xs font-semibold text-slate-500">Hari</span></div>
-      <div class="text-[11px] text-emerald-700 font-bold">Hadir di lokasi kerja PKL</div>
-    </div>
-
-    <!-- Izin & Sakit -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-2">
-      <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
-        <span>Izin / Sakit</span>
-        <i class="fa-solid fa-notes-medical text-amber-600"></i>
-      </div>
-      <div class="text-2xl font-black text-slate-900">{{ $permitCount }} <span class="text-xs font-semibold text-slate-500">Hari</span></div>
-      <div class="text-[11px] text-slate-500 font-medium">Izin resmi atau sakit</div>
-    </div>
-
-    <!-- Kondisi Diri -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-2">
-      <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
-        <span>Kondisi Diri</span>
-        <i class="fa-solid fa-shield-heart text-sky-600"></i>
-      </div>
-      <div class="text-2xl font-black text-slate-900">
-        {{ $todayCheckin ? ucfirst(str_replace('_', ' ', $todayCheckin->kondisi)) : 'Belum Lapor' }}
-      </div>
-      <div class="text-[11px] text-slate-500 font-medium">Laporan status hari ini</div>
-    </div>
-  </div>
-
   <!-- RIWAYAT PRESENSI & TABEL -->
-  <div id="riwayat-presensi" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+  <div id="riwayat-presensi" class="scroll-mt-20 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
     <div class="p-5 border-b border-slate-100 flex items-center justify-between">
       <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
         <i class="fa-solid fa-list-check text-sky-600"></i>

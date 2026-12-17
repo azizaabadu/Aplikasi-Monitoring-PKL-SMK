@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard Guru Pembimbing - PKL.ID')</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    @vite('resources/css/app.css')
+    <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}?v={{ filemtime(public_path('css/role-shell.css')) }}">
 </head>
 <body class="role-glass-shell bg-slate-100 font-sans text-slate-900 antialiased">
     @include('layouts.partials.mobile-menu-backdrop')
@@ -16,6 +18,7 @@
             <div class="flex min-h-0 flex-1 flex-col gap-6 p-5">
                 <!-- Brand / Logo -->
                 @include('layouts.partials.brand', ['href' => route('guru.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
+                <div class="mx-1 border-b border-slate-700/80" aria-hidden="true"></div>
 
                 <!-- Navigasi Menu Sesuai Desain -->
                 <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto text-xs font-semibold">
@@ -25,7 +28,7 @@
                     </a>
                     <a href="{{ route('guru.presensi') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition {{ request()->routeIs('guru.presensi') ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800' }}">
                         <i class="fa-solid fa-clipboard-user w-4 text-center"></i>
-                        <span>Presensi &amp; Kehadiran</span>
+                        <span>Presensi &amp; Kunjungan</span>
                         @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['attendance'] ?? 0, 'menu' => 'attendance'])
                     </a>
                     <a href="{{ route('guru.logbook') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition {{ request()->routeIs('guru.logbook') ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800' }}">
@@ -77,7 +80,7 @@
         </aside>
 
         <!-- Main Content Area -->
-        <div class="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
+        <div class="min-h-0 min-w-0 flex-1 flex flex-col overflow-y-auto overscroll-contain">
             <!-- Topbar -->
             <header class="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-3 py-2.5 shadow-sm backdrop-blur sm:px-6">
                 <div class="flex min-w-0 items-center gap-2.5">
@@ -95,47 +98,29 @@
                     </div>
                 </form>
                 <div class="flex shrink-0 items-center gap-2 sm:gap-4">
-                    <span class="hidden rounded-full border border-sky-100 bg-sky-50 px-3 py-1 text-xs font-bold text-sky-700 sm:inline-flex">
+                    <span class="whitespace-nowrap rounded-full border border-sky-100 bg-sky-50 px-2 py-1.5 text-[10px] font-bold text-sky-700 sm:px-3 sm:py-1 sm:text-xs">
                         <i class="fa-solid fa-calendar-days mr-1.5"></i> TA {{ config('app.academic_year') }}
                     </span>
-                    <a href="{{ route('notifications') }}" aria-label="Buka notifikasi, {{ $jumlahPemberitahuanBelumDibaca ?? 0 }} pemberitahuan belum dibaca" class="relative flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600 hover:bg-slate-200">
+                    <a href="{{ route('notifications') }}" aria-label="Buka notifikasi, {{ $jumlahPemberitahuanBelumDibaca ?? 0 }} pemberitahuan belum dibaca" class="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600 transition hover:bg-slate-200">
                         <i class="fa-regular fa-bell"></i>
                         @include('shared.partials.notification-count')
                     </a>
-                    <div class="flex items-center gap-2 border-l border-slate-200 pl-2 sm:gap-3 sm:pl-4">
+                    <div class="flex shrink-0 items-center gap-2 border-l border-slate-200 pl-2 sm:gap-3 sm:pl-4">
                         <div class="hidden text-right sm:block">
                             <div class="text-xs font-black text-slate-900">{{ auth()->user()->name ?? 'Guru Pembimbing' }}</div>
                             <div class="text-[10px] text-slate-400">Guru Pembimbing</div>
                         </div>
-                        <div class="flex h-9 w-9 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-700">
-                            {{ substr(auth()->user()->name ?? 'G', 0, 1) }}
+                        <div class="flex h-8 w-8 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-700 sm:h-9 sm:w-9">
+                            {{ mb_strtoupper(mb_substr(auth()->user()->name ?? 'G', 0, 1)) }}
                         </div>
                     </div>
                 </div>
             </header>
 
-            @include('layouts.partials.mobile-sidebar', [
-                'id' => 'mobile-sidebar-guru',
-                'title' => 'Navigasi Guru',
-                'homeRoute' => 'guru.dashboard',
-                'breakpointVisibility' => 'lg:hidden',
-                'footerTitle' => $sekolahAktif?->nama_sekolah ?? 'Sekolah belum diatur',
-                'footerCaption' => $sekolahAktif?->npsn ? 'NPSN: '.$sekolahAktif->npsn : 'Guru Pembimbing',
-                'items' => [
-                    ['route' => 'guru.dashboard', 'label' => 'Beranda / Dashboard', 'icon' => 'fa-house'],
-                    ['route' => 'guru.presensi', 'label' => 'Presensi & Kehadiran', 'icon' => 'fa-clipboard-check'],
-                    ['route' => 'guru.logbook', 'label' => 'Jurnal & Logbook', 'icon' => 'fa-book-open'],
-                    ['route' => 'guru.feedback', 'label' => 'Tindak Lanjut Umpan Balik', 'icon' => 'fa-comment-dots'],
-                    ['route' => 'guru.siswa-dudi', 'label' => 'Data Siswa & DUDI', 'icon' => 'fa-users'],
-                    ['route' => 'guru.penilaian', 'label' => 'Penilaian & Sertifikat', 'icon' => 'fa-award'],
-                    ['route' => 'guru.laporan', 'label' => 'Laporan & Rekapitulasi', 'icon' => 'fa-file-lines'],
-                    ['route' => 'guru.pengaturan', 'label' => 'Pengaturan', 'icon' => 'fa-gear'],
-                ],
-            ])
-
             <!-- Page Content -->
-            <main class="min-w-0 flex-1 p-3 sm:p-6">
+            <main class="p-6">
                 @yield('content')
+                @include('layouts.partials.mobile-copyright')
             </main>
         </div>
     </div>
