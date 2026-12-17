@@ -166,7 +166,7 @@
                                 {{ ucfirst(str_replace('_', ' ', $absen->kondisi)) }}
                             </span>
                         </div>
-                        <p class="text-[11px] text-slate-500">{{ $absen->siswa->dudi->nama_dudi ?? 'Mitra PKL' }} • Catatan: {{ $absen->catatan ?? '-' }}</p>
+                        <p class="text-[11px] text-slate-500">{{ $absen->siswa?->penempatans?->first()?->dudi?->nama_dudi ?? 'Mitra PKL' }} • Catatan: {{ $absen->catatan ?? '-' }}</p>
                     </div>
                 @empty
                     <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200 text-center text-xs text-emerald-800 font-semibold">

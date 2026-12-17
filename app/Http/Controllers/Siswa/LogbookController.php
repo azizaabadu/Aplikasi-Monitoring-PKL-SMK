@@ -21,7 +21,7 @@ class LogbookController extends Controller
         $user = $request->user();
         $siswa = Siswa::query()
             ->where('user_id', $user->id)
-            ->with(['dudi', 'guru.user'])
+            ->with('guru.user')
             ->first();
 
         if (! $siswa) {

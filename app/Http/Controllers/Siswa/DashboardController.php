@@ -16,7 +16,7 @@ class DashboardController extends Controller
 {
     public function penempatan(Request $request): View
     {
-        $siswa = $request->user()->siswa()->with(['guru.user', 'dudi', 'penempatans.periodePkl', 'penempatans.dudi'])->first();
+        $siswa = $request->user()->siswa()->with(['guru.user', 'penempatans.periodePkl', 'penempatans.dudi'])->first();
         $penempatan = $siswa?->penempatans
             ->where('status', 'disetujui')
             ->sortBy(fn (Penempatan $item): int => match ($item->periodePkl?->status) {
@@ -31,12 +31,73 @@ class DashboardController extends Controller
         return view('siswa.penempatan-data', compact('siswa', 'penempatan'));
     }
 
-    public function penilaian(Request $request): View
+    public function penilaian(Request $request, PenilaianFinalCalculator $calculator): View
     {
-        $siswa = $request->user()->siswa()->with(['penilaians', 'dudi'])->first();
-        $penilaians = $siswa?->penilaians ?? collect();
+        $siswa = $request->user()->siswa()->first();
+        $placement = $siswa?->penempatans()
+            ->where('status', 'disetujui')
+            ->with(['periodePkl', 'dudi:id,nama_dudi'])
+            ->latest('id')
+            ->first();
+        $periodePkl = $placement?->periodePkl;
+        $nilaiDirilis = $periodePkl?->nilai_dirilis_at !== null;
+        $penilaians = $nilaiDirilis
+            ? $siswa->penilaians()->where('periode_pkl_id', $periodePkl->id)->get()
+            : collect();
+        $nilaiAkhir = $nilaiDirilis ? $calculator->calculate($siswa, $periodePkl, $penilaians) : null;
+        $sertifikats = SertifikatDudi::query()
+            ->where('siswa_id', $siswa?->id ?? 0)
+            ->with(['siswa:id,nama,nis', 'dudi:id,nama_dudi'])
+            ->latest()
+            ->paginate(6, ['*'], 'sertifikat_page');
 
-        return view('siswa.penilaian', compact('siswa', 'penilaians'));
+        return view('siswa.penilaian', compact(
+            'siswa', 'penilaians', 'periodePkl', 'nilaiDirilis', 'nilaiAkhir', 'sertifikats', 'placement'
+        ));
+    }
+
+    public function pengaturan(Request $request): View
+    {
+        $user = $request->user();
+        $siswa = $user->siswa()->with([
+            'guru',
+            'dudi',
+            'sekolah',
+            'penempatans.dudi',
+            'penempatans.periodePkl',
+        ])->first();
+        $penempatanAktif = $siswa?->penempatans
+            ->where('status', 'disetujui')
+            ->sortBy(fn (Penempatan $penempatan): int => match ($penempatan->periodePkl?->status) {
+                'berjalan' => 0,
+                'pengajuan' => 1,
+                'persiapan' => 2,
+                'penilaian' => 3,
+                default => 4,
+            })
+            ->first();
+        $penempatanDalamProses = $siswa?->penempatans
+            ->whereIn('status', ['menunggu_dudi', 'menunggu_persetujuan'])
+            ->sortByDesc('id')
+            ->first();
+
+        return view('siswa.pengaturan', compact('user', 'siswa', 'penempatanAktif', 'penempatanDalamProses'));
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ], [
+            'current_password.current_password' => 'Kata sandi saat ini tidak sesuai.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
+            'password.min' => 'Kata sandi baru minimal 8 karakter.',
+        ]);
+
+        $request->user()->update(['password' => Hash::make($validated['password'])]);
+
+        return to_route('siswa.pengaturan')->with('status', 'Kata sandi berhasil diperbarui.');
     }
 
     public function __invoke(Request $request): View|RedirectResponse
@@ -46,7 +107,7 @@ class DashboardController extends Controller
         // Ambil data siswa yang terhubung langsung dengan akun user yang login
         $siswa = Siswa::query()
             ->where('user_id', $user->id)
-            ->with(['dudi', 'guru.user', 'penempatans.dudi', 'penempatans.periodePkl'])
+            ->with(['guru.user', 'penempatans.dudi', 'penempatans.periodePkl'])
             ->first();
 
         if (! $siswa) {

@@ -101,7 +101,7 @@
                                     </div>
                                     <div>
                                         <div class="font-bold text-slate-900">{{ $siswa->nama }}</div>
-                                        <div class="text-[10px] text-slate-400">{{ $siswa->dudi->nama_dudi ?? 'Mitra PKL' }} &bull; NIS: {{ $siswa->nis }}</div>
+                                        <div class="text-[10px] text-slate-400">{{ $siswa->penempatans->first()?->dudi?->nama_dudi ?? 'Mitra PKL' }} &bull; NIS: {{ $siswa->nis }}</div>
                                     </div>
                                 </div>
                             </td>

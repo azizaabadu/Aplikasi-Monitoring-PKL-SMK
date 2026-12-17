@@ -17,12 +17,13 @@
         body { font-family: 'Inter', sans-serif; }
     </style>
 </head>
-<body class="min-h-screen bg-slate-100 font-sans text-slate-900 antialiased">
+<body class="role-glass-shell h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
+  @include('layouts.partials.mobile-menu-backdrop')
 
-  <div class="flex min-h-screen">
+  <div class="flex h-dvh min-h-0 overflow-hidden">
 
     <!-- SIDEBAR NAVIGASI KIRI (TETAP DIAM SAAT KONTEN DI-SCROLL) -->
-    <aside class="sticky top-0 h-screen w-64 bg-[#0F1E38] text-slate-300 flex flex-col justify-between hidden lg:flex shrink-0 border-r border-slate-800 z-30 self-start">
+    <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-dvh w-72 shrink-0 -translate-x-full flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 transition-transform duration-300 lg:sticky lg:top-0 lg:z-30 lg:h-dvh lg:w-64 lg:translate-x-0">
       <div class="min-h-0 flex-1 p-6 space-y-6 overflow-y-auto">
         <!-- Logo Portal -->
         @include('layouts.partials.brand', ['href' => route('siswa.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
@@ -76,7 +77,7 @@
     </aside>
 
     <!-- KONTEN UTAMA (TERMASUK HEADER DINAMIS) -->
-    <div class="flex min-h-screen min-w-0 flex-1 flex-col">
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
 
       <!-- HEADER UTAMA -->
       <header class="bg-white border-b border-slate-200/80 shrink-0 z-30 px-6 py-3.5 flex items-center justify-between gap-4 shadow-sm">

@@ -9,6 +9,7 @@ use App\Models\PeriodePkl;
 use App\Models\Siswa;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class CheckinWorkflowTest extends TestCase
@@ -84,5 +85,22 @@ class CheckinWorkflowTest extends TestCase
                 ->whereDate('tanggal', today())
                 ->count()
         );
+
+        $this->actingAs($studentUser)
+            ->from(route('siswa.checkin'))
+            ->post(route('siswa.checkin.store'), [
+                'status' => 'Hadir',
+                'kondisi' => 'baik',
+                'foto_selifie' => UploadedFile::fake()->createWithContent(
+                    'selfie.png',
+                    base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO7+ZJ8AAAAASUVORK5CYII='),
+                ),
+                'latitude' => 1.1301,
+                'longitude' => 104.0531,
+                'accuracy_meters' => 3,
+                'location_checked_at' => now()->timestamp,
+            ])
+            ->assertRedirect(route('siswa.checkin'))
+            ->assertSessionHasErrors(['latitude']);
     }
 }

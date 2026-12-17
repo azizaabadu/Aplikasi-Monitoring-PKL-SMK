@@ -102,7 +102,7 @@
                     <article class="rounded-xl border border-amber-200 bg-amber-50 p-4">
                         <p class="font-bold text-slate-950">{{ $absensi->siswa?->nama ?? 'Siswa' }} · {{ $absensi->status }}</p>
                         <p class="mt-1 text-sm leading-relaxed text-slate-700">{{ $absensi->catatan ?: ucfirst(str_replace('_', ' ', $absensi->kondisi ?? 'Perlu ditindaklanjuti')) }}</p>
-                        <p class="mt-2 text-xs text-slate-600">{{ $absensi->siswa?->dudi?->nama_dudi ?? 'Mitra belum terhubung' }}</p>
+                        <p class="mt-2 text-xs text-slate-600">{{ $absensi->siswa?->penempatans?->first()?->dudi?->nama_dudi ?? 'Mitra belum terhubung' }}</p>
                     </article>
                 @empty
                     <p class="rounded-xl bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-900">Belum ada laporan izin, sakit, atau kendala hari ini.</p>

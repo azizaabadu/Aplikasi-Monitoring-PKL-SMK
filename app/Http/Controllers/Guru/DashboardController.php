@@ -8,6 +8,7 @@ use App\Models\DudiFeedback;
 use App\Models\Guru;
 use App\Models\Jurnal;
 use App\Models\Penilaian;
+use App\Models\PeriodePkl;
 use App\Models\Siswa;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,14 +32,23 @@ class DashboardController extends Controller
         }
 
         $today = today()->toDateString();
-        $siswas = Siswa::query()
+        $periodeAktif = PeriodePkl::query()
+            ->where('status', 'berjalan')
+            ->orderByDesc('tanggal_mulai')
+            ->first();
+        $studentQuery = Siswa::query()
             ->where('guru_id', $guru->id)
-            ->with([
-                'dudi:id,nama_dudi,alamat',
-                'absensis' => fn ($query) => $query->whereDate('tanggal', $today),
-                'jurnals' => fn ($query) => $query->whereDate('tanggal', $today)->latest(),
-                'penempatans.periodePkl',
-            ])
+            ->when($periodeAktif !== null, fn ($query) => $query->whereHas('penempatans', fn ($placementQuery) => $placementQuery
+                ->where('periode_pkl_id', $periodeAktif->id)
+                ->where('status', 'disetujui')), fn ($query) => $query->whereRaw('1 = 0'));
+        $studentRelationships = [
+            'absensis' => fn ($query) => $query->whereDate('tanggal', $today),
+            'jurnals' => fn ($query) => $query->whereDate('tanggal', $today)->latest(),
+            'penempatans.periodePkl',
+            'penempatans.dudi',
+        ];
+        $siswas = (clone $studentQuery)
+            ->with($studentRelationships)
             ->orderBy('nama')
             ->get();
 
@@ -69,7 +79,7 @@ class DashboardController extends Controller
                 $query->whereIn('status', ['Izin', 'Sakit', 'Alfa'])
                     ->orWhereIn('kondisi', ['kurang_sehat', 'ada_kendala']);
             })
-            ->with(['siswa:id,nama,nis,dudi_id', 'siswa.dudi:id,nama_dudi'])
+            ->with(['siswa:id,nama,nis', 'siswa.penempatans' => fn ($query) => $query->where('status', 'disetujui')->latest('id')->limit(1)->with('dudi:id,nama_dudi')])
             ->latest('updated_at')
             ->take(5)
             ->get();
@@ -77,7 +87,7 @@ class DashboardController extends Controller
             ->whereHas('siswa', fn ($query) => $query->where('guru_id', $guru->id));
         $newDudiFeedbackCount = (clone $dudiFeedbackQuery)->where('status', 'baru')->count();
         $dudiFeedbacks = (clone $dudiFeedbackQuery)
-            ->with(['siswa:id,nama,kelas,jurusan,dudi_id', 'dudi:id,nama_dudi'])
+            ->with(['siswa:id,nama,kelas,jurusan', 'siswa.penempatans' => fn ($query) => $query->where('status', 'disetujui')->latest('id')->limit(1)->with('dudi:id,nama_dudi'), 'dudi:id,nama_dudi'])
             ->latest()
             ->take(5)
             ->get();
@@ -146,19 +156,35 @@ class DashboardController extends Controller
             abort(403, 'Profil guru pembimbing tidak ditemukan.');
         }
 
-        $siswas = Siswa::query()->where('guru_id', $guru->id)->get();
-        $siswaIds = $siswas->pluck('id');
+        $studentQuery = Siswa::query()->where('guru_id', $guru->id);
+        $totalStudents = (clone $studentQuery)->count();
+        $siswas = (clone $studentQuery)
+            ->with([
+                'penempatans' => fn ($query) => $query->where('status', 'disetujui')->latest('id')->limit(1)->with('dudi:id,nama_dudi'),
+                'jurnals' => fn ($query) => $query
+                    ->where('is_draft', false)
+                    ->orderByDesc('tanggal')
+                    ->orderByDesc('created_at'),
+            ])
+            ->orderBy('nama')
+            ->paginate(5, ['*'], 'siswa_page')
+            ->withQueryString();
+        $logbookQuery = Jurnal::query()->whereHas('siswa', fn ($query) => $query->where('guru_id', $guru->id))
+            ->where('is_draft', false);
+        $totalLogbooks = (clone $logbookQuery)->count();
+        $pendingLogbooks = (clone $logbookQuery)->where('status', 'Pending')->count();
+        $rejectedLogbooks = (clone $logbookQuery)->where('status', 'Ditolak')->count();
+        $approvedLogbooks = (clone $logbookQuery)->where('status', 'Disetujui')->count();
 
-        // Batasan server: hanya mengambil logbook siswa bimbingan guru ini
-        $logbooks = Jurnal::query()
-            ->whereIn('siswa_id', $siswaIds)
-            ->where('is_draft', false)
-            ->with(['siswa.dudi'])
-            ->orderByDesc('tanggal')
-            ->orderByDesc('created_at')
-            ->get();
-
-        return view('guru.logbook', compact('guru', 'logbooks', 'siswas'));
+        return view('guru.logbook', compact(
+            'guru',
+            'siswas',
+            'totalStudents',
+            'totalLogbooks',
+            'pendingLogbooks',
+            'rejectedLogbooks',
+            'approvedLogbooks',
+        ));
     }
 
     /**
@@ -203,9 +229,11 @@ class DashboardController extends Controller
         $siswas = Siswa::query()
             ->where('guru_id', $guru->id)
             ->with([
-                'dudi',
-                'penilaians',
-                'penempatans' => fn ($query) => $query->where('status', 'disetujui')->orderByDesc('id'),
+                'penilaians' => fn ($query) => $query->where('periode_pkl_id', $periodePkl?->id),
+                'penempatans' => fn ($query) => $query
+                    ->where('periode_pkl_id', $periodePkl?->id)
+                    ->where('status', 'disetujui')
+                    ->with(['periodePkl', 'dudi:id,nama_dudi']),
             ])
             ->get();
         $siswas->each(function (Siswa $siswa): void {
@@ -275,18 +303,32 @@ class DashboardController extends Controller
             abort(403, 'Profil guru pembimbing tidak ditemukan.');
         }
 
-        $feedbacks = DudiFeedback::query()
+        $feedbackQuery = DudiFeedback::query()
             ->where(function ($query) use ($guru): void {
                 $query->whereHas('siswa', fn ($studentQuery) => $studentQuery->where('guru_id', $guru->id))
                     ->orWhere(fn ($generalFeedbackQuery) => $generalFeedbackQuery
                         ->where('kategori', 'Masukan untuk sekolah')
                         ->whereNull('siswa_id'));
-            })
-            ->with(['siswa.user', 'dudi', 'penulis'])
+            });
+        $newFeedbackCount = (clone $feedbackQuery)->where('status', 'baru')->count();
+        $siswas = Siswa::query()
+            ->where('guru_id', $guru->id)
+            ->with([
+                'penempatans' => fn ($query) => $query->where('status', 'disetujui')->latest('id')->limit(1)->with('dudi:id,nama_dudi'),
+                'umpanBalikDudi' => fn ($query) => $query
+                    ->with(['dudi', 'penulis'])
+                    ->latest(),
+            ])
+            ->orderBy('nama')
+            ->paginate(5, ['*'], 'siswa_page')
+            ->withQueryString();
+        $generalFeedbacks = (clone $feedbackQuery)
+            ->whereNull('siswa_id')
+            ->with(['dudi', 'penulis'])
             ->latest()
             ->paginate(15);
 
-        return view('guru.feedback', compact('guru', 'feedbacks'));
+        return view('guru.feedback', compact('guru', 'siswas', 'generalFeedbacks', 'newFeedbackCount'));
     }
 
     public function updateFeedback(Request $request, DudiFeedback $dudiFeedback): RedirectResponse

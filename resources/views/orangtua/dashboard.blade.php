@@ -33,7 +33,13 @@
                     @if ($penempatan?->periodePkl)
                         <span>·</span>
                         <span class="text-slate-500">
-                            Periode: {{ $penempatan->periodePkl->tanggal_mulai->translatedFormat('d M Y') }} – {{ $penempatan->periodePkl->tanggal_selesai->translatedFormat('d M Y') }}
+                            Masa magang: {{ $penempatan->periodePkl->tanggal_mulai->translatedFormat('d M Y') }} – {{ $penempatan->periodePkl->tanggal_selesai->translatedFormat('d M Y') }}
+                        </span>
+                    @endif
+                    @if ($penempatan)
+                        <span>·</span>
+                        <span class="text-slate-500">
+                            Hari kerja: {{ implode(', ', array_map(fn (int $hari): string => $namaHariMagang[$hari] ?? (string) $hari, $penempatan->hari_kerja ?? [1, 2, 3, 4, 5])) }}
                         </span>
                     @endif
                 </div>
