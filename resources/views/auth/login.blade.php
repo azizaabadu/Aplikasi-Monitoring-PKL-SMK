@@ -110,27 +110,27 @@
                 <!-- Judul Sambutan -->
                 <div class="space-y-1.5 pt-1">
                     <h1 class="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">Selamat Datang Kembali!</h1>
-                    <p class="text-xs text-slate-500 leading-relaxed">
+                    <p class="text-xs leading-relaxed text-slate-500">
                         Masuk ke portal PKL SMK untuk mengakses presensi, logbook, dan lembar penilaian berkala.
                     </p>
                 </div>
 
                 <!-- Alert Status / Error -->
                 @if (session('error'))
-                    <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800 flex items-center gap-2.5">
-                        <i class="fa-solid fa-circle-exclamation text-rose-600 shrink-0" aria-hidden="true"></i>
+                    <div role="alert" class="flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
+                        <i class="fa-solid fa-circle-exclamation shrink-0 text-rose-600" aria-hidden="true"></i>
                         <span>{{ session('error') }}</span>
                     </div>
                 @endif
                 @if ($errors->any())
-                    <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800 flex items-center gap-2.5">
-                        <i class="fa-solid fa-circle-exclamation text-rose-600 shrink-0" aria-hidden="true"></i>
+                    <div role="alert" class="flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
+                        <i class="fa-solid fa-circle-exclamation shrink-0 text-rose-600" aria-hidden="true"></i>
                         <span>Role, username, atau password salah</span>
                     </div>
                 @endif
                 @if (session('status'))
-                    <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800 flex items-center gap-2.5">
-                        <i class="fa-solid fa-circle-check text-emerald-600 shrink-0" aria-hidden="true"></i>
+                    <div role="status" class="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
+                        <i class="fa-solid fa-circle-check shrink-0 text-emerald-600" aria-hidden="true"></i>
                         <span>{{ session('status') }}</span>
                     </div>
                 @endif
@@ -141,35 +141,35 @@
 
                     <!-- Pilih Peran -->
                     <div>
-                        <label for="peran" class="block text-xs font-bold text-slate-700 mb-1.5">Masuk Sebagai / Peran Akun</label>
+                        <label for="peran" class="mb-1.5 block text-xs font-bold text-slate-700">Masuk Sebagai / Peran Akun</label>
                         <div class="relative">
-                            <i class="fa-regular fa-id-badge text-slate-400 text-sm absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                            <i class="fa-regular fa-id-badge pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400" aria-hidden="true"></i>
                             <select id="peran" name="peran" required class="min-h-12 w-full appearance-none rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-9 text-sm font-semibold text-slate-800 transition focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-500/15 sm:min-h-0 sm:py-2.5 sm:text-xs">
                                 @foreach ($roles as $role => $label)
                                     <option value="{{ $role }}" @selected(old('peran', 'siswa') === $role)>{{ $label }}</option>
                                 @endforeach
                             </select>
-                            <i class="fa-solid fa-chevron-down text-slate-400 text-[10px] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                            <i class="fa-solid fa-chevron-down pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400" aria-hidden="true"></i>
                         </div>
                     </div>
 
                     <!-- Username / NISN / NIP -->
                     <div>
-                        <label for="username" class="block text-xs font-bold text-slate-700 mb-1.5">NISN / NIP / Username</label>
+                        <label for="username" class="mb-1.5 block text-xs font-bold text-slate-700">NISN / NIP / Username</label>
                         <div class="relative">
-                            <i class="fa-regular fa-circle-user text-slate-400 text-sm absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                            <i class="fa-regular fa-circle-user pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400" aria-hidden="true"></i>
                             <input id="username" name="username" type="text" value="{{ old('username') }}" maxlength="255" autocomplete="username" placeholder="Contoh: 0058291823" required class="min-h-12 w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-3.5 text-base font-semibold text-slate-800 placeholder:text-slate-400 transition focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-500/15 sm:min-h-0 sm:py-2.5 sm:text-xs">
                         </div>
                     </div>
 
                     <!-- Kata Sandi -->
                     <div>
-                        <div class="flex items-center justify-between mb-1.5">
+                        <div class="mb-1.5 flex items-center justify-between">
                             <label for="password" class="block text-xs font-bold text-slate-700">Kata Sandi</label>
                             <a href="#kendala-kredensial" class="text-[11px] font-semibold text-sky-600 hover:underline">Lupa Kata Sandi?</a>
                         </div>
                         <div class="relative">
-                            <i class="fa-solid fa-lock text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                            <i class="fa-solid fa-lock pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400" aria-hidden="true"></i>
                             <input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••••••" required class="min-h-12 w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-12 text-base font-semibold text-slate-800 placeholder:text-slate-400 transition focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-500/15 sm:min-h-0 sm:py-2.5 sm:pr-10 sm:text-xs">
                             <button type="button" id="togglePasswordBtn" aria-label="Tampilkan atau sembunyikan kata sandi" class="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center text-slate-400 hover:text-slate-700 sm:right-3 sm:h-auto sm:w-auto sm:p-1">
                                 <i id="togglePasswordIcon" class="fa-regular fa-eye text-sm" aria-hidden="true"></i>
@@ -179,8 +179,8 @@
 
                     <!-- Ingat Saya -->
                     <div class="flex items-center pt-0.5">
-                        <label class="flex items-center gap-2.5 cursor-pointer select-none">
-                            <input type="checkbox" name="remember" class="w-4 h-4 rounded border-slate-300 text-[#0F2444] focus:ring-sky-500">
+                        <label class="flex cursor-pointer select-none items-center gap-2.5">
+                            <input type="checkbox" name="remember" class="h-4 w-4 rounded border-slate-300 text-[#0F2444] focus:ring-sky-500">
                             <span class="text-xs font-medium text-slate-600">Ingat sesi saya di perangkat ini</span>
                         </label>
                     </div>
@@ -194,12 +194,12 @@
 
                 @if ($canRegisterAdmin)
                     <template id="admin-registration-tab-template">
-                        <div id="admin-registration-tab" class="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 flex items-center justify-between gap-3">
+                        <div id="admin-registration-tab" class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
                             <div>
                                 <div class="text-xs font-bold text-slate-800">Belum memiliki akun Admin PKL?</div>
                                 <div class="text-[11px] text-slate-500">Daftarkan sekolah dan akun admin</div>
                             </div>
-                            <a href="{{ route('register') }}" class="shrink-0 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-800 shadow-2xs transition flex items-center gap-1.5">
+                            <a href="{{ route('register') }}" class="flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 shadow-2xs transition hover:bg-slate-100">
                                 <span>Daftar</span>
                                 <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
                             </a>
@@ -210,12 +210,12 @@
 
                 <!-- Info Kendala Kredensial -->
                 <div id="kendala-kredensial" class="hidden items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3.5 sm:flex">
-                    <div class="w-6 h-6 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5 text-xs">
+                    <div class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-100 text-xs text-amber-600">
                         <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
                     </div>
                     <div class="space-y-0.5">
                         <div class="text-xs font-bold text-slate-800">Kendala Kredensial?</div>
-                        <p class="text-[11px] text-slate-500 leading-relaxed">
+                        <p class="text-[11px] leading-relaxed text-slate-500">
                             Hubungi Staf Administrasi / Kurikulum Sekolah Anda untuk verifikasi nomor induk dan pemulihan akun.
                         </p>
                     </div>
@@ -229,13 +229,9 @@
             </div>
         </section>
 
- fitur-ui-siswa
-        <!-- PANEL KIRI: Logo di Kiri Atas + Animasi Siswa & Siswi SMK PPLG Berdiri Memegang Laptop (Navy) -->
-        <section aria-label="Portal Monitoring Vokasi untuk siswa SMK" class="relative order-1 flex min-h-[140px] flex-col justify-between overflow-hidden bg-gradient-to-b from-[#08264E] via-[#0E437A] to-[#0A5FA0] p-3 text-white sm:min-h-[380px] sm:p-8 lg:order-1 lg:min-h-[620px]">
-
-        <!-- PANEL KIRI: Logo di Kiri Atas + Animasi 3D Realistis Siswa & Siswi SMK -->
+        <!-- PANEL KIRI: Logo di Kiri Atas + Animasi Siswa & Siswi SMK PPLG Berdiri Memegang Laptop -->
         <section aria-label="Portal Monitoring Vokasi untuk siswa SMK" class="relative order-1 flex min-h-[160px] flex-col justify-between overflow-hidden bg-gradient-to-b from-[#08264E] via-[#0E437A] to-[#0A5FA0] p-3 text-white sm:min-h-[380px] sm:p-8 lg:order-1 lg:min-h-[620px]">
- main
+
             <!-- Cahaya Latar -->
             <div class="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rounded-full bg-sky-300/15 blur-3xl"></div>
             <div class="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-cyan-400/20 blur-3xl"></div>
@@ -245,17 +241,11 @@
                 @include('layouts.partials.brand', ['href' => route('login'), 'caption' => 'Portal Monitoring Vokasi'])
             </div>
 
-            <!-- Animasi Siswa & Siswi SMK PPLG Berdiri Memegang Laptop (Baju Navy, Layar Menghadap Siswa) -->
+            <!-- Animasi Siswa & Siswi SMK PPLG Berdiri Memegang Laptop -->
             <div class="relative z-10 my-auto flex flex-col items-center justify-center py-1 text-center sm:py-2">
- fitur-ui-siswa
                 <svg viewBox="0 0 480 350" role="img" aria-labelledby="smk-3d-title smk-3d-desc" class="w-full max-w-[96px] drop-shadow-2xl sm:max-w-[300px] lg:max-w-[385px]">
                     <title id="smk-3d-title">Animasi siswa dan siswi SMK PPLG berdiri sambil memegang laptop</title>
                     <desc id="smk-3d-desc">Ilustrasi siswa laki-laki dan siswi SMK jurusan Pengembangan Perangkat Lunak dan Gim (PPLG) berseragam navy berdiri sambil memegang laptop dengan layar menghadap siswa.</desc>
-
-                <svg viewBox="0 0 480 350" role="img" aria-labelledby="smk-3d-title smk-3d-desc" class="hidden w-full max-w-[96px] drop-shadow-2xl sm:block sm:max-w-[300px] lg:max-w-[385px]">
-                    <title id="smk-3d-title">Animasi 3D siswa dan siswi SMK dengan laptop</title>
-                    <desc id="smk-3d-desc">Ilustrasi 3D berproporsi remaja siswa laki-laki dan siswi SMK berseragam putih abu-abu bekerja dengan laptop di meja.</desc>
-main
                     <defs>
                         <!-- Shading Kulit 3D -->
                         <linearGradient id="skin3d" x1="0" y1="0" x2="1" y2="1">
@@ -285,7 +275,7 @@ main
                             <stop offset="100%" stop-color="#0F172A" />
                         </linearGradient>
 
-                        <!-- Shading Punggung Lid Laptop (menghadap siswa) -->
+                        <!-- Shading Punggung Lid Laptop -->
                         <linearGradient id="lidBack3d" x1="0" y1="0" x2="1" y2="1">
                             <stop offset="0%" stop-color="#1B3556" />
                             <stop offset="55%" stop-color="#0E2240" />
@@ -323,37 +313,28 @@ main
 
                     <!-- KARAKTER KIRI: Siswa SMK PPLG Laki-laki Berdiri Memegang Laptop -->
                     <g class="char-3d-left">
-                        <!-- Celana Panjang Seragam SMK (Berdiri) -->
                         <path d="M138 212 L142 308 L160 308 L162 220 Z" fill="url(#uniform3d)" />
                         <path d="M168 220 L172 308 L190 308 L188 212 Z" fill="url(#uniform3d)" />
                         <line x1="151" y1="220" x2="151" y2="305" stroke="#0F172A" stroke-width="1" opacity="0.4" />
                         <line x1="180" y1="220" x2="180" y2="305" stroke="#0F172A" stroke-width="1" opacity="0.4" />
-                        <!-- Sepatu -->
                         <ellipse cx="151" cy="312" rx="15" ry="6" fill="#0F172A" />
                         <ellipse cx="181" cy="312" rx="15" ry="6" fill="#0F172A" />
 
-                        <!-- Torso Baju Kejuruan PPLG Navy -->
                         <path d="M118 142 Q128 132 152 130 Q176 130 198 142 L204 218 L112 218 Z" fill="url(#shirt3d)" />
                         <path d="M180 134 Q194 138 198 142 L204 218 L186 218 Z" fill="#06122A" opacity="0.4" />
 
-                        <!-- Sabuk -->
                         <rect x="118" y="210" width="86" height="7" rx="2" fill="#0F172A" />
                         <rect x="155" y="210" width="12" height="7" rx="1.5" fill="#475569" />
 
-                        <!-- Kerah Baju (Putih Kontras) -->
                         <polygon points="148,130 162,148 176,130" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1" />
-                        <!-- Aksen Garis PPLG (cyan tipis di dada atas) -->
                         <rect x="138" y="150" width="48" height="2" rx="1" fill="#38BDF8" opacity="0.7" />
 
-                        <!-- Leher & Kepala Proporsional Remaja -->
                         <rect x="152" y="115" width="20" height="20" rx="7" fill="url(#skin3d)" />
                         <ellipse cx="162" cy="92" rx="26" ry="28" fill="url(#skin3d)" />
 
-                        <!-- Rambut Remaja Bervolume 3D -->
                         <path d="M134 88c-1-22 12-36 31-36 20 0 32 13 30 34-8-9-18-13-29-11-9 2-17 8-24 17-5-2-8-3-8-4z" fill="url(#hair3d)" />
                         <path d="M144 60c8-5 19-6 28-2" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" opacity="0.55" />
 
-                        <!-- Mata (mengarah ke bawah, melihat laptop) & Ekspresi Tenang -->
                         <ellipse cx="152" cy="99" rx="3" ry="2.4" fill="#FFFFFF" />
                         <ellipse cx="174" cy="99" rx="3" ry="2.4" fill="#FFFFFF" />
                         <circle cx="152" cy="100.5" r="1.8" fill="#0F172A" />
@@ -363,62 +344,45 @@ main
                         <path d="M147 90c3-2 6-2 9 0M170 90c3-2 6-2 9 0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" />
                         <path d="M158 113c3.5 3.2 7.5 3.2 11 0" fill="none" stroke="#9A3412" stroke-width="2" stroke-linecap="round" />
 
-                        <!-- Lengan Turun Menjangkau Sisi Laptop -->
                         <path d="M118 144 L108 175 L122 195 L138 195 L138 180 L128 165 L126 146 Z" fill="url(#shirt3d)" />
                         <path d="M198 144 L210 175 L196 195 L182 195 L182 180 L192 165 L194 146 Z" fill="url(#shirt3d)" />
 
-                        <!-- Punggung Lid Laptop (Layar Menghadap Siswa, Terlihat dari Belakang) -->
                         <polygon points="126,148 196,148 192,188 130,188" fill="url(#lidBack3d)" stroke="#2C4A75" stroke-width="1" />
                         <polyline points="129,151 193,151" fill="none" stroke="#3B5A85" stroke-width="1" opacity="0.6" />
-                        <!-- Logo Merek Timbul (tidak menyala) di Punggung Lid -->
                         <circle cx="161" cy="168" r="5" fill="#2C4A75" stroke="#1E3A5F" stroke-width="0.6" />
-                        <!-- Engsel Lid (garis tipis tempat lid menempel basis) -->
                         <line x1="130" y1="188" x2="192" y2="188" stroke="#475569" stroke-width="1.5" />
-                        <!-- Basis Laptop / Keyboard (Menonjol ke Bawah) -->
                         <polygon points="130,188 192,188 200,200 124,200" fill="url(#laptopBody3d)" />
-                        <!-- LED Daya Menyala (penanda laptop aktif; layar ada di sisi siswa) -->
                         <circle cx="161" cy="194" r="1.6" fill="#7DD3FC" class="screen-glow" />
 
-                        <!-- Tangan Memegang Sisi Basis Laptop -->
                         <circle cx="138" cy="192" r="7.5" fill="url(#skin3d)" class="hand-a" />
                         <circle cx="186" cy="192" r="7.5" fill="url(#skin3d)" class="hand-b" />
                     </g>
 
                     <!-- KARAKTER KANAN: Siswi SMK PPLG Berdiri Memegang Laptop -->
                     <g class="char-3d-right">
-                        <!-- Rambut Panjang Terurai di Belakang 3D -->
                         <path d="M298 92c0-22 14-36 32-36s32 14 32 36v128c0 6-4 10-10 10h-44c-6 0-10-4-10-10z" fill="url(#hair3d)" />
 
-                        <!-- Sepatu -->
                         <ellipse cx="321" cy="312" rx="14" ry="6" fill="#0F172A" />
                         <ellipse cx="346" cy="312" rx="14" ry="6" fill="#0F172A" />
 
-                        <!-- Kaki (Kulit) di Bawah Rok -->
                         <path d="M310 268 L314 308 L328 308 L330 275 Z" fill="url(#skin3d)" />
                         <path d="M338 275 L340 308 L354 308 L350 268 Z" fill="url(#skin3d)" />
 
-                        <!-- Rok Seragam SMK -->
                         <path d="M298 210 L362 210 L372 270 L288 270 Z" fill="url(#uniform3d)" />
                         <line x1="330" y1="210" x2="330" y2="270" stroke="#0F172A" stroke-width="1.5" />
 
-                        <!-- Torso Baju Kejuruan PPLG Navy -->
                         <path d="M288 142 Q298 132 322 130 Q346 130 366 142 L372 218 L282 218 Z" fill="url(#shirt3d)" />
                         <path d="M348 134 Q362 138 366 142 L372 218 L354 218 Z" fill="#06122A" opacity="0.4" />
 
-                        <!-- Kerah Baju (Putih Kontras) -->
                         <polygon points="318,130 332,148 346,130" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1" />
-                        <!-- Aksen Garis PPLG (cyan tipis di dada atas) -->
                         <rect x="308" y="150" width="48" height="2" rx="1" fill="#38BDF8" opacity="0.7" />
 
-                        <!-- Leher & Kepala Proporsional Remaja -->
                         <rect x="322" y="115" width="20" height="20" rx="7" fill="url(#skin3d)" />
                         <ellipse cx="332" cy="92" rx="26" ry="28" fill="url(#skin3d)" />
 
-                        <!-- Poni & Rambut Depan 3D -->
                         <path d="M304 92c1-22 13-36 30-36 17 0 28 14 27 36-8-9-18-13-28-11-10 2-19 8-29 14z" fill="url(#hair3d)" />
                         <path d="M312 62c8-4 18-5 26-2" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" opacity="0.5" />
 
-                        <!-- Mata (mengarah ke bawah, melihat laptop) & Senyum -->
                         <ellipse cx="322" cy="99" rx="3" ry="2.4" fill="#FFFFFF" />
                         <ellipse cx="344" cy="99" rx="3" ry="2.4" fill="#FFFFFF" />
                         <circle cx="322" cy="100.5" r="1.8" fill="#0F172A" />
@@ -428,23 +392,16 @@ main
                         <path d="M317 90c3-2 6-2 9 0M340 90c3-2 6-2 9 0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" />
                         <path d="M327 113c3.5 3 7.5 3 11 0" fill="none" stroke="#BE123C" stroke-width="2" stroke-linecap="round" />
 
-                        <!-- Lengan Turun Menjangkau Sisi Laptop -->
                         <path d="M288 144 L278 175 L292 195 L308 195 L308 180 L298 165 L296 146 Z" fill="url(#shirt3d)" />
                         <path d="M368 144 L378 175 L364 195 L350 195 L350 180 L360 165 L362 146 Z" fill="url(#shirt3d)" />
 
-                        <!-- Punggung Lid Laptop (Layar Menghadap Siswa, Terlihat dari Belakang) -->
                         <polygon points="296,148 366,148 362,188 300,188" fill="url(#lidBack3d)" stroke="#2C4A75" stroke-width="1" />
                         <polyline points="299,151 363,151" fill="none" stroke="#3B5A85" stroke-width="1" opacity="0.6" />
-                        <!-- Logo Merek Timbul (tidak menyala) di Punggung Lid -->
                         <circle cx="331" cy="168" r="5" fill="#2C4A75" stroke="#1E3A5F" stroke-width="0.6" />
-                        <!-- Engsel Lid (garis tipis tempat lid menempel basis) -->
                         <line x1="300" y1="188" x2="362" y2="188" stroke="#475569" stroke-width="1.5" />
-                        <!-- Basis Laptop / Keyboard (Menonjol ke Bawah) -->
                         <polygon points="300,188 362,188 370,200 294,200" fill="url(#laptopBody3d)" />
-                        <!-- LED Daya Menyala (penanda laptop aktif; layar ada di sisi siswa) -->
                         <circle cx="331" cy="194" r="1.6" fill="#7DD3FC" class="screen-glow" style="animation-delay: -1.1s" />
 
-                        <!-- Tangan Memegang Sisi Basis Laptop -->
                         <circle cx="308" cy="192" r="7.5" fill="url(#skin3d)" class="hand-b" />
                         <circle cx="356" cy="192" r="7.5" fill="url(#skin3d)" class="hand-a" />
                     </g>
@@ -489,17 +446,18 @@ main
         const tabTemplate = document.getElementById('admin-registration-tab-template');
 
         function updateAdminRegistrationTab() {
+            if (!roleSelect || !tabSlot || !tabTemplate) return;
             const isAdmin = roleSelect.value === 'admin';
             const tab = document.getElementById('admin-registration-tab');
 
             if (isAdmin && !tab) {
-                tabSlot.replaceChildren(tabTemplate.content.cloneNode(true));
+                tabSlot.appendChild(tabTemplate.content.cloneNode(true));
             } else if (!isAdmin && tab) {
                 tab.remove();
             }
         }
 
-        roleSelect.addEventListener('change', updateAdminRegistrationTab);
+        roleSelect?.addEventListener('change', updateAdminRegistrationTab);
         updateAdminRegistrationTab();
         @endif
     </script>
