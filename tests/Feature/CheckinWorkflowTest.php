@@ -13,7 +13,6 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
-
 class CheckinWorkflowTest extends TestCase
 {
     use RefreshDatabase;
@@ -105,5 +104,22 @@ class CheckinWorkflowTest extends TestCase
                 ->whereDate('tanggal', today())
                 ->count()
         );
+
+        $this->actingAs($studentUser)
+            ->from(route('siswa.checkin'))
+            ->post(route('siswa.checkin.store'), [
+                'status' => 'Hadir',
+                'kondisi' => 'baik',
+                'foto_selifie' => UploadedFile::fake()->createWithContent(
+                    'selfie.png',
+                    base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO7+ZJ8AAAAASUVORK5CYII='),
+                ),
+                'latitude' => 1.1301,
+                'longitude' => 104.0531,
+                'accuracy_meters' => 3,
+                'location_checked_at' => now()->timestamp,
+            ])
+            ->assertRedirect(route('siswa.checkin'))
+            ->assertSessionHasErrors(['latitude']);
     }
 }

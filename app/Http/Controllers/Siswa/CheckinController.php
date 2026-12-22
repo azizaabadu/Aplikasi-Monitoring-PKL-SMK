@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -270,6 +271,10 @@ class CheckinController extends Controller
 
     private function officeLocationForDudi(int $dudiId): ?object
     {
+        if (! Schema::hasTable('dudi_locations')) {
+            return null;
+        }
+
         return DB::table('dudi_locations')->where('dudi_id', $dudiId)->first();
     }
 
