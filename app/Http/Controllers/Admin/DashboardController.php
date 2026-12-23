@@ -94,8 +94,13 @@ class DashboardController extends Controller
             $logbookQuery->whereRaw('1 = 0');
         }
         $logbookToday = $logbookQuery->count();
-        $needsAttention = (clone $todayAbsensis)
-            ->whereIn('status', ['Izin', 'Sakit', 'Alfa'])
+        $attentionQuery = (clone $todayAbsensis)
+            ->where(function ($query): void {
+                $query->whereIn('status', ['Izin', 'Sakit', 'Alfa'])
+                    ->orWhereIn('kondisi', ['kurang_sehat', 'ada_kendala']);
+            });
+        $kendalaToday = (clone $attentionQuery)->count();
+        $needsAttention = $attentionQuery
             ->with([
                 'siswa:id,nama,kelas,jurusan,sekolah_id',
                 'siswa.penempatans' => fn ($query) => $query
@@ -107,7 +112,6 @@ class DashboardController extends Controller
             ->latest('updated_at')
             ->take(5)
             ->get();
-        $kendalaToday = $needsAttention->count();
         $rekapJurusan = Jurusan::query()->orderBy('nama_jurusan')->get()->map(function (Jurusan $jurusan) use ($periodeAktif): array {
             $total = Siswa::query()->where('jurusan', $jurusan->nama_jurusan)->count();
             $penempatanJurusan = Penempatan::query()

@@ -242,7 +242,11 @@
 
             <!-- Animasi Siswa & Siswi SMK PPLG Berdiri Memegang Laptop (Baju Navy, Layar Menghadap Siswa) -->
             <div class="relative z-10 my-auto flex flex-col items-center justify-center py-1 text-center sm:py-2">
+fitur-ui-siswa
                 <svg viewBox="0 0 480 350" role="img" aria-labelledby="smk-3d-title smk-3d-desc" class="w-full max-w-[96px] drop-shadow-2xl sm:max-w-[300px] lg:max-w-[385px]">
+
+                <svg viewBox="0 0 480 350" role="img" aria-labelledby="smk-3d-title smk-3d-desc" class="hidden w-full max-w-[96px] drop-shadow-2xl sm:block sm:max-w-[300px] lg:max-w-[385px]">
+                main
                     <title id="smk-3d-title">Animasi 3D siswa dan siswi SMK dengan laptop</title>
                     <desc id="smk-3d-desc">Ilustrasi 3D berproporsi remaja siswa laki-laki dan siswi SMK berseragam putih abu-abu bekerja dengan laptop di meja.</desc>
                     <defs>

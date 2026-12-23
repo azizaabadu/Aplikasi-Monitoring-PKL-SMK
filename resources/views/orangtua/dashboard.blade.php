@@ -35,6 +35,12 @@
                         <span class="text-slate-500">
                             Masa magang: {{ $penempatan->periodePkl->tanggal_mulai->translatedFormat('d M Y') }} – {{ $penempatan->periodePkl->tanggal_selesai->translatedFormat('d M Y') }}
                         </span>
+                    @endif
+                    @if ($penempatan)
+                        <span>·</span>
+                        <span class="text-slate-500">
+                            Hari kerja: {{ implode(', ', array_map(fn (int $hari): string => $namaHariMagang[$hari] ?? (string) $hari, $penempatan->hari_kerja ?? [1, 2, 3, 4, 5])) }}
+                        </span>
                         <span>·</span>
                         <span class="text-slate-500">Hari kerja: {{ collect($penempatan->hari_kerja ?? [1, 2, 3, 4, 5])->map(fn ($hari) => $namaHariMagang[$hari] ?? null)->filter()->implode(', ') }}</span>
                     @endif
@@ -64,7 +70,7 @@
             </div>
         </section>
 
-        <section aria-label="Ringkasan capaian" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section aria-label="Ringkasan capaian" class="grid gap-3 min-[360px]:grid-cols-2 xl:grid-cols-4">
             <a href="{{ route('orangtua.kehadiran') }}" aria-label="Lihat detail presensi {{ $siswa->nama }}" class="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">
                 <div class="flex items-start justify-between gap-3">
                     <div>

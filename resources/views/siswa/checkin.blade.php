@@ -105,7 +105,7 @@
         <div>
           <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Presensi & Kondisi Harian</div>
           <div class="text-xs font-bold text-slate-800 mt-0.5">
-            {{ $penempatanAktif?->dudi?->nama_dudi ?? $siswa->dudi->nama_dudi ?? 'Mitra belum ditetapkan' }}
+            {{ $penempatanAktif?->dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }}
           </div>
         </div>
         <div class="text-right">
@@ -284,13 +284,13 @@
           <div>
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Mitra DUDI / Industri</span>
             <span class="font-extrabold text-slate-900 text-sm">
-              {{ $penempatanAktif?->dudi?->nama_dudi ?? $siswa->dudi->nama_dudi ?? 'Mitra belum ditetapkan' }}
+              {{ $penempatanAktif?->dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }}
             </span>
           </div>
           <div>
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Alamat Kantor / Pabrik</span>
             <span class="font-medium text-slate-700 leading-relaxed">
-              {{ $penempatanAktif?->dudi?->alamat ?? $siswa->dudi->alamat ?? 'Alamat belum tersedia' }}
+              {{ $penempatanAktif?->dudi?->alamat ?? 'Alamat belum tersedia' }}
             </span>
           </div>
           <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200/60">
@@ -313,7 +313,7 @@
             <div>
               <span class="text-[10px] text-slate-400 font-bold uppercase block">Pembimbing Lapangan (DUDI)</span>
               <span class="font-bold text-slate-800">
-                {{ $penempatanAktif?->dudi?->pimpinan ?? $siswa->dudi->pimpinan ?? 'Belum ditetapkan' }}
+                {{ $penempatanAktif?->dudi?->pimpinan ?? 'Belum ditetapkan' }}
               </span>
             </div>
             <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center font-bold">
@@ -343,7 +343,7 @@
           </div>
           <div class="flex items-baseline justify-between gap-3">
             <strong class="text-xl font-black text-slate-900">{{ $attendanceRate }}%</strong>
-            <span class="text-[10px] text-slate-500">{{ $presentCount }} dari {{ $totalDays > 0 ? $totalDays : 1 }} hari tercatat</span>
+            <span class="text-[10px] text-slate-500">{{ $presentCount }} dari {{ $expectedWorkdays }} hari kerja</span>
           </div>
           <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
             <div class="h-full rounded-full bg-emerald-500" style="width: {{ min(100, $attendanceRate) }}%"></div>
@@ -400,7 +400,7 @@
         <i class="fa-solid fa-list-check text-sky-600"></i>
         Riwayat Presensi & Kondisi Harian Siswa
       </h3>
-      <span class="text-xs font-bold text-slate-500">{{ $totalDays }} Catatan Tersimpan</span>
+      <span class="text-xs font-bold text-slate-500">{{ $attendanceHistory->total() }} Catatan Tersimpan</span>
     </div>
 
     <div class="overflow-x-auto">

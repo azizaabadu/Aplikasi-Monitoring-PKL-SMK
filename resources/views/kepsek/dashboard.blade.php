@@ -99,7 +99,7 @@
 
         <!-- Kiri (7 Kolom): Sebaran Ketercapaian Penempatan per Jurusan -->
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                 <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
                     <i class="fa-solid fa-chart-column text-amber-600"></i>
                     Ketercapaian Penempatan per Jurusan
@@ -160,7 +160,7 @@
                                 {{ ucfirst(str_replace('_', ' ', $absen->kondisi)) }}
                             </span>
                         </div>
-                        <p class="text-[11px] text-slate-500">{{ $absen->siswa->dudi->nama_dudi ?? 'Mitra PKL' }} • Catatan: {{ $absen->catatan ?? '-' }}</p>
+                        <p class="text-[11px] text-slate-500">{{ $absen->siswa?->penempatans?->first()?->dudi?->nama_dudi ?? 'Mitra PKL' }} • Catatan: {{ $absen->catatan ?? '-' }}</p>
                     </div>
                 @empty
                     <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200 text-center text-xs text-emerald-800 font-semibold">

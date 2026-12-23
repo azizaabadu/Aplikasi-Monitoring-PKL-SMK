@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -16,8 +17,8 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CheckinController extends Controller
 {
+    private const GEOFENCE_RADIUS_METERS = 15;
     private const GEOFENCE_RADIUS_METERS = 100;
-
     public function index(Request $request): View
     {
         $user = $request->user();
@@ -43,22 +44,34 @@ class CheckinController extends Controller
         $today = now()->toDateString();
         $todayCheckin = $siswa ? Absensi::query()
             ->where('siswa_id', $siswa->id)
-            ->where('tanggal', $today)
+            ->whereDate('tanggal', $today)
             ->first() : null;
 
         $monthStart = now()->startOfMonth();
         $attendanceThisMonth = $siswa ? Absensi::query()
             ->where('siswa_id', $siswa->id)
-            ->whereBetween('tanggal', [$monthStart->toDateString(), $monthStart->copy()->endOfMonth()->toDateString()])
+            ->whereDate('tanggal', '>=', $monthStart)
+            ->whereDate('tanggal', '<=', $monthStart->copy()->endOfMonth())
             ->orderByDesc('tanggal')
             ->get() : collect();
+        $attendanceHistory = Absensi::query()
+            ->where('siswa_id', $siswa?->id ?? 0)
+            ->orderByDesc('tanggal')
+            ->paginate(10, ['*'], 'presensi_page');
         $attendanceQuery = Absensi::query()->where('siswa_id', $siswa?->id ?? 0);
+        $startDate = $penempatanAktif?->periodePkl?->tanggal_mulai;
+        $endDate = $penempatanAktif?->periodePkl?->tanggal_selesai;
+
+        if ($startDate && $endDate) {
+            $attendanceQuery->whereDate('tanggal', '>=', $startDate)
+                ->whereDate('tanggal', '<=', min($endDate->toDateString(), $today));
+        } else {
+            $attendanceQuery->whereRaw('1 = 0');
+        }
+
         $presentCount = (clone $attendanceQuery)->where('status', 'Hadir')->count();
         $permitCount = (clone $attendanceQuery)->whereIn('status', ['Izin', 'Sakit'])->count();
         $totalDays = (clone $attendanceQuery)->count();
-        $attendanceHistory = (clone $attendanceQuery)
-            ->orderByDesc('tanggal')
-            ->paginate(10, ['*'], 'presensi_page');
 
         // Kalender
         $attendanceByDate = $attendanceThisMonth->keyBy(
@@ -85,9 +98,6 @@ class CheckinController extends Controller
         }
 
         $expectedWorkdays = 0;
-        $startDate = $penempatanAktif?->periodePkl?->tanggal_mulai;
-        $endDate = $penempatanAktif?->periodePkl?->tanggal_selesai;
-
         if ($startDate && $startDate->lte(now()->startOfDay())) {
             $lastExpectedDate = $endDate && $endDate->lt(now()->startOfDay())
                 ? $endDate
@@ -115,6 +125,7 @@ class CheckinController extends Controller
             'permitCount',
             'totalDays',
             'attendanceRate',
+            'expectedWorkdays',
             'hariKerja',
             'isHariKerja'
         ));
@@ -136,6 +147,16 @@ class CheckinController extends Controller
             'status' => ['required', 'in:Hadir,Izin,Sakit'],
             'kondisi' => ['required', 'in:baik,kurang_sehat,ada_kendala'],
             'catatan' => ['nullable', 'string', 'max:500'],
+            'foto_selifie' => ['nullable', 'required_with:latitude,longitude,accuracy_meters,location_checked_at', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'latitude' => ['nullable', 'required_with:foto_selifie,longitude,accuracy_meters,location_checked_at', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'required_with:foto_selifie,latitude,accuracy_meters,location_checked_at', 'numeric', 'between:-180,180'],
+            'accuracy_meters' => ['nullable', 'required_with:foto_selifie,latitude,longitude,location_checked_at', 'numeric', 'min:0', 'max:10000'],
+            'location_checked_at' => ['nullable', 'required_with:foto_selifie,latitude,longitude,accuracy_meters', 'integer'],
+        ], [
+            'status.required' => 'Pilih status kehadiran Anda hari ini.',
+            'kondisi.required' => 'Pilih kondisi fisik/keadaan Anda hari ini.',
+            'foto_selifie.required_with' => 'Ambil foto selfie melalui kamera sebelum menyimpan presensi Hadir.',
+
             'foto_selifie' => ['required_if:status,Hadir', 'nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
             'latitude' => ['required_if:status,Hadir', 'nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['required_if:status,Hadir', 'nullable', 'numeric', 'between:-180,180'],
@@ -159,6 +180,13 @@ class CheckinController extends Controller
 
         $locationText = $penempatanAktif?->dudi?->nama_dudi ?? 'Lokasi PKL';
 
+        $hasLocationData = $request->hasFile('foto_selifie')
+            || $request->has('latitude')
+            || $request->has('longitude')
+            || $request->has('accuracy_meters')
+            || $request->has('location_checked_at');
+
+        if ($validated['status'] === 'Hadir' && $hasLocationData) {
         if ($validated['status'] === 'Hadir') {
             $location = $this->validateAttendanceLocation($validated, $penempatanAktif?->dudi_id);
             $locationText = sprintf(
@@ -174,7 +202,7 @@ class CheckinController extends Controller
         $nowTime = now()->format('H:i:s');
         $todayAttendance = Absensi::query()
             ->where('siswa_id', $siswa->id)
-            ->where('tanggal', $today)
+            ->whereDate('tanggal', $today)
             ->first();
         $previousSelfiePath = $todayAttendance?->foto_selifie;
         $selfiePath = $request->hasFile('foto_selifie')
@@ -267,6 +295,11 @@ class CheckinController extends Controller
 
     private function officeLocationForDudi(int $dudiId): ?object
     {
+        if (! Schema::hasTable('dudi_locations')) {
+            return null;
+        }
+
+
         $officeLocation = DB::table('dudi_locations')->where('dudi_id', $dudiId)->first();
 
         if ($officeLocation) {

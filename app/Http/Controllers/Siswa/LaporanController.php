@@ -20,10 +20,7 @@ class LaporanController extends Controller
     public function index(Request $request, PenilaianFinalCalculator $calculator): View
     {
         $siswa = $request->user()->siswa()->first();
-        $penempatanTerbaru = $siswa
-            ? $siswa->penempatans()->with(['periodePkl', 'dudi'])->latest('id')->first()
-            : null;
-        $penempatan = $penempatanTerbaru?->status === 'disetujui' ? $penempatanTerbaru : null;
+        $penempatan = $siswa ? $this->approvedPlacement($siswa) : null;
         $periodePkl = $penempatan?->periodePkl;
         $approvedLogbooksCount = $siswa && $periodePkl
             ? $this->approvedLogbooksQuery($siswa, $periodePkl)->count()
@@ -31,7 +28,8 @@ class LaporanController extends Controller
         $recentLogbooks = $siswa && $periodePkl
             ? Jurnal::query()
                 ->where('siswa_id', $siswa->id)
-                ->whereBetween('tanggal', [$periodePkl->tanggal_mulai, $periodePkl->tanggal_selesai])
+                ->whereDate('tanggal', '>=', $periodePkl->tanggal_mulai)
+                ->whereDate('tanggal', '<=', $periodePkl->tanggal_selesai)
                 ->orderByDesc('tanggal')
                 ->orderByDesc('id')
                 ->limit(8)
@@ -41,14 +39,16 @@ class LaporanController extends Controller
             ? Jurnal::query()
                 ->where('siswa_id', $siswa->id)
                 ->where('is_draft', false)
-                ->whereBetween('tanggal', [$periodePkl->tanggal_mulai, $periodePkl->tanggal_selesai])
+                ->whereDate('tanggal', '>=', $periodePkl->tanggal_mulai)
+                ->whereDate('tanggal', '<=', $periodePkl->tanggal_selesai)
                 ->count()
             : 0;
         $draftLogbooksCount = $siswa && $periodePkl
             ? Jurnal::query()
                 ->where('siswa_id', $siswa->id)
                 ->where('is_draft', true)
-                ->whereBetween('tanggal', [$periodePkl->tanggal_mulai, $periodePkl->tanggal_selesai])
+                ->whereDate('tanggal', '>=', $periodePkl->tanggal_mulai)
+                ->whereDate('tanggal', '<=', $periodePkl->tanggal_selesai)
                 ->count()
             : 0;
         $nilaiDirilis = $periodePkl !== null && $periodePkl->nilai_dirilis_at !== null;
@@ -70,8 +70,6 @@ class LaporanController extends Controller
                 ->whereNotNull('catatan_pembimbing')
                 ->first()
             : null;
-        $penempatanMenungguPersetujuan = in_array($penempatanTerbaru?->status, ['menunggu_dudi', 'menunggu_persetujuan'], true);
-        $penempatanDitolak = $penempatanTerbaru?->status === 'ditolak';
         $logbookSelesai = $submittedLogbooksCount > 0 && $submittedLogbooksCount === $approvedLogbooksCount;
         $persentaseLogbookDisetujui = $submittedLogbooksCount > 0
             ? (int) round($approvedLogbooksCount / $submittedLogbooksCount * 100)
@@ -148,7 +146,8 @@ class LaporanController extends Controller
                 'progress' => $penilaiSudahMengisi->contains('Industri') ? 100 : 0,
                 'description' => 'Penilaian pembimbing DUDI.',
             ],
-            [
+            [ 
+              fitur-ui-siswa
                 'title' => 'Presentasi Laporan PKL',
                 'icon' => 'fa-person-chalkboard',
                 'href' => null,
@@ -161,7 +160,16 @@ class LaporanController extends Controller
                 'description' => $presentasiTerjadwal
                     ? trim(($periodePkl->presentasi_lokasi ?? 'Lokasi belum ditentukan')
                         .($periodePkl->catatan_presentasi ? ' · '.$periodePkl->catatan_presentasi : ''))
-                    : 'Sekolah belum menetapkan jadwal presentasi untuk periode ini.',
+                    : 'Sekolah belum menetapkan jadwal presentasi untuk periode ini.'
+                'title' => 'Rekap Nilai Akhir',
+                'icon' => 'fa-award',
+                'href' => route('siswa.laporan').'#rekap-nilai',
+                'status' => $nilaiFinalTersedia ? 'selesai' : 'proses',
+                'status_label' => $nilaiFinalTersedia ? 'Selesai' : 'Menunggu',
+                'metric' => $nilaiFinalTersedia ? 'Nilai tersedia' : 'Menunggu rilis nilai',
+                'progress' => $nilaiFinalTersedia ? 100 : 0,
+                'description' => 'Rekap berdasarkan penilaian pada periode PKL ini.',
+             main
             ],
         ];
         $overallProgress = (int) round(collect($statusCards)->sum('progress') / count($statusCards));
@@ -249,6 +257,14 @@ class LaporanController extends Controller
             ->where('status', 'disetujui')
             ->with(['periodePkl', 'dudi'])
             ->latest('id')
+            ->get()
+            ->sortBy(fn (Penempatan $penempatan): int => match ($penempatan->periodePkl?->status) {
+                'berjalan' => 0,
+                'pengajuan' => 1,
+                'persiapan' => 2,
+                'penilaian' => 3,
+                default => 4,
+            })
             ->first();
     }
 
@@ -266,7 +282,8 @@ class LaporanController extends Controller
             ->where('siswa_id', $siswa->id)
             ->where('is_draft', false)
             ->where('status', 'Disetujui')
-            ->whereBetween('tanggal', [$periodePkl->tanggal_mulai, $periodePkl->tanggal_selesai])
+            ->whereDate('tanggal', '>=', $periodePkl->tanggal_mulai)
+            ->whereDate('tanggal', '<=', $periodePkl->tanggal_selesai)
             ->orderByDesc('tanggal')
             ->orderByDesc('created_at');
     }
