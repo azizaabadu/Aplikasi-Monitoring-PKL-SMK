@@ -146,8 +146,7 @@ class LaporanController extends Controller
                 'progress' => $penilaiSudahMengisi->contains('Industri') ? 100 : 0,
                 'description' => 'Penilaian pembimbing DUDI.',
             ],
-            [ 
-              fitur-ui-siswa
+            [
                 'title' => 'Presentasi Laporan PKL',
                 'icon' => 'fa-person-chalkboard',
                 'href' => null,
@@ -160,16 +159,7 @@ class LaporanController extends Controller
                 'description' => $presentasiTerjadwal
                     ? trim(($periodePkl->presentasi_lokasi ?? 'Lokasi belum ditentukan')
                         .($periodePkl->catatan_presentasi ? ' · '.$periodePkl->catatan_presentasi : ''))
-                    : 'Sekolah belum menetapkan jadwal presentasi untuk periode ini.'
-                'title' => 'Rekap Nilai Akhir',
-                'icon' => 'fa-award',
-                'href' => route('siswa.laporan').'#rekap-nilai',
-                'status' => $nilaiFinalTersedia ? 'selesai' : 'proses',
-                'status_label' => $nilaiFinalTersedia ? 'Selesai' : 'Menunggu',
-                'metric' => $nilaiFinalTersedia ? 'Nilai tersedia' : 'Menunggu rilis nilai',
-                'progress' => $nilaiFinalTersedia ? 100 : 0,
-                'description' => 'Rekap berdasarkan penilaian pada periode PKL ini.',
-             main
+                    : 'Sekolah belum menetapkan jadwal presentasi untuk periode ini.',
             ],
         ];
         $overallProgress = (int) round(collect($statusCards)->sum('progress') / count($statusCards));

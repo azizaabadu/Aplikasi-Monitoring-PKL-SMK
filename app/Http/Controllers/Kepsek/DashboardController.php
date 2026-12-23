@@ -75,7 +75,6 @@ class DashboardController extends Controller
         $sakitToday = $todayAbsensis->where('status', 'Sakit')->count();
 
         // Siswa yang melaporkan kendala atau sakit hari ini (PRD K1 monitoring)
-        $kendalaToday = Absensi::with(['siswa.penempatans' => fn ($query) => $query->where('status', 'disetujui')->where('periode_pkl_id', $periodeAktif?->id)->latest('id')->limit(1)->with('dudi:id,nama_dudi'), 'siswa.guru'])
         $kendalaToday = Absensi::with(['siswa.dudi', 'siswa.guru'])
             ->whereDate('tanggal', $today)
             ->whereIn('kondisi', ['kurang_sehat', 'ada_kendala'])

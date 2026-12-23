@@ -45,10 +45,6 @@ class DashboardController extends Controller
         $placement = $siswa?->penempatans()
             ->where('status', 'disetujui')
             ->with(['periodePkl', 'dudi:id,nama_dudi'])
-        $siswa = $request->user()->siswa()->with('dudi')->first();
-        $placement = $siswa?->penempatans()
-            ->where('status', 'disetujui')
-            ->with('periodePkl')
             ->latest('id')
             ->first();
         $periodePkl = $placement?->periodePkl;
@@ -65,7 +61,6 @@ class DashboardController extends Controller
 
         return view('siswa.penilaian', compact(
             'siswa', 'penilaians', 'periodePkl', 'nilaiDirilis', 'nilaiAkhir', 'sertifikats', 'placement'
-            'siswa', 'penilaians', 'periodePkl', 'nilaiDirilis', 'nilaiAkhir', 'sertifikats'
         ));
     }
 
@@ -93,23 +88,6 @@ class DashboardController extends Controller
             ->whereIn('status', ['menunggu_dudi', 'menunggu_persetujuan'])
             ->sortByDesc('id')
             ->first();
-        return view('siswa.pengaturan', compact('user', 'siswa', 'penempatanAktif', 'penempatanDalamProses'));
-    }
-
-    public function updatePassword(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', Password::min(8)],
-        ], [
-            'current_password.current_password' => 'Kata sandi saat ini tidak sesuai.',
-            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
-            'password.min' => 'Kata sandi baru minimal 8 karakter.',
-        ]);
-
-        $request->user()->update(['password' => Hash::make($validated['password'])]);
-
-        return to_route('siswa.pengaturan')->with('status', 'Kata sandi berhasil diperbarui.');
 
         return view('siswa.pengaturan', compact('user', 'siswa', 'penempatanAktif', 'penempatanDalamProses'));
     }
@@ -128,7 +106,6 @@ class DashboardController extends Controller
         $request->user()->update(['password' => Hash::make($validated['password'])]);
 
         return to_route('siswa.pengaturan')->with('status', 'Kata sandi berhasil diperbarui.');
-
     }
 
     public function __invoke(Request $request): View|RedirectResponse
