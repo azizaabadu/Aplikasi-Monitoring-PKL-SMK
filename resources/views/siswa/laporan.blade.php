@@ -23,6 +23,35 @@
         <div role="alert" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">Profil siswa belum terhubung ke akun ini. Hubungi admin sekolah agar data dapat ditautkan.</div>
     @endif
 
+    <section aria-labelledby="bab1-title" class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-cyan-100 bg-cyan-50/60 p-4 shadow-sm sm:p-5">
+        <div class="flex min-w-0 items-start gap-3">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-cyan-700 shadow-sm" aria-hidden="true"><i class="fa-solid fa-file-pen"></i></span>
+            <div>
+                <h2 id="bab1-title" class="text-sm font-black text-slate-900">Pelacakan Penyusunan Bab I</h2>
+                @if ($penempatan?->bab1_started_at)
+                    <p class="mt-1 text-xs text-slate-600">Mulai dicatat pada <time datetime="{{ $penempatan->bab1_started_at->toIso8601String() }}" class="font-extrabold text-slate-800">{{ $penempatan->bab1_started_at->format('d/m/Y H:i') }} WIB</time>.</p>
+                @elseif ($penempatan)
+                    <p class="mt-1 text-xs text-slate-600">Waktu mulai akan tercatat saat Anda menekan tombol.</p>
+                @else
+                    <p class="mt-1 text-xs text-slate-600">Pelacakan tersedia setelah penempatan PKL disetujui.</p>
+                @endif
+            </div>
+        </div>
+        @if ($penempatan && ! $penempatan->bab1_started_at)
+            <form method="POST" action="{{ route('siswa.laporan.bab1.start') }}">
+                @csrf
+                <button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#13294B] px-4 py-2 text-xs font-extrabold text-white transition hover:bg-[#1E3F73]">
+                    <i class="fa-solid fa-play" aria-hidden="true"></i>
+                    Mulai menyusun Bab I
+                </button>
+            </form>
+        @elseif (! $penempatan)
+            <span class="rounded-full bg-amber-100 px-3 py-1.5 text-xs font-extrabold text-amber-800">Menunggu penempatan</span>
+        @else
+            <span class="rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-extrabold text-emerald-800">Sudah dimulai</span>
+        @endif
+    </section>
+
     @php
         $activeStage = collect($statusCards)->search(fn (array $card): bool => $card['status'] !== 'selesai');
         $currentStage = $activeStage === false ? count($statusCards) : $activeStage + 1;

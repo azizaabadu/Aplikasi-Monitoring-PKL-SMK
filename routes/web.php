@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\DudiController;
 use App\Http\Controllers\Admin\DudiFeedbackController;
 use App\Http\Controllers\Admin\DudiKuotaController;
 use App\Http\Controllers\Admin\ExportController as AdminExportController;
+use App\Http\Controllers\Admin\JadwalPresentasiController;
 use App\Http\Controllers\Admin\MitraDudiController;
 use App\Http\Controllers\Admin\PemberitahuanController;
 use App\Http\Controllers\Admin\PenempatanController;
@@ -101,6 +102,8 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::delete('/akun-pembimbing-dudi/{dudi}/users/{user}', [DudiAccountController::class, 'detach'])->name('dudi-accounts.detach');
         Route::get('/umpan-balik-dudi', [DudiFeedbackController::class, 'index'])->name('feedback');
         Route::get('/monitoring-pembimbing', [AdminDashboardController::class, 'monitoringPembimbing'])->name('monitoring-pembimbing');
+        Route::get('/jadwal-presentasi', [JadwalPresentasiController::class, 'index'])->name('jadwal-presentasi');
+        Route::post('/jadwal-presentasi', [JadwalPresentasiController::class, 'update'])->name('jadwal-presentasi.update');
         Route::get('/manajemen-siswa', [PenempatanController::class, 'manage'])->name('manajemen-siswa');
         Route::post('/manajemen-siswa/guru', [PenempatanController::class, 'assignGuru'])->name('penempatan.assign-guru');
         Route::post('/manajemen-siswa/pindah-dudi', [PenempatanController::class, 'moveDudi'])->name('penempatan.pindah-dudi');
@@ -215,6 +218,7 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::get('/penempatan', [SiswaDashboardController::class, 'penempatan'])->name('penempatan');
         Route::get('/penilaian', [SiswaDashboardController::class, 'penilaian'])->name('penilaian');
         Route::get('/laporan', [SiswaLaporanController::class, 'index'])->name('laporan');
+        Route::post('/laporan/bab-i/mulai', [SiswaLaporanController::class, 'startChapterOne'])->name('laporan.bab1.start');
         Route::get('/laporan/logbook.csv', [SiswaLaporanController::class, 'exportLogbooks'])->name('laporan.logbook');
         Route::get('/laporan/nilai.csv', [SiswaLaporanController::class, 'exportGrades'])->name('laporan.nilai');
         Route::get('/pengaturan', [SiswaDashboardController::class, 'pengaturan'])->name('pengaturan');
