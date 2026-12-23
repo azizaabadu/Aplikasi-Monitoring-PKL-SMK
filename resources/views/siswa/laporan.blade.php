@@ -29,7 +29,7 @@
                 <h2 id="progress-laporan-title" class="text-base font-black text-slate-900">Alur Tahapan Laporan Akhir PKL</h2>
                 <p class="mt-1 text-xs text-slate-500">Progres mengikuti logbook dan penilaian yang tercatat untuk periode Anda.</p>
             </div>
-            <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-700">Progres {{ $siswa?->nama ?? 'Siswa' }}</span>
+            <span class="rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs font-extrabold text-emerald-700">{{ $overallProgress }}% Tercapai</span>
         </div>
 
         <div class="grid items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -48,9 +48,9 @@
                     };
                 @endphp
                 @if ($card['href'])
-                    <a href="{{ $card['href'] }}" aria-label="{{ $card['title'] }} — {{ $cardStyle['label'] }}. {{ $card['description'] }}" class="group flex min-h-52 flex-col rounded-xl border p-4 transition hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 {{ $cardSurface }}">
+                    <a href="{{ $card['href'] }}" aria-label="{{ $card['title'] }} — {{ $cardStyle['label'] }}. {{ $card['description'] }}" class="group flex min-h-44 flex-col rounded-xl border p-3.5 transition hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:p-4 {{ $cardSurface }}">
                 @else
-                    <article aria-label="{{ $card['title'] }} — {{ $cardStyle['label'] }}. {{ $card['description'] }}" class="flex min-h-52 flex-col rounded-xl border p-4 {{ $cardSurface }}">
+                    <article aria-label="{{ $card['title'] }} — {{ $cardStyle['label'] }}. {{ $card['description'] }}" class="flex min-h-44 flex-col rounded-xl border p-3.5 sm:p-4 {{ $cardSurface }}">
                 @endif
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
@@ -59,10 +59,10 @@
                         </div>
                         <span class="shrink-0 rounded-full px-2 py-1 text-[10px] font-extrabold {{ $cardStyle['badge'] }}">{{ $cardStyle['label'] }}</span>
                     </div>
-                    <h3 class="mt-3 min-h-10 text-sm font-black leading-snug text-slate-900">{{ $card['title'] }}</h3>
-                    <p class="mt-2 line-clamp-2 min-h-10 text-sm font-black leading-snug text-slate-900">{{ $card['metric'] }}</p>
-                    <p class="line-clamp-2 min-h-9 text-xs leading-relaxed text-slate-500">{{ $card['description'] }}</p>
-                    <div class="mt-auto flex items-center gap-2 pt-4">
+                    <h3 class="mt-3 text-[13px] font-black leading-5 text-slate-900 sm:text-sm">{{ $card['title'] }}</h3>
+                    <p class="mt-1.5 line-clamp-1 text-xs font-extrabold leading-5 text-slate-800">{{ $card['metric'] }}</p>
+                    <p class="mt-1 line-clamp-2 min-h-8 text-[11px] leading-4 text-slate-500 sm:text-xs">{{ $card['description'] }}</p>
+                    <div class="mt-auto flex items-center gap-2 pt-3">
                         <div class="h-1 flex-1 overflow-hidden rounded-full bg-white/90"><div class="h-full rounded-full {{ $cardStyle['bar'] }} transition-[width]" style="width: {{ $card['progress'] }}%"></div></div>
                         <span class="text-xs font-bold text-slate-500">{{ $card['progress'] }}%</span>
                     </div>

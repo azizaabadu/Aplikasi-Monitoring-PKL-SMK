@@ -155,11 +155,12 @@ class LaporanController extends Controller
                 'description' => 'Rekap berdasarkan penilaian pada periode PKL ini.',
             ],
         ];
+        $overallProgress = (int) round(collect($statusCards)->sum('progress') / count($statusCards));
 
         return view('siswa.laporan', compact(
             'siswa', 'penempatan', 'periodePkl', 'approvedLogbooksCount', 'penilaians', 'nilaiDirilis', 'nilaiFinalTersedia', 'nilaiAkhir',
             'submittedLogbooksCount', 'draftLogbooksCount', 'recentLogbooks', 'nilaiIndustri', 'nilaiGuru', 'statusCards',
-            'latestSupervisorNote', 'requirements', 'scoreCards'
+            'latestSupervisorNote', 'requirements', 'scoreCards', 'overallProgress'
         ));
     }
 
