@@ -9,6 +9,7 @@ use App\Models\PeriodePkl;
 use App\Models\Siswa;
 use App\Support\PenilaianFinalCalculator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -105,6 +106,7 @@ class LaporanController extends Controller
             ['label' => 'Laporan Guru', 'score' => $nilaiGuru?->nilai_teknis],
         ];
 
+        $presentasiTerjadwal = $periodePkl?->presentasi_at !== null;
         $statusCards = [
             [
                 'title' => 'Penyusunan Laporan PKL',
@@ -144,7 +146,21 @@ class LaporanController extends Controller
                 'progress' => $penilaiSudahMengisi->contains('Industri') ? 100 : 0,
                 'description' => 'Penilaian pembimbing DUDI.',
             ],
-            [
+            [ 
+              fitur-ui-siswa
+                'title' => 'Presentasi Laporan PKL',
+                'icon' => 'fa-person-chalkboard',
+                'href' => null,
+                'status' => $presentasiTerjadwal ? 'proses' : 'belum',
+                'status_label' => $presentasiTerjadwal ? 'Terjadwal' : 'Belum dijadwalkan',
+                'metric' => $presentasiTerjadwal
+                    ? $periodePkl->presentasi_at->format('d/m/Y H:i').' WIB'
+                    : 'Jadwal belum tersedia',
+                'progress' => $presentasiTerjadwal ? 100 : 0,
+                'description' => $presentasiTerjadwal
+                    ? trim(($periodePkl->presentasi_lokasi ?? 'Lokasi belum ditentukan')
+                        .($periodePkl->catatan_presentasi ? ' · '.$periodePkl->catatan_presentasi : ''))
+                    : 'Sekolah belum menetapkan jadwal presentasi untuk periode ini.'
                 'title' => 'Rekap Nilai Akhir',
                 'icon' => 'fa-award',
                 'href' => route('siswa.laporan').'#rekap-nilai',
@@ -153,6 +169,7 @@ class LaporanController extends Controller
                 'metric' => $nilaiFinalTersedia ? 'Nilai tersedia' : 'Menunggu rilis nilai',
                 'progress' => $nilaiFinalTersedia ? 100 : 0,
                 'description' => 'Rekap berdasarkan penilaian pada periode PKL ini.',
+             main
             ],
         ];
         $overallProgress = (int) round(collect($statusCards)->sum('progress') / count($statusCards));
@@ -162,6 +179,22 @@ class LaporanController extends Controller
             'submittedLogbooksCount', 'draftLogbooksCount', 'recentLogbooks', 'nilaiIndustri', 'nilaiGuru', 'statusCards',
             'latestSupervisorNote', 'requirements', 'scoreCards', 'overallProgress'
         ));
+    }
+
+    public function startChapterOne(Request $request): RedirectResponse
+    {
+        $siswa = $request->user()->siswa()->firstOrFail();
+        $penempatanTerbaru = $siswa->penempatans()->latest('id')->first();
+        $penempatan = $penempatanTerbaru?->status === 'disetujui' ? $penempatanTerbaru : null;
+
+        abort_unless($penempatan?->periodePkl, 404, 'Belum ada penempatan yang disetujui.');
+
+        Penempatan::query()
+            ->whereKey($penempatan->id)
+            ->whereNull('bab1_started_at')
+            ->update(['bab1_started_at' => now()]);
+
+        return to_route('siswa.laporan')->with('status', 'Waktu mulai Bab I berhasil dicatat.');
     }
 
     public function exportLogbooks(Request $request): StreamedResponse
