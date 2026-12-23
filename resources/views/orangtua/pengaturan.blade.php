@@ -36,6 +36,11 @@
                         <h3 class="font-bold text-slate-900">{{ $siswa->nama }}</h3>
                         <p class="mt-1 text-sm text-slate-600">NIS {{ $siswa->nis }} <span class="px-1">·</span> {{ $siswa->kelas }} {{ $siswa->jurusan }}</p>
                         <dl class="mt-3 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+                            <div><dt class="font-semibold text-slate-500">Guru pembimbing</dt><dd class="mt-0.5 text-slate-800">{{ $siswa->guru?->user?->name ?? $siswa->guru?->nama ?? 'Belum ditetapkan' }}</dd></div>
+                            <div><dt class="font-semibold text-slate-500">Mitra PKL</dt><dd class="mt-0.5 text-slate-800">{{ $anak['penempatan_aktif']?->dudi?->nama_dudi ?? $siswa->dudi?->nama_dudi ?? 'Belum ditetapkan' }}</dd></div>
+                            @if ($anak['penempatan_aktif']?->periodePkl)
+                                <div><dt class="font-semibold text-slate-500">Periode PKL</dt><dd class="mt-0.5 text-slate-800">{{ $anak['penempatan_aktif']->periodePkl->tahun_ajaran }}</dd></div>
+                            @endif
                             <div><dt class="font-semibold text-slate-500">Nama ayah</dt><dd class="mt-0.5 text-slate-800">{{ $profile->nama_ayah ?: 'Belum tercatat' }}</dd></div>
                             <div><dt class="font-semibold text-slate-500">Nama ibu</dt><dd class="mt-0.5 text-slate-800">{{ $profile->nama_ibu ?: 'Belum tercatat' }}</dd></div>
                             <div><dt class="font-semibold text-slate-500">Nama wali</dt><dd class="mt-0.5 text-slate-800">{{ $profile->nama_wali ?: 'Belum tercatat' }}</dd></div>

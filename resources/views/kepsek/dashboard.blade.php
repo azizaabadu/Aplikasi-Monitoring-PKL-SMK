@@ -220,6 +220,11 @@
                 </tbody>
             </table>
         </div>
+        @if ($recentPenempatans->hasPages())
+            <div class="border-t border-slate-100 p-4">
+                {{ $recentPenempatans->links('shared.partials.numbered-pagination') }}
+            </div>
+        @endif
     </div>
 
 </div>

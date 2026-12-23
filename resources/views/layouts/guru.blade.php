@@ -18,6 +18,7 @@
             <div class="flex min-h-0 flex-1 flex-col gap-6 p-5">
                 <!-- Brand / Logo -->
                 @include('layouts.partials.brand', ['href' => route('guru.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
+                <div class="mx-1 border-b border-slate-700/80" aria-hidden="true"></div>
 
                 <!-- Navigasi Menu Sesuai Desain -->
                <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto text-xs font-semibold">
@@ -27,7 +28,7 @@
                     </a>
                     <a href="{{ route('guru.presensi') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('guru.presensi') ? 'bg-sky-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' }}">
                         <i class="fa-solid fa-clipboard-user w-4 text-center"></i>
-                        <span>Presensi &amp; Kehadiran</span>
+                        <span>Presensi &amp; Kunjungan</span>
                         @include('shared.partials.menu-count', ['count' => $dashboardNavigationCounts['attendance'] ?? 0, 'menu' => 'attendance'])
                     </a>
                     <a href="{{ route('guru.logbook') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('guru.logbook') ? 'bg-sky-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' }}">
@@ -92,21 +93,21 @@
                         <input name="q" type="text" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, logbook..." class="w-full bg-slate-100 text-xs rounded-xl pl-9 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500/20 border border-slate-200">
                     </div>
                 </form>
-                <div class="flex items-center gap-4">
-                    <span class="bg-sky-50 text-sky-700 text-xs font-bold px-3 py-1 rounded-full border border-sky-100">
+                <div class="flex shrink-0 items-center gap-2 sm:gap-4">
+                    <span class="whitespace-nowrap rounded-full border border-sky-100 bg-sky-50 px-2 py-1.5 text-[10px] font-bold text-sky-700 sm:px-3 sm:py-1 sm:text-xs">
                         <i class="fa-solid fa-calendar-days mr-1.5"></i> TA {{ config('app.academic_year') }}
                     </span>
-                    <a href="{{ route('notifications') }}" aria-label="Buka notifikasi, {{ $jumlahPemberitahuanBelumDibaca ?? 0 }} pemberitahuan belum dibaca" class="relative w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 text-xs font-bold hover:bg-slate-200">
+                    <a href="{{ route('notifications') }}" aria-label="Buka notifikasi, {{ $jumlahPemberitahuanBelumDibaca ?? 0 }} pemberitahuan belum dibaca" class="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600 transition hover:bg-slate-200">
                         <i class="fa-regular fa-bell"></i>
                         @include('shared.partials.notification-count')
                     </a>
-                    <div class="flex items-center gap-3 border-l pl-4 border-slate-200">
-                        <div class="text-right">
+                    <div class="flex shrink-0 items-center gap-2 border-l border-slate-200 pl-2 sm:gap-3 sm:pl-4">
+                        <div class="hidden text-right sm:block">
                             <div class="text-xs font-black text-slate-900">{{ auth()->user()->name ?? 'Guru Pembimbing' }}</div>
                             <div class="text-[10px] text-slate-400">Guru Pembimbing</div>
                         </div>
-                        <div class="w-9 h-9 rounded-full bg-sky-100 text-sky-700 font-bold flex items-center justify-center text-xs">
-                            {{ substr(auth()->user()->name ?? 'G', 0, 1) }}
+                        <div class="flex h-8 w-8 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-700 sm:h-9 sm:w-9">
+                            {{ mb_strtoupper(mb_substr(auth()->user()->name ?? 'G', 0, 1)) }}
                         </div>
                     </div>
                 </div>
@@ -115,6 +116,7 @@
             <!-- Page Content -->
             <main class="p-6">
                 @yield('content')
+                @include('layouts.partials.mobile-copyright')
             </main>
         </div>
     </div>

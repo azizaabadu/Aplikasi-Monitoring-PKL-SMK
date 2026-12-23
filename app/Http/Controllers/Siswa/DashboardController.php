@@ -67,9 +67,29 @@ class DashboardController extends Controller
     public function pengaturan(Request $request): View
     {
         $user = $request->user();
-        $siswa = $user->siswa()->with(['guru', 'dudi'])->first();
+        $siswa = $user->siswa()->with([
+            'guru',
+            'dudi',
+            'sekolah',
+            'penempatans.dudi',
+            'penempatans.periodePkl',
+        ])->first();
+        $penempatanAktif = $siswa?->penempatans
+            ->where('status', 'disetujui')
+            ->sortBy(fn (Penempatan $penempatan): int => match ($penempatan->periodePkl?->status) {
+                'berjalan' => 0,
+                'pengajuan' => 1,
+                'persiapan' => 2,
+                'penilaian' => 3,
+                default => 4,
+            })
+            ->first();
+        $penempatanDalamProses = $siswa?->penempatans
+            ->whereIn('status', ['menunggu_dudi', 'menunggu_persetujuan'])
+            ->sortByDesc('id')
+            ->first();
 
-        return view('siswa.pengaturan', compact('user', 'siswa'));
+        return view('siswa.pengaturan', compact('user', 'siswa', 'penempatanAktif', 'penempatanDalamProses'));
     }
 
     public function updatePassword(Request $request): RedirectResponse

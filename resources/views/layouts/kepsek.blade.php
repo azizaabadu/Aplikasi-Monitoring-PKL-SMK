@@ -117,8 +117,11 @@
           </div>
         </div>
 
-        <form method="GET" action="{{ route('search') }}" class="order-last relative w-full max-w-xs md:order-none md:flex-1">
-          <input type="search" name="q" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, atau tugas..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-4 pr-3 text-xs focus:border-sky-500 focus:bg-white focus:outline-none">
+        <form method="GET" action="{{ route('search') }}" class="order-last w-full md:order-none md:ml-4 md:flex-1">
+          <div class="relative w-full">
+            <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-400" aria-hidden="true"></i>
+            <input type="search" name="q" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, atau tugas..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-11 pr-4 text-sm focus:border-sky-500 focus:bg-white focus:outline-none">
+          </div>
         </form>
         <!-- Sisi Kanan: Periode Aktif & User Avatar -->
         <div class="flex items-center gap-3 shrink-0">
@@ -144,6 +147,7 @@
       <!-- Area Konten yang Bisa Di-scroll -->
       <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
         @yield('content')
+        @include('layouts.partials.mobile-copyright')
       </main>
 
     </div>

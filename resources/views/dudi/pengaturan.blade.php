@@ -21,6 +21,10 @@
                 <div><dt class="font-semibold text-slate-500">Bidang usaha</dt><dd class="mt-1 text-slate-800">{{ $dudi->bidang_usaha ?: 'Belum diisi' }}</dd></div>
                 <div><dt class="font-semibold text-slate-500">Alamat</dt><dd class="mt-1 text-slate-800">{{ $dudi->alamat ?: 'Belum diisi' }}</dd></div>
                 <div><dt class="font-semibold text-slate-500">Kontak perusahaan</dt><dd class="mt-1 text-slate-800">{{ $dudi->kontak ?: 'Belum diisi' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Nama akun pembimbing</dt><dd class="mt-1 text-slate-800">{{ $user->name ?: 'Belum diisi' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Username akun</dt><dd class="mt-1 text-slate-800">{{ $user->username ?: 'Belum tersedia' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Email akun</dt><dd class="mt-1 text-slate-800">{{ $user->email ?: 'Belum terdaftar' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Status akun</dt><dd class="mt-1 font-semibold {{ $user->aktif ? 'text-emerald-700' : 'text-rose-700' }}">{{ $user->aktif ? 'Aktif' : 'Tidak aktif' }}</dd></div>
             </dl>
             <form method="POST" action="{{ route('dudi.pengaturan.update') }}" data-disable-on-submit class="grid max-w-3xl gap-4 text-sm sm:grid-cols-2">
                 @csrf

@@ -24,6 +24,7 @@
                 <div><dt class="font-semibold text-slate-500">NIP</dt><dd class="mt-1 text-slate-800">{{ $guru?->nip ?: 'Belum tercatat' }}</dd></div>
                 <div><dt class="font-semibold text-slate-500">Kontak</dt><dd class="mt-1 text-slate-800">{{ $guru?->kontak ?: 'Belum tercatat' }}</dd></div>
                 <div><dt class="font-semibold text-slate-500">Sekolah</dt><dd class="mt-1 text-slate-800">{{ $guru?->sekolah?->nama_sekolah ?: 'Belum tercatat' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Siswa bimbingan</dt><dd class="mt-1 font-semibold text-slate-800">{{ $guru?->siswas_count ?? 0 }} siswa</dd></div>
             </dl>
             <p class="mt-5 text-sm text-slate-600">Hubungi admin sekolah jika identitas akun perlu diperbarui atau terdapat kesalahan data.</p>
         </section>
