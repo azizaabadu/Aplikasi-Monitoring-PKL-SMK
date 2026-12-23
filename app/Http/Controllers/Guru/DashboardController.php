@@ -233,7 +233,7 @@ class DashboardController extends Controller
             'pendingLogbooks',
             'rejectedLogbooks',
             'approvedLogbooks',
-            'guru', 'siswas', 'totalStudents', 'totalLogbooks', 'pendingLogbooks', 'rejectedLogbooks', 'approvedLogbooks'        ));
+            'guru', 'siswas', 'totalStudents', 'totalLogbooks', 'pendingLogbooks', 'rejectedLogbooks', 'approvedLogbooks'));
     }
 
     /**
@@ -292,14 +292,12 @@ class DashboardController extends Controller
                 ->where('periode_pkl_id', $periodePkl?->id)
                 ->where('status', 'disetujui'))
             ->with([
-                'dudi', 
+                'dudi',
                 'penilaians' => fn ($query) => $query->where('periode_pkl_id', $periodePkl?->id),
                 'penempatans' => fn ($query) => $query
                     ->where('periode_pkl_id', $periodePkl?->id)
                     ->where('status', 'disetujui')
                     ->with(['periodePkl', 'dudi:id,nama_dudi']),
-
-                    ->with('periodePkl'),
 
             ])
             ->get();

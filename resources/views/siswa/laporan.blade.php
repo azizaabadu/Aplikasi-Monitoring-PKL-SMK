@@ -234,7 +234,7 @@
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <p class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-cyan-700">Rekapitulasi</p>
-                        <h2 class="mt-1 text-base font-black text-slate-900">Kinerja Siswa</h2>
+                        <h2 class="mt-1 text-base font-black text-slate-900">Rekap Nilai Akhir</h2>
                         <p class="mt-1 text-sm text-slate-500">{{ $periodePkl ? 'Periode '.$periodePkl->tahun_ajaran : 'Periode PKL belum tersedia' }}</p>
                     </div>
                     @if ($nilaiFinalTersedia)

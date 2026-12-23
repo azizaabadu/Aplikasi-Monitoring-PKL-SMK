@@ -38,9 +38,6 @@ class PresensiController extends Controller
             ->where('guru_id', $guru->id)
             ->with(['penempatans' => fn ($query) => $query->where('status', 'disetujui')->latest('id')->limit(1)->with('dudi:id,nama_dudi')])
             ->orderBy('nama')
-            ->get(['id', 'guru_id', 'nama']);
-            ->with('dudi:id,nama_dudi')
-            ->orderBy('nama')
             ->get(['id', 'guru_id', 'nama', 'dudi_id']);
         $kunjungans = KunjunganMonitoring::query()
             ->where('guru_id', $guru->id)
