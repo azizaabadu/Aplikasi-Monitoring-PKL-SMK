@@ -26,6 +26,9 @@ class PeriodePkl extends Model
         'sekolah_id',
         'nilai_dirilis_at',
         'nilai_dirilis_oleh',
+        'presentasi_at',
+        'presentasi_lokasi',
+        'catatan_presentasi',
     ];
 
     protected function casts(): array
@@ -36,6 +39,7 @@ class PeriodePkl extends Model
             'buka_pengajuan' => 'boolean',
             'nilai_dirilis' => 'boolean',
             'nilai_dirilis_at' => 'datetime',
+            'presentasi_at' => 'datetime',
         ];
     }
 

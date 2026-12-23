@@ -14,6 +14,7 @@
         <aside class="hidden h-dvh w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 lg:flex">
             <div class="flex min-h-0 flex-1 flex-col p-5">
                 @include('layouts.partials.brand', ['href' => route('dudi.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
+                <div class="mx-1 border-b border-slate-700/80" aria-hidden="true"></div>
 
                 <div class="mt-7 min-h-0 flex-1 overflow-y-auto">
                     <p class="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Menu Pembimbing DUDI</p>

@@ -25,6 +25,7 @@
             <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5">
                 <!-- Brand Header -->
                 @include('layouts.partials.brand', ['href' => route('orangtua.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
+                <div class="mx-1 border-b border-slate-700/80" aria-hidden="true"></div>
 
                 <!-- Nav Menu -->
                 <nav aria-label="Navigasi utama" class="space-y-1.5">

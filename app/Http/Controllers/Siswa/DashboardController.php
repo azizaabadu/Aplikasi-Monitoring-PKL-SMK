@@ -147,21 +147,21 @@ class DashboardController extends Controller
         // Check-in hari ini (PRD K1)
         $todayCheckin = Absensi::query()
             ->where('siswa_id', $siswa->id)
-            ->where('tanggal', $today)
-            ->when($periodeAktif !== null, fn ($query) => $query->whereBetween('tanggal', [$periodeAktif->tanggal_mulai, $periodeAktif->tanggal_selesai]), fn ($query) => $query->whereRaw('1 = 0'))
+            ->whereDate('tanggal', $today)
+            ->when($periodeAktif !== null, fn ($query) => $query->whereDate('tanggal', '>=', $periodeAktif->tanggal_mulai)->whereDate('tanggal', '<=', $periodeAktif->tanggal_selesai), fn ($query) => $query->whereRaw('1 = 0'))
             ->first();
 
         // Logbook hari ini (PRD L1, L2)
         $todayLogbook = Jurnal::query()
             ->where('siswa_id', $siswa->id)
-            ->where('tanggal', $today)
-            ->when($periodeAktif !== null, fn ($query) => $query->whereBetween('tanggal', [$periodeAktif->tanggal_mulai, $periodeAktif->tanggal_selesai]), fn ($query) => $query->whereRaw('1 = 0'))
+            ->whereDate('tanggal', $today)
+            ->when($periodeAktif !== null, fn ($query) => $query->whereDate('tanggal', '>=', $periodeAktif->tanggal_mulai)->whereDate('tanggal', '<=', $periodeAktif->tanggal_selesai), fn ($query) => $query->whereRaw('1 = 0'))
             ->first();
 
         // Logbook terbaru
         $recentLogbooks = Jurnal::query()
             ->where('siswa_id', $siswa->id)
-            ->when($periodeAktif !== null, fn ($query) => $query->whereBetween('tanggal', [$periodeAktif->tanggal_mulai, $periodeAktif->tanggal_selesai]), fn ($query) => $query->whereRaw('1 = 0'))
+            ->when($periodeAktif !== null, fn ($query) => $query->whereDate('tanggal', '>=', $periodeAktif->tanggal_mulai)->whereDate('tanggal', '<=', $periodeAktif->tanggal_selesai), fn ($query) => $query->whereRaw('1 = 0'))
             ->orderByDesc('tanggal')
             ->take(5)
             ->get();
@@ -186,10 +186,9 @@ class DashboardController extends Controller
 
         $attendanceQuery = Absensi::query()
             ->where('siswa_id', $siswa->id)
-            ->when($penempatanAktif && $tanggalMulai, fn ($query) => $query->whereBetween('tanggal', [
-                $tanggalMulai->toDateString(),
-                min($tanggalSelesai?->toDateString() ?? now()->toDateString(), now()->toDateString()),
-            ]), fn ($query) => $query->whereRaw('1 = 0'));
+            ->when($penempatanAktif && $tanggalMulai, fn ($query) => $query
+                ->whereDate('tanggal', '>=', $tanggalMulai)
+                ->whereDate('tanggal', '<=', min($tanggalSelesai?->toDateString() ?? now()->toDateString(), now()->toDateString())), fn ($query) => $query->whereRaw('1 = 0'));
         $totalCheckins = $siswa ? (clone $attendanceQuery)->count() : 0;
         $presentCount = $siswa ? (clone $attendanceQuery)->where('status', 'Hadir')->count() : 0;
         $attendanceRate = $hariKerjaTerlewat > 0 ? min(100, round(($presentCount / $hariKerjaTerlewat) * 100, 1)) : 0;
@@ -197,7 +196,7 @@ class DashboardController extends Controller
         // Statistik Logbook
         $periodLogbooks = Jurnal::query()
             ->where('siswa_id', $siswa->id)
-            ->when($periodeAktif !== null, fn ($query) => $query->whereBetween('tanggal', [$periodeAktif->tanggal_mulai, $periodeAktif->tanggal_selesai]), fn ($query) => $query->whereRaw('1 = 0'));
+            ->when($periodeAktif !== null, fn ($query) => $query->whereDate('tanggal', '>=', $periodeAktif->tanggal_mulai)->whereDate('tanggal', '<=', $periodeAktif->tanggal_selesai), fn ($query) => $query->whereRaw('1 = 0'));
         $totalLogbooks = (clone $periodLogbooks)->where('is_draft', false)->count();
         $approvedLogbooks = (clone $periodLogbooks)->where('is_draft', false)->where('status', 'Disetujui')->count();
         $pendingLogbooks = (clone $periodLogbooks)->where('is_draft', false)->where('status', 'Pending')->count();

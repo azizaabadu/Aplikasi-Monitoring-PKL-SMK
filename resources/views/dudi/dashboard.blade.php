@@ -72,14 +72,14 @@
             </div>
         </section>
 
-        <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan PKL">
+        <section class="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan PKL">
             @foreach ([
                 ['Siswa Bimbingan', $siswas->count(), 'Siswa terdaftar di mitra', 'fa-users', 'sky', route('dudi.penilaian')],
                 ['Logbook Menunggu', $pendingCount, 'Perlu diperiksa', 'fa-clock', 'amber', route('dudi.logbook')],
                 ['Nilai Belum Diisi', $unassessedCount, 'Perlu diisi oleh pihak industri', 'fa-award', 'indigo', route('dudi.penilaian')],
                 ['Hadir Hari Ini', $attendanceToday, 'Siswa tercatat hadir', 'fa-calendar-check', 'emerald', route('dudi.kehadiran')],
             ] as [$label, $value, $description, $icon, $color, $href])
-                <a href="{{ $href }}" aria-label="{{ $label }}: {{ $value }}" class="group block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">
+                <a href="{{ $href }}" aria-label="{{ $label }}: {{ $value }}" class="group block min-w-0 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:p-5">
                     <div class="flex items-start justify-between gap-3">
                         <p class="text-xs font-bold text-slate-500">{{ $label }}</p>
                         <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-{{ $color }}-50 text-{{ $color }}-600"><i class="fa-solid {{ $icon }}" aria-hidden="true"></i></span>

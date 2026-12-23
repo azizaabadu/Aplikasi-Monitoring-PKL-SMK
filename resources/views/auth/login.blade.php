@@ -229,7 +229,7 @@
             </div>
         </section>
 
-        <!-- PANEL KIRI: Logo di Kiri Atas + Animasi Siswa & Siswi SMK PPLG Berdiri Memegang Laptop (Navy) -->
+        <!-- PANEL KIRI: Logo di Kiri Atas + Animasi 3D Realistis Siswa & Siswi SMK -->
         <section aria-label="Portal Monitoring Vokasi untuk siswa SMK" class="relative order-1 flex min-h-[160px] flex-col justify-between overflow-hidden bg-gradient-to-b from-[#08264E] via-[#0E437A] to-[#0A5FA0] p-3 text-white sm:min-h-[380px] sm:p-8 lg:order-1 lg:min-h-[620px]">
             <!-- Cahaya Latar -->
             <div class="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rounded-full bg-sky-300/15 blur-3xl"></div>

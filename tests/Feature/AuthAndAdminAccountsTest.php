@@ -16,6 +16,19 @@ class AuthAndAdminAccountsTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_login_page_renders_one_complete_illustration_panel_without_merge_artifacts(): void
+    {
+        $response = $this->get(route('login'));
+        $html = (string) $response->getContent();
+
+        $response->assertOk()
+            ->assertSee('Selamat Datang Kembali!')
+            ->assertDontSee('fitur-ui-siswa');
+
+        $this->assertSame(1, substr_count($html, '<section aria-label="Portal Monitoring Vokasi untuk siswa SMK"'));
+        $this->assertSame(1, substr_count($html, '<svg viewBox="0 0 480 350"'));
+    }
+
     public function test_user_can_login_with_the_selected_role(): void
     {
         User::factory()->create([
