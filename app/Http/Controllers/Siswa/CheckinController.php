@@ -43,22 +43,34 @@ class CheckinController extends Controller
         $today = now()->toDateString();
         $todayCheckin = $siswa ? Absensi::query()
             ->where('siswa_id', $siswa->id)
-            ->where('tanggal', $today)
+            ->whereDate('tanggal', $today)
             ->first() : null;
 
         $monthStart = now()->startOfMonth();
         $attendanceThisMonth = $siswa ? Absensi::query()
             ->where('siswa_id', $siswa->id)
-            ->whereBetween('tanggal', [$monthStart->toDateString(), $monthStart->copy()->endOfMonth()->toDateString()])
+            ->whereDate('tanggal', '>=', $monthStart)
+            ->whereDate('tanggal', '<=', $monthStart->copy()->endOfMonth())
             ->orderByDesc('tanggal')
             ->get() : collect();
+        $attendanceHistory = Absensi::query()
+            ->where('siswa_id', $siswa?->id ?? 0)
+            ->orderByDesc('tanggal')
+            ->paginate(10, ['*'], 'presensi_page');
         $attendanceQuery = Absensi::query()->where('siswa_id', $siswa?->id ?? 0);
+        $startDate = $penempatanAktif?->periodePkl?->tanggal_mulai;
+        $endDate = $penempatanAktif?->periodePkl?->tanggal_selesai;
+
+        if ($startDate && $endDate) {
+            $attendanceQuery->whereDate('tanggal', '>=', $startDate)
+                ->whereDate('tanggal', '<=', min($endDate->toDateString(), $today));
+        } else {
+            $attendanceQuery->whereRaw('1 = 0');
+        }
+
         $presentCount = (clone $attendanceQuery)->where('status', 'Hadir')->count();
         $permitCount = (clone $attendanceQuery)->whereIn('status', ['Izin', 'Sakit'])->count();
         $totalDays = (clone $attendanceQuery)->count();
-        $attendanceHistory = (clone $attendanceQuery)
-            ->orderByDesc('tanggal')
-            ->paginate(10, ['*'], 'presensi_page');
 
         // Kalender
         $attendanceByDate = $attendanceThisMonth->keyBy(
@@ -85,9 +97,6 @@ class CheckinController extends Controller
         }
 
         $expectedWorkdays = 0;
-        $startDate = $penempatanAktif?->periodePkl?->tanggal_mulai;
-        $endDate = $penempatanAktif?->periodePkl?->tanggal_selesai;
-
         if ($startDate && $startDate->lte(now()->startOfDay())) {
             $lastExpectedDate = $endDate && $endDate->lt(now()->startOfDay())
                 ? $endDate
@@ -115,6 +124,7 @@ class CheckinController extends Controller
             'permitCount',
             'totalDays',
             'attendanceRate',
+            'expectedWorkdays',
             'hariKerja',
             'isHariKerja'
         ));
@@ -174,7 +184,7 @@ class CheckinController extends Controller
         $nowTime = now()->format('H:i:s');
         $todayAttendance = Absensi::query()
             ->where('siswa_id', $siswa->id)
-            ->where('tanggal', $today)
+            ->whereDate('tanggal', $today)
             ->first();
         $previousSelfiePath = $todayAttendance?->foto_selifie;
         $selfiePath = $request->hasFile('foto_selifie')

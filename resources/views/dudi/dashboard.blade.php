@@ -68,14 +68,14 @@
             </div>
         </section>
 
-        <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan PKL">
+        <section class="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan PKL">
             @foreach ([
                 ['Siswa Bimbingan', $siswas->count(), 'Siswa terdaftar di mitra', 'fa-users', 'sky'],
                 ['Logbook Menunggu', $pendingCount, 'Perlu diperiksa', 'fa-clock', 'amber'],
                 ['Sudah Dinilai', $assessedCount.' / '.$siswas->count(), 'Penilaian dari pihak industri', 'fa-award', 'indigo'],
                 ['Hadir Hari Ini', $attendanceToday, 'Siswa tercatat hadir', 'fa-calendar-check', 'emerald'],
             ] as [$label, $value, $description, $icon, $color])
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-5">
                     <div class="flex items-start justify-between gap-3">
                         <p class="text-xs font-bold text-slate-500">{{ $label }}</p>
                         <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-{{ $color }}-50 text-{{ $color }}-600"><i class="fa-solid {{ $icon }}" aria-hidden="true"></i></span>

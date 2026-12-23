@@ -343,7 +343,7 @@
           </div>
           <div class="flex items-baseline justify-between gap-3">
             <strong class="text-xl font-black text-slate-900">{{ $attendanceRate }}%</strong>
-            <span class="text-[10px] text-slate-500">{{ $presentCount }} dari {{ $totalDays > 0 ? $totalDays : 1 }} hari tercatat</span>
+            <span class="text-[10px] text-slate-500">{{ $presentCount }} dari {{ $expectedWorkdays }} hari kerja</span>
           </div>
           <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
             <div class="h-full rounded-full bg-emerald-500" style="width: {{ min(100, $attendanceRate) }}%"></div>
@@ -400,7 +400,7 @@
         <i class="fa-solid fa-list-check text-sky-600"></i>
         Riwayat Presensi & Kondisi Harian Siswa
       </h3>
-      <span class="text-xs font-bold text-slate-500">{{ $totalDays }} Catatan Tersimpan</span>
+      <span class="text-xs font-bold text-slate-500">{{ $attendanceHistory->total() }} Catatan Tersimpan</span>
     </div>
 
     <div class="overflow-x-auto">

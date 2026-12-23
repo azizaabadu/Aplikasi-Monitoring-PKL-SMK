@@ -40,6 +40,7 @@
       <div class="min-h-0 flex-1 p-6 space-y-6 overflow-y-auto">
         <!-- Logo Portal -->
         @include('layouts.partials.brand', ['href' => route('siswa.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
+        <div class="mx-1 border-b border-slate-700/80" aria-hidden="true"></div>
 
         <!-- Menu Navigasi -->
         <nav class="space-y-1.5 text-xs font-semibold">

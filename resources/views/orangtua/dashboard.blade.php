@@ -64,7 +64,7 @@
             </div>
         </section>
 
-        <section aria-label="Ringkasan capaian" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section aria-label="Ringkasan capaian" class="grid gap-3 min-[360px]:grid-cols-2 xl:grid-cols-4">
             <a href="{{ route('orangtua.kehadiran') }}" aria-label="Lihat detail presensi {{ $siswa->nama }}" class="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">
                 <div class="flex items-start justify-between gap-3">
                     <div>
