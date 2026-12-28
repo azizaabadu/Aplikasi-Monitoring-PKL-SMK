@@ -24,9 +24,20 @@
                     @endforeach
                 </select>
             </div>
+            <div class="flex flex-wrap items-end gap-3 sm:col-span-2 xl:col-span-3">
+                <div class="min-w-52 flex-1">
+                    <label for="filter-sekolah_id" class="mb-1 block text-[11px] font-bold text-slate-700">Sekolah Mitra</label>
+                    <select id="filter-sekolah_id" name="sekolah_id" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
+                        <option value="">Semua sekolah mitra</option>
+                        @foreach ($partnerSchools as $partnerSchool)
+                            <option value="{{ $partnerSchool->id }}" @selected((int) ($selectedSchoolId ?? 0) === (int) $partnerSchool->id)>{{ $partnerSchool->nama_sekolah }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
             <div class="flex items-end gap-2">
                 <button type="submit" class="rounded-lg bg-[#0F1E38] px-4 py-2.5 text-xs font-bold text-white hover:bg-sky-800">Terapkan filter</button>
-                <a href="{{ route('dudi.kehadiran') }}" class="rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50">Reset</a>
+                <a href="{{ route('dudi.kehadiran', array_filter(['sekolah_id' => $selectedSchoolId])) }}" class="rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50">Reset</a>
             </div>
         </form>
 

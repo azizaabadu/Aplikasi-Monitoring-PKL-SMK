@@ -9,6 +9,9 @@
             <h1 class="mt-1 text-2xl font-black text-slate-900">Konfirmasi Penempatan Siswa</h1>
             <p class="mt-1 text-sm text-slate-500">Tinjau pengajuan penempatan. Penolakan harus disertai alasan.</p>
         </div>
+        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            @include('dudi.partials.school-filter', ['action' => route('dudi.penempatan')])
+        </section>
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="divide-y divide-slate-100">
             @forelse ($penempatans as $placement)

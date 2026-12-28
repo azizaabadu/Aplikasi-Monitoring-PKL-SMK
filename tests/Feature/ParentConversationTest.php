@@ -108,6 +108,11 @@ class ParentConversationTest extends TestCase
         ]);
 
         $this->actingAs($parent)
+            ->get(route('orangtua.dashboard'))
+            ->assertOk()
+            ->assertSee(route('orangtua.pesan.create', ['siswa' => $student, 'recipientRole' => 'dudi']));
+
+        $this->actingAs($parent)
             ->post(route('orangtua.pesan.store', ['siswa' => $student, 'recipientRole' => 'dudi']), [
                 'isi' => 'Mohon informasi kegiatan hari ini.',
             ])
@@ -125,6 +130,104 @@ class ParentConversationTest extends TestCase
         $this->get(route('dudi.pesan.show', $conversation))
             ->assertOk()
             ->assertSee('Mohon informasi kegiatan hari ini.');
+    }
+
+    public function test_parent_dashboard_hides_dudi_message_action_outside_running_current_placement(): void
+    {
+        $parent = User::factory()->create(['peran' => 'orang_tua']);
+        $student = Siswa::factory()->create(['nama' => 'Anak Status Pesan']);
+        $this->linkParent($parent, $student);
+        $period = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => today()->addMonth()->startOfMonth()->toDateString(),
+            'tanggal_selesai' => today()->addMonth()->endOfMonth()->toDateString(),
+        ]);
+        $dudi = Dudi::factory()->create();
+        $dudiUser = User::factory()->create(['peran' => 'pembimbing_dudi']);
+        $dudi->users()->attach($dudiUser);
+        $placement = Penempatan::factory()->create([
+            'siswa_id' => $student->id,
+            'periode_pkl_id' => $period->id,
+            'dudi_id' => $dudi->id,
+            'status' => 'disetujui',
+        ]);
+        $messageUrl = route('orangtua.pesan.create', ['siswa' => $student, 'recipientRole' => 'dudi']);
+
+        $this->actingAs($parent)
+            ->get(route('orangtua.dashboard'))
+            ->assertOk()
+            ->assertDontSee($messageUrl);
+
+        $period->update([
+            'status' => 'selesai',
+            'tanggal_mulai' => today()->subDays(2)->toDateString(),
+        ]);
+        $this->get(route('orangtua.dashboard'))
+            ->assertOk()
+            ->assertDontSee($messageUrl);
+
+        $period->update(['status' => 'berjalan']);
+        $this->get(route('orangtua.dashboard'))
+            ->assertOk()
+            ->assertSee($messageUrl);
+
+        $placement->update(['status' => 'menunggu_persetujuan']);
+        $this->get(route('orangtua.dashboard'))
+            ->assertOk()
+            ->assertDontSee($messageUrl);
+    }
+
+    public function test_communication_pages_use_role_aware_labels_and_mobile_message_links(): void
+    {
+        $parent = User::factory()->create(['peran' => 'orang_tua', 'name' => 'Wali Label Pesan']);
+        $student = Siswa::factory()->create(['nama' => 'Anak Label Pesan']);
+        $this->linkParent($parent, $student);
+        $period = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => today()->subDays(5)->toDateString(),
+            'tanggal_selesai' => today()->addDays(5)->toDateString(),
+        ]);
+        $dudi = Dudi::factory()->create();
+        $dudiUser = User::factory()->create(['peran' => 'pembimbing_dudi', 'name' => 'Pembimbing Label']);
+        $dudi->users()->attach($dudiUser);
+        Penempatan::factory()->create([
+            'siswa_id' => $student->id,
+            'periode_pkl_id' => $period->id,
+            'dudi_id' => $dudi->id,
+            'status' => 'disetujui',
+        ]);
+
+        $this->actingAs($parent)
+            ->post(route('orangtua.pesan.store', ['siswa' => $student, 'recipientRole' => 'dudi']), [
+                'isi' => 'Pesan untuk label komunikasi.',
+            ])
+            ->assertRedirect();
+        $conversation = ParentConversation::query()->sole();
+
+        $parentIndex = $this->actingAs($parent)
+            ->get(route('orangtua.pesan.index'));
+        $parentIndex->assertOk()
+            ->assertSee('Pesan dengan pembimbing')
+            ->assertSee('Pembimbing tempat PKL')
+            ->assertSee('Anak Label Pesan');
+        $this->assertMobileSidebarHasLink($parentIndex->getContent(), 'mobile-sidebar-orangtua', route('orangtua.pesan.index'));
+
+        $this->get(route('orangtua.pesan.show', $conversation))
+            ->assertOk()
+            ->assertSee('Pembimbing tempat PKL: Pembimbing Label');
+
+        $dudiIndex = $this->actingAs($dudiUser)
+            ->get(route('dudi.pesan.index'));
+        $dudiIndex->assertOk()
+            ->assertSee('Pesan Orang Tua')
+            ->assertSee('Orang tua/wali')
+            ->assertSee('Wali Label Pesan')
+            ->assertDontSee('Pesan dengan pembimbing');
+        $this->assertMobileSidebarHasLink($dudiIndex->getContent(), 'mobile-sidebar-dudi', route('dudi.pesan.index'));
+
+        $this->get(route('dudi.pesan.show', $conversation))
+            ->assertOk()
+            ->assertSee('Orang tua/wali: Wali Label Pesan');
     }
 
     public function test_unlinked_parent_and_nonparticipant_cannot_start_or_read_a_conversation(): void
@@ -200,5 +303,12 @@ class ParentConversationTest extends TestCase
             'siswa_id' => $student->id,
             'nama_wali' => $parent->name,
         ]);
+    }
+
+    private function assertMobileSidebarHasLink(string $html, string $sidebarId, string $url): void
+    {
+        $start = strpos($html, 'id="'.$sidebarId.'"');
+        $this->assertNotFalse($start);
+        $this->assertStringContainsString('href="'.e($url).'"', substr($html, $start));
     }
 }

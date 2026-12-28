@@ -194,6 +194,7 @@
                     ['route' => 'orangtua.penilaian', 'label' => 'Evaluasi & Nilai', 'icon' => 'fa-award', 'count' => $dashboardNavigationCounts['assessment'] ?? 0],
                     ['route' => 'sertifikat.index', 'active' => 'sertifikat.*', 'label' => 'Sertifikat Digital', 'icon' => 'fa-certificate', 'count' => $dashboardNavigationCounts['certificate'] ?? 0],
                     ['route' => 'orangtua.mitra', 'label' => 'Mitra & Pembimbing', 'icon' => 'fa-building-user', 'count' => $dashboardNavigationCounts['placement'] ?? 0],
+                    ['route' => 'orangtua.pesan.index', 'active' => 'orangtua.pesan.*', 'label' => 'Pesan Pembimbing', 'icon' => 'fa-comment-dots', 'count' => $unreadParentMessageCount ?? 0],
                     ['route' => 'orangtua.pengaturan', 'label' => 'Pengaturan', 'icon' => 'fa-gear'],
                 ],
             ])

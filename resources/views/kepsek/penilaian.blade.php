@@ -49,6 +49,9 @@
         <!-- Filter Bar -->
         <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
             <form method="GET" action="{{ route('kepsek.penilaian') }}" class="flex items-center gap-2">
+                @if (request()->filled('periode_id'))
+                    <input type="hidden" name="periode_id" value="{{ request('periode_id') }}">
+                @endif
                 <select name="jurusan" onchange="this.form.submit()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-amber-500">
                     <option value="">Semua Kompetensi Keahlian</option>
                     @foreach ($jurusanList as $jur)
@@ -57,14 +60,14 @@
                 </select>
 
                 @if ($jurusanFilter)
-                    <a href="{{ route('kepsek.penilaian') }}" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800">
+                    <a href="{{ route('kepsek.penilaian', array_filter(['periode_id' => request('periode_id')])) }}" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800">
                         Reset Filter
                     </a>
                 @endif
             </form>
 
             <span class="text-xs font-semibold text-slate-500">
-                Menampilkan {{ $siswas->count() }} data siswa
+                Menampilkan {{ $siswas->firstItem() ?? 0 }}–{{ $siswas->lastItem() ?? 0 }} dari {{ $siswas->total() }} data siswa
             </span>
         </div>
 

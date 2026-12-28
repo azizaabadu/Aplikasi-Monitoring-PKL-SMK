@@ -3,16 +3,17 @@
 @section('title', 'Pesan Pembimbing - Portal PKL')
 
 @section('content')
+@php $isParentViewer = auth()->user()->peran === 'orang_tua'; @endphp
 <div class="mx-auto max-w-6xl space-y-6">
     <header class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <p class="text-sm font-semibold text-slate-500">Komunikasi</p>
-        <h1 class="mt-1 text-2xl font-black text-slate-950">Pesan dengan pembimbing</h1>
+        <h1 class="mt-1 text-2xl font-black text-slate-950">{{ $isParentViewer ? 'Pesan dengan pembimbing' : 'Pesan Orang Tua' }}</h1>
         <p class="mt-2 max-w-3xl text-sm leading-relaxed text-slate-700">
             Percakapan terpisah untuk setiap anak. Pesan hanya dapat dibaca oleh orang tua dan pembimbing yang dituju.
         </p>
     </header>
 
-    @if (auth()->user()->peran === 'orang_tua')
+    @if ($isParentViewer)
         <section aria-labelledby="buat-percakapan" class="space-y-4">
             <div>
                 <h2 id="buat-percakapan" class="text-lg font-extrabold text-slate-950">Hubungi pembimbing anak</h2>
@@ -68,12 +69,14 @@
                 @php
                     $isParent = (int) $conversation->orang_tua_id === (int) auth()->id();
                     $contactName = $isParent ? $conversation->penerima->name : $conversation->orangTua->name;
-                    $recipientLabel = $conversation->peran_penerima === 'guru' ? 'Guru pembimbing' : 'Pembimbing tempat PKL';
+                    $contactRoleLabel = $isParent
+                        ? ($conversation->peran_penerima === 'guru' ? 'Guru pembimbing' : 'Pembimbing tempat PKL')
+                        : 'Orang tua/wali';
                 @endphp
                 <a href="{{ route($routePrefix.'.pesan.show', $conversation) }}" class="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-sky-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div class="min-w-0">
-                            <p class="text-sm font-extrabold text-slate-950">{{ $conversation->siswa->nama }} <span class="font-medium text-slate-500">· {{ $recipientLabel }}</span></p>
+                            <p class="text-sm font-extrabold text-slate-950">{{ $conversation->siswa->nama }} <span class="font-medium text-slate-500">· {{ $contactRoleLabel }}</span></p>
                             <p class="mt-1 text-sm font-semibold text-slate-700">{{ $contactName }}</p>
                             <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600">{{ $conversation->latestMessage?->isi ?? 'Belum ada pesan.' }}</p>
                         </div>

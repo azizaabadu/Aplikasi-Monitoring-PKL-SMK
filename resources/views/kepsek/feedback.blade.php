@@ -44,7 +44,7 @@
                     @if ($feedback->catatan_tindak_lanjut)
                         <p class="mt-3 rounded-xl bg-sky-50 p-3 text-xs text-sky-900"><strong>Catatan tindak lanjut:</strong> {{ $feedback->catatan_tindak_lanjut }}</p>
                     @endif
-                    @if ($feedback->kategori === 'Masukan untuk sekolah' && $feedback->siswa_id === null && $feedback->status === 'baru')
+                    @if ($feedback->siswa_id === null && $feedback->penempatan_id === null && $feedback->status === 'baru' && in_array(strtolower((string) $feedback->kategori), ['masukan untuk sekolah', 'apresiasi'], true))
                         <form method="POST" action="{{ route('kepsek.feedback.update', $feedback) }}" class="mt-4">
                             @csrf
                             <button type="submit" class="rounded-lg bg-sky-700 px-3 py-2 text-xs font-bold text-white hover:bg-sky-800">Tandai sudah dibaca</button>

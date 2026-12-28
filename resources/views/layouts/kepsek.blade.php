@@ -173,7 +173,7 @@
         'title' => 'Navigasi Kepala Sekolah',
         'homeRoute' => 'kepsek.dashboard',
         'breakpointVisibility' => 'lg:hidden',
-        'footerTitle' => 'SMK Negeri 1 Batam',
+        'footerTitle' => $sekolahAktif?->nama_sekolah ?? config('app.school_name', 'SMK Negeri 1 Batam'),
         'footerCaption' => 'Kepala Sekolah',
         'items' => [
           ['route' => 'kepsek.dashboard', 'label' => 'Beranda / Dashboard', 'icon' => 'fa-house'],

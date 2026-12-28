@@ -163,10 +163,14 @@ class DashboardController extends Controller
             ->groupBy('siswa_id');
         $nilaiDirilis = $periodeAktif?->nilai_dirilis_at !== null
             || (bool) $periodeAktif?->nilai_dirilis;
+        $dudiMessagingAvailable = $periodeAktif !== null
+            && $periodeAktif->status === 'berjalan'
+            && $periodeAktif->tanggal_mulai?->lte(today())
+            && $periodeAktif->tanggal_selesai?->gte(today());
         $finalGradeCalculator = app(PenilaianFinalCalculator::class);
 
         $anakAnak = $profiles
-            ->map(function (OrangTua $profile) use ($monthStart, $selectedMonth, $selectedDate, $firstAvailableDate, $lastAvailableDate, $periodeAktif, $nilaiDirilis, $feedbackByStudentId, $finalGradeCalculator): array {
+            ->map(function (OrangTua $profile) use ($monthStart, $selectedMonth, $selectedDate, $firstAvailableDate, $lastAvailableDate, $periodeAktif, $nilaiDirilis, $feedbackByStudentId, $finalGradeCalculator, $dudiMessagingAvailable): array {
                 $student = $profile->siswa;
                 $attendance = $student->absensis;
                 $penempatanAktif = $student->penempatans
@@ -277,7 +281,8 @@ class DashboardController extends Controller
                     'dudi_contact_actions' => $this->contactActions($penempatanAktif?->dudi?->kontak),
                     'teacher_can_receive_messages' => $student->guru?->user?->peran === 'guru'
                         && $student->guru->user->aktif,
-                    'dudi_can_receive_messages' => $this->activeDudiUser($penempatanAktif?->dudi) !== null,
+                    'dudi_can_receive_messages' => $dudiMessagingAvailable
+                        && $this->activeDudiUser($penempatanAktif?->dudi) !== null,
                     'journal_count' => $journalCount,
                     'approved_journal_count' => $approvedJournalCount,
                     'pending_journal_count' => $pendingJournalCount,
@@ -389,14 +394,33 @@ class DashboardController extends Controller
         $filters = $request->validate([
             'bulan' => ['nullable', 'date_format:Y-m'],
             'tanggal' => ['nullable', 'date_format:Y-m-d'],
+            'siswa_id' => ['nullable', 'integer'],
         ]);
         $data = $this->getParentChildrenData(
             $request,
             $filters['bulan'] ?? null,
             $filters['tanggal'] ?? null,
         );
+        $childOptions = $data['anakAnak']
+            ->map(fn (array $child): array => [
+                'id' => (int) $child['student']->id,
+                'nama' => $child['student']->nama,
+            ])
+            ->values();
+        $selectedChildId = isset($filters['siswa_id']) ? (int) $filters['siswa_id'] : null;
 
-        return view('orangtua.kehadiran', $data);
+        if ($selectedChildId !== null) {
+            abort_unless($childOptions->contains(fn (array $child): bool => $child['id'] === $selectedChildId), 404);
+            $data['anakAnak'] = $data['anakAnak']
+                ->filter(fn (array $child): bool => (int) $child['student']->id === $selectedChildId)
+                ->values();
+        }
+
+        return view('orangtua.kehadiran', [
+            ...$data,
+            'childOptions' => $childOptions,
+            'selectedChildId' => $selectedChildId,
+        ]);
     }
 
     /**

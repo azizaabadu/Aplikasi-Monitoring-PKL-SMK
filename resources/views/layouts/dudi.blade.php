@@ -107,6 +107,7 @@
                     ['route' => 'dudi.logbook', 'label' => 'Pengesahan Logbook', 'icon' => 'fa-book-open', 'requiresActiveProfile' => true, 'count' => $dudiNavigationCounts['logbook'] ?? 0],
                     ['route' => 'dudi.kehadiran', 'label' => 'Riwayat Check-in', 'icon' => 'fa-fingerprint', 'requiresActiveProfile' => true, 'count' => $dudiNavigationCounts['kehadiran'] ?? 0],
                     ['route' => 'dudi.feedback', 'label' => 'Umpan Balik & Masalah', 'icon' => 'fa-triangle-exclamation', 'requiresActiveProfile' => true, 'count' => $dudiNavigationCounts['feedback'] ?? 0],
+                    ['route' => 'dudi.pesan.index', 'label' => 'Pesan Orang Tua', 'icon' => 'fa-comment-dots', 'requiresActiveProfile' => true, 'count' => $unreadParentMessageCount ?? 0],
                     ['route' => 'dudi.penilaian', 'label' => 'Penilaian Lapangan', 'icon' => 'fa-award', 'requiresActiveProfile' => true, 'count' => $dudiNavigationCounts['penilaian'] ?? 0],
                     ['route' => 'dudi.sertifikat', 'label' => 'Sertifikat Siswa', 'icon' => 'fa-certificate', 'requiresActiveProfile' => true],
                     ['route' => 'dudi.pengaturan', 'label' => 'Pengaturan', 'icon' => 'fa-gear', 'requiresActiveProfile' => true],

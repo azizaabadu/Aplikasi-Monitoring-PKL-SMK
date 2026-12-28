@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Absensi;
 use App\Models\Dudi;
 use App\Models\DudiFeedback;
+use App\Models\DudiSekolah;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
 use App\Models\PenempatanHistory;
@@ -15,6 +16,7 @@ use App\Models\Siswa;
 use App\Services\KepatuhanLogbookService;
 use App\Services\PerluPerhatianService;
 use App\Support\PenilaianFinalCalculator;
+use App\Support\TenantContext;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -40,14 +42,25 @@ class DashboardController extends Controller
         $daftarPeriode = $this->getDaftarPeriode();
         $periodeAktif = $this->resolvePeriodeAktif($request, $daftarPeriode);
         $sekolahAktif = $request->user()?->sekolah ?? DB::table('sekolahs')->where('id', $request->user()?->sekolah_id)->first();
+        $schoolId = $this->currentSchoolId($request);
+        $partnerDudiIds = $this->partnerDudiIds($schoolId);
 
         $jurusanList = Schema::hasTable('jurusan')
-            ? DB::table('jurusan')->orderBy('nama_jurusan')->get()
-            : DB::table('siswas')->whereNotNull('jurusan')->distinct()->orderBy('jurusan')->get(['jurusan as nama_jurusan'])->map(function ($r, $i) {
-                $r->id = $i + 1;
+            ? DB::table('jurusan')
+                ->when($schoolId !== null && Schema::hasColumn('jurusan', 'sekolah_id'), fn ($query) => $query->where('sekolah_id', $schoolId))
+                ->orderBy('nama_jurusan')
+                ->get()
+            : DB::table('siswas')
+                ->when($schoolId !== null && Schema::hasColumn('siswas', 'sekolah_id'), fn ($query) => $query->where('sekolah_id', $schoolId))
+                ->whereNotNull('jurusan')
+                ->distinct()
+                ->orderBy('jurusan')
+                ->get(['jurusan as nama_jurusan'])
+                ->map(function ($r, $i) {
+                    $r->id = $i + 1;
 
-                return $r;
-            });
+                    return $r;
+                });
 
         if (! $periodeAktif) {
             return view('kepsek.dashboard', [
@@ -74,6 +87,7 @@ class DashboardController extends Controller
         // 1. Jumlah siswa per status penempatan (Dibatasi periode)
         $rawStatus = DB::table('penempatans')
             ->where('periode_pkl_id', $periodeId)
+            ->when($schoolId !== null, fn ($query) => $query->where('sekolah_id', $schoolId))
             ->select('status', DB::raw('COUNT(*) as total'))
             ->groupBy('status')
             ->pluck('total', 'status');
@@ -99,6 +113,7 @@ class DashboardController extends Controller
         $rekapJurusan = DB::table('penempatans')
             ->join('siswas', 'siswas.id', '=', 'penempatans.siswa_id')
             ->where('penempatans.periode_pkl_id', $periodeId)
+            ->when($schoolId !== null, fn ($query) => $query->where('penempatans.sekolah_id', $schoolId))
             ->whereNotNull('siswas.jurusan')
             ->select([
                 'siswas.jurusan as nama',
@@ -126,6 +141,10 @@ class DashboardController extends Controller
                         ->whereNotIn('penempatans.status', ['belum_ditempatkan', 'ditolak_dudi', 'ditolak']);
                 })
                 ->where('dudi_kuotas.periode_pkl_id', $periodeId)
+                ->when($schoolId !== null, fn ($query) => $query->where('dudi_kuotas.sekolah_id', $schoolId))
+                ->when($partnerDudiIds !== null, fn ($query) => $partnerDudiIds === []
+                    ? $query->whereRaw('1 = 0')
+                    : $query->whereIn('dudi_kuotas.dudi_id', $partnerDudiIds))
                 ->select([
                     'dudis.id as mitra_id',
                     'dudis.nama_dudi as nama_mitra',
@@ -153,6 +172,10 @@ class DashboardController extends Controller
                         ->whereNotIn('penempatans.status', ['belum_ditempatkan', 'ditolak_dudi', 'ditolak']);
                 })
                 ->where('dudi_kuotas.periode_pkl_id', $periodeId)
+                ->when($schoolId !== null, fn ($query) => $query->where('dudi_kuotas.sekolah_id', $schoolId))
+                ->when($partnerDudiIds !== null, fn ($query) => $partnerDudiIds === []
+                    ? $query->whereRaw('1 = 0')
+                    : $query->whereIn('dudi_kuotas.dudi_id', $partnerDudiIds))
                 ->select([
                     'dudis.id as mitra_id',
                     'dudis.nama_dudi as nama_mitra',
@@ -184,12 +207,14 @@ class DashboardController extends Controller
         $today = Carbon::today()->toDateString();
         $siswaAktifIds = DB::table('penempatans')
             ->where('periode_pkl_id', $periodeId)
+            ->when($schoolId !== null, fn ($query) => $query->where('sekolah_id', $schoolId))
             ->whereIn('status', KepatuhanLogbookService::STATUS_DISETUJUI)
             ->pluck('siswa_id')
             ->unique();
 
         $rawCheckin = DB::table('absensis')
             ->whereIn('siswa_id', $siswaAktifIds)
+            ->when($schoolId !== null, fn ($query) => $query->where('sekolah_id', $schoolId))
             ->where('tanggal', $today)
             ->selectRaw('LOWER(status) as status_lower, COUNT(*) as total')
             ->groupBy('status_lower')
@@ -213,9 +238,11 @@ class DashboardController extends Controller
             ->join('siswas', 'siswas.id', '=', 'dudi_feedback.siswa_id')
             ->join('penempatans', function ($join) use ($periodeId) {
                 $join->on('penempatans.siswa_id', '=', 'siswas.id')
+                    ->whereColumn('penempatans.sekolah_id', 'dudi_feedback.sekolah_id')
                     ->where('penempatans.periode_pkl_id', '=', $periodeId);
             })
             ->join('dudis', 'dudis.id', '=', 'dudi_feedback.dudi_id')
+            ->when($schoolId !== null, fn ($query) => $query->where('dudi_feedback.sekolah_id', $schoolId))
             ->whereRaw("LOWER(COALESCE(dudi_feedback.kategori, '')) = 'pelanggaran'");
 
         $pelanggaranPerTingkat = (clone $pelanggaranQuery)
@@ -288,6 +315,7 @@ class DashboardController extends Controller
 
         if (! $periodeAktif) {
             return view('kepsek.penempatan', [
+                'daftarPeriode' => $daftarPeriode,
                 'periodeAktif' => null,
                 'stats' => ['total' => 0, 'disetujui' => 0, 'menunggu' => 0],
                 'jurusanList' => $jurusanList,
@@ -325,6 +353,7 @@ class DashboardController extends Controller
             ->withQueryString();
 
         return view('kepsek.penempatan', compact(
+            'daftarPeriode',
             'periodeAktif',
             'stats',
             'jurusanList',
@@ -440,6 +469,15 @@ class DashboardController extends Controller
 
         $feedbacks = DudiFeedback::with('dudi')
             ->where('siswa_id', $siswa->id)
+            ->when($periodeAktif, function ($query) use ($periodeAktif, $penempatan): void {
+                $query->where(function ($feedbackQuery) use ($periodeAktif, $penempatan): void {
+                    $feedbackQuery->whereNull('penempatan_id')
+                        ->orWhereHas('penempatan', fn ($placementQuery) => $placementQuery->where('periode_pkl_id', $periodeAktif->id));
+                    if ($penempatan !== null) {
+                        $feedbackQuery->orWhere('penempatan_id', $penempatan->id);
+                    }
+                });
+            })
             ->orderByDesc('id')
             ->get();
 
@@ -451,6 +489,7 @@ class DashboardController extends Controller
             ->get();
 
         return view('kepsek.siswa', compact(
+            'daftarPeriode',
             'siswa',
             'periodeAktif',
             'penempatan',
@@ -466,19 +505,29 @@ class DashboardController extends Controller
     {
         $daftarPeriode = $this->getDaftarPeriode();
         $periodeAktif = $this->resolvePeriodeAktif($request, $daftarPeriode);
+        $schoolId = $this->currentSchoolId($request);
         $today = Carbon::today()->toDateString();
 
         $siswaAktifIds = $periodeAktif
             ? DB::table('penempatans')
                 ->where('periode_pkl_id', $periodeAktif->id)
+                ->when($schoolId !== null, fn ($query) => $query->where('sekolah_id', $schoolId))
                 ->whereIn('status', KepatuhanLogbookService::STATUS_DISETUJUI)
                 ->pluck('siswa_id')
                 ->unique()
             : collect();
 
-        $baseQuery = Absensi::with(['siswa.penempatans' => fn ($q) => $q->where('status', 'disetujui')->latest('id'), 'siswa.guru'])
+        $baseQuery = Absensi::with([
+            'siswa.penempatans' => fn ($query) => $query
+                ->where('status', 'disetujui')
+                ->when($periodeAktif, fn ($placementQuery) => $placementQuery->where('periode_pkl_id', $periodeAktif->id))
+                ->with('dudi:id,nama_dudi')
+                ->latest('id'),
+            'siswa.guru',
+        ])
             ->whereDate('tanggal', $today)
-            ->when($siswaAktifIds->isNotEmpty(), fn ($q) => $q->whereIn('siswa_id', $siswaAktifIds));
+            ->whereIn('siswa_id', $siswaAktifIds)
+            ->when($schoolId !== null, fn ($query) => $query->where('sekolah_id', $schoolId));
 
         $allToday = (clone $baseQuery)->get();
 
@@ -506,6 +555,7 @@ class DashboardController extends Controller
             ->withQueryString();
 
         return view('kepsek.monitoring', compact(
+            'daftarPeriode',
             'periodeAktif',
             'stats',
             'kendalaList',
@@ -513,20 +563,28 @@ class DashboardController extends Controller
         ));
     }
 
-    public function feedback()
+    public function feedback(Request $request)
     {
+        $daftarPeriode = $this->getDaftarPeriode();
+        $periodeAktif = $this->resolvePeriodeAktif($request, $daftarPeriode);
         $feedbacks = DudiFeedback::with(['dudi', 'siswa.user'])
+            ->when($periodeAktif, fn ($query) => $query->where(function ($feedbackQuery) use ($periodeAktif): void {
+                $feedbackQuery->whereNull('dudi_feedback.penempatan_id')
+                    ->orWhereHas('penempatan', fn ($placementQuery) => $placementQuery->where('periode_pkl_id', $periodeAktif->id));
+            }))
             ->orderByRaw("CASE WHEN LOWER(COALESCE(status, '')) = 'baru' THEN 0 ELSE 1 END")
             ->orderByDesc('id')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
-        return view('kepsek.feedback', compact('feedbacks'));
+        return view('kepsek.feedback', compact('daftarPeriode', 'periodeAktif', 'feedbacks'));
     }
 
     public function markSchoolFeedbackRead(Request $request, DudiFeedback $dudiFeedback)
     {
         $isSchoolFeedback = $dudiFeedback->siswa_id === null
-            && strcasecmp((string) $dudiFeedback->kategori, 'Masukan untuk sekolah') === 0;
+            && $dudiFeedback->penempatan_id === null
+            && in_array(strtolower(trim((string) $dudiFeedback->kategori)), ['masukan untuk sekolah', 'apresiasi'], true);
 
         abort_unless($isSchoolFeedback, 403, 'Hanya masukan umum untuk sekolah yang dapat ditandai dibaca.');
 
@@ -558,6 +616,7 @@ class DashboardController extends Controller
 
         if (! $periodeAktif) {
             return view('kepsek.penilaian', [
+                'daftarPeriode' => $daftarPeriode,
                 'periodeAktif' => null,
                 'nilaiDirilis' => false,
                 'jurusanList' => $jurusanList,
@@ -598,6 +657,7 @@ class DashboardController extends Controller
         });
 
         return view('kepsek.penilaian', compact(
+            'daftarPeriode',
             'periodeAktif',
             'nilaiDirilis',
             'jurusanList',
@@ -611,30 +671,46 @@ class DashboardController extends Controller
         $daftarPeriode = $this->getDaftarPeriode();
         $periodeAktif = $this->resolvePeriodeAktif($request, $daftarPeriode);
         $periodeId = $periodeAktif?->id;
+        $schoolId = $this->currentSchoolId($request);
+        $partnerDudiIds = $this->partnerDudiIds($schoolId);
 
         $kuotaPerDudi = $periodeId && Schema::hasTable('dudi_kuotas')
             ? DB::table('dudi_kuotas')
                 ->where('periode_pkl_id', $periodeId)
+                ->when($schoolId !== null, fn ($query) => $query->where('sekolah_id', $schoolId))
+                ->when($partnerDudiIds !== null, fn ($query) => $partnerDudiIds === []
+                    ? $query->whereRaw('1 = 0')
+                    : $query->whereIn('dudi_id', $partnerDudiIds))
                 ->pluck('kuota', 'dudi_id')
             : collect();
 
         $terisiPerDudi = $periodeId
             ? DB::table('penempatans')
                 ->where('periode_pkl_id', $periodeId)
+                ->when($schoolId !== null, fn ($query) => $query->where('sekolah_id', $schoolId))
+                ->when($partnerDudiIds !== null, fn ($query) => $partnerDudiIds === []
+                    ? $query->whereRaw('1 = 0')
+                    : $query->whereIn('dudi_id', $partnerDudiIds))
                 ->whereNotIn('status', ['belum_ditempatkan', 'ditolak_dudi', 'ditolak'])
                 ->select('dudi_id', DB::raw('COUNT(*) as total'))
                 ->groupBy('dudi_id')
                 ->pluck('total', 'dudi_id')
             : collect();
 
+        $dudiQuery = Dudi::query()
+            ->when($partnerDudiIds !== null, fn ($query) => $partnerDudiIds === []
+                ? $query->whereRaw('1 = 0')
+                : $query->whereIn('id', $partnerDudiIds));
+
+        $totalMitra = (clone $dudiQuery)->count();
         $stats = [
-            'total_mitra' => Dudi::count(),
-            'mitra_aktif' => Schema::hasColumn('dudis', 'aktif') ? Dudi::where('aktif', true)->count() : Dudi::count(),
+            'total_mitra' => $totalMitra,
+            'mitra_aktif' => Schema::hasColumn('dudis', 'aktif') ? (clone $dudiQuery)->where('aktif', true)->count() : $totalMitra,
             'total_daya_tampung' => $kuotaPerDudi->sum(),
             'total_terisi' => $terisiPerDudi->sum(),
         ];
 
-        $dudis = Dudi::query()
+        $dudis = $dudiQuery
             ->orderBy('nama_dudi')
             ->paginate(12)
             ->withQueryString();
@@ -650,6 +726,7 @@ class DashboardController extends Controller
         });
 
         return view('kepsek.mitra', compact(
+            'daftarPeriode',
             'periodeAktif',
             'stats',
             'dudis'
@@ -693,6 +770,30 @@ class DashboardController extends Controller
                 || $dudiId === null
                 || (int) $assessment->dudi_id === $dudiId)
             ->values();
+    }
+
+    private function currentSchoolId(Request $request): ?int
+    {
+        $sekolahId = $request->user()?->sekolah_id ?? app(TenantContext::class)->sekolahId();
+
+        return $sekolahId !== null ? (int) $sekolahId : null;
+    }
+
+    /** @return array<int, int>|null */
+    private function partnerDudiIds(?int $sekolahId): ?array
+    {
+        if ($sekolahId === null) {
+            return null;
+        }
+
+        return DudiSekolah::query()
+            ->where('sekolah_id', $sekolahId)
+            ->where('status', 'aktif')
+            ->pluck('dudi_id')
+            ->map(fn ($id): int => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
     }
 
     private function getDaftarPeriode()

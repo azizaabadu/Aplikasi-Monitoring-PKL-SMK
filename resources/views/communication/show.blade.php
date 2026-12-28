@@ -6,7 +6,9 @@
 @php
     $isParent = (int) $conversation->orang_tua_id === (int) auth()->id();
     $otherParticipant = $isParent ? $conversation->penerima : $conversation->orangTua;
-    $recipientLabel = $conversation->peran_penerima === 'guru' ? 'Guru pembimbing' : 'Pembimbing tempat PKL';
+    $participantLabel = $isParent
+        ? ($conversation->peran_penerima === 'guru' ? 'Guru pembimbing' : 'Pembimbing tempat PKL')
+        : 'Orang tua/wali';
 @endphp
 <div class="mx-auto max-w-4xl space-y-5">
     <header class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
@@ -14,7 +16,7 @@
             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Kembali ke daftar pesan
         </a>
         <h1 class="mt-4 text-xl font-black text-slate-950">{{ $conversation->siswa->nama }}</h1>
-        <p class="mt-1 text-sm text-slate-700">{{ $recipientLabel }}: {{ $otherParticipant->name }}</p>
+        <p class="mt-1 text-sm text-slate-700">{{ $participantLabel }}: {{ $otherParticipant->name }}</p>
         <p class="mt-2 text-sm text-slate-600">Percakapan pribadi antara orang tua dan pembimbing yang dituju.</p>
     </header>
 

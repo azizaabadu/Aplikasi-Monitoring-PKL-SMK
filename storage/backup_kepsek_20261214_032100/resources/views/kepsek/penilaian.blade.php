@@ -13,7 +13,7 @@
                 <span>/</span>
                 <span class="text-slate-800 font-semibold">Rekapitulasi Nilai</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Rekapitulasi Penilaian Akhir PKL (N5 & N6)</h1>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Rekapitulasi Penilaian Akhir PKL</h1>
             <p class="text-xs text-slate-500 mt-1">Nilai akhir berbobot dihitung otomatis melalui PenilaianFinalCalculator dan langsung terbuka untuk Kepala Sekolah tanpa menunggu rilis.</p>
             <p class="mt-1 text-xs font-bold text-slate-700">Periode: {{ $periodeAktif?->tahun_ajaran ?? 'Belum ada periode PKL' }}</p>
         </div>

@@ -4,6 +4,15 @@
 
 @section('content')
 <div class="space-y-4">
+    @if (($childOptions ?? collect())->count() > 1)
+        <nav aria-label="Pilih anak" class="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+            <span class="px-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">Pilih anak</span>
+            <a href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $selectedMonth, 'periode_id' => request()->query('periode_id')])) }}" @if ($selectedChildId === null) aria-current="page" @endif class="rounded-full border px-3.5 py-2 text-xs font-bold {{ $selectedChildId === null ? 'border-sky-700 bg-sky-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">Semua anak</a>
+            @foreach ($childOptions as $childOption)
+                <a href="{{ route('orangtua.kehadiran', array_filter(['siswa_id' => $childOption['id'], 'bulan' => $selectedMonth, 'periode_id' => request()->query('periode_id')])) }}" @if ($selectedChildId === $childOption['id']) aria-current="page" @endif class="rounded-full border px-3.5 py-2 text-xs font-bold {{ $selectedChildId === $childOption['id'] ? 'border-sky-700 bg-sky-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">{{ $childOption['nama'] }}</a>
+            @endforeach
+        </nav>
+    @endif
     @forelse ($anakAnak as $anak)
         @php
             $siswa = $anak['student'];
@@ -129,12 +138,12 @@
                     </div>
                     <nav aria-label="Navigasi bulan kehadiran" class="flex gap-2">
                         @if ($previousMonth)
-                            <a aria-label="Bulan sebelumnya" href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $previousMonth, 'periode_id' => request()->query('periode_id')])) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-50">
+                            <a aria-label="Bulan sebelumnya" href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $previousMonth, 'periode_id' => request()->query('periode_id'), 'siswa_id' => request()->query('siswa_id')])) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-50">
                                 <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
                             </a>
                         @endif
                         @if ($nextMonth)
-                            <a aria-label="Bulan berikutnya" href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $nextMonth, 'periode_id' => request()->query('periode_id')])) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-50">
+                            <a aria-label="Bulan berikutnya" href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $nextMonth, 'periode_id' => request()->query('periode_id'), 'siswa_id' => request()->query('siswa_id')])) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-50">
                                 <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
                             </a>
                         @endif
@@ -143,6 +152,9 @@
                 <form action="{{ route('orangtua.kehadiran') }}" method="GET" class="mt-3 flex flex-wrap items-end gap-2">
                     @if (request()->query->has('periode_id'))
                         <input type="hidden" name="periode_id" value="{{ request()->query('periode_id') }}">
+                    @endif
+                    @if (request()->query->has('siswa_id'))
+                        <input type="hidden" name="siswa_id" value="{{ request()->query('siswa_id') }}">
                     @endif
                     <div class="min-w-0 flex-1">
                         <label for="attendance-month-{{ $siswa->id }}" class="mb-1 block text-[11px] font-semibold text-slate-600">Pilih bulan dan tahun</label>
@@ -179,7 +191,7 @@
                             @endphp
                             @if ($dayInfo['is_available'])
                                 <a
-                                    href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $selectedMonth, 'tanggal' => $dayInfo['date'], 'periode_id' => request()->query('periode_id')])) }}"
+                                    href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $selectedMonth, 'tanggal' => $dayInfo['date'], 'periode_id' => request()->query('periode_id'), 'siswa_id' => request()->query('siswa_id')])) }}"
                                     aria-label="{{ $dayInfo['date'] }}: {{ $dayInfo['status_label'] }}"
                                     @if ($dayInfo['is_selected']) aria-current="date" @endif
                                     title="{{ $dayInfo['status_label'] }}"

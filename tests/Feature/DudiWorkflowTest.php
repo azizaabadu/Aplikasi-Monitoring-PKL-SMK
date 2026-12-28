@@ -12,10 +12,13 @@ use App\Models\Penempatan;
 use App\Models\Penilaian;
 use App\Models\PeriodePkl;
 use App\Models\PilihanMitra;
+use App\Models\SertifikatDudi;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Support\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class DudiWorkflowTest extends TestCase
@@ -570,6 +573,67 @@ class DudiWorkflowTest extends TestCase
             ->assertOk()
             ->assertSee('Riwayat perubahan profil')
             ->assertSee('Pembimbing Baru');
+    }
+
+    public function test_dudi_certificates_only_list_and_accept_students_with_approved_placements(): void
+    {
+        Storage::fake('local');
+        $dudi = Dudi::factory()->create();
+        $user = $this->createDudiUser($dudi);
+        $approvedStudent = Siswa::factory()->create(['nama' => 'Siswa Sertifikat Disetujui']);
+        $pendingStudent = Siswa::factory()->create(['nama' => 'Siswa Sertifikat Menunggu']);
+        Penempatan::factory()->create([
+            'siswa_id' => $approvedStudent->id,
+            'dudi_id' => $dudi->id,
+            'status' => 'disetujui',
+        ]);
+        Penempatan::factory()->create([
+            'siswa_id' => $pendingStudent->id,
+            'dudi_id' => $dudi->id,
+            'status' => 'menunggu_dudi',
+        ]);
+        $pendingCertificate = SertifikatDudi::query()->create([
+            'sekolah_id' => $approvedStudent->sekolah_id,
+            'siswa_id' => $pendingStudent->id,
+            'dudi_id' => $dudi->id,
+            'uploaded_by' => $user->id,
+            'nomor' => 'CERT-PENDING',
+            'halaman_depan' => 'sertifikat-dudi/pending-depan.pdf',
+            'halaman_belakang' => 'sertifikat-dudi/pending-belakang.pdf',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dudi.sertifikat'))
+            ->assertOk()
+            ->assertSee('Siswa Sertifikat Disetujui')
+            ->assertDontSee('Siswa Sertifikat Menunggu')
+            ->assertDontSee('CERT-PENDING');
+
+        $this->get(route('sertifikat.file', [$pendingCertificate, 'depan']))
+            ->assertForbidden();
+
+        $this->from(route('dudi.sertifikat'))
+            ->post(route('dudi.sertifikat.store'), [
+                'siswa_id' => $pendingStudent->id,
+                'halaman_depan' => UploadedFile::fake()->create('depan.pdf', 100, 'application/pdf'),
+                'halaman_belakang' => UploadedFile::fake()->create('belakang.pdf', 100, 'application/pdf'),
+            ])
+            ->assertNotFound();
+
+        $this->from(route('dudi.sertifikat'))
+            ->post(route('dudi.sertifikat.store'), [
+                'siswa_id' => $approvedStudent->id,
+                'nomor' => 'CERT-APPROVED',
+                'halaman_depan' => UploadedFile::fake()->create('depan.pdf', 100, 'application/pdf'),
+                'halaman_belakang' => UploadedFile::fake()->create('belakang.pdf', 100, 'application/pdf'),
+            ])
+            ->assertRedirect(route('dudi.sertifikat'));
+
+        $this->assertDatabaseHas('sertifikat_dudi', [
+            'siswa_id' => $approvedStudent->id,
+            'dudi_id' => $dudi->id,
+            'nomor' => 'CERT-APPROVED',
+        ]);
     }
 
     private function createDudiUser(Dudi $dudi): User

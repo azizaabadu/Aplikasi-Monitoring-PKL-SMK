@@ -3,6 +3,7 @@
 @section('title', 'Dashboard Pembimbing DUDI - PKL.ID')
 
 @section('content')
+    @php($schoolFilter = $selectedSchoolId !== null ? ['sekolah_id' => $selectedSchoolId] : [])
     <div class="mx-auto w-full max-w-[1600px] space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -14,7 +15,12 @@
                     <i class="fa-solid fa-building" aria-hidden="true"></i>{{ $dudi->nama_dudi }}
                 </span>
             @endif
-        </div>  
+        </div>
+        @if ($partnerSchools->isNotEmpty())
+            <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+                @include('dudi.partials.school-filter', ['action' => route('dudi.dashboard')])
+            </div>
+        @endif
         @if (session('status'))
             <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">{{ session('status') }}</div>
         @endif
@@ -66,18 +72,18 @@
                     <p class="max-w-xl text-sm leading-relaxed text-slate-600">Pantau kehadiran dan aktivitas siswa, sahkan logbook, sampaikan umpan balik, serta isi penilaian lapangan dari satu tempat.</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <a href="{{ route('dudi.logbook') }}" class="inline-flex items-center gap-2 rounded-xl bg-sky-800 px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-sky-900"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Periksa logbook</a>
-                    <a href="{{ route('dudi.feedback') }}" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100"><i class="fa-solid fa-message" aria-hidden="true"></i>Tulis umpan balik</a>
+                    <a href="{{ route('dudi.logbook', $schoolFilter) }}" class="inline-flex items-center gap-2 rounded-xl bg-sky-800 px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-sky-900"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Periksa logbook</a>
+                    <a href="{{ route('dudi.feedback', $schoolFilter) }}" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100"><i class="fa-solid fa-message" aria-hidden="true"></i>Tulis umpan balik</a>
                 </div>
             </div>
         </section>
 
         <section class="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan PKL">
             @foreach ([
-                ['Siswa Bimbingan', $siswas->count(), 'Siswa terdaftar di mitra', 'fa-users', 'sky', route('dudi.penilaian')],
-                ['Logbook Menunggu', $pendingCount, 'Perlu diperiksa', 'fa-clock', 'amber', route('dudi.logbook')],
-                ['Nilai Belum Diisi', $unassessedCount, 'Perlu diisi oleh pihak industri', 'fa-award', 'indigo', route('dudi.penilaian')],
-                ['Hadir Hari Ini', $attendanceToday, 'Siswa tercatat hadir', 'fa-calendar-check', 'emerald', route('dudi.kehadiran')],
+                ['Siswa Bimbingan', $siswas->count(), 'Siswa terdaftar di mitra', 'fa-users', 'sky', route('dudi.penilaian', $schoolFilter)],
+                ['Logbook Menunggu', $pendingCount, 'Perlu diperiksa', 'fa-clock', 'amber', route('dudi.logbook', $schoolFilter)],
+                ['Nilai Belum Diisi', $unassessedCount, 'Perlu diisi oleh pihak industri', 'fa-award', 'indigo', route('dudi.penilaian', $schoolFilter)],
+                ['Hadir Hari Ini', $attendanceToday, 'Siswa tercatat hadir', 'fa-calendar-check', 'emerald', route('dudi.kehadiran', $schoolFilter)],
             ] as [$label, $value, $description, $icon, $color, $href])
                 <a href="{{ $href }}" aria-label="{{ $label }}: {{ $value }}" class="group block min-w-0 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:p-5">
                     <div class="flex items-start justify-between gap-3">
@@ -100,7 +106,7 @@
                         <h2 class="text-sm font-black text-slate-900">Logbook Menunggu Pengesahan</h2>
                         <p class="mt-1 text-[11px] text-slate-500">Aktivitas siswa yang menunggu pemeriksaan Anda.</p>
                     </div>
-                    <a href="{{ route('dudi.logbook') }}" class="shrink-0 text-xs font-bold text-sky-700 hover:text-sky-900">Lihat semua <i class="fa-solid fa-arrow-right ml-1" aria-hidden="true"></i></a>
+                    <a href="{{ route('dudi.logbook', $schoolFilter) }}" class="shrink-0 text-xs font-bold text-sky-700 hover:text-sky-900">Lihat semua <i class="fa-solid fa-arrow-right ml-1" aria-hidden="true"></i></a>
                 </div>
                 <div class="space-y-3">
                     @forelse ($logbooks as $logbook)
@@ -136,14 +142,14 @@
                                 <p class="truncate text-xs font-extrabold text-slate-800">{{ $siswa->nama ?: $siswa->user?->name }}</p>
                                 <p class="mt-1 truncate text-[10px] text-slate-500">{{ $siswa->sekolah?->nama_sekolah }} · {{ $siswa->kelas }} · {{ $siswa->jurusan }}</p>
                             </div>
-                            <a href="{{ route('dudi.penilaian') }}" class="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[10px] font-bold text-slate-700 hover:bg-slate-50">Nilai</a>
+                            <a href="{{ route('dudi.penilaian', $schoolFilter) }}" class="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[10px] font-bold text-slate-700 hover:bg-slate-50">Nilai</a>
                         </div>
                     @empty
                         <p class="py-8 text-center text-xs text-slate-500">Belum ada siswa yang terhubung dengan akun DUDI ini.</p>
                     @endforelse
                 </div>
                 @if ($feedbackCount > 0)
-                    <a href="{{ route('dudi.feedback') }}" class="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs font-bold text-amber-900">
+                    <a href="{{ route('dudi.feedback', $schoolFilter) }}" class="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs font-bold text-amber-900">
                         <span><i class="fa-solid fa-circle-exclamation mr-2" aria-hidden="true"></i>Umpan balik baru</span><span>{{ $feedbackCount }}</span>
                     </a>
                 @endif
@@ -157,7 +163,7 @@
                         <h2 class="text-sm font-black text-slate-900">Penempatan Menunggu Konfirmasi</h2>
                         <p class="mt-1 text-[11px] text-slate-500">Terima untuk diteruskan ke Kepala Sekolah, atau tolak dengan alasan.</p>
                     </div>
-                    <a href="{{ route('dudi.penempatan') }}" class="shrink-0 text-xs font-bold text-sky-700 hover:text-sky-900">Riwayat</a>
+                    <a href="{{ route('dudi.penempatan', $schoolFilter) }}" class="shrink-0 text-xs font-bold text-sky-700 hover:text-sky-900">Riwayat</a>
                 </div>
                 @forelse ($pendingPlacements as $placement)
                     <article class="rounded-xl border border-slate-200 p-4">
@@ -188,7 +194,7 @@
                     <h2 class="text-sm font-black text-slate-900">Check-in Siswa Hari Ini</h2>
                     <p class="mt-1 text-[11px] text-slate-500">Kehadiran dan lokasi check-in siswa di mitra Anda.</p>
                 </div>
-                <a href="{{ route('dudi.kehadiran') }}" class="inline-flex rounded-lg border border-slate-200 px-3 py-2 text-[11px] font-bold text-sky-700 hover:bg-slate-50">Buka riwayat check-in</a>
+                <a href="{{ route('dudi.kehadiran', $schoolFilter) }}" class="inline-flex rounded-lg border border-slate-200 px-3 py-2 text-[11px] font-bold text-sky-700 hover:bg-slate-50">Buka riwayat check-in</a>
                 <div class="divide-y divide-slate-100">
                     @forelse ($attendanceRecords as $attendance)
                         <div class="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">

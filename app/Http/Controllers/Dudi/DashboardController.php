@@ -637,11 +637,13 @@ class DashboardController extends Controller
                     $this->constrainSchoolPeriods($query->getQuery(), $periodIdsBySchool, 'penilaians');
                 },
             ])
-            ->orderBy('nama')->paginate(15);
-        $unassessedPlacements = $this->constrainSchoolPeriods(Penempatan::query()
+            ->orderBy('nama')->paginate(15)->withQueryString();
+        $filteredPlacements = $this->constrainSchoolPeriods(Penempatan::query()
             ->forDudi($dudi->id)
             ->where('dudi_id', $dudi->id)
-            ->where('status', 'disetujui'), $periodIdsBySchool, 'penempatans')
+            ->where('status', 'disetujui')
+            ->when($selectedSchoolId !== null, fn ($query) => $query->where('sekolah_id', $selectedSchoolId)), $periodIdsBySchool, 'penempatans');
+        $unassessedPlacements = (clone $filteredPlacements)
             ->whereNotExists(fn ($query) => $query
                 ->selectRaw('1')
                 ->from('penilaians')
@@ -652,6 +654,19 @@ class DashboardController extends Controller
                 ->where(fn ($assessmentQuery) => $assessmentQuery
                     ->where('penilaians.dudi_id', $dudi->id)
                     ->orWhereNull('penilaians.dudi_id')));
+        $assessedCount = (clone $filteredPlacements)
+            ->whereExists(fn ($query) => $query
+                ->selectRaw('1')
+                ->from('penilaians')
+                ->whereColumn('penilaians.siswa_id', 'penempatans.siswa_id')
+                ->whereColumn('penilaians.periode_pkl_id', 'penempatans.periode_pkl_id')
+                ->whereColumn('penilaians.sekolah_id', 'penempatans.sekolah_id')
+                ->where('penilaians.penilai', 'Industri')
+                ->where(fn ($assessmentQuery) => $assessmentQuery
+                    ->where('penilaians.dudi_id', $dudi->id)
+                    ->orWhereNull('penilaians.dudi_id')))
+            ->distinct()
+            ->count('siswa_id');
         $this->markDudiMenuItemsAsRead($request->user()->id, 'penilaian', $unassessedPlacements);
         $rubrikPenilaian = RubrikPenilaian::query()
             ->whereIn('sekolah_id', $partnerSchools->modelKeys())
@@ -665,6 +680,7 @@ class DashboardController extends Controller
             'dudi' => $dudi,
             'periodePkl' => $selectedPeriod,
             'siswas' => $siswas,
+            'assessedCount' => $assessedCount,
             'komponenRubrik' => RubrikPenilaian::COMPONENTS,
             'rubrikPenilaian' => $rubrikPenilaian,
             'partnerSchools' => $partnerSchools,

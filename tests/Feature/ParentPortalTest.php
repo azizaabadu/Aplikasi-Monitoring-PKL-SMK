@@ -255,6 +255,76 @@ class ParentPortalTest extends TestCase
             ->assertSee('Check-in hari ini belum tercatat. Status hari ini belum otomatis ditetapkan sebagai Alfa.');
     }
 
+    public function test_parent_can_filter_attendance_by_linked_child_and_links_preserve_selection(): void
+    {
+        $this->freezeTime();
+        $parent = User::factory()->create(['peran' => 'orang_tua']);
+        $firstStudent = Siswa::factory()->create(['nama' => 'Anak Pertama Filter']);
+        $secondStudent = Siswa::factory()->create(['nama' => 'Anak Kedua Filter']);
+        $unlinkedStudent = Siswa::factory()->create(['nama' => 'Anak Tidak Terhubung Filter']);
+        foreach ([$firstStudent, $secondStudent] as $student) {
+            OrangTua::query()->create([
+                'user_id' => $parent->id,
+                'siswa_id' => $student->id,
+                'nama_wali' => $parent->name,
+            ]);
+        }
+        $today = today();
+        $previousMonth = $today->copy()->subMonth()->startOfMonth();
+        $period = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => $today->copy()->subMonths(2)->startOfMonth()->toDateString(),
+            'tanggal_selesai' => $today->copy()->addMonth()->endOfMonth()->toDateString(),
+        ]);
+        $dudi = Dudi::factory()->create();
+        foreach ([$firstStudent, $secondStudent] as $student) {
+            Penempatan::factory()->create([
+                'siswa_id' => $student->id,
+                'periode_pkl_id' => $period->id,
+                'dudi_id' => $dudi->id,
+                'status' => 'disetujui',
+                'hari_kerja' => [1, 2, 3, 4, 5, 6, 7],
+            ]);
+        }
+
+        $this->actingAs($parent)
+            ->get(route('orangtua.kehadiran', ['bulan' => $previousMonth->format('Y-m')]))
+            ->assertOk()
+            ->assertSee('Pilih anak')
+            ->assertSee('Semua anak')
+            ->assertSee('Kehadiran Anak Pertama Filter')
+            ->assertSee('Kehadiran Anak Kedua Filter');
+
+        $selectedDate = $previousMonth->copy()->day(10);
+        $this->get(route('orangtua.kehadiran', [
+            'bulan' => $previousMonth->format('Y-m'),
+            'siswa_id' => $secondStudent->id,
+        ]))
+            ->assertOk()
+            ->assertSee('Pilih anak')
+            ->assertSee('aria-current="page"', false)
+            ->assertSee('Kehadiran Anak Kedua Filter')
+            ->assertDontSee('Kehadiran Anak Pertama Filter')
+            ->assertSee('name="siswa_id" value="'.$secondStudent->id.'"', false)
+            ->assertSee('href="'.e(route('orangtua.kehadiran', ['siswa_id' => $secondStudent->id, 'bulan' => $previousMonth->format('Y-m')])).'"', false)
+            ->assertSee('href="'.e(route('orangtua.kehadiran', [
+                'bulan' => $previousMonth->copy()->subMonth()->format('Y-m'),
+                'siswa_id' => $secondStudent->id,
+            ])).'"', false)
+            ->assertSee('href="'.e(route('orangtua.kehadiran', [
+                'bulan' => $today->format('Y-m'),
+                'siswa_id' => $secondStudent->id,
+            ])).'"', false)
+            ->assertSee('href="'.e(route('orangtua.kehadiran', [
+                'bulan' => $previousMonth->format('Y-m'),
+                'tanggal' => $selectedDate->toDateString(),
+                'siswa_id' => $secondStudent->id,
+            ])).'"', false);
+
+        $this->get(route('orangtua.kehadiran', ['siswa_id' => $unlinkedStudent->id]))
+            ->assertNotFound();
+    }
+
     public function test_parent_notification_badge_counts_new_updates_and_clears_after_opening_notifications(): void
     {
         $this->freezeTime();

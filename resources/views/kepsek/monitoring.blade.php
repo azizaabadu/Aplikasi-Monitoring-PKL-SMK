@@ -62,7 +62,7 @@
                     <div class="bg-white p-4 rounded-xl border border-rose-100 shadow-xs space-y-2 text-xs">
                         <div class="flex items-center justify-between">
                             <span class="font-extrabold text-slate-900">{{ $item->siswa->nama ?? 'Siswa' }}</span>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-extrabold {{ $item->status === 'Sakit' || $item->status === 'Izin' ? 'bg-amber-100 text-amber-800' : ($item->status === 'Hadir' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800') }}">{{ $item->status }}</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-extrabold {{ in_array(strtolower((string) $item->status), ['sakit', 'izin'], true) ? 'bg-amber-100 text-amber-800' : (strtolower((string) $item->status) === 'hadir' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800') }}">{{ $item->status }}</span>
                         </div>
                         <p>@include('shared.partials.attendance-condition', ['attendance' => $item])</p>
                         <p class="text-slate-600 text-[11px] font-medium leading-relaxed">
@@ -109,17 +109,24 @@
                                 {{ $record->jam_masuk ? substr($record->jam_masuk, 0, 5) . ' WIB' : '-' }}
                             </td>
                             <td class="py-3.5 px-4">
-                                @if ($record->status === 'Hadir')
+                                @php
+                                    $statusLower = strtolower((string) $record->status);
+                                @endphp
+                                @if ($statusLower === 'hadir')
                                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                         <i class="fa-solid fa-check text-[9px]"></i> Hadir
                                     </span>
-                                @elseif ($record->status === 'Izin')
+                                @elseif ($statusLower === 'izin')
                                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200">
                                         <i class="fa-solid fa-clock text-[9px]"></i> Izin
                                     </span>
-                                @else
+                                @elseif ($statusLower === 'sakit')
                                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200">
                                         <i class="fa-solid fa-heart-pulse text-[9px]"></i> Sakit
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200">
+                                        <i class="fa-solid fa-circle-xmark text-[9px]"></i> {{ $record->status ?: 'Alfa' }}
                                     </span>
                                 @endif
                             </td>
