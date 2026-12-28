@@ -65,6 +65,6 @@ class SiswaDashboardDataTest extends TestCase
 
         $response->assertOk()
             ->assertViewHas('penempatan', fn (Penempatan $placement): bool => $placement->is($approved))
-            ->assertSee('Alur Tahapan Laporan Akhir PKL');
+            ->assertSee('Alur Laporan Akhir & Rekapitulasi PKL');
     }
 }

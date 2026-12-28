@@ -110,7 +110,7 @@ class TenantRouteAuditTest extends TestCase
 
         foreach ([
             'admin.monitoring-pembimbing' => 'Belum ada data guru pembimbing.',
-            'admin.rekapitulasi-nilai' => 'Belum ada penempatan disetujui pada periode ini.',
+            'admin.rekapitulasi-nilai' => 'Belum ada periode PKL',
         ] as $routeName => $emptyState) {
             $this->actingAs($admin)->get(route($routeName))
                 ->assertOk()
