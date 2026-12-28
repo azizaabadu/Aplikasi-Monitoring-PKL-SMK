@@ -10,18 +10,21 @@ use App\Models\DudiPartnershipRequest;
 use App\Models\DudiSekolah;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
+use App\Models\Penilaian;
 use App\Models\PeriodePkl;
 use App\Models\RubrikPenilaian;
 use App\Models\Sekolah;
 use App\Models\Siswa;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -29,134 +32,6 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class DashboardController extends Controller
 {
     private const GEOFENCE_RADIUS_METERS = 100;
-
-    protected function dudiOrFail(Request $request): Dudi
-    {
-        $dudi = $request->user()->dudiProfiles()
-            ->where(function ($query): void {
-                $query->where('dudis.aktif', true)
-                    ->orWhereHas('partnershipRequests', fn ($partnershipQuery) => $partnershipQuery->where('status', 'menunggu'));
-            })
-            ->first();
-
-        abort_unless($dudi, 403, 'Profil mitra DUDI tidak ditemukan atau belum terhubung dengan akun Anda.');
-
-        return $dudi;
-    }
-
-    protected function partnerSchools(Dudi $dudi): Collection
-    {
-        $schoolIds = DudiSekolah::query()
-            ->where('dudi_id', $dudi->id)
-            ->where('status', 'aktif')
-            ->pluck('sekolah_id')
-            ->filter()
-            ->unique()
-            ->values();
-
-        if ($schoolIds->isEmpty()) {
-            $schoolIds = Penempatan::query()
-                ->where('dudi_id', $dudi->id)
-                ->pluck('sekolah_id')
-                ->filter()
-                ->unique()
-                ->values();
-        }
-
-        if ($schoolIds->isEmpty() && $dudi->sekolah_id) {
-            $schoolIds = collect([(int) $dudi->sekolah_id]);
-        }
-
-        return Sekolah::query()
-            ->whereIn('id', $schoolIds)
-            ->where('aktif', true)
-            ->orderBy('nama_sekolah')
-            ->get();
-    }
-
-    protected function selectedPartnerSchoolId(Request $request, Collection $partnerSchools): ?int
-    {
-        $rawSchoolId = $request->query('sekolah_id', $request->input('sekolah_id'));
-        if ($rawSchoolId === null || $rawSchoolId === '') {
-            return null;
-        }
-
-        $schoolId = (int) $rawSchoolId;
-        if ($schoolId <= 0 || ! $partnerSchools->contains('id', $schoolId)) {
-            return null;
-        }
-
-        return $schoolId;
-    }
-
-    protected function defaultPeriod(Dudi $dudi, ?int $schoolId = null): ?PeriodePkl
-    {
-        return PeriodePkl::query()
-            ->when($schoolId !== null, fn ($query) => $query->where('sekolah_id', $schoolId))
-            ->whereIn('status', ['berjalan', 'pengajuan', 'persiapan', 'penilaian'])
-            ->orderByRaw("CASE WHEN status = 'berjalan' THEN 0 WHEN status = 'pengajuan' THEN 1 WHEN status = 'persiapan' THEN 2 ELSE 3 END")
-            ->latest('tanggal_mulai')
-            ->first();
-    }
-
-    protected function assignedStudents(Dudi $dudi, ?int $periodId = null, ?int $schoolId = null, array $periodIdsBySchool = []): Builder
-    {
-        return Siswa::query()
-            ->whereHas('penempatans', function ($query) use ($dudi, $periodId, $schoolId, $periodIdsBySchool): void {
-                $query->where('dudi_id', $dudi->id)
-                    ->where('status', 'disetujui')
-                    ->when($schoolId !== null, fn ($q) => $q->where('sekolah_id', $schoolId))
-                    ->when($periodId !== null, fn ($q) => $q->where('periode_pkl_id', $periodId));
-
-                if ($periodId === null && ! empty($periodIdsBySchool)) {
-                    $this->constrainSchoolPeriods($query->getQuery(), $periodIdsBySchool, 'penempatans');
-                }
-            });
-    }
-
-    protected function constrainSchoolPeriods(QueryBuilder $query, array $periodIdsBySchool, string $table): QueryBuilder
-    {
-        if (empty($periodIdsBySchool)) {
-            return $query;
-        }
-
-        return $query->where(function (QueryBuilder $nested) use ($periodIdsBySchool, $table): void {
-            foreach ($periodIdsBySchool as $schoolId => $periodId) {
-                if ($periodId === null) {
-                    continue;
-                }
-                $nested->orWhere(function (QueryBuilder $item) use ($table, $schoolId, $periodId): void {
-                    $item->where("{$table}.sekolah_id", (int) $schoolId)
-                        ->where("{$table}.periode_pkl_id", (int) $periodId);
-                });
-            }
-        });
-    }
-
-    protected function studentHasApprovedPlacement(Dudi $dudi, int $siswaId, ?int $periodId = null, ?int $schoolId = null): bool
-    {
-        return Penempatan::query()
-            ->where('dudi_id', $dudi->id)
-            ->where('siswa_id', $siswaId)
-            ->where('status', 'disetujui')
-            ->when($schoolId !== null, fn ($q) => $q->where('sekolah_id', $schoolId))
-            ->when($periodId !== null, fn ($q) => $q->where('periode_pkl_id', $periodId))
-            ->exists();
-    }
-
-    protected function journalBelongsToDudi(Dudi $dudi, Jurnal $jurnal): bool
-    {
-        return Penempatan::query()
-            ->where('siswa_id', $jurnal->siswa_id)
-            ->where('dudi_id', $dudi->id)
-            ->where('status', 'disetujui')
-            ->exists();
-    }
-
-    protected function markDudiMenuItemsAsRead(int $userId, string $menu, Builder $itemsQuery): void
-    {
-        // Hook opsional jika proyek memakai tabel penanda baca menu DUDI.
-    }
 
     public function dashboard(Request $request): View
     {
@@ -391,6 +266,7 @@ class DashboardController extends Controller
                 'responded_by' => $request->user()->id,
                 'responded_at' => now(),
             ]);
+
         });
 
         return to_route('dudi.dashboard')->with('status', $data['response'] === 'dikonfirmasi'
@@ -718,44 +594,315 @@ class DashboardController extends Controller
     public function pengaturan(Request $request): View
     {
         $dudi = $this->dudiOrFail($request);
-        $partnerSchools = $this->partnerSchools($dudi);
-        $selectedSchoolId = $this->selectedPartnerSchoolId($request, $partnerSchools);
-        $officeLocation = DB::table('dudi_locations')
-            ->where('dudi_id', $dudi->id)
-            ->first();
+        $officeLocation = DB::table('dudi_locations')->where('dudi_id', $dudi->id)->first();
+        $profileHistories = $dudi->profileHistories()
+            ->with('user:id,name')
+            ->latest()
+            ->paginate(10);
+        $user = $request->user();
+
         $radiusMeters = self::GEOFENCE_RADIUS_METERS;
 
-        return view('dudi.pengaturan', compact(
-            'dudi',
-            'officeLocation',
-            'radiusMeters',
-            'partnerSchools',
-            'selectedSchoolId'
-        ));
+        return view('dudi.pengaturan', compact('dudi', 'officeLocation', 'profileHistories', 'user', 'radiusMeters'));
     }
 
-    public function updatePengaturan(Request $request): RedirectResponse
+    public function updateOfficeLocation(Request $request): RedirectResponse
     {
         $dudi = $this->dudiOrFail($request);
-        $data = $request->validate([
+        $location = $request->validate([
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
-            'radius_meters' => ['nullable', 'integer', 'min:1', 'max:5000'],
-            'accuracy_meters' => ['nullable', 'numeric', 'min:0', 'max:'.self::GEOFENCE_RADIUS_METERS],
+            'accuracy_meters' => ['required', 'numeric', 'min:0', 'max:'.self::GEOFENCE_RADIUS_METERS],
         ]);
-
-        $radiusMeters = (int) ($data['radius_meters'] ?? self::GEOFENCE_RADIUS_METERS);
+        $now = now();
 
         DB::table('dudi_locations')->updateOrInsert(
             ['dudi_id' => $dudi->id],
             [
-                'latitude' => $data['latitude'],
-                'longitude' => $data['longitude'],
-                'radius_meters' => $radiusMeters,
-                'updated_at' => now(),
+                'latitude' => $location['latitude'],
+                'longitude' => $location['longitude'],
+                'accuracy_meters' => $location['accuracy_meters'] ?? null,
+                'captured_by' => $request->user()->id,
+                'updated_at' => $now,
+                'created_at' => $now,
             ]
         );
 
-        return back()->with('status', 'Titik koordinat lokasi kantor DUDI berhasil disimpan.');
+        return to_route('dudi.pengaturan')->with('status', 'Titik kantor DUDI berhasil disimpan untuk radar jurnal siswa.');
+    }
+
+    public function updatePengaturan(Request $request): RedirectResponse
+    {
+        $this->dudiOrFail($request);
+        $data = $request->validate(['name' => ['required', 'string', 'max:255']]);
+        $request->user()->update(['name' => $data['name']]);
+
+        return to_route('dudi.pengaturan')->with('status', 'Nama akun diperbarui. Perubahan profil perusahaan dikelola admin sekolah pembuat.');
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ]);
+
+        $request->user()->update(['password' => Hash::make($data['password'])]);
+
+        return to_route('dudi.pengaturan')->with('status', 'Kata sandi berhasil diperbarui.');
+    }
+
+    public function storePenilaian(Request $request, Siswa $siswa): RedirectResponse
+    {
+        $dudi = $this->dudiOrFail($request);
+        if (! $this->studentHasApprovedPlacement($dudi, (int) $siswa->id)) {
+            abort(403, 'Akses ditolak! Anda hanya dapat menilai siswa yang magang di mitra Anda.');
+        }
+
+        $selectedPeriod = $this->defaultPeriod($dudi, (int) $siswa->sekolah_id);
+        if (! $selectedPeriod) {
+            abort(409, 'Belum ada penempatan yang dapat dinilai.');
+        }
+
+        if (! $this->studentHasApprovedPlacement($dudi, (int) $siswa->id, $selectedPeriod->id)) {
+            abort(403, 'Akses ditolak! Anda hanya dapat menilai siswa yang magang di mitra Anda.');
+        }
+        $placement = $dudi->penempatans()
+            ->with('periodePkl:id,nilai_dirilis_at')
+            ->where('siswa_id', $siswa->id)
+            ->where('periode_pkl_id', $selectedPeriod->id)
+            ->where('status', 'disetujui')
+            ->firstOrFail();
+        $data = $request->validate([
+            'nilai_teknis' => ['required', 'numeric', 'between:0,100'],
+            'nilai_non_teknis' => ['required', 'numeric', 'between:0,100'],
+            'catatan' => ['nullable', 'string', 'max:2000'],
+        ], [
+            'nilai_teknis.required' => 'Nilai kompetensi teknis wajib diisi.',
+            'nilai_non_teknis.required' => 'Nilai sikap/etika kerja wajib diisi.',
+        ]);
+
+        DB::transaction(function () use ($placement, $selectedPeriod, $siswa, $data, $dudi, $request): void {
+            $period = PeriodePkl::query()->where('sekolah_id', $placement->sekolah_id)->lockForUpdate()->findOrFail($selectedPeriod->id);
+            $lockedPlacement = Penempatan::query()->forDudi($dudi->id)->where('sekolah_id', $placement->sekolah_id)
+                ->lockForUpdate()->findOrFail($placement->id);
+            abort_unless($lockedPlacement->dudi_id === $dudi->id && $lockedPlacement->status === 'disetujui', 403);
+            abort_if($lockedPlacement->nilai_terkunci_at !== null || $period->nilai_dirilis_at !== null, 409, 'Nilai sudah dikunci atau dirilis dan tidak dapat diubah.');
+
+            $previousAssessment = Penilaian::withoutGlobalScope('sekolah')->where('sekolah_id', $placement->sekolah_id)
+                ->where('siswa_id', $siswa->id)->where('penilai', 'Industri')->where('periode_pkl_id', $period->id)->first();
+            $assessment = Penilaian::withoutGlobalScope('sekolah')->updateOrCreate(
+                ['sekolah_id' => $placement->sekolah_id, 'siswa_id' => $siswa->id, 'penilai' => 'Industri', 'periode_pkl_id' => $period->id],
+                ['sekolah_id' => $placement->sekolah_id, 'nilai_teknis' => (int) round($data['nilai_teknis']), 'nilai_non_teknis' => (int) round($data['nilai_non_teknis']), 'catatan' => $data['catatan'] ?? null]
+            );
+            DB::table('audit_nilai_pkl')->insert([
+                'sekolah_id' => $placement->sekolah_id, 'periode_pkl_id' => $period->id, 'siswa_id' => $siswa->id,
+                'user_id' => $request->user()->id, 'aksi' => $previousAssessment ? 'nilai_dudi_diperbarui' : 'nilai_dudi_dimasukkan',
+                'alasan' => null, 'perubahan' => json_encode([
+                    'sebelum' => $previousAssessment?->only(['nilai_teknis', 'nilai_non_teknis', 'catatan']),
+                    'sesudah' => $assessment->only(['nilai_teknis', 'nilai_non_teknis', 'catatan']),
+                ], JSON_THROW_ON_ERROR), 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        });
+
+        return back()->with('status', 'Penilaian lapangan untuk siswa '.$siswa->nama.' berhasil disimpan.');
+    }
+
+    public function approveLogbook(Request $request, Jurnal $jurnal): RedirectResponse
+    {
+        $dudi = $this->dudiOrFail($request);
+        $jurnal = Jurnal::query()->forDudi($dudi->id)->with('siswa')->findOrFail($jurnal->id);
+
+        if (! $jurnal->siswa || ! $this->journalBelongsToDudi($dudi, $jurnal)) {
+            abort(403, 'Akses ditolak! Anda hanya berhak mengesahkan logbook siswa magang di mitra perusahaan Anda.');
+        }
+
+        abort_unless($jurnal->status === 'Pending' && ! $jurnal->is_draft, 409);
+
+        $catatan = $request->filled('catatan')
+            ? $request->input('catatan')
+            : ($request->filled('catatan_pembimbing') ? $request->input('catatan_pembimbing') : null);
+
+        $lockedJournal = Jurnal::query()->forDudi($dudi->id)->lockForUpdate()->findOrFail($jurnal->id);
+        abort_unless($lockedJournal->status === 'Pending' && ! $lockedJournal->is_draft, 409);
+        $lockedJournal->update([
+            'status' => 'Disetujui',
+            'catatan_pembimbing' => $catatan,
+        ]);
+
+        return back()->with('status', 'Logbook atas nama '.$jurnal->siswa->nama.' berhasil disahkan.');
+    }
+
+    public function requestLogbookRevision(Request $request, Jurnal $jurnal): RedirectResponse
+    {
+        $dudi = $this->dudiOrFail($request);
+        $jurnal = Jurnal::query()->forDudi($dudi->id)->with('siswa')->findOrFail($jurnal->id);
+
+        if (! $jurnal->siswa || ! $this->journalBelongsToDudi($dudi, $jurnal)) {
+            abort(403, 'Akses ditolak! Anda hanya berhak memeriksa logbook siswa magang di mitra perusahaan Anda.');
+        }
+
+        abort_unless($jurnal->status === 'Pending' && ! $jurnal->is_draft, 409);
+
+        $data = $request->validate([
+            'catatan' => ['required_without:catatan_pembimbing', 'nullable', 'string', 'min:5', 'max:2000'],
+            'catatan_pembimbing' => ['required_without:catatan', 'nullable', 'string', 'min:5', 'max:2000'],
+        ], [
+            'catatan.required_without' => 'Catatan revisi wajib diisi agar siswa mengetahui bagian yang perlu diperbaiki.',
+            'catatan_pembimbing.required_without' => 'Catatan revisi wajib diisi agar siswa mengetahui bagian yang perlu diperbaiki.',
+            'catatan.min' => 'Catatan revisi minimal 5 karakter.',
+            'catatan_pembimbing.min' => 'Catatan revisi minimal 5 karakter.',
+        ]);
+
+        $catatan = $data['catatan'] ?? $data['catatan_pembimbing'];
+
+        $lockedJournal = Jurnal::query()->forDudi($dudi->id)->lockForUpdate()->findOrFail($jurnal->id);
+        abort_unless($lockedJournal->status === 'Pending' && ! $lockedJournal->is_draft, 409);
+        $lockedJournal->update([
+            'status' => 'Ditolak',
+            'catatan_pembimbing' => $catatan,
+        ]);
+
+        return back()->with('status', 'Catatan revisi logbook berhasil dikirim ke siswa.');
+    }
+
+    public function rejectLogbook(Request $request, Jurnal $jurnal): RedirectResponse
+    {
+        return $this->requestLogbookRevision($request, $jurnal);
+    }
+
+    private function dudiOrFail(Request $request): Dudi
+    {
+        $dudi = $request->user()->dudiProfiles()->where('dudis.aktif', true)->first();
+
+        if (! $request->user()->aktif || ! $dudi) {
+            abort(403, 'Profil mitra DUDI tidak ditemukan atau belum terhubung dengan akun Anda.');
+        }
+
+        return $dudi;
+    }
+
+    private function assignedStudents(Dudi $dudi, ?int $periodId = null, ?int $schoolId = null, ?array $periodIdsBySchool = null): Builder
+    {
+        return Siswa::query()
+            ->whereHas('sekolah', fn ($query) => $query->where('aktif', true))
+            ->whereHas('penempatans', fn ($query) => $query
+                ->forDudi($dudi->id)
+                ->where('dudi_id', $dudi->id)
+                ->where('status', 'disetujui')
+                ->whereColumn('penempatans.sekolah_id', 'siswas.sekolah_id')
+                ->when($schoolId !== null, fn ($placementQuery) => $placementQuery->where('sekolah_id', $schoolId))
+                ->when($periodId, fn ($placementQuery) => $placementQuery->where('periode_pkl_id', $periodId))
+                ->when($periodIdsBySchool !== null, fn ($placementQuery) => $this->constrainSchoolPeriods($placementQuery, $periodIdsBySchool, 'penempatans')));
+    }
+
+    /** @param array<int, int> $periodIdsBySchool */
+    private function constrainSchoolPeriods(Builder $query, array $periodIdsBySchool, string $table): Builder
+    {
+        if ($periodIdsBySchool === []) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where(function (Builder $periodQuery) use ($periodIdsBySchool, $table): void {
+            foreach ($periodIdsBySchool as $schoolId => $periodId) {
+                $periodQuery->orWhere(fn (Builder $schoolPeriodQuery) => $schoolPeriodQuery
+                    ->where($table.'.sekolah_id', $schoolId)
+                    ->where($table.'.periode_pkl_id', $periodId));
+            }
+        });
+    }
+
+    /** @return EloquentCollection<int, Sekolah> */
+    private function partnerSchools(Dudi $dudi): EloquentCollection
+    {
+        return Sekolah::query()
+            ->where('aktif', true)
+            ->whereHas('dudiSekolahs', fn ($query) => $query
+                ->where('dudi_id', $dudi->id)
+                ->where('status', 'aktif'))
+            ->orderBy('nama_sekolah')
+            ->get(['id', 'nama_sekolah']);
+    }
+
+    /** @param EloquentCollection<int, Sekolah> $partnerSchools */
+    private function selectedPartnerSchoolId(Request $request, EloquentCollection $partnerSchools): ?int
+    {
+        $filters = $request->validate(['sekolah_id' => ['nullable', 'integer']]);
+        $schoolId = isset($filters['sekolah_id']) ? (int) $filters['sekolah_id'] : null;
+
+        if ($schoolId !== null && ! $partnerSchools->contains('id', $schoolId)) {
+            throw ValidationException::withMessages([
+                'sekolah_id' => 'Pilih sekolah mitra yang masih aktif.',
+            ]);
+        }
+
+        return $schoolId;
+    }
+
+    private function markDudiMenuItemsAsRead(int $userId, string $menu, Builder $items): void
+    {
+        $readItemIds = DB::table('dudi_menu_dibaca')
+            ->where('user_id', $userId)
+            ->where('menu', $menu)
+            ->select('item_id');
+        $readAt = now();
+
+        $items
+            ->whereNotIn('id', $readItemIds)
+            ->select('id')
+            ->chunkById(500, function (EloquentCollection $records) use ($userId, $menu, $readAt): void {
+                DB::table('dudi_menu_dibaca')->upsert(
+                    $records->map(fn (Model $record): array => [
+                        'user_id' => $userId,
+                        'menu' => $menu,
+                        'item_id' => $record->id,
+                        'dibaca_pada' => $readAt,
+                    ])->all(),
+                    ['user_id', 'menu', 'item_id'],
+                    ['dibaca_pada']
+                );
+            });
+    }
+
+    private function studentHasApprovedPlacement(Dudi $dudi, int $siswaId, ?int $periodId = null, ?int $schoolId = null): bool
+    {
+        return Siswa::query()
+            ->whereKey($siswaId)
+            ->whereHas('sekolah', fn ($query) => $query->where('aktif', true))
+            ->whereHas('penempatans', fn ($query) => $query
+                ->forDudi($dudi->id)
+                ->where('dudi_id', $dudi->id)
+                ->where('status', 'disetujui')
+                ->whereColumn('penempatans.sekolah_id', 'siswas.sekolah_id')
+                ->when($schoolId !== null, fn ($placementQuery) => $placementQuery->where('sekolah_id', $schoolId))
+                ->when($periodId, fn ($placementQuery) => $placementQuery->where('periode_pkl_id', $periodId)))
+            ->exists();
+    }
+
+    private function defaultPeriod(Dudi $dudi, ?int $schoolId = null): ?PeriodePkl
+    {
+        $periods = PeriodePkl::query()
+            ->whereHas('penempatans', fn ($query) => $query
+                ->forDudi($dudi->id)
+                ->where('dudi_id', $dudi->id)
+                ->when($schoolId !== null, fn ($placementQuery) => $placementQuery->where('sekolah_id', $schoolId)))
+            ->orderByDesc('tanggal_mulai')
+            ->get(['id', 'status', 'tanggal_mulai']);
+
+        return $periods->firstWhere('status', 'berjalan') ?? $periods->first();
+    }
+
+    private function journalBelongsToDudi(Dudi $dudi, Jurnal $jurnal): bool
+    {
+        return Penempatan::query()
+            ->forDudi($dudi->id)
+            ->where('siswa_id', $jurnal->siswa_id)
+            ->where('dudi_id', $dudi->id)
+            ->where('status', 'disetujui')
+            ->where('sekolah_id', $jurnal->sekolah_id)
+            ->whereHas('periodePkl', fn ($query) => $query
+                ->whereDate('tanggal_mulai', '<=', $jurnal->tanggal)
+                ->whereDate('tanggal_selesai', '>=', $jurnal->tanggal))
+            ->exists();
     }
 }
