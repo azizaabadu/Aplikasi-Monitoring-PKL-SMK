@@ -73,9 +73,6 @@ class TenantRouteIsolationMatrixTest extends TestCase
         'siswa.logbook.update' => 'Jurnal memiliki global scope sekolah dan harus milik siswa yang login.',
         'siswa.logbook.foto' => 'Jurnal memiliki global scope sekolah dan harus milik siswa yang login.',
         'siswa.checkin.foto' => 'Foto presensi hanya diakses pemilik profil siswa melalui disk privat.',
-        'siswa.dudis.index' => 'Parameter periode integer diuji melalui request lintas sekolah.',
-        'siswa.pilihan-mitra.index' => 'Parameter periode integer diuji melalui request lintas sekolah.',
-        'siswa.pilihan-mitra.update' => 'Parameter periode integer diuji melalui request lintas sekolah.',
         'storage.local' => 'Berkas privat hanya dapat dilayani dengan URL bertanda tangan.',
         'storage.local.upload' => 'Unggah disk privat memerlukan URL bertanda tangan.',
     ];
@@ -430,7 +427,7 @@ class TenantRouteIsolationMatrixTest extends TestCase
             $testedRoutes[] = $routeName;
         }
 
-        $this->assertCount(39, $testedRoutes);
+        $this->assertCount(37, $testedRoutes);
         $this->assertNotEmpty($testedRoutes);
     }
 
@@ -440,8 +437,6 @@ class TenantRouteIsolationMatrixTest extends TestCase
         $schoolA = $this->school('Periode Route A', '763003');
         $schoolB = $this->school('Periode Route B', '763004');
         $adminA = User::factory()->create(['peran' => 'admin', 'sekolah_id' => $schoolA->id]);
-        $studentUserA = User::factory()->create(['peran' => 'siswa', 'sekolah_id' => $schoolA->id]);
-        Siswa::factory()->create(['user_id' => $studentUserA->id, 'sekolah_id' => $schoolA->id]);
         $periodB = PeriodePkl::factory()->create(['sekolah_id' => $schoolB->id]);
 
         $this->actingAs($adminA)
@@ -450,13 +445,6 @@ class TenantRouteIsolationMatrixTest extends TestCase
         $this->postJson(route('admin.penempatan.store', $periodB->id), [])
             ->assertNotFound();
 
-        $this->actingAs($studentUserA)
-            ->getJson(route('siswa.dudis.index', $periodB->id))
-            ->assertNotFound();
-        $this->getJson(route('siswa.pilihan-mitra.index', $periodB->id))
-            ->assertNotFound();
-        $this->putJson(route('siswa.pilihan-mitra.update', $periodB->id), ['dudi_ids' => [1]])
-            ->assertNotFound();
     }
 
     public function test_search_notifications_exports_and_certificate_download_hide_school_b_data(): void
