@@ -147,6 +147,11 @@ class CheckinController extends Controller
             'kondisi' => ['required', 'in:baik,kurang_sehat'],
             'ada_kendala' => ['sometimes', 'boolean'],
             'catatan' => ['nullable', 'string', 'max:500'],
+            'foto_selifie' => ['required_if:status,Hadir', 'required_with:latitude,longitude,accuracy_meters,location_checked_at', 'nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'latitude' => ['required_if:status,Hadir', 'required_with:foto_selifie,longitude,accuracy_meters,location_checked_at', 'nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['required_if:status,Hadir', 'required_with:foto_selifie,latitude,accuracy_meters,location_checked_at', 'nullable', 'numeric', 'between:-180,180'],
+            'accuracy_meters' => ['required_if:status,Hadir', 'required_with:foto_selifie,latitude,longitude,location_checked_at', 'nullable', 'numeric', 'min:0', 'max:10000'],
+            'location_checked_at' => ['required_if:status,Hadir', 'required_with:foto_selifie,latitude,longitude,accuracy_meters', 'nullable', 'integer'],
             'foto_selifie' => ['required_if:status,Hadir', 'nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
             'latitude' => ['required_if:status,Hadir', 'nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['required_if:status,Hadir', 'nullable', 'numeric', 'between:-180,180'],
@@ -156,6 +161,7 @@ class CheckinController extends Controller
             'status.required' => 'Pilih status kehadiran Anda hari ini.',
             'kondisi.required' => 'Pilih kondisi kesehatan Anda hari ini.',
             'foto_selifie.required_if' => 'Ambil foto selfie melalui kamera sebelum menyimpan presensi Hadir.',
+            'foto_selifie.required_with' => 'Ambil foto selfie melalui kamera sebelum menyimpan presensi Hadir.',
         ]);
 
         $penempatanAktif = $siswa->penempatans()
@@ -192,6 +198,23 @@ class CheckinController extends Controller
             ? $request->file('foto_selifie')->store('absensi', 'local')
             : $previousSelfiePath;
 
+        Absensi::updateOrCreate(
+            [
+                'siswa_id' => $siswa->id,
+                'tanggal' => $today,
+            ],
+            [
+                'jam_masuk' => $nowTime,
+                'status' => $validated['status'],
+                'kondisi' => $validated['kondisi'],
+                'catatan' => $validated['catatan'] ?? null,
+                'lokasi' => $locationText,
+                'foto_selifie' => $selfiePath,
+                'sekolah_id' => $penempatanAktif?->sekolah_id ?? $siswa->sekolah_id,
+                'periode_pkl_id' => $penempatanAktif?->periode_pkl_id,
+                'dudi_id' => $penempatanAktif?->dudi_id,
+            ]
+        );
         $attendance = $todayAttendance ?? new Absensi([
             'siswa_id' => $siswa->id,
             'tanggal' => $today,
@@ -210,6 +233,7 @@ class CheckinController extends Controller
             'dudi_id' => $penempatanAktif?->dudi_id,
         ]);
         $attendance->save();
+
 
         if ($request->hasFile('foto_selifie') && $previousSelfiePath) {
             Storage::disk('local')->delete($previousSelfiePath);
@@ -310,7 +334,7 @@ class CheckinController extends Controller
         if (! Schema::hasTable('dudi_locations')) {
             return null;
         }
-
+        return DB::table('dudi_locations')->where('dudi_id', $dudiId)->first();
 
         $officeLocation = DB::table('dudi_locations')->where('dudi_id', $dudiId)->first();
 

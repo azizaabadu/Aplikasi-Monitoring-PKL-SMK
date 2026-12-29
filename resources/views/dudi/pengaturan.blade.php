@@ -10,7 +10,6 @@
         <p class="mt-1 text-sm text-slate-600">Kelola identitas pembimbing, lokasi presensi siswa, dan keamanan akun.</p>
     </header>
 
-    @if (session('status'))<div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">{{ session('status') }}</div>@endif
     @if ($errors->any())<div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $errors->first() }}</div>@endif
 
         <main class="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-5 shadow-sm sm:px-7">
@@ -193,6 +192,29 @@
                 @endforelse
             </div>
             <div class="mt-4">{{ $profileHistories->links() }}</div>
+        </section>
+
+        <section class="py-6" aria-labelledby="password-heading">
+            <h2 id="password-heading" class="mb-4 text-base font-extrabold text-slate-900">Keamanan akun</h2>
+            <form method="POST" action="{{ route('dudi.pengaturan.password') }}" data-disable-on-submit class="grid max-w-3xl gap-4 text-sm sm:grid-cols-2">
+                @csrf
+                @method('PUT')
+                <div class="sm:col-span-2">
+                    <label for="current_password" class="mb-1.5 block font-bold text-slate-700">Kata sandi saat ini</label>
+                    <input id="current_password" name="current_password" type="password" required autocomplete="current-password" class="w-full rounded-xl border border-slate-200 px-3.5 py-3">
+                </div>
+                <div>
+                    <label for="password" class="mb-1.5 block font-bold text-slate-700">Kata sandi baru</label>
+                    <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password" class="w-full rounded-xl border border-slate-200 px-3.5 py-3">
+                </div>
+                <div>
+                    <label for="password_confirmation" class="mb-1.5 block font-bold text-slate-700">Konfirmasi kata sandi baru</label>
+                    <input id="password_confirmation" name="password_confirmation" type="password" required minlength="8" autocomplete="new-password" class="w-full rounded-xl border border-slate-200 px-3.5 py-3">
+                </div>
+                <div class="sm:col-span-2">
+                    <button type="submit" class="rounded-xl border border-slate-300 bg-white px-4 py-3 font-bold text-slate-800 hover:bg-slate-50">Perbarui kata sandi</button>
+                </div>
+            </form>
         </section>
     </main>
 </div>

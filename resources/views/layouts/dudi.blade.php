@@ -94,18 +94,6 @@
 
             <nav class="hidden" aria-label="Navigasi Pembimbing DUDI">
                 @foreach ([
-                    ['dudi.dashboard', 'Beranda'],
-                    ['dudi.penempatan', 'Penempatan'],
-                    ['dudi.logbook', 'Logbook'],
-                    ['dudi.kehadiran', 'Check-in'],
-                    ['dudi.feedback', 'Umpan Balik'],
-                    ['dudi.penilaian', 'Penilaian'],
-                    ['dudi.sertifikat', 'Sertifikat'],
-                    ['dudi.pengaturan', 'Pengaturan'],
-                ] as [$routeName, $label])
-                    @if ($dudiProfile?->aktif || $routeName === 'dudi.dashboard')
-                    <a href="{{ route($routeName) }}" class="shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold {{ request()->routeIs($routeName) ? 'bg-sky-700 text-white' : 'text-slate-600 hover:bg-slate-100' }}">{{ $label }}</a>
-                    @endif
                     ['dudi.dashboard', 'Beranda', null],
                     ['dudi.penempatan', 'Penempatan', 'penempatan'],
                     ['dudi.logbook', 'Logbook', 'logbook'],
@@ -115,14 +103,16 @@
                     ['dudi.sertifikat', 'Sertifikat', null],
                     ['dudi.pengaturan', 'Pengaturan', null],
                 ] as [$routeName, $label, $countKey])
-                    <a href="{{ route($routeName) }}" class="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[11px] font-bold {{ request()->routeIs($routeName) ? 'bg-sky-700 text-white' : 'text-slate-600 hover:bg-slate-100' }}">
-                        {{ $label }}
-                        @if ($countKey !== null && ($dudiNavigationCounts[$countKey] ?? 0) > 0)
-                            <span data-dudi-menu-count="{{ $countKey }}" aria-label="{{ $dudiNavigationCounts[$countKey] }} item" class="flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[8px] font-extrabold leading-none text-white">
-                                {{ $dudiNavigationCounts[$countKey] > 99 ? '99+' : $dudiNavigationCounts[$countKey] }}
-                            </span>
-                        @endif
-                    </a>
+                    @if ($dudiProfile?->aktif || $routeName === 'dudi.dashboard')
+                        <a href="{{ route($routeName) }}" class="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[11px] font-bold {{ request()->routeIs($routeName) ? 'bg-sky-700 text-white' : 'text-slate-600 hover:bg-slate-100' }}">
+                            {{ $label }}
+                            @if ($countKey !== null && ($dudiNavigationCounts[$countKey] ?? 0) > 0)
+                                <span data-dudi-menu-count="{{ $countKey }}" aria-label="{{ $dudiNavigationCounts[$countKey] }} item" class="flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[8px] font-extrabold leading-none text-white">
+                                    {{ $dudiNavigationCounts[$countKey] > 99 ? '99+' : $dudiNavigationCounts[$countKey] }}
+                                </span>
+                            @endif
+                        </a>
+                    @endif
                 @endforeach
             </nav>
 

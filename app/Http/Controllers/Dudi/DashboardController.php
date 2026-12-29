@@ -1,7 +1,5 @@
 <?php
-
 namespace App\Http\Controllers\Dudi;
-
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
 use App\Models\Dudi;
@@ -699,6 +697,8 @@ class DashboardController extends Controller
             ->latest()
             ->paginate(10);
         $user = $request->user();
+        $radiusMeters = self::GEOFENCE_RADIUS_METERS;
+
         $radiusMeters = self::GEOFENCE_RADIUS_METERS;
 
         return view('dudi.pengaturan', compact('dudi', 'officeLocation', 'profileHistories', 'user', 'radiusMeters'));
