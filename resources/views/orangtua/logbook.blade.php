@@ -88,10 +88,12 @@
                             <dd class="mt-1 font-semibold text-slate-900">{{ $anak['dudi']?->nama_dudi ?? 'Belum ditetapkan' }}</dd>
                         </div>
                     </dl>
-                </section>
-                <section class="rounded-2xl border border-sky-200 bg-sky-50 p-5">
-                    <h2 class="text-xs font-extrabold text-sky-950">Informasi privasi</h2>
-                    <p class="mt-2 text-xs leading-relaxed text-sky-900">Halaman ini hanya menampilkan kegiatan dan hasil jurnal yang disetujui. Catatan pembimbing, kendala internal, dan draf tidak ditampilkan.</p>
+                    <div class="mt-4 border-t border-slate-100 pt-3.5">
+                        <p class="flex items-start gap-2 text-[11px] leading-relaxed text-slate-600">
+                            <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-sky-500" aria-hidden="true"></span>
+                            <span><strong class="font-bold text-sky-900">Informasi privasi.</strong> Halaman ini hanya menampilkan kegiatan dan hasil jurnal yang disetujui. Catatan pembimbing, kendala internal, dan draf tidak ditampilkan.</span>
+                        </p>
+                    </div>
                 </section>
             </aside>
         </div>

@@ -1,120 +1,47 @@
 @extends('layouts.kepsek')
 
-@section('title', 'Pengaturan Akun & Profil - Portal Kepala Sekolah')
+@section('title', 'Pengaturan Akun - Portal Kepala Sekolah')
 
 @section('content')
-<div class="space-y-6 max-w-4xl">
+<div class="max-w-5xl space-y-5">
+    <header>
+        <p class="mb-1 flex items-center gap-2 text-xs font-medium text-slate-500"><span>Beranda Eksekutif</span><span>/</span><span class="font-semibold text-slate-800">Pengaturan</span></p>
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Pengaturan Akun Kepala Sekolah</h1>
+        <p class="mt-1 text-sm text-slate-600">Periksa identitas akun dan amankan akses pengelolaan sekolah.</p>
+    </header>
 
-    <!-- HEADER -->
-    <div>
-        <div class="flex items-center gap-2 text-xs text-slate-500 font-medium mb-1">
-            <span>Beranda Eksekutif</span>
-            <span>/</span>
-            <span class="text-slate-800 font-semibold">Pengaturan Akun</span>
-        </div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Pengaturan Profil & Keamanan</h1>
-        <p class="text-xs text-slate-500 mt-1">Kelola data kredensial akses pimpinan satuan pendidikan.</p>
-    </div>
+    @if (session('status'))<div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">{{ session('status') }}</div>@endif
+    @if ($errors->any())<div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $errors->first() }}</div>@endif
 
-    @if (session('status'))
-        <div role="status" class="flex items-center gap-3 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold shadow-sm">
-            <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
-            <span>{{ session('status') }}</span>
-        </div>
-    @endif
+    <main class="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-5 shadow-sm sm:px-7">
+        <section class="py-6" aria-labelledby="principal-profile-heading">
+            <div class="mb-5 flex items-center gap-3"><span class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700"><i class="fa-solid fa-user-tie" aria-hidden="true"></i></span><div><h2 id="principal-profile-heading" class="text-base font-extrabold text-slate-900">Informasi profil</h2><p class="mt-0.5 text-sm text-slate-500">Identitas akun pimpinan yang digunakan di portal.</p></div></div>
+            <dl class="grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2">
+                <div><dt class="font-semibold text-slate-500">Nama lengkap</dt><dd class="mt-1 font-bold text-slate-900">{{ $user->name ?: 'Belum diisi' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Username</dt><dd class="mt-1 font-semibold text-slate-800">{{ $user->username ?: 'Belum tersedia' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Email akun</dt><dd class="mt-1 text-slate-800">{{ $user->email ?: 'Belum terdaftar' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Status akun</dt><dd class="mt-1 font-bold {{ $user->aktif ? 'text-emerald-700' : 'text-rose-700' }}">{{ $user->aktif ? 'Aktif' : 'Tidak aktif' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Sekolah</dt><dd class="mt-1 font-semibold text-slate-800">{{ $user->sekolah?->nama_sekolah ?: 'Belum ditetapkan' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">NPSN</dt><dd class="mt-1 text-slate-800">{{ $user->sekolah?->npsn ?: 'Belum tercatat' }}</dd></div>
+            </dl>
+            <p class="mt-5 text-sm text-slate-600">Pembaruan nama dan data resmi akun dikelola admin sekolah untuk menjaga keabsahan pengesahan.</p>
+        </section>
 
-    @if (isset($errors) && $errors->any())
-        <div role="alert" class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
-            <div class="font-bold flex items-center gap-2">
-                <i class="fa-solid fa-circle-exclamation text-rose-600"></i>
-                Terdapat kesalahan dalam pengisian formulir:
-            </div>
-            <ul class="list-disc list-inside space-y-0.5 text-[11px] pl-4">
-                @foreach ($errors->all() as $err)
-                    <li>{{ $err }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-
-        <!-- KARTU KIRI: INFORMASI PROFIL (5 Kolom) -->
-        <div class="md:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-5">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                    <i class="fa-solid fa-user-tie text-amber-600"></i>
-                    Profil Kepala Sekolah
-                </h3>
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                    Pimpinan
-                </span>
-            </div>
-
-            <div class="flex flex-col items-center text-center py-2 space-y-2">
-                <div class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-[#0B1527] to-[#1E3A6D] text-amber-400 flex items-center justify-center text-2xl font-black shadow-lg">
-                    KS
-                </div>
-                <div>
-                    <h4 class="font-extrabold text-slate-900 text-sm">{{ $user->name ?? 'Drs. H. Sudirman, M.Pd' }}</h4>
-                    <p class="text-xs text-slate-500 font-medium">Kepala SMKN 1 Batam</p>
-                </div>
-            </div>
-
-            <div class="space-y-3 pt-3 border-t border-slate-100 text-xs">
-                <div>
-                    <span class="text-[10px] font-bold text-slate-400 uppercase block">Username Akun</span>
-                    <span class="font-bold text-slate-800">{{ $user->username ?? 'Username belum tersedia' }}</span>
-                </div>
-                <div>
-                    <span class="text-[10px] font-bold text-slate-400 uppercase block">Email Resmi</span>
-                    <span class="font-medium text-slate-700">{{ $user->email ?? 'Email belum diatur' }}</span>
-                </div>
-                <div>
-                    <span class="text-[10px] font-bold text-slate-400 uppercase block">Peran Sistem</span>
-                    <span class="font-bold text-amber-700">Kepala Sekolah (Akses Penuh Pengesahan)</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- KARTU KANAN: FORM UBAH KATA SANDI (7 Kolom) -->
-        <div class="md:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-5">
-            <div class="border-b border-slate-100 pb-3">
-                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                    <i class="fa-solid fa-key text-slate-700"></i>
-                    Perbarui Kata Sandi
-                </h3>
-                <p class="text-xs text-slate-500 mt-0.5">Disarankan memperbarui kata sandi secara berkala demi keamanan data sekolah.</p>
-            </div>
-
-            <form action="{{ route('kepsek.pengaturan.password') }}" method="POST" class="space-y-4 text-xs">
+        <section class="py-6" aria-labelledby="principal-security-heading">
+            <div class="mb-5 flex items-center gap-3"><span class="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span><div><h2 id="principal-security-heading" class="text-base font-extrabold text-slate-900">Keamanan akun</h2><p class="mt-0.5 text-sm text-slate-500">Gunakan kata sandi kuat dan perbarui jika diketahui orang lain.</p></div></div>
+            <form action="{{ route('kepsek.pengaturan.password') }}" method="POST" class="grid max-w-3xl gap-4 text-sm md:grid-cols-2">
                 @csrf
-
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Kata Sandi Saat Ini</label>
-                    <input type="password" name="current_password" required placeholder="••••••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-amber-500 font-medium text-slate-800" />
-                </div>
-
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Kata Sandi Baru</label>
-                    <input type="password" name="password" required placeholder="Minimal 8 karakter..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-amber-500 font-medium text-slate-800" />
-                </div>
-
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Konfirmasi Kata Sandi Baru</label>
-                    <input type="password" name="password_confirmation" required placeholder="Ulangi kata sandi baru..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-amber-500 font-medium text-slate-800" />
-                </div>
-
-                <div class="pt-2">
-                    <button type="submit" class="px-5 py-3 rounded-xl bg-[#0B1527] hover:bg-[#1E3A6D] text-white font-bold text-xs shadow transition flex items-center gap-2">
-                        <i class="fa-solid fa-shield-halved text-amber-400"></i>
-                        <span>Simpan Kata Sandi Baru</span>
-                    </button>
-                </div>
+                <div class="md:col-span-2"><label for="current_password" class="mb-1.5 block font-bold text-slate-700">Kata sandi saat ini</label><input id="current_password" type="password" name="current_password" required autocomplete="current-password" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"></div>
+                <div><label for="password" class="mb-1.5 block font-bold text-slate-700">Kata sandi baru</label><input id="password" type="password" name="password" minlength="8" required autocomplete="new-password" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"></div>
+                <div><label for="password_confirmation" class="mb-1.5 block font-bold text-slate-700">Konfirmasi kata sandi baru</label><input id="password_confirmation" type="password" name="password_confirmation" minlength="8" required autocomplete="new-password" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"></div>
+                <div class="md:col-span-2"><button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0F1E38] px-5 py-2.5 font-bold text-white transition hover:bg-[#1E3A6D]"><i class="fa-solid fa-key text-sky-300" aria-hidden="true"></i> Perbarui kata sandi</button></div>
             </form>
-        </div>
+        </section>
 
-    </div>
-
+        <section class="py-6" aria-labelledby="principal-guidance-heading">
+            <h2 id="principal-guidance-heading" class="text-base font-extrabold text-slate-900">Informasi pengelolaan sekolah</h2>
+            <p class="mt-1 text-sm leading-relaxed text-slate-600">Pengesahan penempatan, pemantauan siswa, nilai, dan umpan balik tetap tersedia pada menu masing-masing. Pengaturan akun ini tidak mengubah data operasional sekolah.</p>
+        </section>
+    </main>
 </div>
 @endsection

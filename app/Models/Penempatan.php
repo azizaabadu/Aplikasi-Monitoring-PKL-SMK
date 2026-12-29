@@ -28,6 +28,7 @@ class Penempatan extends Model
         'sekolah_id',
         'nilai_terkunci_at',
         'nilai_terkunci_oleh',
+        'bab1_started_at',
     ];
 
     protected $casts = [
@@ -35,6 +36,7 @@ class Penempatan extends Model
         'dudi_dikonfirmasi_pada' => 'datetime',
         'hari_kerja' => 'array',
         'nilai_terkunci_at' => 'datetime',
+        'bab1_started_at' => 'datetime',
     ];
 
     // Relasi Eloquent

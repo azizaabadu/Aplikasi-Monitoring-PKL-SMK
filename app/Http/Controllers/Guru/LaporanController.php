@@ -42,7 +42,7 @@ class LaporanController extends Controller
             ->whereIn('siswa_id', Siswa::query()->where('guru_id', $guru->id)->select('id'))
             ->where('is_draft', false)
             ->where('status', 'Disetujui')
-            ->with(['siswa:id,nama,dudi_id', 'siswa.dudi:id,nama_dudi'])
+            ->with(['siswa:id,nama', 'siswa.penempatans' => fn ($query) => $query->where('status', 'disetujui')->latest('id')->limit(1)->with('dudi:id,nama_dudi')])
             ->orderBy('tanggal')
             ->get();
 
@@ -50,7 +50,7 @@ class LaporanController extends Controller
             'LOGBOOK '.str_pad((string) ($index + 1), 3, '0', STR_PAD_LEFT),
             'Tanggal : '.($jurnal->tanggal?->translatedFormat('d M Y') ?? 'Tanpa tanggal'),
             'Siswa   : '.($jurnal->siswa?->nama ?? 'Siswa'),
-            'Mitra   : '.($jurnal->siswa?->dudi?->nama_dudi ?? 'Mitra belum ditetapkan'),
+            'Mitra   : '.($jurnal->siswa?->penempatans?->first()?->dudi?->nama_dudi ?? 'Mitra belum ditetapkan'),
             'Kegiatan: '.$jurnal->kegiatan,
             'Hasil   : '.($jurnal->hasil ?: '-'),
             'Kendala : '.($jurnal->kendala ?: '-'),
@@ -66,9 +66,8 @@ class LaporanController extends Controller
         $siswas = Siswa::query()
             ->where('guru_id', $guru->id)
             ->with([
-                'dudi:id,nama_dudi',
                 'penilaians',
-                'penempatans' => fn ($query) => $query->where('status', 'disetujui')->orderByDesc('id'),
+                'penempatans' => fn ($query) => $query->where('status', 'disetujui')->orderByDesc('id')->with('dudi:id,nama_dudi'),
             ])
             ->orderBy('jurusan')
             ->orderBy('nama')
@@ -89,7 +88,7 @@ class LaporanController extends Controller
                 $siswa->jurusan,
                 $siswa->nama,
                 $siswa->nis,
-                $siswa->dudi?->nama_dudi ?? '',
+                $siswa->penempatans->first()?->dudi?->nama_dudi ?? '',
                 $nilaiSikap ?? '',
                 $nilaiTeknis ?? '',
                 $nilaiLaporan ?? '',
@@ -132,13 +131,13 @@ class LaporanController extends Controller
         $guru = $this->guruFor($request);
         $records = Absensi::query()
             ->whereIn('siswa_id', Siswa::query()->where('guru_id', $guru->id)->select('id'))
-            ->with(['siswa:id,nama,dudi_id', 'siswa.dudi:id,nama_dudi'])
+            ->with(['siswa:id,nama', 'siswa.penempatans' => fn ($query) => $query->where('status', 'disetujui')->latest('id')->limit(1)->with('dudi:id,nama_dudi')])
             ->orderBy('tanggal')
             ->get();
         $rows = $records->map(fn (Absensi $record): array => [
             $record->tanggal?->toDateString() ?? '',
             $record->siswa?->nama ?? 'Siswa',
-            $record->siswa?->dudi?->nama_dudi ?? '',
+            $record->siswa?->penempatans?->first()?->dudi?->nama_dudi ?? '',
             $record->status,
             $record->jam_masuk,
             $record->lokasi,

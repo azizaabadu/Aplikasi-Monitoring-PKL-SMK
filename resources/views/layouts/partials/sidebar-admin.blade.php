@@ -50,16 +50,22 @@
       <span>Monitoring &amp; Pembimbing</span>
     </a>
 
+    <a href="{{ route('admin.jadwal-presentasi') }}"
+       class="flex items-center gap-3.5 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.jadwal-presentasi*') ? 'bg-[#0284C7] text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+      <i class="fa-solid fa-calendar-check w-4 text-center text-sm"></i>
+      <span>Jadwal Presentasi</span>
+    </a>
+
     <a href="{{ route('admin.rekapitulasi-nilai') }}"
        class="flex items-center gap-3.5 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.rekapitulasi-nilai') ? 'bg-[#0284C7] text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
       <i class="fa-solid fa-award w-4 text-center text-sm"></i>
       <span>Kelola Penilaian &amp; Rekap</span>
     </a>
 
-    <a href="{{ route('admin.pengaturan-akun') }}"
-       class="flex items-center gap-3.5 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.pengaturan-akun') ? 'bg-[#0284C7] text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
-      <i class="fa-solid fa-gear w-4 text-center text-sm"></i>
-      <span>Pengaturan &amp; Log Audit</span>
+    <a href="{{ route('admin.informasi-sekolah') }}"
+       class="flex items-center gap-3.5 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.informasi-sekolah') ? 'bg-[#0284C7] text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+      <i class="fa-solid fa-school w-4 text-center text-sm"></i>
+      <span>Informasi Sekolah</span>
     </a>
   </nav>
 </aside>

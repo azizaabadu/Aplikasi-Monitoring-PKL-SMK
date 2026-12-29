@@ -92,12 +92,6 @@
   </div>
 
 
-  <div id="logbook-location-status" role="status" class="flex flex-col gap-2 rounded-xl border border-sky-200 bg-sky-50 p-4 text-xs leading-relaxed text-sky-900 sm:flex-row sm:items-center sm:justify-between">
-    <span>Periksa lokasi dari halaman Presensi sebelum mengirim jurnal. Pemeriksaan berlaku selama satu menit.</span>
-    <a href="{{ route('siswa.checkin') }}#student-geofence-radar" class="inline-flex shrink-0 items-center gap-1 font-bold underline underline-offset-2">Buka Presensi <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
-  </div>
-
-
   <!-- 3. FILTER TAB -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
     <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
@@ -278,6 +272,10 @@
 
     <form id="createLogbookForm" action="{{ route('siswa.logbook.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
       @csrf
+      <input type="hidden" name="latitude">
+      <input type="hidden" name="longitude">
+      <input type="hidden" name="accuracy_meters">
+      <input type="hidden" name="location_checked_at">
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
@@ -345,6 +343,10 @@
     <form id="editForm" method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
       @csrf
       @method('PUT')
+      <input type="hidden" name="latitude">
+      <input type="hidden" name="longitude">
+      <input type="hidden" name="accuracy_meters">
+      <input type="hidden" name="location_checked_at">
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>

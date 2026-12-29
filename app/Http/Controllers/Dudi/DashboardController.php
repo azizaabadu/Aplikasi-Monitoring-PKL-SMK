@@ -22,6 +22,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -50,9 +51,15 @@ class DashboardController extends Controller
             ->with(['requester:id,name', 'sekolah:id,nama_sekolah'])
             ->latest('requested_at')
             ->first();
+        $dashboardSchools = $selectedSchoolId === null
+            ? $partnerSchools
+            : $partnerSchools->where('id', $selectedSchoolId)->values();
+        $periodIdsBySchool = $dashboardSchools->mapWithKeys(fn (Sekolah $school): array => [
+            (int) $school->id => $this->defaultPeriod($dudi, (int) $school->id)?->id,
+        ])->filter(fn (?int $periodId): bool => $periodId !== null)->all();
         $selectedPeriod = $selectedSchoolId === null ? null : $this->defaultPeriod($dudi, $selectedSchoolId);
         $periodId = $selectedPeriod?->id;
-        $siswas = $this->assignedStudents($dudi, $periodId, $selectedSchoolId)
+        $siswas = $this->assignedStudents($dudi, $periodId, $selectedSchoolId, $selectedSchoolId === null ? $periodIdsBySchool : null)
             ->with(['user', 'sekolah:id,nama_sekolah'])
             ->orderBy('nama')->get();
         $pendingLogbooksQuery = Jurnal::query()
@@ -64,6 +71,7 @@ class DashboardController extends Controller
                 ->whereColumn('penempatans.sekolah_id', 'jurnals.sekolah_id')
                 ->when($selectedSchoolId !== null, fn ($query) => $query->where('sekolah_id', $selectedSchoolId))
                 ->when($periodId !== null, fn ($query) => $query->where('periode_pkl_id', $periodId))
+                ->when($selectedSchoolId === null, fn ($query) => $this->constrainSchoolPeriods($query, $periodIdsBySchool, 'penempatans'))
                 ->whereHas('periodePkl', fn ($periodQuery) => $periodQuery
                     ->whereColumn('jurnals.tanggal', '>=', 'periode_pkl.tanggal_mulai')
                     ->whereColumn('jurnals.tanggal', '<=', 'periode_pkl.tanggal_selesai')))
@@ -83,6 +91,7 @@ class DashboardController extends Controller
             ->where('status', 'disetujui')
             ->when($selectedSchoolId !== null, fn ($query) => $query->where('sekolah_id', $selectedSchoolId))
             ->when($periodId !== null, fn ($query) => $query->where('periode_pkl_id', $periodId))
+            ->when($selectedSchoolId === null, fn ($query) => $this->constrainSchoolPeriods($query, $periodIdsBySchool, 'penempatans'))
             ->whereExists(fn ($query) => $query
                 ->selectRaw('1')
                 ->from('penilaians')
@@ -101,6 +110,7 @@ class DashboardController extends Controller
                 ->whereColumn('penempatans.sekolah_id', 'absensis.sekolah_id')
                 ->when($selectedSchoolId !== null, fn ($query) => $query->where('sekolah_id', $selectedSchoolId))
                 ->when($periodId !== null, fn ($query) => $query->where('periode_pkl_id', $periodId))
+                ->when($selectedSchoolId === null, fn ($query) => $this->constrainSchoolPeriods($query, $periodIdsBySchool, 'penempatans'))
                 ->whereHas('periodePkl', fn ($periodQuery) => $periodQuery
                     ->whereColumn('absensis.tanggal', '>=', 'periode_pkl.tanggal_mulai')
                     ->whereColumn('absensis.tanggal', '<=', 'periode_pkl.tanggal_selesai')))
@@ -123,12 +133,16 @@ class DashboardController extends Controller
                     ->where('periode_pkl_id', $periodId))
                     ->orWhereNull('penempatan_id');
             }))
+            ->when($selectedSchoolId === null, fn ($query) => $query->where(function ($feedbackQuery) use ($periodIdsBySchool): void {
+                $feedbackQuery->whereNull('penempatan_id')->orWhereHas('penempatan', fn ($placementQuery) => $this->constrainSchoolPeriods($placementQuery, $periodIdsBySchool, 'penempatans'));
+            }))
             ->count();
         $pendingPlacements = $dudi->penempatans()
             ->forDudi($dudi->id)
             ->where('status', 'menunggu_dudi')
             ->when($selectedSchoolId !== null, fn ($query) => $query->where('sekolah_id', $selectedSchoolId))
             ->when($periodId !== null, fn ($query) => $query->where('periode_pkl_id', $periodId))
+            ->when($selectedSchoolId === null, fn ($query) => $this->constrainSchoolPeriods($query, $periodIdsBySchool, 'penempatans'))
             ->with(['siswa:id,nama,nis,kelas,sekolah_id', 'siswa.sekolah:id,nama_sekolah', 'sekolah:id,nama_sekolah', 'periodePkl:id,tahun_ajaran'])
             ->latest()
             ->take(5)
@@ -376,7 +390,10 @@ class DashboardController extends Controller
         abort_unless($this->journalBelongsToDudi($dudi, $jurnal), 403);
         abort_unless($jurnal->foto !== null, 404);
 
-        $path = Storage::disk('public')->path($jurnal->foto);
+        $disk = str_starts_with($jurnal->foto, 'logbook/') ? 'public' : 'local';
+        abort_unless(Storage::disk($disk)->exists($jurnal->foto), 404);
+
+        $path = Storage::disk($disk)->path($jurnal->foto);
         abort_unless(is_file($path), 404);
 
         return response()->file($path, ['Content-Disposition' => 'inline']);
@@ -612,7 +629,8 @@ class DashboardController extends Controller
         $location = $request->validate([
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
-            'accuracy_meters' => ['required', 'numeric', 'min:0', 'max:'.self::GEOFENCE_RADIUS_METERS],
+            'source' => ['required', Rule::in(['gps', 'google_maps'])],
+            'accuracy_meters' => [Rule::requiredIf($request->input('source') === 'gps'), 'nullable', 'numeric', 'min:0', 'max:5'],
         ]);
         $now = now();
 
@@ -695,14 +713,25 @@ class DashboardController extends Controller
                 ['sekolah_id' => $placement->sekolah_id, 'siswa_id' => $siswa->id, 'penilai' => 'Industri', 'periode_pkl_id' => $period->id],
                 ['sekolah_id' => $placement->sekolah_id, 'nilai_teknis' => (int) round($data['nilai_teknis']), 'nilai_non_teknis' => (int) round($data['nilai_non_teknis']), 'catatan' => $data['catatan'] ?? null]
             );
-            DB::table('audit_nilai_pkl')->insert([
-                'sekolah_id' => $placement->sekolah_id, 'periode_pkl_id' => $period->id, 'siswa_id' => $siswa->id,
-                'user_id' => $request->user()->id, 'aksi' => $previousAssessment ? 'nilai_dudi_diperbarui' : 'nilai_dudi_dimasukkan',
-                'alasan' => null, 'perubahan' => json_encode([
+            $auditRecord = [
+                'periode_pkl_id' => $period->id,
+                'siswa_id' => $siswa->id,
+                'user_id' => $request->user()->id,
+                'aksi' => $previousAssessment ? 'nilai_dudi_diperbarui' : 'nilai_dudi_dimasukkan',
+                'alasan' => null,
+                'perubahan' => json_encode([
                     'sebelum' => $previousAssessment?->only(['nilai_teknis', 'nilai_non_teknis', 'catatan']),
                     'sesudah' => $assessment->only(['nilai_teknis', 'nilai_non_teknis', 'catatan']),
-                ], JSON_THROW_ON_ERROR), 'created_at' => now(), 'updated_at' => now(),
-            ]);
+                ], JSON_THROW_ON_ERROR),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+
+            if (Schema::hasColumn('audit_nilai_pkl', 'sekolah_id')) {
+                $auditRecord['sekolah_id'] = $placement->sekolah_id;
+            }
+
+            DB::table('audit_nilai_pkl')->insert($auditRecord);
         });
 
         return back()->with('status', 'Penilaian lapangan untuk siswa '.$siswa->nama.' berhasil disimpan.');

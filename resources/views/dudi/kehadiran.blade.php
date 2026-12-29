@@ -10,16 +10,7 @@
             <p class="mt-1 text-sm text-slate-500">Filter kehadiran berdasarkan tanggal atau siswa yang ditempatkan di mitra Anda.</p>
         </div>
 
-        <form method="GET" action="{{ route('dudi.kehadiran') }}" class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div>
-                <label for="sekolah_id" class="mb-1 block text-[11px] font-bold text-slate-700">Sekolah mitra</label>
-                <select id="sekolah_id" name="sekolah_id" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
-                    <option value="">Semua sekolah</option>
-                    @foreach ($partnerSchools as $school)
-                        <option value="{{ $school->id }}" @selected($selectedSchoolId === $school->id)>{{ $school->nama_sekolah }}</option>
-                    @endforeach
-                </select>
-            </div>
+        <form method="GET" action="{{ route('dudi.kehadiran') }}" class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 xl:grid-cols-3">
             <div>
                 <label for="tanggal" class="mb-1 block text-[11px] font-bold text-slate-700">Tanggal</label>
                 <input id="tanggal" name="tanggal" type="date" value="{{ $filters['tanggal'] ?? '' }}" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs">

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 1188 840">
+  <defs>
+    <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#a47b31"/><stop offset=".48" stop-color="#f4d893"/><stop offset="1" stop-color="#a67a2d"/></linearGradient>
+    <linearGradient id="navy" x2="1" y2="1"><stop stop-color="#08192f"/><stop offset="1" stop-color="#174675"/></linearGradient>
+    <pattern id="lines" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V10" stroke="#d2ae63" stroke-width="2" opacity=".35"/></pattern>
+  </defs>
+  <rect width="1188" height="840" fill="#fffdf7"/>
+  <path d="M0 0H410L0 360Z M1188 840H778L1188 480Z" fill="url(#navy)"/>
+  <path d="M0 0H355L0 310Z M1188 840H833L1188 530Z" fill="url(#lines)"/>
+  <path d="M0 370L420 0 M768 840L1188 470" stroke="url(#gold)" stroke-width="5"/>
+  <rect x="28" y="28" width="1132" height="784" rx="3" fill="none" stroke="#b79650" stroke-width="1.5"/>
+  <rect x="38" y="38" width="1112" height="764" rx="2" fill="none" stroke="#d1b97f" stroke-width=".8"/>
+  <g fill="none" stroke="#b79650" stroke-width="1.5">
+    <path d="M55 120V55H120 M55 86L86 55 M1068 55H1133V120 M1102 55L1133 86"/>
+    <path d="M55 720V785H120 M55 754L86 785 M1068 785H1133V720 M1102 785L1133 754"/>
+  </g>
+  <g transform="translate(594 104)" fill="none" stroke="#b18b42" stroke-width="2.5">
+    <circle r="32"/><circle r="26"/><path d="M-17 -3L0 -12 17 -3 0 6Z M-11 1V10Q0 18 11 10V1 M17 -3V10"/>
+  </g>
+  <g text-anchor="middle" fill="#102b49">
+    <text x="594" y="165" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="4">[NAMA SEKOLAH / INSTANSI]</text>
+    <path d="M440 186H748" stroke="#bd9b52"/>
+    <text x="594" y="253" font-family="Georgia,serif" font-size="62" font-weight="700" letter-spacing="5">SERTIFIKAT</text>
+    <text x="594" y="289" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="5" fill="#a47b31">PRAKTIK KERJA LAPANGAN</text>
+    <text x="594" y="347" font-family="Arial,sans-serif" font-size="19" fill="#46586a">Diberikan kepada</text>
+    <text x="594" y="405" font-family="Georgia,serif" font-size="46" font-weight="700" font-style="italic">[Nama Peserta]</text>
+    <path d="M340 425H848" stroke="url(#gold)" stroke-width="2"/>
+    <text x="594" y="463" font-family="Arial,sans-serif" font-size="18" fill="#46586a">Atas penyelesaian kegiatan Praktik Kerja Lapangan di</text>
+    <text x="594" y="503" font-family="Georgia,serif" font-size="28" font-weight="700">[Nama Tempat Magang]</text>
+    <text x="594" y="538" font-family="Arial,sans-serif" font-size="17" fill="#46586a">Periode [Tanggal Mulai] – [Tanggal Selesai]</text>
+    <text x="594" y="574" font-family="Arial,sans-serif" font-size="15" fill="#46586a">Sebagai penghargaan atas dedikasi dan tanggung jawab selama pelaksanaan PKL.</text>
+    <text x="302" y="633" font-family="Arial,sans-serif" font-size="15">Kepala Sekolah</text>
+    <text x="886" y="633" font-family="Arial,sans-serif" font-size="15">Pimpinan / Pembimbing DUDI</text>
+    <path d="M190 711H414 M774 711H998" stroke="#a47b31" stroke-width="1.5"/>
+    <text x="302" y="737" font-family="Arial,sans-serif" font-size="16" font-weight="700">[Nama Kepala Sekolah]</text>
+    <text x="886" y="737" font-family="Arial,sans-serif" font-size="16" font-weight="700">[Nama Pembimbing]</text>
+    <text x="594" y="778" font-family="Arial,sans-serif" font-size="12" letter-spacing="1.5" fill="#647386">No. [Nomor Sertifikat]</text>
+  </g>
+  <g transform="translate(594 683)">
+    <path d="M-22 16L-30 60 -8 48 0 61 8 48 30 60 22 16" fill="#174675"/>
+    <circle r="32" fill="url(#gold)"/><circle r="25" fill="none" stroke="#866128"/>
+    <path d="M0 -16L4 -5 16 -5 6 3 10 15 0 8 -10 15 -6 3 -16 -5 -4 -5Z" fill="#fff5d5" stroke="#866128"/>
+  </g>
+</svg>

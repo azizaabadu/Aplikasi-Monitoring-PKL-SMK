@@ -16,15 +16,12 @@
     @endif
 
     <header class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div><h1 class="text-xl font-black text-slate-900">Jurnal &amp; Logbook Siswa Bimbingan</h1><p class="mt-1 max-w-3xl text-xs leading-relaxed text-slate-500">Pilih nama siswa untuk membuka jurnal, memeriksa pengesahan DUDI, dan memberi catatan pembinaan.</p></div>
-        <div class="w-fit rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-bold text-indigo-700">Guru Pembimbing: {{ $guru->nama ?? auth()->user()->name }}</div>
-    </header>
-
-
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <h1 class="text-xl font-black text-slate-900">Logbook Siswa Bimbingan</h1>
-            <p class="text-xs text-slate-500">Pantau pengisian kegiatan harian siswa bimbingan Anda, tinjau status pengesahan DUDI, dan berikan komentar pembinaan sesuai PRD L4.</p>
+            <p class="mt-1 max-w-3xl text-xs leading-relaxed text-slate-500">Pantau pengisian kegiatan harian siswa bimbingan Anda, tinjau status pengesahan DUDI, dan berikan komentar pembinaan sesuai PRD L4.</p>
+        </div>
+        <div class="w-fit rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-bold text-indigo-700">Guru Pembimbing: {{ $guru->nama ?? auth()->user()->name }}</div>
+    </header>
 
     <section aria-label="Ringkasan status logbook" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
@@ -43,6 +40,7 @@
                 <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-4 transition hover:bg-slate-50 sm:px-5 [&::-webkit-details-marker]:hidden">
                     <span class="flex min-w-0 items-center gap-3">
                         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-extrabold text-indigo-700">{{ strtoupper(substr($siswa->nama, 0, 2)) }}</span>
+                        <span class="min-w-0 text-left"><span class="block truncate text-sm font-extrabold text-slate-900">{{ $siswa->nama }}</span><span class="mt-0.5 block truncate text-[11px] text-slate-500">{{ $siswa->penempatans->first()?->dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }} · {{ $siswa->kelas }} {{ $siswa->jurusan }}</span></span>
                         <span class="min-w-0 text-left"><span class="block truncate text-sm font-extrabold text-slate-900">{{ $siswa->nama }}</span><span class="mt-0.5 block truncate text-[11px] text-slate-500">{{ $siswa->dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }} · {{ $siswa->kelas }} {{ $siswa->jurusan }}</span></span>
                     </span>
                     <span class="flex shrink-0 items-center gap-3"><span class="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-bold text-slate-600">{{ $siswa->jurnals->count() }} Jurnal</span><i class="fa-solid fa-chevron-down text-xs text-slate-400 transition group-open:rotate-180"></i></span>

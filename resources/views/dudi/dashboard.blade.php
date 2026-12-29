@@ -19,19 +19,6 @@
             <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">{{ session('status') }}</div>
         @endif
 
-        <form method="GET" action="{{ route('dudi.dashboard') }}" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-3">
-            <div>
-                <label for="sekolah_id" class="mb-1 block text-[11px] font-bold text-slate-600">Sekolah mitra</label>
-                <select id="sekolah_id" name="sekolah_id" class="min-w-52 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" onchange="this.form.submit()">
-                    <option value="">Semua sekolah mitra</option>
-                    @foreach ($partnerSchools as $school)
-                        <option value="{{ $school->id }}" @selected($selectedSchoolId === $school->id)>{{ $school->nama_sekolah }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <noscript><button type="submit" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-white">Terapkan</button></noscript>
-        </form>
-
         @if ($pendingPartnershipRequest)
             <section aria-labelledby="partnership-request-title" class="space-y-3 rounded-2xl border border-sky-200 bg-sky-50 p-5 shadow-sm">
                 <div>
@@ -81,14 +68,14 @@
             </div>
         </section>
 
-        <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan PKL">
+        <section class="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan PKL">
             @foreach ([
                 ['Siswa Bimbingan', $siswas->count(), 'Siswa terdaftar di mitra', 'fa-users', 'sky'],
                 ['Logbook Menunggu', $pendingCount, 'Perlu diperiksa', 'fa-clock', 'amber'],
                 ['Sudah Dinilai', $assessedCount.' / '.$siswas->count(), 'Penilaian dari pihak industri', 'fa-award', 'indigo'],
                 ['Hadir Hari Ini', $attendanceToday, 'Siswa tercatat hadir', 'fa-calendar-check', 'emerald'],
             ] as [$label, $value, $description, $icon, $color])
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-5">
                     <div class="flex items-start justify-between gap-3">
                         <p class="text-xs font-bold text-slate-500">{{ $label }}</p>
                         <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-{{ $color }}-50 text-{{ $color }}-600"><i class="fa-solid {{ $icon }}" aria-hidden="true"></i></span>

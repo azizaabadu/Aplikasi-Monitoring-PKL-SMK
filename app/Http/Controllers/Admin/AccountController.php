@@ -33,22 +33,37 @@ class AccountController extends Controller
             'status' => ['nullable', Rule::in(['aktif', 'nonaktif'])],
         ]);
 
-        $users = $this->accountsForCurrentSchool()
-            ->with(['siswa', 'guru', 'dudi', 'dudiProfiles', 'orangTua.siswa'])
-            ->when($filters['peran'] ?? null, fn (Builder $query, string $role) => $query->where('peran', $role))
-            ->when($filters['status'] ?? null, fn (Builder $query, string $status) => $query->where('aktif', $status === 'aktif'))
-            ->when($filters['q'] ?? null, fn (Builder $query, string $search) => $query->where(function (Builder $query) use ($search): void {
-                $query->where('name', 'like', '%'.$search.'%')
-                    ->orWhere('username', 'like', '%'.$search.'%');
-            }))
-            ->orderBy('name')
-            ->paginate(20)
-            ->withQueryString();
+        $roles = ($filters['peran'] ?? null) !== null
+            ? [$filters['peran'] => User::ROLES[$filters['peran']]]
+            : User::ROLES;
+        $accountCountsByRole = $this->accountsForCurrentSchool()
+            ->select('peran')
+            ->selectRaw('COUNT(*) AS aggregate')
+            ->groupBy('peran')
+            ->pluck('aggregate', 'peran');
+        $accountsByRole = collect(array_keys($roles))->mapWithKeys(function (string $role) use ($filters): array {
+            $accounts = $this->accountsForCurrentSchool()
+                ->with(['siswa', 'guru', 'dudi', 'dudiProfiles', 'orangTua.siswa'])
+                ->where('peran', $role)
+                ->when($filters['status'] ?? null, fn (Builder $query, string $status) => $query->where('aktif', $status === 'aktif'))
+                ->when($filters['q'] ?? null, fn (Builder $query, string $search) => $query->where(function (Builder $query) use ($search): void {
+                    $query->where('name', 'like', '%'.$search.'%')
+                        ->orWhere('username', 'like', '%'.$search.'%');
+                }))
+                ->orderBy('name')
+                ->paginate(5, ['*'], 'page_'.$role)
+                ->appends($filters);
+
+            return [$role => $accounts];
+        });
+        $totalAccounts = $accountsByRole->sum(fn ($accounts): int => $accounts->total());
 
         return view('admin.accounts.index', [
-            'users' => $users,
-            'roles' => User::ROLES,
+            'accountsByRole' => $accountsByRole,
+            'accountCountsByRole' => $accountCountsByRole,
+            'roles' => $roles,
             'filters' => $filters,
+            'totalAccounts' => $totalAccounts,
             'credentials' => $this->pullCredentials($request),
         ]);
     }
@@ -175,7 +190,7 @@ class AccountController extends Controller
             'roles' => User::ROLES,
             'studentOptions' => Siswa::query()->orderBy('nama')->get(['id', 'nama', 'nis', 'kelas']),
             'teacherOptions' => Guru::query()->whereHas('user', fn (Builder $query) => $query->where('aktif', true))->orderBy('nama')->get(['id', 'nama', 'nip']),
-            'jurusanOptions' => Jurusan::query()->orderBy('nama_jurusan')->get(['id', 'nama_jurusan']),
+            'jurusanOptions' => $this->availableMajors(),
             'dudiOptions' => Dudi::query()
                 ->where('aktif', true)
                 ->where('dibuat_oleh_sekolah_id', app(TenantContext::class)->sekolahId())
@@ -184,6 +199,26 @@ class AccountController extends Controller
                 ->get(['id', 'nama_dudi']),
             'linkedStudentIds' => $user?->orangTua->pluck('siswa_id')->all() ?? [],
         ];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function availableMajors(): array
+    {
+        return Jurusan::query()
+            ->pluck('nama_jurusan')
+            ->merge(Siswa::query()
+                ->whereNotNull('jurusan')
+                ->where('jurusan', '<>', '')
+                ->distinct()
+                ->pluck('jurusan'))
+            ->map(fn (string $major): string => trim($major))
+            ->filter()
+            ->unique(fn (string $major): string => mb_strtolower($major))
+            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
+            ->all();
     }
 
     private function accountsForCurrentSchool(): Builder
@@ -224,7 +259,7 @@ class AccountController extends Controller
             'siswa' => [
                 'nis' => ['required', 'string', 'max:255', Rule::unique('siswas', 'nis')->where('sekolah_id', $sekolahId)->ignore($user?->siswa?->id)],
                 'kelas' => ['required', 'string', 'max:255'],
-                'jurusan' => ['required', 'string', 'max:255', Rule::exists('jurusan', 'nama_jurusan')->where('sekolah_id', $sekolahId)],
+                'jurusan' => ['required', 'string', 'max:255', Rule::in($this->availableMajors())],
                 'alamat' => ['nullable', 'string', 'max:5000'],
                 'kontak' => ['nullable', 'string', 'max:255'],
                 'guru_id' => [

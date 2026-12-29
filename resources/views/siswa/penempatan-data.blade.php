@@ -5,9 +5,8 @@
 @section('content')
 <div class="mx-auto max-w-5xl space-y-5">
     <header class="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 class="text-xl font-black text-slate-900">Penempatan PKL Saya</h1><p class="mt-1 text-sm text-slate-600">Lihat penempatan resmi yang sudah disetujui sekolah. Preferensi mitra hanya menjadi bahan pertimbangan admin.</p></div>
+        <div><h1 class="text-xl font-black text-slate-900">Penempatan PKL Saya</h1><p class="mt-1 text-sm text-slate-600">Lihat informasi penempatan resmi yang ditetapkan admin dan telah diproses DUDI serta sekolah.</p></div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('siswa.pilihan-mitra.page') }}" class="rounded-xl bg-sky-700 px-4 py-2 text-xs font-bold text-white hover:bg-sky-800">Ajukan Preferensi Mitra</a>
             @if ($penempatan)<button type="button" onclick="window.print()" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"><i class="fa-solid fa-print mr-1"></i> Cetak halaman</button>@endif
         </div>
     </header>
@@ -30,7 +29,7 @@
             </div>
             <dl class="mt-4 grid gap-4 sm:grid-cols-2">
                 <div class="rounded-xl bg-slate-50 p-4"><dt class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Nama Siswa / NIS</dt><dd class="mt-1 text-sm font-bold text-slate-900">{{ $siswa->nama }} · {{ $siswa->nis }}</dd><dd class="mt-1 text-xs text-slate-600">{{ $siswa->kelas }} · {{ $siswa->jurusan }}</dd></div>
-                <div class="rounded-xl bg-slate-50 p-4"><dt class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Tempat Magang / DUDI</dt><dd class="mt-1 text-sm font-bold text-slate-900">{{ $penempatan->dudi?->nama_dudi ?? $siswa->dudi?->nama_dudi ?? 'Belum diisi' }}</dd><dd class="mt-1 text-xs text-slate-600">{{ $penempatan->dudi?->alamat ?? $siswa->dudi?->alamat ?? 'Alamat belum tersedia' }}</dd></div>
+                <div class="rounded-xl bg-slate-50 p-4"><dt class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Tempat Magang / DUDI</dt><dd class="mt-1 text-sm font-bold text-slate-900">{{ $penempatan->dudi?->nama_dudi ?? 'Belum diisi' }}</dd><dd class="mt-1 text-xs text-slate-600">{{ $penempatan->dudi?->alamat ?? 'Alamat belum tersedia' }}</dd></div>
                 <div class="rounded-xl bg-slate-50 p-4"><dt class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Guru Pembimbing</dt><dd class="mt-1 text-sm font-bold text-slate-900">{{ $siswa->guru?->nama ?? 'Belum ditetapkan' }}</dd><dd class="mt-1 text-xs text-slate-600">{{ $siswa->guru?->kontak ?? '' }}</dd></div>
                 <div class="rounded-xl bg-slate-50 p-4"><dt class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Tanggal PKL</dt><dd class="mt-1 text-sm font-bold text-slate-900">{{ $penempatan->periodePkl?->tanggal_mulai?->translatedFormat('d F Y') ?? 'Belum diatur' }} – {{ $penempatan->periodePkl?->tanggal_selesai?->translatedFormat('d F Y') ?? 'Belum diatur' }}</dd><dd class="mt-1 text-xs text-slate-600">Hari kerja: {{ collect($penempatan->hari_kerja ?? [1,2,3,4,5])->map(fn ($day) => [1=>'Senin',2=>'Selasa',3=>'Rabu',4=>'Kamis',5=>'Jumat',6=>'Sabtu',7=>'Minggu'][$day] ?? '')->filter()->implode(', ') }}</dd></div>
             </dl>

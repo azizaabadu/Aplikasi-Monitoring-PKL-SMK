@@ -182,7 +182,6 @@ async function handlePlottingMasal(event) {
         siswa_id: Number(document.getElementById('inputSiswaId').value),
         dudi_id: Number(document.getElementById('inputMitraSiswa').value),
         guru_id: Number(document.getElementById('inputGuruPembimbing').value),
-        alasan: document.getElementById('alasanPenempatan').value,
         hari_kerja: selectedDays,
       }),
     });

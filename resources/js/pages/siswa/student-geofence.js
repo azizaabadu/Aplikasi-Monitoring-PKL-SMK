@@ -1,7 +1,7 @@
 const LOCATION_READING_KEY = 'student-geofence-reading';
 const radar = document.getElementById('student-geofence-radar');
 const scanLocationButton = document.getElementById('scan-student-location');
-const radiusMeters = Number(radar?.dataset.radiusMeters ?? 5);
+const radiusMeters = Number(radar?.dataset.radiusMeters ?? 100);
 const locationStatus = document.getElementById('logbook-location-status');
 let currentLocationReading = readStoredLocation();
 

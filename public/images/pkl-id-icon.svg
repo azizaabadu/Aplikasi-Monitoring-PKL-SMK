@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="brand" x1="56" y1="32" x2="456" y2="480" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0F1E38"/>
+      <stop offset="1" stop-color="#0788C8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 250 -250 0 256 56)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38BDF8" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="124" fill="url(#brand)"/>
+  <rect width="512" height="512" rx="124" fill="url(#glow)"/>
+  <path d="M256 106 63 203l193 96 193-96-193-97Z" fill="#fff"/>
+  <path d="M144 243v77c63 48 161 48 224 0v-77l-112 56-112-56Z" fill="#DFF5FF"/>
+  <path d="M449 207v106" stroke="#fff" stroke-linecap="round" stroke-width="14"/>
+  <circle cx="449" cy="326" r="17" fill="#fff"/>
+  <text x="256" y="425" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="43" font-weight="800" letter-spacing="2" text-anchor="middle">PKL.ID</text>
+</svg>

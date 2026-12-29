@@ -74,8 +74,8 @@
             </section>
         @endif
 
-        <div class="grid gap-6 lg:grid-cols-3">
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
+        <div class="grid items-start gap-5 xl:grid-cols-3 xl:gap-6">
+            <section class="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 xl:col-span-2">
                 <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
                     <div>
                         <h2 class="text-sm font-extrabold text-slate-950">Riwayat presensi</h2>
@@ -83,8 +83,8 @@
                     </div>
                     <span class="text-xs font-semibold text-slate-500">{{ $anak['month_label'] }}</span>
                 </div>
-                <div class="mt-4 overflow-x-auto">
-                    <table class="w-full min-w-[36rem] text-left text-xs">
+                <div class="mt-4 max-w-full overflow-x-auto">
+                    <table class="w-full min-w-[32rem] text-left text-xs">
                         <thead class="bg-slate-50 text-[10px] font-bold uppercase tracking-wide text-slate-500">
                             <tr>
                                 <th class="px-3 py-3">Tanggal</th>
@@ -119,7 +119,7 @@
                 </div>
             </section>
 
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <section class="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <h2 class="text-sm font-extrabold text-slate-950">Kalender kehadiran</h2>
@@ -138,13 +138,13 @@
                         @endif
                     </nav>
                 </div>
-                <form action="{{ route('orangtua.kehadiran') }}" method="GET" class="mt-3 flex items-end gap-2">
+                <form action="{{ route('orangtua.kehadiran') }}" method="GET" class="mt-3 flex flex-wrap items-end gap-2">
                     @if (request()->query->has('periode_id'))
                         <input type="hidden" name="periode_id" value="{{ request()->query('periode_id') }}">
                     @endif
-                    <div>
+                    <div class="min-w-0 flex-1">
                         <label for="attendance-month-{{ $siswa->id }}" class="mb-1 block text-[11px] font-semibold text-slate-600">Pilih bulan dan tahun</label>
-                        <input id="attendance-month-{{ $siswa->id }}" type="month" name="bulan" value="{{ $selectedMonth }}" min="{{ $firstAvailableMonth }}" max="{{ $lastAvailableMonth }}" required class="min-h-10 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20">
+                        <input id="attendance-month-{{ $siswa->id }}" type="month" name="bulan" value="{{ $selectedMonth }}" min="{{ $firstAvailableMonth }}" max="{{ $lastAvailableMonth }}" required class="min-h-10 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20">
                     </div>
                     <button type="submit" aria-label="Tampilkan bulan yang dipilih" class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#0F1E38] text-white transition hover:bg-[#1E3A6D]">
                         <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>

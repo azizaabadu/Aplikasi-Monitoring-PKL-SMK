@@ -151,10 +151,7 @@ return new class extends Migration
             return;
         }
 
-        DB::unprepared('DROP TRIGGER IF EXISTS trg_users_school_required_insert');
-        DB::unprepared('DROP TRIGGER IF EXISTS trg_users_school_required_update');
-        DB::unprepared("CREATE TRIGGER trg_users_school_required_insert BEFORE INSERT ON users FOR EACH ROW BEGIN IF NEW.peran <> 'pembimbing_dudi' AND NEW.sekolah_id IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'sekolah_id wajib diisi untuk peran selain pembimbing_dudi'; END IF; END");
-        DB::unprepared("CREATE TRIGGER trg_users_school_required_update BEFORE UPDATE ON users FOR EACH ROW BEGIN IF NEW.peran <> 'pembimbing_dudi' AND NEW.sekolah_id IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'sekolah_id wajib diisi untuk peran selain pembimbing_dudi'; END IF; END");
+        // MySQL uses the CHECK constraint installed by the subsequent migration.
     }
 
     private function removeUserSchoolRequirement(): void
@@ -166,8 +163,14 @@ return new class extends Migration
             return;
         }
 
-        DB::unprepared('DROP TRIGGER IF EXISTS trg_users_school_required_insert');
-        DB::unprepared('DROP TRIGGER IF EXISTS trg_users_school_required_update');
+        $legacyTriggers = DB::table('information_schema.TRIGGERS')
+            ->whereRaw('TRIGGER_SCHEMA = DATABASE()')
+            ->whereIn('TRIGGER_NAME', ['trg_users_school_required_insert', 'trg_users_school_required_update'])
+            ->pluck('TRIGGER_NAME');
+
+        foreach ($legacyTriggers as $triggerName) {
+            DB::unprepared("DROP TRIGGER `{$triggerName}`");
+        }
     }
 
     /**

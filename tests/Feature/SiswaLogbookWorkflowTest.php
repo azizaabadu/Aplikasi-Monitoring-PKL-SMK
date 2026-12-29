@@ -16,6 +16,18 @@ class SiswaLogbookWorkflowTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_student_logbook_forms_render_geofence_fields_for_the_location_script(): void
+    {
+        $student = User::factory()->create(['peran' => 'siswa']);
+
+        $response = $this->actingAs($student)->get(route('siswa.logbook'));
+
+        $response->assertOk();
+        foreach (['latitude', 'longitude', 'accuracy_meters', 'location_checked_at'] as $field) {
+            $this->assertSame(2, substr_count($response->getContent(), 'name="'.$field.'"'));
+        }
+    }
+
     public function test_student_cannot_edit_a_logbook_waiting_for_approval(): void
     {
         $user = User::factory()->create(['peran' => 'siswa']);

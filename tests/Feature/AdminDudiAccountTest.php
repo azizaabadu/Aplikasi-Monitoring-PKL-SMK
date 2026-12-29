@@ -21,9 +21,7 @@ class AdminDudiAccountTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.dudi-accounts'))
-            ->assertOk()
-            ->assertSee($dudi->nama_dudi)
-            ->assertSee($firstAccount->username);
+            ->assertRedirect(route('admin.accounts.index'));
 
         $this->actingAs($admin)
             ->post(route('admin.dudi-accounts.attach', $dudi), ['user_id' => $firstAccount->id])
