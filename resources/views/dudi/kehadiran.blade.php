@@ -53,8 +53,20 @@
                             <td class="px-4 py-3 font-bold text-slate-800">{{ $attendance->siswa?->nama ?: 'Siswa' }}<span class="block text-[10px] font-normal text-slate-500">{{ $attendance->sekolah?->nama_sekolah }} · {{ $attendance->siswa?->nis }} · {{ $attendance->siswa?->kelas }}</span></td>
                             <td class="px-4 py-3">@include('shared.partials.attendance-timeliness', ['attendance' => $attendance, 'placements' => $attendance->siswa?->penempatans ?? collect()])</td>
                             <td class="px-4 py-3">{{ $attendance->status }}</td>
+ fitur-ui-siswa
+                            <td class="px-4 py-3">{{ $attendance->kondisi ?: '—' }}</td>
+                            <td class="px-4 py-3">
+                                {{ $attendance->lokasi ?: '—' }}
+                                @if ($attendance->foto_selifie)
+                                    <a href="{{ route('dudi.kehadiran.foto', $attendance) }}" target="_blank" rel="noopener noreferrer" class="mt-1 block text-[10px] font-bold text-sky-700 hover:underline">
+                                        <i class="fa-solid fa-image mr-1" aria-hidden="true"></i>Lihat foto presensi
+                                    </a>
+                                @endif
+                            </td>
+
                             <td class="px-4 py-3">@include('shared.partials.attendance-condition', ['attendance' => $attendance])</td>
                             <td class="px-4 py-3">{{ $attendance->lokasi ?: '—' }}</td>
+ main
                         </tr>
                     @empty
                         <tr><td colspan="6" class="px-4 py-10 text-center text-slate-500">Tidak ada check-in pada filter ini.</td></tr>

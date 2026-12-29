@@ -55,6 +55,10 @@ Route::get('/register', [RegisteredUserController::class, 'create'])->name('regi
 Route::post('/register', [RegisteredUserController::class, 'store'])
     ->middleware('throttle:admin-registration')
     ->name('register.store');
+Route::get('/daftar-sekolah', [RegisteredUserController::class, 'create'])->name('school.register');
+Route::post('/daftar-sekolah', [RegisteredUserController::class, 'store'])
+    ->middleware('throttle:admin-registration')
+    ->name('school.register.store');
 
 Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 'role:siswa,guru,pembimbing_dudi,orang_tua,kepala_sekolah,admin'])->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
@@ -166,6 +170,7 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
             ->name('dashboard');
         Route::get('/presensi', [GuruPresensiController::class, 'index'])->name('presensi');
         Route::post('/presensi', [GuruPresensiController::class, 'store'])->name('presensi.store');
+        Route::get('/presensi/{absensi}/foto', [GuruPresensiController::class, 'foto'])->name('presensi.foto');
         Route::get('/logbook', [GuruDashboardController::class, 'logbook'])->name('logbook');
         Route::post('/logbook/{jurnal}/komentar', [GuruDashboardController::class, 'komentarLogbook'])->name('logbook.komentar');
         Route::get('/siswa-dudi', [GuruDashboardController::class, 'siswaDudi'])->name('siswa-dudi');
@@ -201,6 +206,7 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::post('/logbook/{jurnal}/revisi', [DudiDashboardController::class, 'requestLogbookRevision'])->name('logbook.revision');
         Route::post('/logbook/{jurnal}/reject', [DudiDashboardController::class, 'rejectLogbook'])->name('logbook.reject');
         Route::get('/kehadiran', [DudiDashboardController::class, 'kehadiran'])->name('kehadiran');
+        Route::get('/kehadiran/{absensi}/foto', [DudiDashboardController::class, 'fotoKehadiran'])->name('kehadiran.foto');
         Route::get('/umpan-balik', [DudiDashboardController::class, 'feedback'])->name('feedback');
         Route::post('/umpan-balik', [DudiDashboardController::class, 'storeFeedback'])->name('feedback.store');
         Route::get('/penilaian', [DudiDashboardController::class, 'penilaian'])->name('penilaian');

@@ -47,6 +47,17 @@
                     <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600">Belum check-in</span>
                   @endif
                 </td>
+ fitur-ui-siswa
+                <td class="px-4 py-3">{{ $absensiHariIni?->kondisi ? ucfirst(str_replace('_', ' ', $absensiHariIni->kondisi)) : '—' }}</td>
+                <td class="max-w-56 px-4 py-3 text-slate-600">
+                  @if ($absensiHariIni?->foto_selifie)
+                    <a href="{{ route('guru.presensi.foto', $absensiHariIni) }}" target="_blank" rel="noopener noreferrer" class="mb-1 inline-flex items-center gap-1 text-[10px] font-bold text-sky-700 hover:underline">
+                      <i class="fa-solid fa-image" aria-hidden="true"></i>Lihat foto
+                    </a>
+                  @endif
+                  <span class="block">{{ $absensiHariIni?->catatan ?? '—' }}</span>
+                </td>
+
                 <td class="px-4 py-3">
                   @if ($absensiHariIni)
                     @include('shared.partials.attendance-timeliness', ['attendance' => $absensiHariIni, 'placements' => $siswa->penempatans])
@@ -56,6 +67,7 @@
                 </td>
                 <td class="px-4 py-3">@if ($absensiHariIni) @include('shared.partials.attendance-condition', ['attendance' => $absensiHariIni]) @else — @endif</td>
                 <td class="max-w-56 px-4 py-3 text-slate-600">{{ $absensiHariIni?->catatan ?? '—' }}</td>
+ main
               </tr>
             @empty
               <tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Belum ada siswa bimbingan yang terhubung.</td></tr>

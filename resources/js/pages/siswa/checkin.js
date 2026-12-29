@@ -83,12 +83,23 @@ if (form && radar) {
 
     function setStatusNeeds() {
         const isAttendance = selectedStatus() === 'Hadir';
-        document.getElementById('selfie-help').textContent = isAttendance
-            ? 'Foto wajib untuk status Hadir. Aktifkan kamera, lalu ambil foto sebelum menyimpan presensi.'
-            : 'Foto untuk status Izin atau Sakit bersifat opsional. Kamera tetap bisa digunakan untuk mengambil foto.';
+        document.getElementById('selfie-help').textContent = 'Foto selfie wajib untuk status Hadir, Izin, maupun Sakit. Aktifkan kamera, lalu ambil foto sebelum menyimpan presensi.';
         locationMessage.textContent = isAttendance
             ? 'Periksa lokasi saat berada di kantor DUDI. Lokasi hanya berlaku selama 1 menit.'
             : 'Pemeriksaan lokasi kantor hanya diwajibkan untuk status Hadir.';
+    }
+
+    function syncSelectedCards() {
+        form.querySelectorAll('input[type="radio"][name="status"], input[type="radio"][name="kondisi"]').forEach((input) => {
+            const label = input.closest('label');
+            if (!label) {
+                return;
+            }
+
+            label.classList.toggle('ring-2', input.checked);
+            label.classList.toggle('ring-sky-500', input.checked && input.name === 'status');
+            label.classList.toggle('ring-emerald-500', input.checked && input.name === 'kondisi');
+        });
     }
 
     function stopCamera() {
@@ -289,8 +300,21 @@ if (form && radar) {
         }
     });
 
-    form.querySelectorAll('[name="status"]').forEach((input) => input.addEventListener('change', setStatusNeeds));
+    form.querySelectorAll('[name="status"]').forEach((input) => input.addEventListener('change', () => {
+        setStatusNeeds();
+        syncSelectedCards();
+    }));
+    form.querySelectorAll('[name="kondisi"]').forEach((input) => input.addEventListener('change', syncSelectedCards));
     form.addEventListener('submit', (event) => {
+        if (!selfieInput.files?.length) {
+            event.preventDefault();
+            selfieStatus.textContent = 'Aktifkan kamera dan ambil foto selfie sebelum menyimpan presensi.';
+            selfieStatus.classList.add('text-rose-600');
+            document.getElementById('attendance-selfie-section').scrollIntoView({ behavior: 'auto', block: 'start' });
+
+            return;
+        }
+
         if (selectedStatus() !== 'Hadir') {
             return;
         }
@@ -304,13 +328,6 @@ if (form && radar) {
 
             return;
         }
-
-        if (!selfieInput.files?.length) {
-            event.preventDefault();
-            selfieStatus.textContent = 'Aktifkan kamera dan ambil foto selfie sebelum menyimpan presensi Hadir.';
-            selfieStatus.classList.add('text-rose-600');
-            document.getElementById('attendance-selfie-section').scrollIntoView({ behavior: 'auto', block: 'start' });
-        }
     });
 
     window.addEventListener('pagehide', () => {
@@ -321,6 +338,7 @@ if (form && radar) {
     });
 
     setStatusNeeds();
+    syncSelectedCards();
 
     if (radar.dataset.temporaryTestLocation === 'true') {
         showTemporaryZonePreview();

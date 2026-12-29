@@ -43,7 +43,40 @@ class CheckinWorkflowTest extends TestCase
         $this->assertDatabaseCount('absensis', 0);
     }
 
+ fitur-ui-siswa
+    public function test_student_can_submit_permit_status_with_selfie_and_without_location(): void
+    {
+        Storage::fake('local');
+        $studentUser = User::factory()->create(['peran' => 'siswa']);
+        $student = Siswa::factory()->create([
+            'user_id' => $studentUser->id,
+        ]);
+
+        $this->actingAs($studentUser)
+            ->from(route('siswa.checkin'))
+            ->post(route('siswa.checkin.store'), [
+                'status' => 'Izin',
+                'kondisi' => 'kurang_sehat',
+                'catatan' => 'Mengurus keperluan keluarga.',
+                'foto_selifie' => UploadedFile::fake()->createWithContent(
+                    'selfie.png',
+                    base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO7+ZJ8AAAAASUVORK5CYII='),
+                ),
+            ])
+            ->assertRedirect(route('siswa.checkin'))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('absensis', [
+            'siswa_id' => $student->id,
+            'status' => 'Izin',
+            'kondisi' => 'kurang_sehat',
+        ]);
+    }
+
+    public function test_student_can_submit_checkin_for_an_active_placement(): void
+
     public function test_student_can_report_a_field_issue_while_unwell_for_an_active_placement(): void
+ main
     {
         Storage::fake('local');
         $studentUser = User::factory()->create(['peran' => 'siswa']);

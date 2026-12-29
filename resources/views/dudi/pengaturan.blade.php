@@ -12,6 +12,41 @@
 
     @if ($errors->any())<div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $errors->first() }}</div>@endif
 
+fitur-ui-siswa
+    <main class="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-5 shadow-sm sm:px-7">
+        <section class="py-6" aria-labelledby="dudi-profile-heading">
+            <div class="mb-5 flex items-center gap-3"><span class="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><i class="fa-solid fa-building-user" aria-hidden="true"></i></span><div><h2 id="dudi-profile-heading" class="text-base font-extrabold text-slate-900">Profil dan informasi akun</h2><p class="mt-0.5 text-sm text-slate-500">Profil perusahaan dikelola admin sekolah pembuat. Nama pembimbing dapat diperbarui di sini.</p></div></div>
+            <dl class="mb-5 grid gap-x-8 gap-y-4 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-2">
+                <div><dt class="font-semibold text-slate-500">Nama perusahaan</dt><dd class="mt-1 font-semibold text-slate-900">{{ $dudi->nama_dudi }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Bidang usaha</dt><dd class="mt-1 text-slate-800">{{ $dudi->bidang_usaha ?: 'Belum diisi' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Alamat</dt><dd class="mt-1 text-slate-800">{{ $dudi->alamat ?: 'Belum diisi' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Kontak perusahaan</dt><dd class="mt-1 text-slate-800">{{ $dudi->kontak ?: 'Belum diisi' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Nama pembimbing</dt><dd class="mt-1 text-slate-800">{{ $user->name ?: 'Belum diisi' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Username akun</dt><dd class="mt-1 text-slate-800">{{ $user->username ?: 'Belum tersedia' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Email akun</dt><dd class="mt-1 text-slate-800">{{ $user->email ?: 'Belum terdaftar' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Status akun</dt><dd class="mt-1 font-semibold {{ $user->aktif ? 'text-emerald-700' : 'text-rose-700' }}">{{ $user->aktif ? 'Aktif' : 'Tidak aktif' }}</dd></div>
+            </dl>
+        </section>
+
+        <section id="office-location-panel" data-saved-latitude="{{ $officeLocation?->latitude }}" data-saved-longitude="{{ $officeLocation?->longitude }}" data-saved-accuracy="{{ $officeLocation?->accuracy_meters }}" class="py-6" aria-labelledby="office-location-heading">
+            <div class="mb-4 flex items-center gap-3"><span class="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i></span><div><h2 id="office-location-heading" class="text-base font-extrabold text-slate-900">Lokasi kantor untuk geofence presensi</h2><p class="mt-0.5 text-sm text-slate-500">Titik yang disimpan menjadi lokasi tetap sampai diperbarui kembali.</p></div></div>
+            @if ($officeLocation)
+                <p class="mb-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">Titik kantor tersimpan: {{ number_format((float) $officeLocation->latitude, 6) }}, {{ number_format((float) $officeLocation->longitude, 6) }}@if ($officeLocation->accuracy_meters !== null) <span class="font-normal">· Akurasi GPS ±{{ number_format((float) $officeLocation->accuracy_meters, 0) }} m</span>@endif</p>
+            @else
+                <p class="mb-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">Titik kantor belum disimpan. Siswa belum dapat mengirim presensi hadir sampai titik ini ditetapkan.</p>
+            @endif
+            <form id="office-location-form" method="POST" action="{{ route('dudi.pengaturan.lokasi') }}" class="space-y-4">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="latitude" id="office-latitude" required>
+                <input type="hidden" name="longitude" id="office-longitude" required>
+                <input type="hidden" name="accuracy_meters" id="office-accuracy">
+                <input type="hidden" name="source" id="office-location-source" value="gps">
+                <p id="office-location-status" role="status" aria-live="polite" class="text-sm text-slate-600">Ambil koordinat GPS dari perangkat saat berada di kantor DUDI.</p>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" id="capture-office-location" class="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-bold text-sky-800 transition hover:bg-sky-100"><i class="fa-solid fa-crosshairs mr-1.5" aria-hidden="true"></i>Ambil titik kantor</button>
+                    <button type="submit" id="save-office-location" disabled class="cursor-not-allowed rounded-xl bg-[#0F1E38] px-4 py-3 text-sm font-extrabold text-white opacity-50"><i class="fa-solid fa-floppy-disk mr-1.5" aria-hidden="true"></i>Simpan titik kantor</button>
+
         <main class="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-5 shadow-sm sm:px-7">
             <section class="py-6" aria-labelledby="dudi-profile-heading">
                 <div class="mb-5 flex items-center gap-3">
@@ -22,6 +57,7 @@
                         <h2 id="dudi-profile-heading" class="text-base font-extrabold text-slate-900">Profil dan informasi akun</h2>
                         <p class="mt-0.5 text-sm text-slate-500">Perbarui nama pembimbing serta informasi mitra DUDI yang digunakan di portal PKL.</p>
                     </div>
+ main
                 </div>
 
                 <dl class="mb-5 grid gap-x-8 gap-y-4 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-2">

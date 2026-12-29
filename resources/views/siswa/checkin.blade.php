@@ -264,7 +264,7 @@
         <section id="attendance-selfie-section" class="scroll-mt-4 space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4" aria-labelledby="selfie-title">
           <div>
             <h3 id="selfie-title" class="text-xs font-extrabold text-slate-900"><i class="fa-solid fa-camera mr-1.5 text-sky-700" aria-hidden="true"></i>Foto Selfie Presensi</h3>
-            <p id="selfie-help" class="mt-1 text-[10px] leading-relaxed text-slate-500">Foto wajib untuk status Hadir. Aktifkan kamera, lalu ambil foto sebelum menyimpan presensi.</p>
+            <p id="selfie-help" class="mt-1 text-[10px] leading-relaxed text-slate-500">Foto selfie wajib untuk status Hadir, Izin, maupun Sakit. Aktifkan kamera, lalu ambil foto sebelum menyimpan presensi.</p>
           </div>
           <div class="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-900">
             <video id="attendance-camera" class="hidden aspect-video w-full -scale-x-100 object-cover" autoplay playsinline muted></video>
