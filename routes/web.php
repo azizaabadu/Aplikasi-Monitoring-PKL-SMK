@@ -181,11 +181,6 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::get('/laporan/kehadiran.csv', [GuruLaporanController::class, 'attendance'])->name('laporan.kehadiran');
         Route::get('/pengaturan', [GuruDashboardController::class, 'pengaturan'])->name('pengaturan');
         Route::put('/pengaturan/password', [GuruDashboardController::class, 'updatePassword'])->name('pengaturan.password');
-        Route::get('/pesan', [ParentConversationController::class, 'index'])->name('pesan.index');
-        Route::get('/pesan/{conversation}', [ParentConversationController::class, 'show'])->name('pesan.show');
-        Route::post('/pesan/{conversation}/balas', [ParentConversationController::class, 'reply'])
-            ->middleware('throttle:10,1')
-            ->name('pesan.reply');
     });
 
     // RUTE DASHBOARD PEMBIMBING DUDI (PRD L3, N2)
@@ -259,10 +254,10 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::get('/anak/{siswa}', [OrangTuaDashboardController::class, 'show'])->name('anak');
         Route::post('/pengaturan/password', [OrangTuaDashboardController::class, 'updatePassword'])->name('pengaturan.password');
         Route::get('/pesan', [ParentConversationController::class, 'index'])->name('pesan.index');
-        Route::get('/pesan/anak/{siswa}/{recipientRole}', [ParentConversationController::class, 'create'])->name('pesan.create');
+        Route::get('/pesan/anak/{siswa}/{recipientRole}', [ParentConversationController::class, 'create'])->name('pesan.create')->where('recipientRole', 'dudi');
         Route::post('/pesan/anak/{siswa}/{recipientRole}', [ParentConversationController::class, 'store'])
             ->middleware('throttle:10,1')
-            ->name('pesan.store');
+            ->name('pesan.store')->where('recipientRole', 'dudi');
         Route::get('/pesan/{conversation}', [ParentConversationController::class, 'show'])->name('pesan.show');
         Route::post('/pesan/{conversation}/balas', [ParentConversationController::class, 'reply'])
             ->middleware('throttle:10,1')

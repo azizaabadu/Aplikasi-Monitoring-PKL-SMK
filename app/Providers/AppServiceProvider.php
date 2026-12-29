@@ -66,6 +66,7 @@ class AppServiceProvider extends ServiceProvider
             if ($user !== null) {
                 if (in_array($user->peran, ['orang_tua', 'guru', 'pembimbing_dudi'], true)) {
                     $unreadParentMessageCount = ParentMessage::query()
+                        ->whereHas('conversation', fn ($query) => $query->where('peran_penerima', 'dudi'))
                         ->whereNull('dibaca_pada')
                         ->where('pengirim_id', '!=', $user->id)
                         ->whereHas('conversation', fn ($query) => $query

@@ -133,6 +133,7 @@ class ParentConversationController extends Controller
     private function conversationsFor(User $user): Builder
     {
         return ParentConversation::query()
+            ->where('peran_penerima', 'dudi')
             ->where(fn (Builder $query) => $query
                 ->where('orang_tua_id', $user->id)
                 ->orWhere('penerima_id', $user->id));

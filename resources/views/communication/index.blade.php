@@ -35,9 +35,6 @@
                                 <p class="mt-1 text-sm text-slate-700">{{ $child['teacher']?->name ?? 'Belum ditetapkan' }}</p>
                             </div>
                             @if ($child['teacher'])
-                                <a href="{{ route('orangtua.pesan.create', ['siswa' => $child['student'], 'recipientRole' => 'guru']) }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">
-                                    <i class="fa-regular fa-comment-dots text-sky-700" aria-hidden="true"></i> Kirim pesan
-                                </a>
                             @endif
                         </div>
                         <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">

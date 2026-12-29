@@ -158,9 +158,6 @@
                             </a>
                         @endif
                         @if ($anak['teacher_can_receive_messages'])
-                            <a href="{{ route('orangtua.pesan.create', ['siswa' => $siswa, 'recipientRole' => 'guru']) }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-100">
-                                <i class="fa-regular fa-comment-dots text-sky-700" aria-hidden="true"></i> Kirim pesan
-                            </a>
                         @endif
                     </div>
                 </div>

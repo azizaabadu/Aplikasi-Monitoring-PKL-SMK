@@ -125,7 +125,6 @@
                     ['route' => 'guru.logbook', 'label' => 'Jurnal & Logbook', 'icon' => 'fa-book-open'],
                     ['route' => 'guru.feedback', 'label' => 'Tindak Lanjut Umpan Balik', 'icon' => 'fa-comment-dots'],
                     ['route' => 'guru.siswa-dudi', 'label' => 'Siswa Bimbingan & Mitra', 'icon' => 'fa-users'],
-                    ['route' => 'guru.pesan.index', 'active' => 'guru.pesan.*', 'label' => 'Pesan Orang Tua', 'icon' => 'fa-comment-dots', 'count' => $unreadParentMessageCount ?? 0],
                     ['route' => 'guru.penilaian', 'label' => 'Penilaian & Sertifikat', 'icon' => 'fa-award'],
                     ['route' => 'guru.laporan', 'label' => 'Laporan & Rekapitulasi', 'icon' => 'fa-file-lines'],
                     ['route' => 'guru.pengaturan', 'label' => 'Pengaturan', 'icon' => 'fa-gear'],
