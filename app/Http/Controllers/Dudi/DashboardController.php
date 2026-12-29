@@ -397,6 +397,25 @@ class DashboardController extends Controller
         return response()->file($path, ['Content-Disposition' => 'inline']);
     }
 
+    public function fotoKehadiran(Request $request, Absensi $absensi): BinaryFileResponse
+    {
+        $dudi = $this->dudiOrFail($request);
+        abort_unless($this->studentHasApprovedPlacement($dudi, (int) $absensi->siswa_id), 403);
+        abort_unless($absensi->foto_selifie !== null, 404);
+
+        foreach (['local', 'public'] as $diskName) {
+            if (Storage::disk($diskName)->exists($absensi->foto_selifie)) {
+                $path = Storage::disk($diskName)->path($absensi->foto_selifie);
+
+                abort_unless(is_file($path), 404);
+
+                return response()->file($path, ['Content-Disposition' => 'inline']);
+            }
+        }
+
+        abort(404);
+    }
+
     public function kehadiran(Request $request): View
     {
         $dudi = $this->dudiOrFail($request);
@@ -673,7 +692,13 @@ class DashboardController extends Controller
             abort(403, 'Akses ditolak! Anda hanya dapat menilai siswa yang magang di mitra Anda.');
         }
 
-        $selectedPeriod = $this->defaultPeriod($dudi, (int) $siswa->sekolah_id);
+        $requestedPeriodId = $request->integer('periode_pkl_id');
+        $selectedPeriod = $requestedPeriodId
+            ? PeriodePkl::query()
+                ->whereKey($requestedPeriodId)
+                ->where('sekolah_id', $siswa->sekolah_id)
+                ->first()
+            : $this->defaultPeriod($dudi, (int) $siswa->sekolah_id);
         if (! $selectedPeriod) {
             abort(409, 'Belum ada penempatan yang dapat dinilai.');
         }

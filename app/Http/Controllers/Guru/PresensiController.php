@@ -3,16 +3,38 @@
 namespace App\Http\Controllers\Guru;
 
 use App\Http\Controllers\Controller;
+use App\Models\Absensi;
 use App\Models\Guru;
 use App\Models\KunjunganMonitoring;
 use App\Models\Siswa;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PresensiController extends Controller
 {
+    public function foto(Request $request, Absensi $absensi): BinaryFileResponse
+    {
+        $guru = Guru::query()->where('user_id', $request->user()->id)->firstOrFail();
+        abort_unless((int) $absensi->siswa()->value('guru_id') === (int) $guru->id, 403);
+        abort_unless($absensi->foto_selifie !== null, 404);
+
+        foreach (['local', 'public'] as $diskName) {
+            if (Storage::disk($diskName)->exists($absensi->foto_selifie)) {
+                $path = Storage::disk($diskName)->path($absensi->foto_selifie);
+
+                abort_unless(is_file($path), 404);
+
+                return response()->file($path, ['Content-Disposition' => 'inline']);
+            }
+        }
+
+        abort(404);
+    }
+
     public function index(Request $request): View
     {
         $guru = Guru::query()->where('user_id', $request->user()->id)->first();

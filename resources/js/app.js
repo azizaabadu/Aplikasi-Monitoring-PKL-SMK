@@ -122,7 +122,8 @@ const pageModules = new Map([
 ]);
 
 const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
-const loadPageModule = pageModules.get(currentPath);
+const loadPageModule = [...pageModules.entries()]
+    .find(([path]) => currentPath === path || currentPath.endsWith(path))?.[1];
 
 if (loadPageModule) {
     loadPageModule().catch((error) => {

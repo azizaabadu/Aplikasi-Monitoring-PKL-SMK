@@ -23,6 +23,9 @@
                     @if ($nilaiTerkunci)<p class="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">Nilai terkunci oleh guru atau sudah dirilis sekolah.</p>@endif
                     <form method="POST" action="{{ route('dudi.penilaian.update', $siswa) }}" data-disable-on-submit class="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                         @csrf @method('PUT')
+                        @if ($placement?->periode_pkl_id)
+                            <input type="hidden" name="periode_pkl_id" value="{{ $placement->periode_pkl_id }}">
+                        @endif
                         <div><label for="teknis-{{ $siswa->id }}" class="mb-1.5 block text-[11px] font-bold text-slate-700">Nilai teknis</label><input id="teknis-{{ $siswa->id }}" name="nilai_teknis" type="number" min="0" max="100" step="1" required value="{{ old('nilai_teknis', $assessment?->nilai_teknis) }}" @disabled($nilaiTerkunci) class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm disabled:bg-slate-100"></div>
                         <div><label for="nonteknis-{{ $siswa->id }}" class="mb-1.5 block text-[11px] font-bold text-slate-700">Nilai nonteknis</label><input id="nonteknis-{{ $siswa->id }}" name="nilai_non_teknis" type="number" min="0" max="100" step="1" required value="{{ old('nilai_non_teknis', $assessment?->nilai_non_teknis) }}" @disabled($nilaiTerkunci) class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm disabled:bg-slate-100"></div>
                         <div class="grid gap-3 md:col-span-2 xl:col-span-4 md:grid-cols-2">

@@ -147,11 +147,16 @@ class CheckinController extends Controller
             'status' => ['required', 'in:Hadir,Izin,Sakit'],
             'kondisi' => ['required', 'in:baik,kurang_sehat,ada_kendala'],
             'catatan' => ['nullable', 'string', 'max:500'],
-            'foto_selifie' => ['nullable', 'required_with:latitude,longitude,accuracy_meters,location_checked_at', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
-            'latitude' => ['nullable', 'required_with:foto_selifie,longitude,accuracy_meters,location_checked_at', 'numeric', 'between:-90,90'],
-            'longitude' => ['nullable', 'required_with:foto_selifie,latitude,accuracy_meters,location_checked_at', 'numeric', 'between:-180,180'],
-            'accuracy_meters' => ['nullable', 'required_with:foto_selifie,latitude,longitude,location_checked_at', 'numeric', 'min:0', 'max:10000'],
-            'location_checked_at' => ['nullable', 'required_with:foto_selifie,latitude,longitude,accuracy_meters', 'integer'],
+            'foto_selifie' => [
+                'required',
+                'image',
+                'mimes:jpg,jpeg,png',
+                'max:2048',
+            ],
+            'latitude' => ['exclude_unless:status,Hadir', 'required_if:status,Hadir', 'nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['exclude_unless:status,Hadir', 'required_if:status,Hadir', 'nullable', 'numeric', 'between:-180,180'],
+            'accuracy_meters' => ['exclude_unless:status,Hadir', 'required_if:status,Hadir', 'nullable', 'numeric', 'min:0', 'max:10000'],
+            'location_checked_at' => ['exclude_unless:status,Hadir', 'required_if:status,Hadir', 'nullable', 'integer'],
         ], [
             'status.required' => 'Pilih status kehadiran Anda hari ini.',
             'kondisi.required' => 'Pilih kondisi fisik/keadaan Anda hari ini.',
@@ -236,10 +241,16 @@ class CheckinController extends Controller
         abort_unless($siswaId !== null && (int) $absensi->siswa_id === (int) $siswaId, 403);
         abort_unless($absensi->foto_selifie !== null, 404);
 
-        $path = Storage::disk('local')->path($absensi->foto_selifie);
-        abort_unless(is_file($path), 404);
+        foreach (['local', 'public'] as $diskName) {
+            if (Storage::disk($diskName)->exists($absensi->foto_selifie)) {
+                $path = Storage::disk($diskName)->path($absensi->foto_selifie);
+                abort_unless(is_file($path), 404);
 
-        return response()->file($path, ['Content-Disposition' => 'inline']);
+                return response()->file($path, ['Content-Disposition' => 'inline']);
+            }
+        }
+
+        abort(404);
     }
 
     /**

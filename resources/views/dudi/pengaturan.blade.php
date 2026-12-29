@@ -21,17 +21,11 @@
                 <div><dt class="font-semibold text-slate-500">Bidang usaha</dt><dd class="mt-1 text-slate-800">{{ $dudi->bidang_usaha ?: 'Belum diisi' }}</dd></div>
                 <div><dt class="font-semibold text-slate-500">Alamat</dt><dd class="mt-1 text-slate-800">{{ $dudi->alamat ?: 'Belum diisi' }}</dd></div>
                 <div><dt class="font-semibold text-slate-500">Kontak perusahaan</dt><dd class="mt-1 text-slate-800">{{ $dudi->kontak ?: 'Belum diisi' }}</dd></div>
-                <div><dt class="font-semibold text-slate-500">Nama akun pembimbing</dt><dd class="mt-1 text-slate-800">{{ $user->name ?: 'Belum diisi' }}</dd></div>
+                <div><dt class="font-semibold text-slate-500">Nama pembimbing</dt><dd class="mt-1 text-slate-800">{{ $user->name ?: 'Belum diisi' }}</dd></div>
                 <div><dt class="font-semibold text-slate-500">Username akun</dt><dd class="mt-1 text-slate-800">{{ $user->username ?: 'Belum tersedia' }}</dd></div>
                 <div><dt class="font-semibold text-slate-500">Email akun</dt><dd class="mt-1 text-slate-800">{{ $user->email ?: 'Belum terdaftar' }}</dd></div>
                 <div><dt class="font-semibold text-slate-500">Status akun</dt><dd class="mt-1 font-semibold {{ $user->aktif ? 'text-emerald-700' : 'text-rose-700' }}">{{ $user->aktif ? 'Aktif' : 'Tidak aktif' }}</dd></div>
             </dl>
-            <form method="POST" action="{{ route('dudi.pengaturan.update') }}" data-disable-on-submit class="grid max-w-3xl gap-4 text-sm sm:grid-cols-2">
-                @csrf
-                @method('PUT')
-                <div><label for="name" class="mb-1.5 block font-bold text-slate-700">Nama pembimbing</label><input id="name" name="name" value="{{ old('name', $user->name) }}" required maxlength="255" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"></div>
-                <div class="flex items-end"><button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0F1E38] px-5 py-2.5 font-bold text-white transition hover:bg-[#1E3A6D]"><i class="fa-solid fa-floppy-disk text-sky-300" aria-hidden="true"></i> Simpan nama akun</button></div>
-            </form>
         </section>
 
         <section id="office-location-panel" data-saved-latitude="{{ $officeLocation?->latitude }}" data-saved-longitude="{{ $officeLocation?->longitude }}" data-saved-accuracy="{{ $officeLocation?->accuracy_meters }}" class="py-6" aria-labelledby="office-location-heading">
