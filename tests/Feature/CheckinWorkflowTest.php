@@ -13,6 +13,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
+
 class CheckinWorkflowTest extends TestCase
 {
     use RefreshDatabase;
@@ -114,7 +115,7 @@ class CheckinWorkflowTest extends TestCase
                     'selfie.png',
                     base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO7+ZJ8AAAAASUVORK5CYII='),
                 ),
-                'latitude' => 1.1301,
+                'latitude' => 1.1310,
                 'longitude' => 104.0531,
                 'accuracy_meters' => 3,
                 'location_checked_at' => now()->timestamp,

@@ -86,10 +86,9 @@ class RegisteredUserController extends Controller
 
     private function rejectNonAdminRole(Request $request): void
     {
-        $role = $request->user()?->peran;
-        if ($role !== null && $role !== 'admin') {
-            abort(403);
-        }
+        $requestedRole = $request->input('peran', $request->input('role', $request->query('peran', $request->query('role'))));
+
+        abort_if($requestedRole !== null && $requestedRole !== 'admin', 403);
     }
 
     private function registrationIsEnabled(): bool

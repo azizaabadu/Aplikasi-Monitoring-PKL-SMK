@@ -1,6 +1,5 @@
 @extends('layouts.student')
 
-
 @section('title', 'Laporan Akhir & Rekapitulasi PKL - PKL.ID')
 
 @section('content')
@@ -46,6 +45,7 @@
                         2 => 'border-cyan-100 bg-cyan-50/40',
                         default => 'border-indigo-100 bg-indigo-50/40',
                     };
+                    $cardProgress = min(100, max(0, (float) ($card['progress'] ?? 0)));
                 @endphp
                 @if ($card['href'])
                     <a href="{{ $card['href'] }}" aria-label="{{ $card['title'] }} — {{ $cardStyle['label'] }}. {{ $card['description'] }}" class="group flex min-h-52 flex-col rounded-xl border p-4 transition hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 {{ $cardSurface }}">
@@ -63,7 +63,9 @@
                     <p class="mt-2 line-clamp-2 min-h-10 text-sm font-black leading-snug text-slate-900">{{ $card['metric'] }}</p>
                     <p class="line-clamp-2 min-h-9 text-xs leading-relaxed text-slate-500">{{ $card['description'] }}</p>
                     <div class="mt-auto flex items-center gap-2 pt-4">
-                        <div class="h-1 flex-1 overflow-hidden rounded-full bg-white/90"><div class="h-full rounded-full {{ $cardStyle['bar'] }} transition-[width]" style="width: {{ $card['progress'] }}%"></div></div>
+                        <div class="h-1 flex-1 overflow-hidden rounded-full bg-white/90">
+                            <div data-progress-width="{{ $cardProgress }}" class="h-full rounded-full {{ $cardStyle['bar'] }} transition-[width]"></div>
+                        </div>
                         <span class="text-xs font-bold text-slate-500">{{ $card['progress'] }}%</span>
                     </div>
                 @if ($card['href'])
@@ -181,6 +183,9 @@
                     @endif
                 </div>
 
+                @php
+                    $nilaiBarWidth = $nilaiFinalTersedia ? min(100, max(0, (float) ($nilaiAkhir ?? 0))) : 0;
+                @endphp
                 <div class="mt-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3">
                     <div class="flex items-end justify-between gap-3">
                         <div>
@@ -193,7 +198,9 @@
                         </div>
                         <span class="rounded-lg bg-white px-2 py-1 text-xs font-bold text-slate-500">{{ $nilaiAkhir !== null ? 'Nilai PKL' : 'Belum dirilis' }}</span>
                     </div>
-                    <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200"><div class="h-full rounded-full bg-[#0F1E38] transition-[width]" style="width: {{ $nilaiFinalTersedia ? max(0, min(100, $nilaiAkhir)) : 0 }}%"></div></div>
+                    <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200">
+                        <div data-progress-width="{{ $nilaiBarWidth }}" class="h-full rounded-full bg-[#0F1E38] transition-[width]"></div>
+                    </div>
                     <p class="mt-1 text-right text-xs text-slate-400">{{ $nilaiFinalTersedia ? number_format($nilaiAkhir, 2, ',', '.').' / 100 poin' : 'Rincian nilai disembunyikan sampai dirilis admin' }}</p>
                 </div>
 
@@ -288,4 +295,14 @@
     </section>
 </div>
 
+<script>
+(() => {
+    document.querySelectorAll('[data-progress-width]').forEach((el) => {
+        const val = Number(el.dataset.progressWidth);
+        if (Number.isFinite(val)) {
+            el.style.width = `${Math.min(100, Math.max(0, val))}%`;
+        }
+    });
+})();
+</script>
 @endsection

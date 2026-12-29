@@ -3,10 +3,17 @@
 @section('title', 'Dashboard Admin - PKL.ID')
 
 @section('content')
+@php
+  $penempatanPct = $totalSiswa > 0 ? min(100, max(0, round(($penempatanDisetujui / $totalSiswa) * 100, 1))) : 0;
+  $kuotaPct = $totalKuotaDudi > 0 ? min(100, max(0, round(($kuotaTerpakai / $totalKuotaDudi) * 100, 1))) : 0;
+  $hadirPct = $expectedStudentsToday > 0 ? min(100, max(0, round(($hadirToday / $expectedStudentsToday) * 100, 1))) : 0;
+@endphp
+
 <div class="space-y-6">
   @if (session('status'))
     <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800" role="status">{{ session('status') }}</div>
   @endif
+
   <!-- Breadcrumb & Periode Aktif -->
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-2 text-[11px] text-slate-500 font-medium">
@@ -47,7 +54,7 @@
         <span>Tambah Akun Pengguna</span>
       </a>
 
-      <button type="button" onclick="openModal('modalNotifikasiSekolah')" class="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-center text-[11px] font-bold text-sky-900 transition hover:bg-sky-100">
+      <button type="button" data-open-modal="modalNotifikasiSekolah" class="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-center text-[11px] font-bold text-sky-900 transition hover:bg-sky-100">
         <i class="fa-solid fa-bell text-sky-700"></i>
         <span>Kirim Pemberitahuan</span>
       </button>
@@ -87,7 +94,7 @@
         <span>Belum ditempatkan: <strong class="text-rose-600">{{ $siswaBelumDitempatkan }}</strong></span>
       </div>
       <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-        <div class="h-full rounded-full bg-[#13294B]" style="width: {{ $totalSiswa > 0 ? min(100, round(($penempatanDisetujui / $totalSiswa) * 100, 1)) : 0 }}%"></div>
+        <div data-kpi-width="{{ $penempatanPct }}" class="h-full rounded-full bg-[#13294B] transition-[width]"></div>
       </div>
     </div>
 
@@ -105,7 +112,7 @@
       </div>
       <div class="text-[9px] leading-4 text-slate-500 sm:text-[10px]">Sisa kuota tersedia: <strong class="text-slate-800">{{ max(0, $totalKuotaDudi - $kuotaTerpakai) }} kursi</strong> lintas jurusan</div>
       <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-        <div class="h-full rounded-full bg-emerald-500" style="width: {{ $totalKuotaDudi > 0 ? min(100, round(($kuotaTerpakai / $totalKuotaDudi) * 100, 1)) : 0 }}%"></div>
+        <div data-kpi-width="{{ $kuotaPct }}" class="h-full rounded-full bg-emerald-500 transition-[width]"></div>
       </div>
     </div>
 
@@ -118,7 +125,7 @@
         </span>
       </div>
       <div class="flex items-baseline gap-1.5">
-        <span class="text-2xl font-black text-slate-900 sm:text-3xl">{{ $expectedStudentsToday > 0 ? round(($hadirToday / $expectedStudentsToday) * 100, 1) : 0 }}%</span>
+        <span class="text-2xl font-black text-slate-900 sm:text-3xl">{{ $hadirPct }}%</span>
         <span class="text-[10px] font-semibold text-slate-400 sm:text-xs">Hadir Check-in</span>
       </div>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] leading-4 text-slate-500 sm:justify-between sm:text-[10px]">
@@ -127,7 +134,7 @@
         <span>Izin/Sakit: <strong class="text-amber-600">{{ $izinSakitToday }}</strong></span>
       </div>
       <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-        <div class="h-full rounded-full bg-teal-600" style="width: {{ $expectedStudentsToday > 0 ? min(100, round(($hadirToday / $expectedStudentsToday) * 100, 1)) : 0 }}%"></div>
+        <div data-kpi-width="{{ $hadirPct }}" class="h-full rounded-full bg-teal-600 transition-[width]"></div>
       </div>
     </div>
 
@@ -269,7 +276,7 @@
     <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-black text-slate-900">Kirim Pemberitahuan Dalam Aplikasi</h3>
-        <button type="button" onclick="closeModal('modalNotifikasiSekolah')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" data-close-modal="modalNotifikasiSekolah" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form method="POST" action="{{ route('admin.pemberitahuan.store') }}" class="space-y-3 text-xs">
         @csrf
@@ -297,11 +304,59 @@
           <textarea id="announcementBody" name="isi" rows="3" maxlength="5000" required placeholder="Tulis informasi dan hal yang perlu disiapkan..." class="w-full rounded-xl border border-slate-200 px-3 py-2"></textarea>
         </div>
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeModal('modalNotifikasiSekolah')" class="px-3.5 py-2 rounded-xl border border-slate-200 font-bold">Batal</button>
+          <button type="button" data-close-modal="modalNotifikasiSekolah" class="px-3.5 py-2 rounded-xl border border-slate-200 font-bold">Batal</button>
           <button type="submit" class="rounded-xl bg-[#13294B] px-4 py-2 font-extrabold text-white">Kirim pemberitahuan</button>
         </div>
       </form>
     </div>
   </div>
 </div>
+
+<script>
+(() => {
+  document.querySelectorAll('[data-kpi-width]').forEach((el) => {
+    const val = Number(el.dataset.kpiWidth);
+    if (Number.isFinite(val)) {
+      el.style.width = `${Math.min(100, Math.max(0, val))}%`;
+    }
+  });
+
+  const showModal = (id) => {
+    const modal = document.getElementById(id);
+    if (!modal) return;
+    if (typeof window.openModal === 'function') {
+      window.openModal(id);
+    } else {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+  };
+
+  const hideModal = (id) => {
+    const modal = document.getElementById(id);
+    if (!modal) return;
+    if (typeof window.closeModal === 'function') {
+      window.closeModal(id);
+    } else {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  };
+
+  document.querySelectorAll('[data-open-modal]').forEach((btn) => {
+    btn.addEventListener('click', () => showModal(btn.dataset.openModal));
+  });
+
+  document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+    btn.addEventListener('click', () => hideModal(btn.dataset.closeModal));
+  });
+
+  const notifModal = document.getElementById('modalNotifikasiSekolah');
+  notifModal?.addEventListener('click', (event) => {
+    if (event.target === notifModal) {
+      hideModal('modalNotifikasiSekolah');
+    }
+  });
+})();
+</script>
 @endsection

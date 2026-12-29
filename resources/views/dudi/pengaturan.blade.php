@@ -5,6 +5,7 @@
 @section('content')
     @php
         $histories = $profileHistories ?? collect();
+        $maxAccuracyMeters = (int) ($radiusMeters ?? 100);
     @endphp
 
     <div class="mx-auto max-w-6xl space-y-5">
@@ -90,7 +91,7 @@
                 </form>
             </section>
 
-            <section id="office-location-panel" class="py-6" aria-labelledby="office-location-heading">
+            <section id="office-location-panel" data-max-accuracy="{{ $maxAccuracyMeters }}" data-saved-latitude="{{ $officeLocation?->latitude }}" data-saved-longitude="{{ $officeLocation?->longitude }}" data-saved-accuracy="{{ $officeLocation?->accuracy_meters }}" class="py-6" aria-labelledby="office-location-heading">
                 <div class="mb-4 flex items-center gap-3">
                     <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
                         <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
@@ -131,8 +132,8 @@
                             <input type="text" inputmode="decimal" name="longitude" id="office-longitude" value="{{ old('longitude', $officeLocation?->longitude) }}" placeholder="104.103500" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
                         </div>
                         <div>
-                            <label for="office-accuracy" class="mb-1 block text-xs font-bold text-slate-700">Akurasi GPS (m, maks. {{ $radiusMeters ?? 100 }})</label>
-                            <input type="number" step="1" min="0" max="{{ $radiusMeters ?? 100 }}" name="accuracy_meters" id="office-accuracy" value="{{ old('accuracy_meters', min((int) ($radiusMeters ?? 100), max(0, (int) round((float) ($officeLocation?->accuracy_meters ?? ($radiusMeters ?? 100)))))) }}" placeholder="{{ $radiusMeters ?? 100 }}" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
+                            <label for="office-accuracy" class="mb-1 block text-xs font-bold text-slate-700">Akurasi GPS (m, maks. {{ $maxAccuracyMeters }})</label>
+                            <input type="number" step="any" min="0" max="{{ $maxAccuracyMeters }}" name="accuracy_meters" id="office-accuracy" value="{{ old('accuracy_meters', $officeLocation?->accuracy_meters) }}" placeholder="0 - {{ $maxAccuracyMeters }}" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
                         </div>
                     </div>
 
@@ -192,41 +193,41 @@
                 </div>
             </section>
 
-            @if (is_object($histories) && $histories->count() > 0)
-                <section class="py-6" aria-labelledby="profile-history-heading">
-                    <div class="mb-4">
-                        <h2 id="profile-history-heading" class="text-base font-extrabold text-slate-900">Riwayat perubahan profil</h2>
-                        <p class="mt-1 text-sm text-slate-500">Catatan perubahan profil mitra beserta waktu pembaruannya.</p>
-                    </div>
-                    <div class="divide-y divide-slate-100">
-                        @foreach ($histories as $history)
-                            @php
-                                $fieldLabels = [
-                                    'nama_pembimbing' => 'Nama pembimbing',
-                                    'nama_dudi' => 'Nama mitra',
-                                    'alamat' => 'Alamat',
-                                    'pimpinan' => 'Pimpinan',
-                                    'kontak' => 'Kontak',
-                                ];
-                            @endphp
-                            <article class="py-3 first:pt-0 last:pb-0">
-                                <div class="flex flex-wrap justify-between gap-2 text-sm">
-                                    <p class="font-bold text-slate-800">{{ $history->user?->name ?? 'Akun dihapus' }}</p>
-                                    <time class="text-slate-500">{{ optional($history->created_at)->translatedFormat('d M Y, H:i') }}</time>
-                                </div>
-                                <ul class="mt-2 space-y-1 text-xs text-slate-600">
-                                    @foreach (($history->changes ?? []) as $field => $change)
-                                        <li><strong>{{ $fieldLabels[$field] ?? $field }}:</strong> {{ $change['before'] ?? '—' }} <span class="px-1">→</span> {{ $change['after'] ?? '—' }}</li>
-                                    @endforeach
-                                </ul>
-                            </article>
-                        @endforeach
-                    </div>
-                    @if (method_exists($histories, 'links'))
-                        <div class="mt-4">{{ $histories->links() }}</div>
-                    @endif
-                </section>
-            @endif
+            <section class="py-6" aria-labelledby="profile-history-heading">
+                <div class="mb-4">
+                    <h2 id="profile-history-heading" class="text-base font-extrabold text-slate-900">Riwayat perubahan profil</h2>
+                    <p class="mt-1 text-sm text-slate-500">Catatan perubahan profil mitra beserta waktu pembaruannya.</p>
+                </div>
+                <div class="divide-y divide-slate-100">
+                    @forelse ($histories as $history)
+                        @php
+                            $fieldLabels = [
+                                'nama_pembimbing' => 'Nama pembimbing',
+                                'nama_dudi' => 'Nama mitra',
+                                'alamat' => 'Alamat',
+                                'pimpinan' => 'Pimpinan',
+                                'kontak' => 'Kontak',
+                            ];
+                        @endphp
+                        <article class="py-3 first:pt-0 last:pb-0">
+                            <div class="flex flex-wrap justify-between gap-2 text-sm">
+                                <p class="font-bold text-slate-800">{{ $history->user?->name ?? 'Akun dihapus' }}</p>
+                                <time class="text-slate-500">{{ optional($history->created_at)->translatedFormat('d M Y, H:i') }}</time>
+                            </div>
+                            <ul class="mt-2 space-y-1 text-xs text-slate-600">
+                                @foreach (($history->changes ?? []) as $field => $change)
+                                    <li><strong>{{ $fieldLabels[$field] ?? $field }}:</strong> {{ $change['before'] ?? '—' }} <span class="px-1">→</span> {{ $change['after'] ?? '—' }}</li>
+                                @endforeach
+                            </ul>
+                        </article>
+                    @empty
+                        <p class="py-2 text-sm text-slate-500">Belum ada perubahan profil mitra yang tercatat.</p>
+                    @endforelse
+                </div>
+                @if (is_object($histories) && method_exists($histories, 'links'))
+                    <div class="mt-4">{{ $histories->links() }}</div>
+                @endif
+            </section>
 
             <section class="py-6" aria-labelledby="security-heading">
                 <div class="mb-5 flex items-center gap-3">
@@ -260,160 +261,4 @@
             </section>
         </main>
     </div>
-
-    <script>
-    (() => {
-        const MAX_ACCURACY = {{ (int) ($radiusMeters ?? 100) }};
-        const form = document.getElementById('office-location-form');
-        const captureBtn = document.getElementById('capture-office-location');
-        const saveBtn = document.getElementById('save-office-location');
-        const latInput = document.getElementById('office-latitude');
-        const lngInput = document.getElementById('office-longitude');
-        const accInput = document.getElementById('office-accuracy');
-        const sourceInput = document.getElementById('office-location-source');
-        const manualInput = document.getElementById('office-manual-coordinates');
-        const applyManualBtn = document.getElementById('apply-office-manual-location');
-        const statusEl = document.getElementById('office-location-status');
-        const mapIframe = document.getElementById('office-location-map');
-        const mapPlaceholder = document.getElementById('office-map-placeholder');
-        const mapCaption = document.getElementById('office-map-caption');
-        const mapOpenLink = document.getElementById('office-map-open');
-
-        if (!form || !captureBtn || !saveBtn || !latInput || !lngInput) return;
-
-        const parseCoord = (raw) => {
-            const val = parseFloat(String(raw || '').trim().replace(',', '.'));
-            return Number.isFinite(val) ? val : NaN;
-        };
-
-        const isValidLatLng = (lat, lng) =>
-            Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
-
-        const clampAccuracy = (val) => {
-            const num = Number(val);
-            if (!Number.isFinite(num) || num < 0) return MAX_ACCURACY;
-            return Math.min(MAX_ACCURACY, Math.round(num));
-        };
-
-        const updateMapPreview = (lat, lng) => {
-            if (!mapIframe || !mapPlaceholder) return;
-            if (!isValidLatLng(lat, lng)) {
-                mapIframe.classList.add('hidden');
-                mapIframe.removeAttribute('src');
-                mapPlaceholder.classList.remove('hidden');
-                if (mapOpenLink) mapOpenLink.classList.add('hidden');
-                return;
-            }
-            const fixedLat = lat.toFixed(6);
-            const fixedLng = lng.toFixed(6);
-            mapIframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(fixedLat + ',' + fixedLng)}&z=17&output=embed`;
-            mapIframe.classList.remove('hidden');
-            mapPlaceholder.classList.add('hidden');
-            if (mapCaption) mapCaption.textContent = `Koordinat aktif: ${fixedLat}, ${fixedLng}`;
-            if (mapOpenLink) {
-                mapOpenLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fixedLat + ',' + fixedLng)}`;
-                mapOpenLink.classList.remove('hidden');
-            }
-        };
-
-        const syncSaveButton = () => {
-            const lat = parseCoord(latInput.value);
-            const lng = parseCoord(lngInput.value);
-            const valid = isValidLatLng(lat, lng);
-
-            saveBtn.disabled = !valid;
-            saveBtn.classList.toggle('cursor-not-allowed', !valid);
-            saveBtn.classList.toggle('opacity-50', !valid);
-            saveBtn.classList.toggle('hover:bg-sky-800', valid);
-            updateMapPreview(lat, lng);
-        };
-
-        if (applyManualBtn && manualInput) {
-            applyManualBtn.addEventListener('click', () => {
-                const parts = String(manualInput.value || '').split(',').map((p) => p.trim());
-                if (parts.length !== 2) {
-                    if (statusEl) statusEl.textContent = 'Format koordinat harus dipisahkan koma, contoh: -1.129800, 104.053100.';
-                    return;
-                }
-                const lat = parseCoord(parts[0]);
-                const lng = parseCoord(parts[1]);
-                if (!isValidLatLng(lat, lng)) {
-                    if (statusEl) statusEl.textContent = 'Koordinat latitude atau longitude di luar rentang yang valid.';
-                    return;
-                }
-                latInput.value = lat.toFixed(6);
-                lngInput.value = lng.toFixed(6);
-                if (sourceInput) sourceInput.value = 'google_maps';
-                if (statusEl) statusEl.textContent = `Koordinat Google Maps diterapkan (${latInput.value}, ${lngInput.value}). Klik “Simpan titik kantor”.`;
-                syncSaveButton();
-            });
-        }
-
-        form.addEventListener('submit', () => {
-            if (latInput.value) latInput.value = String(latInput.value).trim().replace(',', '.');
-            if (lngInput.value) lngInput.value = String(lngInput.value).trim().replace(',', '.');
-            if (accInput) {
-                accInput.value = String(clampAccuracy(accInput.value));
-            }
-        });
-
-        latInput.addEventListener('input', syncSaveButton);
-        lngInput.addEventListener('input', syncSaveButton);
-        if (accInput) {
-            accInput.addEventListener('input', () => {
-                if (accInput.value !== '') {
-                    accInput.value = String(clampAccuracy(accInput.value));
-                }
-            });
-        }
-
-        captureBtn.addEventListener('click', () => {
-            if (!navigator.geolocation) {
-                if (statusEl) statusEl.textContent = 'Browser tidak mendukung GPS/Geolocation. Silakan ketik latitude & longitude manual.';
-                syncSaveButton();
-                return;
-            }
-
-            if (statusEl) statusEl.textContent = 'Sedang mengambil koordinat perangkat...';
-            captureBtn.disabled = true;
-
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    captureBtn.disabled = false;
-                    const { latitude, longitude, accuracy } = pos.coords;
-                    const rawAccuracy = Math.round(accuracy);
-                    latInput.value = latitude.toFixed(6);
-                    lngInput.value = longitude.toFixed(6);
-                    if (sourceInput) sourceInput.value = 'gps';
-                    if (accInput) {
-                        accInput.value = String(clampAccuracy(rawAccuracy));
-                    }
-                    if (statusEl) {
-                        const accNote = rawAccuracy > MAX_ACCURACY
-                            ? `akurasi GPS asli ±${rawAccuracy} m, disesuaikan ke maks. ${MAX_ACCURACY} m untuk validasi`
-                            : `akurasi ±${rawAccuracy} m`;
-                        statusEl.textContent = `Koordinat terbaca (${latInput.value}, ${lngInput.value}, ${accNote}). Klik “Simpan titik kantor”.`;
-                    }
-                    syncSaveButton();
-                },
-                (err) => {
-                    captureBtn.disabled = false;
-                    if (statusEl) {
-                        if (err.code === err.PERMISSION_DENIED) {
-                            statusEl.textContent = 'Izin lokasi ditolak di browser. Aktifkan izin lokasi atau isi latitude & longitude manual.';
-                        } else if (err.code === err.TIMEOUT) {
-                            statusEl.textContent = 'Permintaan GPS habis waktu. Coba lagi atau ketik latitude & longitude manual.';
-                        } else {
-                            statusEl.textContent = 'Gagal membaca GPS perangkat. Ketik latitude & longitude secara manual lalu klik “Simpan titik kantor”.';
-                        }
-                    }
-                    syncSaveButton();
-                },
-                { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
-            );
-        });
-
-        syncSaveButton();
-    })();
-    </script>
 @endsection

@@ -50,7 +50,7 @@ class DashboardController extends Controller
                 ->count();
 
         $activeDudiIds = DudiSekolah::query()
-            ->where('sekolah_id', app(TenantContext::class)->sekolahId())
+            ->where('sekolah_id', $sekolahId)
             ->where('status', 'aktif')
             ->select('dudi_id');
         $totalDudi = Dudi::query()->where('aktif', true)->whereIn('id', $activeDudiIds)->count();
@@ -75,8 +75,17 @@ class DashboardController extends Controller
         $sakitToday = $todayAbsensis->where('status', 'Sakit')->count();
 
         // Siswa yang melaporkan kendala atau sakit hari ini (PRD K1 monitoring)
-        $kendalaToday = Absensi::with(['siswa.penempatans' => fn ($query) => $query->where('status', 'disetujui')->where('periode_pkl_id', $periodeAktif?->id)->latest('id')->limit(1)->with('dudi:id,nama_dudi'), 'siswa.guru'])
-        $kendalaToday = Absensi::with(['siswa.dudi', 'siswa.guru'])
+        $kendalaToday = Absensi::query()
+            ->with([
+                'siswa.dudi',
+                'siswa.guru',
+                'siswa.penempatans' => fn ($query) => $query
+                    ->where('status', 'disetujui')
+                    ->where('periode_pkl_id', $periodeAktif?->id)
+                    ->latest('id')
+                    ->limit(1)
+                    ->with('dudi:id,nama_dudi'),
+            ])
             ->whereDate('tanggal', $today)
             ->whereIn('kondisi', ['kurang_sehat', 'ada_kendala'])
             ->when($periodeAktif !== null, fn ($query) => $query->whereHas('siswa.penempatans', fn ($placementQuery) => $placementQuery

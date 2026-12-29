@@ -114,12 +114,24 @@ if (form && radar) {
         stopCamera();
 
         try {
-            cameraStream = await navigator.mediaDevices.getUserMedia({
-                audio: false,
-                video: { facingMode: 'user' },
-            });
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: { facingMode: 'user' },
+                });
+            } catch (constraintError) {
+                if (constraintError?.name === 'NotAllowedError' || constraintError?.name === 'NotFoundError') {
+                    throw constraintError;
+                }
+
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: true,
+                });
+            }
             camera.srcObject = cameraStream;
             camera.classList.remove('hidden');
+            await camera.play?.();
             cameraPlaceholder.classList.add('hidden');
             preview.classList.add('hidden');
             captureButton.disabled = false;

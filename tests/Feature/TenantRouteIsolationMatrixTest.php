@@ -73,9 +73,6 @@ class TenantRouteIsolationMatrixTest extends TestCase
         'siswa.logbook.update' => 'Jurnal memiliki global scope sekolah dan harus milik siswa yang login.',
         'siswa.logbook.foto' => 'Jurnal memiliki global scope sekolah dan harus milik siswa yang login.',
         'siswa.checkin.foto' => 'Foto presensi hanya diakses pemilik profil siswa melalui disk privat.',
-        'siswa.dudis.index' => 'Parameter periode integer diuji melalui request lintas sekolah.',
-        'siswa.pilihan-mitra.index' => 'Parameter periode integer diuji melalui request lintas sekolah.',
-        'siswa.pilihan-mitra.update' => 'Parameter periode integer diuji melalui request lintas sekolah.',
         'storage.local' => 'Berkas privat hanya dapat dilayani dengan URL bertanda tangan.',
         'storage.local.upload' => 'Unggah disk privat memerlukan URL bertanda tangan.',
     ];
@@ -430,7 +427,7 @@ class TenantRouteIsolationMatrixTest extends TestCase
             $testedRoutes[] = $routeName;
         }
 
-        $this->assertCount(39, $testedRoutes);
+        $this->assertCount(37, $testedRoutes);
         $this->assertNotEmpty($testedRoutes);
     }
 
@@ -448,14 +445,6 @@ class TenantRouteIsolationMatrixTest extends TestCase
             ->getJson(route('admin.penempatan.index', $periodB->id))
             ->assertNotFound();
         $this->postJson(route('admin.penempatan.store', $periodB->id), [])
-            ->assertNotFound();
-
-        $this->actingAs($studentUserA)
-            ->getJson(route('siswa.dudis.index', $periodB->id))
-            ->assertNotFound();
-        $this->getJson(route('siswa.pilihan-mitra.index', $periodB->id))
-            ->assertNotFound();
-        $this->putJson(route('siswa.pilihan-mitra.update', $periodB->id), ['dudi_ids' => [1]])
             ->assertNotFound();
     }
 

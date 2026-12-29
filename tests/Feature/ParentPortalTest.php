@@ -455,15 +455,12 @@ class ParentPortalTest extends TestCase
             'password_confirmation' => 'Password-12345',
             'nisn_anak' => $student->nis,
         ])
-            ->assertRedirect(route('login'))
-            ->assertSessionHas('status', 'Akun wali-terdaftar berhasil dibuat. Silakan hubungi admin sekolah untuk memverifikasi dan menghubungkan profil ananda.');
+            ->assertForbidden();
 
-        $this->assertDatabaseHas('users', [
+        $this->assertDatabaseMissing('users', [
             'username' => 'wali-terdaftar',
-            'peran' => 'orang_tua',
         ]);
         $this->assertDatabaseMissing('orang_tuas', [
-            'user_id' => User::query()->where('username', 'wali-terdaftar')->value('id'),
             'siswa_id' => $student->id,
         ]);
     }

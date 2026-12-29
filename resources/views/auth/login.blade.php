@@ -101,7 +101,7 @@
         }
     </style>
 </head>
-<body class="flex min-h-[100svh] items-start justify-center overflow-y-auto bg-slate-100 p-3 text-slate-900 antialiased sm:min-h-screen sm:p-6 lg:items-center">
+<body data-can-register-admin="{{ ($canRegisterAdmin ?? false) ? '1' : '0' }}" class="flex min-h-[100svh] items-start justify-center overflow-y-auto bg-slate-100 p-3 text-slate-900 antialiased sm:min-h-screen sm:p-6 lg:items-center">
     <div class="grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl sm:rounded-[2rem] lg:min-h-[620px] lg:grid-cols-2">
 
         <!-- PANEL KANAN: Form Masuk -->
@@ -192,7 +192,7 @@
                     </button>
                 </form>
 
-                @if ($canRegisterAdmin)
+                @if ($canRegisterAdmin ?? false)
                     <template id="admin-registration-tab-template">
                         <div id="admin-registration-tab" class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
                             <div>
@@ -440,7 +440,7 @@
             });
         }
 
-        @if ($canRegisterAdmin)
+        @if ($canRegisterAdmin ?? false)
         const roleSelect = document.getElementById('peran');
         const tabSlot = document.getElementById('admin-registration-tab-slot');
         const tabTemplate = document.getElementById('admin-registration-tab-template');

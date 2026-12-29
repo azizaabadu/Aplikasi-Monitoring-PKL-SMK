@@ -366,6 +366,38 @@ class DudiWorkflowTest extends TestCase
             ->assertSee('Pembimbing Baru');
     }
 
+    public function test_dudi_office_location_accepts_gps_accuracy_up_to_100_meters(): void
+    {
+        $dudi = Dudi::factory()->create();
+        $user = $this->createDudiUser($dudi);
+
+        $this->actingAs($user)
+            ->put(route('dudi.pengaturan.lokasi'), [
+                'latitude' => 1.1298,
+                'longitude' => 104.0531,
+                'source' => 'gps',
+                'accuracy_meters' => 100,
+            ])
+            ->assertRedirect(route('dudi.pengaturan'))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('dudi_locations', [
+            'dudi_id' => $dudi->id,
+            'accuracy_meters' => 100,
+        ]);
+
+        $this->actingAs($user)
+            ->from(route('dudi.pengaturan'))
+            ->put(route('dudi.pengaturan.lokasi'), [
+                'latitude' => 1.1298,
+                'longitude' => 104.0531,
+                'source' => 'gps',
+                'accuracy_meters' => 101,
+            ])
+            ->assertRedirect(route('dudi.pengaturan'))
+            ->assertSessionHasErrors('accuracy_meters');
+    }
+
     private function createDudiUser(Dudi $dudi): User
     {
         $schoolId = (int) app(TenantContext::class)->sekolahId();

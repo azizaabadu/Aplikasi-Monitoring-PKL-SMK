@@ -41,22 +41,20 @@ class DashboardController extends Controller
 
     public function penilaian(Request $request, PenilaianFinalCalculator $calculator): View
     {
-        $siswa = $request->user()->siswa()->first();
-        $placement = $siswa?->penempatans()
-            ->where('status', 'disetujui')
-            ->with(['periodePkl', 'dudi:id,nama_dudi'])
         $siswa = $request->user()->siswa()->with('dudi')->first();
         $placement = $siswa?->penempatans()
             ->where('status', 'disetujui')
-            ->with('periodePkl')
+            ->with(['periodePkl', 'dudi:id,nama_dudi'])
             ->latest('id')
             ->first();
         $periodePkl = $placement?->periodePkl;
         $nilaiDirilis = $periodePkl?->nilai_dirilis_at !== null;
-        $penilaians = $nilaiDirilis
+        $penilaians = ($nilaiDirilis && $siswa && $periodePkl)
             ? $siswa->penilaians()->where('periode_pkl_id', $periodePkl->id)->get()
             : collect();
-        $nilaiAkhir = $nilaiDirilis ? $calculator->calculate($siswa, $periodePkl, $penilaians) : null;
+        $nilaiAkhir = ($nilaiDirilis && $siswa && $periodePkl)
+            ? $calculator->calculate($siswa, $periodePkl, $penilaians)
+            : null;
         $sertifikats = SertifikatDudi::query()
             ->where('siswa_id', $siswa?->id ?? 0)
             ->with(['siswa:id,nama,nis', 'dudi:id,nama_dudi'])
@@ -65,7 +63,6 @@ class DashboardController extends Controller
 
         return view('siswa.penilaian', compact(
             'siswa', 'penilaians', 'periodePkl', 'nilaiDirilis', 'nilaiAkhir', 'sertifikats', 'placement'
-            'siswa', 'penilaians', 'periodePkl', 'nilaiDirilis', 'nilaiAkhir', 'sertifikats'
         ));
     }
 
@@ -93,23 +90,6 @@ class DashboardController extends Controller
             ->whereIn('status', ['menunggu_dudi', 'menunggu_persetujuan'])
             ->sortByDesc('id')
             ->first();
-        return view('siswa.pengaturan', compact('user', 'siswa', 'penempatanAktif', 'penempatanDalamProses'));
-    }
-
-    public function updatePassword(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', Password::min(8)],
-        ], [
-            'current_password.current_password' => 'Kata sandi saat ini tidak sesuai.',
-            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
-            'password.min' => 'Kata sandi baru minimal 8 karakter.',
-        ]);
-
-        $request->user()->update(['password' => Hash::make($validated['password'])]);
-
-        return to_route('siswa.pengaturan')->with('status', 'Kata sandi berhasil diperbarui.');
 
         return view('siswa.pengaturan', compact('user', 'siswa', 'penempatanAktif', 'penempatanDalamProses'));
     }
@@ -128,7 +108,6 @@ class DashboardController extends Controller
         $request->user()->update(['password' => Hash::make($validated['password'])]);
 
         return to_route('siswa.pengaturan')->with('status', 'Kata sandi berhasil diperbarui.');
-
     }
 
     public function __invoke(Request $request): View|RedirectResponse
@@ -209,8 +188,8 @@ class DashboardController extends Controller
                 $tanggalMulai->toDateString(),
                 min($tanggalSelesai?->toDateString() ?? now()->toDateString(), now()->toDateString()),
             ]), fn ($query) => $query->whereRaw('1 = 0'));
-        $totalCheckins = $siswa ? (clone $attendanceQuery)->count() : 0;
-        $presentCount = $siswa ? (clone $attendanceQuery)->where('status', 'Hadir')->count() : 0;
+        $totalCheckins = (clone $attendanceQuery)->count();
+        $presentCount = (clone $attendanceQuery)->where('status', 'Hadir')->count();
         $attendanceRate = $hariKerjaTerlewat > 0 ? min(100, round(($presentCount / $hariKerjaTerlewat) * 100, 1)) : 0;
 
         // Statistik Logbook

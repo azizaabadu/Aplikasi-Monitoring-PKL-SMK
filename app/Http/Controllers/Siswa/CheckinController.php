@@ -191,7 +191,7 @@ class CheckinController extends Controller
                 'jam_masuk' => $nowTime,
                 'status' => $validated['status'],
                 'kondisi' => $validated['kondisi'],
-                'catatan' => $validated['catatan'],
+                'catatan' => $validated['catatan'] ?? null,
                 'lokasi' => $locationText,
                 'foto_selifie' => $selfiePath,
                 'sekolah_id' => $penempatanAktif?->sekolah_id ?? $siswa->sekolah_id,

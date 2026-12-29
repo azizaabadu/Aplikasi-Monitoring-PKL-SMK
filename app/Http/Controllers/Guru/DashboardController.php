@@ -189,7 +189,6 @@ class DashboardController extends Controller
         }
 
         return to_route('guru.siswa-dudi')->with('status', 'Umpan balik DUDI ditandai sudah dibaca.');
-
     }
 
     /**
@@ -233,7 +232,7 @@ class DashboardController extends Controller
             'pendingLogbooks',
             'rejectedLogbooks',
             'approvedLogbooks',
-            'guru', 'siswas', 'totalStudents', 'totalLogbooks', 'pendingLogbooks', 'rejectedLogbooks', 'approvedLogbooks'        ));
+        ));
     }
 
     /**
@@ -245,7 +244,7 @@ class DashboardController extends Controller
         $guru = Guru::query()->where('user_id', $user->id)->first();
 
         // Batasan server: guru hanya boleh mengomentari logbook siswa bimbingannya
-        if (! $guru || $jurnal->siswa->guru_id !== $guru->id) {
+        if (! $guru || (int) $jurnal->siswa?->guru_id !== (int) $guru->id) {
             abort(403, 'Akses ditolak! Anda hanya berhak memberikan catatan pembinaan pada siswa bimbingan Anda.');
         }
 
@@ -292,15 +291,12 @@ class DashboardController extends Controller
                 ->where('periode_pkl_id', $periodePkl?->id)
                 ->where('status', 'disetujui'))
             ->with([
-                'dudi', 
+                'dudi',
                 'penilaians' => fn ($query) => $query->where('periode_pkl_id', $periodePkl?->id),
                 'penempatans' => fn ($query) => $query
                     ->where('periode_pkl_id', $periodePkl?->id)
                     ->where('status', 'disetujui')
                     ->with(['periodePkl', 'dudi:id,nama_dudi']),
-
-                    ->with('periodePkl'),
-
             ])
             ->get();
         $siswas->each(function (Siswa $siswa) use ($calculator): void {
