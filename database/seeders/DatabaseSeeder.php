@@ -127,6 +127,7 @@ class DatabaseSeeder extends Seeder
         if ($dudi->user_id === null) {
             $dudi->update(['user_id' => $userDudi->id]);
         }
+        $dudi->users()->syncWithoutDetaching([$userDudi->id]);
 
         $userSiswa = User::updateOrCreate(
             ['username' => 'siswa2'],

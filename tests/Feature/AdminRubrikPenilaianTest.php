@@ -2,6 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Dudi;
+use App\Models\Penempatan;
+use App\Models\PeriodePkl;
+use App\Models\Siswa;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -35,6 +39,34 @@ class AdminRubrikPenilaianTest extends TestCase
             ->assertOk()
             ->assertSee('Panduan Penilaian')
             ->assertSee('href="'.route('admin.rubrik-penilaian').'"', false);
+    }
+
+    public function test_approved_student_appears_once_in_the_selected_period_recap(): void
+    {
+        $admin = User::factory()->create(['peran' => 'admin']);
+        $student = User::factory()->create(['peran' => 'siswa']);
+        $siswa = Siswa::factory()->create([
+            'user_id' => $student->id,
+            'nama' => 'Siswa Rekap Tunggal',
+        ]);
+        $periode = PeriodePkl::factory()->create(['status' => 'berjalan']);
+        $dudi = Dudi::factory()->create();
+        Penempatan::factory()->create([
+            'siswa_id' => $siswa->id,
+            'periode_pkl_id' => $periode->id,
+            'dudi_id' => $dudi->id,
+            'status' => 'disetujui',
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->get(route('admin.rekapitulasi-nilai', ['periode_id' => $periode->id]));
+        $html = (string) $response->getContent();
+
+        $response->assertOk()
+            ->assertSee('Nilai Siswa · '.$periode->tahun_ajaran)
+            ->assertSee('Siswa Rekap Tunggal');
+
+        $this->assertSame(1, substr_count($html, 'Siswa Rekap Tunggal'));
     }
 
     public function test_rubrik_page_is_not_listed_in_admin_navigation(): void

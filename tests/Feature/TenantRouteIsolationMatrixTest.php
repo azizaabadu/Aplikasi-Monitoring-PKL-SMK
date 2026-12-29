@@ -437,8 +437,6 @@ class TenantRouteIsolationMatrixTest extends TestCase
         $schoolA = $this->school('Periode Route A', '763003');
         $schoolB = $this->school('Periode Route B', '763004');
         $adminA = User::factory()->create(['peran' => 'admin', 'sekolah_id' => $schoolA->id]);
-        $studentUserA = User::factory()->create(['peran' => 'siswa', 'sekolah_id' => $schoolA->id]);
-        Siswa::factory()->create(['user_id' => $studentUserA->id, 'sekolah_id' => $schoolA->id]);
         $periodB = PeriodePkl::factory()->create(['sekolah_id' => $schoolB->id]);
 
         $this->actingAs($adminA)

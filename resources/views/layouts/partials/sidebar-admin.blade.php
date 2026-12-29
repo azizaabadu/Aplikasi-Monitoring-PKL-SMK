@@ -50,6 +50,12 @@
       <span>Monitoring &amp; Pembimbing</span>
     </a>
 
+    <a href="{{ route('admin.jadwal-presentasi') }}"
+       class="flex items-center gap-3.5 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.jadwal-presentasi*') ? 'bg-[#0284C7] text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+      <i class="fa-solid fa-calendar-check w-4 text-center text-sm"></i>
+      <span>Jadwal Presentasi</span>
+    </a>
+
     <a href="{{ route('admin.rekapitulasi-nilai') }}"
        class="flex items-center gap-3.5 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.rekapitulasi-nilai') ? 'bg-[#0284C7] text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
       <i class="fa-solid fa-award w-4 text-center text-sm"></i>

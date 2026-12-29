@@ -7,10 +7,18 @@
 
 @section('content')
     <div class="mx-auto max-w-4xl space-y-6">
-        <header>
-            <p class="text-xs font-semibold text-slate-500"><a href="{{ route('admin.accounts.index') }}" class="hover:underline">Manajemen Akun</a> / {{ $user ? 'Edit Akun' : 'Tambah Akun' }}</p>
-            <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">{{ $user ? 'Edit Akun' : 'Tambah Akun' }}</h1>
-            <p class="mt-1 text-sm text-slate-600">Data profil disimpan bersama akun sesuai role.</p>
+        <header class="space-y-3">
+            <a href="{{ route('admin.accounts.index') }}" aria-label="Kembali ke Manajemen Akun" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:border-sky-300 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-700 focus:ring-offset-2">
+                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="none">
+                    <path d="M12.5 4.5 7 10l5.5 5.5M7.5 10h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Kembali ke Manajemen Akun</span>
+            </a>
+            <div>
+                <p class="text-xs font-semibold text-slate-500"><a href="{{ route('admin.accounts.index') }}" class="hover:underline">Manajemen Akun</a> / {{ $user ? 'Edit Akun' : 'Tambah Akun' }}</p>
+                <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">{{ $user ? 'Edit Akun' : 'Tambah Akun' }}</h1>
+                <p class="mt-1 text-sm text-slate-600">Data profil disimpan bersama akun sesuai role.</p>
+            </div>
         </header>
 
         @if ($errors->any())
