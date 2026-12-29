@@ -111,8 +111,10 @@ officeLocationButton?.addEventListener('click', () => {
     status.textContent = 'Mencari koordinat kantor...';
 
     navigator.geolocation.getCurrentPosition((position) => {
-        if (position.coords.accuracy > 5) {
-            status.textContent = `Akurasi GPS ±${Math.round(position.coords.accuracy)} meter masih terlalu rendah. Maksimal 5 meter; coba lagi di dekat jendela atau pilih titik kantor dari Google Maps di bawah.`;
+        const maxAccuracy = Number(officeLocationPanel?.dataset.maxAccuracy || 100);
+
+        if (position.coords.accuracy > maxAccuracy) {
+            status.textContent = `Akurasi GPS ±${Math.round(position.coords.accuracy)} meter masih terlalu rendah. Maksimal ${maxAccuracy} meter; coba lagi di dekat jendela atau pilih titik kantor dari Google Maps di bawah.`;
             officeLocationButton.disabled = false;
             return;
         }

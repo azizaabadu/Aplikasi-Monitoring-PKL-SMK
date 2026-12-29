@@ -16,8 +16,13 @@
 
     <section class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         @forelse ($notifications as $notification)
-            <a id="{{ $notification['id'] ?? '' }}" href="{{ $notification['url'] }}" class="flex items-start gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-sky-300 hover:bg-sky-50/40">
-                <span class="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-50 text-sky-700">
+            @php
+                $isUrgent = ($notification['severity'] ?? null) === 'urgent';
+                $notificationClasses = $isUrgent ? 'border-rose-200 bg-rose-50/50 hover:border-rose-300' : 'border-slate-200 hover:border-sky-300 hover:bg-sky-50/40';
+                $iconClasses = $isUrgent ? 'bg-rose-100 text-rose-700' : 'bg-sky-50 text-sky-700';
+            @endphp
+            <a id="{{ $notification['id'] ?? '' }}" href="{{ $notification['url'] }}" class="flex items-start gap-3 rounded-xl border p-4 transition {{ $notificationClasses }}">
+                <span class="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full {{ $iconClasses }}">
                     <i class="fa-regular fa-bell text-xs" aria-hidden="true"></i>
                 </span>
                 <span class="min-w-0 flex-1">

@@ -56,6 +56,7 @@ class PeriodePklController extends Controller
             'tanggal_mulai' => [$required, 'date'],
             'tanggal_selesai' => [$required, 'date', 'after_or_equal:'.$tanggalMulai],
             'status' => ['sometimes', 'required', Rule::in(self::STATUSES)],
+            'nilai_dirilis' => ['sometimes', 'boolean'],
             'batas_hari_tidak_isi' => [$required, 'integer', 'min:0', 'max:30'],
             'batas_hari_isi_mundur' => [$required, 'integer', 'min:0', 'max:30'],
         ]);

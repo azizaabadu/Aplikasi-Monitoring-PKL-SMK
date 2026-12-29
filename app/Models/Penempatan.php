@@ -19,6 +19,9 @@ class Penempatan extends Model
         'periode_pkl_id',
         'dudi_id',
         'hari_kerja',
+        'jam_masuk',
+        'jam_pulang',
+        'catatan_kerja',
         'ditetapkan_oleh',
         'status',
         'disetujui_pada',
@@ -88,5 +91,10 @@ class Penempatan extends Model
     public function feedback(): HasMany
     {
         return $this->hasMany(DudiFeedback::class);
+    }
+
+    public function histories(): HasMany
+    {
+        return $this->hasMany(PenempatanHistory::class);
     }
 }

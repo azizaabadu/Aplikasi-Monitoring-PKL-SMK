@@ -19,6 +19,7 @@ class PeriodePkl extends Model
         'tanggal_mulai',
         'tanggal_selesai',
         'status',
+        'nilai_dirilis',
         'buka_pengajuan',
         'maks_pilihan_mitra',
         'batas_hari_logbook_terlambat',
@@ -38,9 +39,36 @@ class PeriodePkl extends Model
             'tanggal_mulai' => 'date',
             'tanggal_selesai' => 'date',
             'buka_pengajuan' => 'boolean',
+            'nilai_dirilis' => 'boolean',
             'nilai_dirilis_at' => 'datetime',
             'presentasi_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (PeriodePkl $periode): void {
+            if ($periode->isDirty('nilai_dirilis_at')) {
+                $periode->nilai_dirilis = $periode->nilai_dirilis_at !== null;
+
+                if ($periode->nilai_dirilis_at === null) {
+                    $periode->nilai_dirilis_oleh = null;
+                }
+
+                return;
+            }
+
+            if (! $periode->isDirty('nilai_dirilis')) {
+                return;
+            }
+
+            if ($periode->nilai_dirilis) {
+                $periode->nilai_dirilis_at ??= now();
+            } else {
+                $periode->nilai_dirilis_at = null;
+                $periode->nilai_dirilis_oleh = null;
+            }
+        });
     }
 
     public function penempatan(): HasMany

@@ -3,6 +3,22 @@
 @section('title', 'Mitra DUDI - PKL.ID')
 
 @section('content')
+    @php
+        $credentialsData = $credentials ?? null;
+        $similarList = $similarDudis ?? collect();
+        $reopenRegisterDialog = $errors->hasAny([
+            'nama_dudi',
+            'nomor_identitas_usaha',
+            'bidang_usaha',
+            'alamat',
+            'pimpinan',
+            'kontak',
+            'jurusan',
+            'username',
+            'kuota',
+        ]);
+    @endphp
+
     <div class="space-y-6">
         <header class="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -22,14 +38,14 @@
             <div role="alert" class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $errors->first() }}</div>
         @endif
 
-        @if ($credentials)
+        @if ($credentialsData)
             <section class="rounded-xl border border-amber-200 bg-amber-50 p-5" aria-labelledby="dudi-credentials-title">
                 <h2 id="dudi-credentials-title" class="font-bold text-amber-950">Kredensial akun DUDI</h2>
                 <p class="mt-1 text-sm text-amber-900">Simpan sekarang. Password tidak akan ditampilkan lagi.</p>
                 <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-3">
-                    <div><dt class="text-xs font-semibold text-amber-800">DUDI</dt><dd class="mt-1 font-semibold text-slate-900">{{ $credentials['dudi'] }}</dd></div>
-                    <div><dt class="text-xs font-semibold text-amber-800">Username</dt><dd class="mt-1 font-mono font-semibold text-slate-900">{{ $credentials['username'] }}</dd></div>
-                    <div><dt class="text-xs font-semibold text-amber-800">Password awal</dt><dd class="mt-1 break-all font-mono font-semibold text-slate-900">{{ $credentials['password'] }}</dd></div>
+                    <div><dt class="text-xs font-semibold text-amber-800">DUDI</dt><dd class="mt-1 font-semibold text-slate-900">{{ $credentialsData['dudi'] ?? '-' }}</dd></div>
+                    <div><dt class="text-xs font-semibold text-amber-800">Username</dt><dd class="mt-1 font-mono font-semibold text-slate-900">{{ $credentialsData['username'] ?? '-' }}</dd></div>
+                    <div><dt class="text-xs font-semibold text-amber-800">Password awal</dt><dd class="mt-1 break-all font-mono font-semibold text-slate-900">{{ $credentialsData['password'] ?? '-' }}</dd></div>
                 </dl>
             </section>
         @endif
@@ -41,12 +57,12 @@
             <article class="min-h-28 rounded-xl border border-slate-200 bg-white p-3 sm:p-4"><p class="min-h-8 text-[11px] font-semibold leading-4 text-slate-500 sm:text-xs">Penempatan periode ini</p><p class="mt-2 text-2xl font-extrabold text-slate-900">{{ $totalTerisi }} <span class="text-sm font-semibold text-slate-500">({{ number_format($persentaseTerisi, 1, ',', '.') }}%)</span></p></article>
         </section>
 
-        @if ($similarDudis->isNotEmpty())
+        @if ($similarList->isNotEmpty())
             <section class="rounded-xl border border-amber-200 bg-amber-50 p-5" aria-labelledby="similar-dudi-title">
                 <h2 id="similar-dudi-title" class="font-bold text-amber-950">Periksa DUDI yang mirip</h2>
                 <p class="mt-1 text-sm text-amber-900">Pilih profil yang sudah terdaftar untuk mengajukan kemitraan, atau ubah data DUDI baru.</p>
                 <div class="mt-4 space-y-3">
-                    @foreach ($similarDudis as $candidate)
+                    @foreach ($similarList as $candidate)
                         <article class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-white p-4">
                             <div>
                                 <h3 class="font-semibold text-slate-900">{{ $candidate->nama_dudi }}</h3>
@@ -100,50 +116,41 @@
             <button type="button" id="open-register-dudi" class="inline-flex items-center gap-2 rounded-lg bg-[#13294B] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1E3F73] focus:outline-none focus:ring-2 focus:ring-sky-700 focus:ring-offset-2"><i class="fa-solid fa-plus" aria-hidden="true"></i>Daftarkan DUDI baru</button>
         </section>
 
-        <dialog id="register-dudi-dialog" aria-labelledby="register-dudi-title" class="m-auto w-[min(42rem,calc(100%-2rem))] max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/50">
+        <dialog
+            id="register-dudi-dialog"
+            data-reopen-on-error="{{ $reopenRegisterDialog ? '1' : '0' }}"
+            aria-labelledby="register-dudi-title"
+            class="m-auto w-[min(42rem,calc(100%-2rem))] max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/50"
+        >
             <div class="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
                 <div><h2 id="register-dudi-title" class="text-lg font-bold">Daftarkan DUDI baru</h2><p class="mt-1 text-sm text-slate-600">Sekolah ini menjadi pemilik profil DUDI.</p></div>
                 <button type="button" id="close-register-dudi" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-700" aria-label="Tutup popup"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
-                <form method="POST" action="{{ route('admin.dudi-mou.store') }}" class="grid gap-4 p-5 md:grid-cols-2">
-                    @csrf
-                    @foreach ([['nama_dudi', 'Nama perusahaan', 'text'], ['nomor_identitas_usaha', 'Nomor identitas usaha', 'text'], ['bidang_usaha', 'Bidang usaha', 'text'], ['alamat', 'Alamat lengkap (termasuk kota)', 'text'], ['pimpinan', 'Nama pembimbing / PIC', 'text'], ['kontak', 'Kontak', 'tel'], ['jurusan', 'Bidang/jurusan yang sesuai', 'text'], ['username', 'Username akun DUDI', 'text']] as [$name, $label, $type])
-                        <div>
-                            <label for="new-{{ $name }}" class="mb-1.5 block text-sm font-semibold text-slate-700">{{ $label }}@if (in_array($name, ['nama_dudi', 'alamat', 'pimpinan', 'username'], true)) <span aria-hidden="true">*</span>@endif</label>
-                            <input id="new-{{ $name }}" name="{{ $name }}" type="{{ $type }}" value="{{ old($name) }}" @required(in_array($name, ['nama_dudi', 'alamat', 'pimpinan', 'username'], true)) maxlength="{{ $name === 'alamat' ? 5000 : 255 }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100">
-                        </div>
-                    @endforeach
-                    @if ($period)
-                        <div>
-                            <label for="new-kuota" class="mb-1.5 block text-sm font-semibold text-slate-700">Kuota {{ $period->tahun_ajaran }} <span class="font-normal text-slate-500">(boleh dikosongkan)</span></label>
-                            <input id="new-kuota" name="kuota" type="number" min="0" max="65535" value="{{ old('kuota') }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100">
-                        </div>
-                    @endif
-                    <p class="text-sm text-slate-600 md:col-span-2">Password awal dibuat otomatis dan hanya ditampilkan sekali setelah profil tersimpan.</p>
-                    <div class="flex justify-end md:col-span-2"><button type="submit" class="rounded-lg bg-[#13294B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1E3F73] focus:outline-none focus:ring-2 focus:ring-sky-700 focus:ring-offset-2">Buat Profil dan Akun</button></div>
-                </form>
+            <form method="POST" action="{{ route('admin.dudi-mou.store') }}" class="grid gap-4 p-5 md:grid-cols-2">
+                @csrf
+                @foreach ([['nama_dudi', 'Nama perusahaan', 'text'], ['nomor_identitas_usaha', 'Nomor identitas usaha', 'text'], ['bidang_usaha', 'Bidang usaha', 'text'], ['alamat', 'Alamat lengkap (termasuk kota)', 'text'], ['pimpinan', 'Nama pembimbing / PIC', 'text'], ['kontak', 'Kontak', 'tel'], ['jurusan', 'Bidang/jurusan yang sesuai', 'text'], ['username', 'Username akun DUDI', 'text']] as [$name, $label, $type])
+                    <div>
+                        <label for="new-{{ $name }}" class="mb-1.5 block text-sm font-semibold text-slate-700">{{ $label }}@if (in_array($name, ['nama_dudi', 'alamat', 'pimpinan', 'username'], true)) <span aria-hidden="true">*</span>@endif</label>
+                        <input id="new-{{ $name }}" name="{{ $name }}" type="{{ $type }}" value="{{ old($name) }}" @required(in_array($name, ['nama_dudi', 'alamat', 'pimpinan', 'username'], true)) maxlength="{{ $name === 'alamat' ? 5000 : 255 }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100">
+                    </div>
+                @endforeach
+                @if ($period)
+                    <div>
+                        <label for="new-kuota" class="mb-1.5 block text-sm font-semibold text-slate-700">Kuota {{ $period->tahun_ajaran }} <span class="font-normal text-slate-500">(boleh dikosongkan)</span></label>
+                        <input id="new-kuota" name="kuota" type="number" min="0" max="65535" value="{{ old('kuota') }}" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100">
+                    </div>
+                @endif
+                <p class="text-sm text-slate-600 md:col-span-2">Password awal dibuat otomatis dan hanya ditampilkan sekali setelah profil tersimpan.</p>
+                <div class="flex justify-end md:col-span-2"><button type="submit" class="rounded-lg bg-[#13294B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1E3F73] focus:outline-none focus:ring-2 focus:ring-sky-700 focus:ring-offset-2">Buat Profil dan Akun</button></div>
+            </form>
         </dialog>
-
-        <script>
-            const registerDudiDialog = document.getElementById('register-dudi-dialog');
-            document.getElementById('open-register-dudi')?.addEventListener('click', () => registerDudiDialog?.showModal());
-            document.getElementById('close-register-dudi')?.addEventListener('click', () => registerDudiDialog?.close());
-            registerDudiDialog?.addEventListener('click', (event) => {
-                if (event.target === registerDudiDialog) {
-                    registerDudiDialog.close();
-                }
-            });
-            @if ($errors->hasAny(['nama_dudi', 'nomor_identitas_usaha', 'bidang_usaha', 'alamat', 'pimpinan', 'kontak', 'jurusan', 'username', 'kuota']))
-                registerDudiDialog?.showModal();
-            @endif
-        </script>
 
         <section class="space-y-4">
             @forelse ($dudis as $dudi)
                 @php
                     $partnership = $dudi->kemitraanSekolah->first();
                     $quota = $dudi->kuotas->first();
-                    $placed = $dudi->periode_penempatans_count;
+                    $placed = $dudi->periode_penempatans_count ?? 0;
                     $isOwner = (int) $dudi->dibuat_oleh_sekolah_id === (int) $schoolId;
                     $partnershipLabel = match ($partnership?->status) {
                         'aktif' => 'Aktif',
@@ -225,4 +232,20 @@
         </section>
         <div>{{ $dudis->links() }}</div>
     </div>
+
+    <script>
+        (() => {
+            const registerDudiDialog = document.getElementById('register-dudi-dialog');
+            document.getElementById('open-register-dudi')?.addEventListener('click', () => registerDudiDialog?.showModal());
+            document.getElementById('close-register-dudi')?.addEventListener('click', () => registerDudiDialog?.close());
+            registerDudiDialog?.addEventListener('click', (event) => {
+                if (event.target === registerDudiDialog) {
+                    registerDudiDialog.close();
+                }
+            });
+            if (registerDudiDialog?.dataset.reopenOnError === '1') {
+                registerDudiDialog.showModal();
+            }
+        })();
+    </script>
 @endsection

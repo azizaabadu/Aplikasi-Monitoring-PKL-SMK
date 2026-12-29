@@ -121,7 +121,8 @@ class DashboardController extends Controller
                 ->where('status', 'disetujui')), fn ($query) => $query->whereRaw('1 = 0'))
             ->where(function ($query): void {
                 $query->whereIn('status', ['Izin', 'Sakit', 'Alfa'])
-                    ->orWhereIn('kondisi', ['kurang_sehat', 'ada_kendala']);
+                    ->orWhereIn('kondisi', ['kurang_sehat', 'ada_kendala'])
+                    ->orWhere('ada_kendala', true);
             })
             ->with(['siswa:id,nama,nis', 'siswa.penempatans' => fn ($query) => $query->where('status', 'disetujui')->latest('id')->limit(1)->with('dudi:id,nama_dudi')])
             ->latest('updated_at')
@@ -189,7 +190,6 @@ class DashboardController extends Controller
         }
 
         return to_route('guru.siswa-dudi')->with('status', 'Umpan balik DUDI ditandai sudah dibaca.');
-
     }
 
     /**
@@ -233,7 +233,7 @@ class DashboardController extends Controller
             'pendingLogbooks',
             'rejectedLogbooks',
             'approvedLogbooks',
-            'guru', 'siswas', 'totalStudents', 'totalLogbooks', 'pendingLogbooks', 'rejectedLogbooks', 'approvedLogbooks'));
+            'guru', 'siswas', 'totalStudents', 'totalLogbooks', 'pendingLogbooks', 'rejectedLogbooks', 'approvedLogbooks'        ));
     }
 
     /**
@@ -245,7 +245,7 @@ class DashboardController extends Controller
         $guru = Guru::query()->where('user_id', $user->id)->first();
 
         // Batasan server: guru hanya boleh mengomentari logbook siswa bimbingannya
-        if (! $guru || $jurnal->siswa->guru_id !== $guru->id) {
+        if (! $guru || (int) $jurnal->siswa?->guru_id !== (int) $guru->id) {
             abort(403, 'Akses ditolak! Anda hanya berhak memberikan catatan pembinaan pada siswa bimbingan Anda.');
         }
 
@@ -298,7 +298,6 @@ class DashboardController extends Controller
                     ->where('periode_pkl_id', $periodePkl?->id)
                     ->where('status', 'disetujui')
                     ->with(['periodePkl', 'dudi:id,nama_dudi']),
-
             ])
             ->get();
         $siswas->each(function (Siswa $siswa) use ($calculator): void {

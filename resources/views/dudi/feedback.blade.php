@@ -5,6 +5,9 @@
 @section('content')
     <div class="mx-auto max-w-7xl space-y-5">
         <div><p class="text-xs font-semibold text-slate-500">DUDI <span class="px-1">/</span> Umpan Balik</p><h1 class="mt-1 text-2xl font-black text-slate-900">Umpan Balik &amp; Masalah</h1><p class="mt-1 text-sm text-slate-500">Catat apresiasi, saran perbaikan, pelanggaran, atau masukan untuk sekolah.</p></div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            @include('dudi.partials.school-filter', ['action' => route('dudi.feedback')])
+        </div>
         <div class="grid gap-5 xl:grid-cols-5">
             <section class="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2">
                 <h2 class="text-sm font-black text-slate-900">Buat catatan baru</h2>

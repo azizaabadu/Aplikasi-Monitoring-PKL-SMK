@@ -123,18 +123,28 @@
             </span>
             <span class="text-xs font-bold text-emerald-800">Jam Masuk: {{ substr($todayCheckin->jam_masuk, 0, 5) }} WIB</span>
           </div>
-          <div class="grid grid-cols-1 gap-3 pt-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span class="font-semibold text-emerald-900">
+              Jam pulang:
+              {{ $todayCheckin->jam_pulang ? substr($todayCheckin->jam_pulang, 0, 5).' WIB' : 'Belum dicatat' }}
+            </span>
+            @if ($todayCheckin->status === 'Hadir' && $todayCheckin->jam_masuk && !$todayCheckin->jam_pulang)
+              <form action="{{ route('siswa.checkin.checkout') }}" method="POST" data-disable-on-submit>
+                @csrf
+                <button type="submit" class="rounded-lg bg-[#0F1E38] px-4 py-2 font-bold text-white transition hover:bg-[#1E3A6D]">
+                  Absen pulang
+                </button>
+              </form>
+            @endif
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-2 text-xs">
             <div class="bg-white/80 p-3 rounded-xl border border-emerald-100">
-              <span class="text-[10px] text-slate-500 uppercase font-bold block">Kondisi Fisik / Lapangan</span>
-              <span class="text-sm font-extrabold text-slate-900">
-                @if ($todayCheckin->kondisi === 'baik')
-                  <span class="text-emerald-700">Baik & Sehat</span>
-                @elseif ($todayCheckin->kondisi === 'kurang_sehat')
-                  <span class="text-amber-700">Kurang Sehat</span>
-                @else
-                  <span class="text-rose-700">Ada Kendala</span>
-                @endif
-              </span>
+              <span class="text-[10px] text-slate-500 uppercase font-bold block">Status Kehadiran</span>
+              <span class="text-sm font-extrabold text-slate-900">{{ $todayCheckin->status }}</span>
+            </div>
+            <div class="bg-white/80 p-3 rounded-xl border border-emerald-100">
+              <span class="text-[10px] text-slate-500 uppercase font-bold block">Kesehatan & Kendala Lapangan</span>
+              <span class="text-sm font-extrabold text-slate-900">@include('shared.partials.attendance-condition', ['attendance' => $todayCheckin])</span>
             </div>
           </div>
           @if ($todayCheckin->catatan)
@@ -162,21 +172,21 @@
         <div class="space-y-1.5">
           <label class="block text-xs font-bold text-slate-800">1. Status Kehadiran Hari Ini</label>
           <div class="grid grid-cols-3 gap-3">
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500 has-checked:border-sky-600 has-checked:bg-sky-50 has-checked:text-sky-900">
+            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500">
               <input type="radio" name="status" value="Hadir" {{ old('status', $todayCheckin?->status ?? 'Hadir') === 'Hadir' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-user-check text-base mb-1 text-sky-600"></i>
               <span class="text-xs font-extrabold">Hadir</span>
               <span class="text-[10px] text-slate-500 mt-0.5">Di lokasi PKL</span>
             </label>
 
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500 has-checked:border-amber-600 has-checked:bg-amber-50 has-checked:text-amber-900">
+            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500">
               <input type="radio" name="status" value="Izin" {{ old('status', $todayCheckin?->status) === 'Izin' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-envelope-open-text text-base mb-1 text-amber-600"></i>
               <span class="text-xs font-extrabold">Izin</span>
               <span class="text-[10px] text-slate-500 mt-0.5">Keperluan dinas/keluarga</span>
             </label>
 
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500 has-checked:border-rose-600 has-checked:bg-rose-50 has-checked:text-rose-900">
+            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500">
               <input type="radio" name="status" value="Sakit" {{ old('status', $todayCheckin?->status) === 'Sakit' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-heart-pulse text-base mb-1 text-rose-600"></i>
               <span class="text-xs font-extrabold">Sakit</span>
@@ -188,24 +198,37 @@
           @enderror
         </div>
 
+        @php
+          $selectedHealth = old(
+              'kondisi',
+              in_array($todayCheckin?->kondisi, ['baik', 'kurang_sehat'], true)
+                  ? $todayCheckin->kondisi
+                  : ($todayCheckin ? '' : 'baik'),
+          );
+          $hasFieldIssue = old(
+              'ada_kendala',
+              (bool) ($todayCheckin?->ada_kendala || $todayCheckin?->kondisi === 'ada_kendala'),
+          );
+        @endphp
+
         <div class="space-y-1.5">
           <label class="block text-xs font-bold text-slate-800">2. Kondisi Fisik & Keadaan Lapangan</label>
           <div class="grid grid-cols-3 gap-3">
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500 has-checked:border-emerald-600 has-checked:bg-emerald-50 has-checked:text-emerald-900">
+            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500">
               <input type="radio" name="kondisi" value="baik" {{ old('kondisi', $todayCheckin?->kondisi ?? 'baik') === 'baik' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-face-smile text-base mb-1 text-emerald-600"></i>
               <span class="text-xs font-extrabold">Baik & Siap</span>
               <span class="text-[10px] text-slate-500 mt-0.5">Kondisi optimal</span>
             </label>
 
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500 has-checked:border-amber-600 has-checked:bg-amber-50 has-checked:text-amber-900">
+            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500">
               <input type="radio" name="kondisi" value="kurang_sehat" {{ old('kondisi', $todayCheckin?->kondisi) === 'kurang_sehat' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-face-meh text-base mb-1 text-amber-600"></i>
               <span class="text-xs font-extrabold">Kurang Sehat</span>
               <span class="text-[10px] text-slate-500 mt-0.5">Flu / pusing / lelah</span>
             </label>
 
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500 has-checked:border-rose-600 has-checked:bg-rose-50 has-checked:text-rose-900">
+            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500">
               <input type="radio" name="kondisi" value="ada_kendala" {{ old('kondisi', $todayCheckin?->kondisi) === 'ada_kendala' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-triangle-exclamation text-base mb-1 text-rose-600"></i>
               <span class="text-xs font-extrabold">Ada Kendala</span>
@@ -217,9 +240,20 @@
           @enderror
         </div>
 
+        <div class="space-y-1">
+            <label for="adaKendala" class="block text-xs font-bold text-slate-800">3. Kendala Lapangan <span class="font-normal text-slate-500">(opsional, dapat dipilih bersama kondisi kesehatan)</span></label>
+            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3 transition hover:border-rose-300 hover:bg-rose-50 focus-within:ring-2 focus-within:ring-rose-500 has-checked:border-rose-600 has-checked:bg-rose-50">
+              <input id="adaKendala" type="checkbox" name="ada_kendala" value="1" {{ $hasFieldIssue ? 'checked' : '' }} class="mt-0.5 rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+              <span>
+                <span class="block text-xs font-extrabold text-slate-900">Ada kendala transportasi, sarana, atau kondisi lapangan</span>
+                <span class="mt-0.5 block text-[10px] text-slate-500">Centang jika ada kendala, meskipun kondisi kesehatan Anda baik.</span>
+              </span>
+            </label>
+          </div>
+
         <div class="space-y-1.5">
           <label for="catatanCheckin" class="block text-xs font-bold text-slate-800">
-            3. Catatan Tambahan <span class="text-slate-400 font-normal">(opsional, jelaskan jika izin/sakit/ada kendala)</span>
+            4. Catatan Tambahan <span class="text-slate-400 font-normal">(opsional, jelaskan jika izin/sakit/ada kendala)</span>
           </label>
           <textarea id="catatanCheckin" name="catatan" rows="3" placeholder="Contoh: Mengikuti sesi onboarding divisi engineering di ruang rapat Cyber Tower Lt. 3..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-sky-500">{{ old('catatan', $todayCheckin?->catatan) }}</textarea>
           @error('catatan')
@@ -233,7 +267,8 @@
             <p id="selfie-help" class="mt-1 text-[10px] leading-relaxed text-slate-500">Foto selfie wajib untuk status Hadir, Izin, maupun Sakit. Aktifkan kamera, lalu ambil foto sebelum menyimpan presensi.</p>
           </div>
           <div class="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-900">
-            <video id="attendance-camera" class="hidden aspect-video w-full object-cover" autoplay playsinline muted></video>
+            <video id="attendance-camera" class="hidden aspect-video w-full -scale-x-100 object-cover" autoplay playsinline muted></video>
+            <img id="attendance-selfie-preview" class="hidden aspect-video w-full -scale-x-100 object-cover" alt="Pratinjau foto selfie presensi">
             <img id="attendance-selfie-preview" class="hidden aspect-video w-full object-cover" alt="Pratinjau foto selfie presensi">
             <div id="attendance-camera-placeholder" class="flex aspect-video flex-col items-center justify-center gap-2 px-4 text-center text-white/80">
               <i class="fa-solid fa-camera text-2xl" aria-hidden="true"></i>
@@ -346,7 +381,7 @@
             <span class="text-[10px] text-slate-500">{{ $presentCount }} dari {{ $expectedWorkdays }} hari kerja</span>
           </div>
           <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-            <div class="h-full rounded-full bg-emerald-500" style="width: {{ min(100, $attendanceRate) }}%"></div>
+            <div data-attendance-width="{{ min(100, max(0, (float) ($attendanceRate ?? 0))) }}" class="h-full rounded-full bg-emerald-500 transition-all duration-300"></div>
           </div>
         </article>
 
@@ -379,7 +414,13 @@
             <span>Kondisi Diri</span>
             <i class="fa-solid fa-shield-heart text-sky-600" aria-hidden="true"></i>
           </div>
-          <strong class="text-lg font-black text-slate-900">{{ $todayCheckin ? ucfirst(str_replace('_', ' ', $todayCheckin->kondisi)) : 'Belum Lapor' }}</strong>
+          <strong class="text-lg font-black text-slate-900">
+            @if ($todayCheckin)
+              @include('shared.partials.attendance-condition', ['attendance' => $todayCheckin])
+            @else
+              Belum Lapor
+            @endif
+          </strong>
           <p class="text-[10px] text-slate-500">Laporan status hari ini</p>
         </article>
       </section>
@@ -409,6 +450,7 @@
           <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
             <th class="py-3 px-4">Tanggal</th>
             <th class="py-3 px-4">Jam Masuk</th>
+            <th class="py-3 px-4">Ketepatan Jam</th>
             <th class="py-3 px-4">Status Kehadiran</th>
             <th class="py-3 px-4">Kondisi Siswa</th>
             <th class="py-3 px-4">Lokasi / Mitra</th>
@@ -424,6 +466,7 @@
               <td class="py-3.5 px-4 font-semibold text-slate-600">
                 {{ $record->jam_masuk ? substr($record->jam_masuk, 0, 5) . ' WIB' : '-' }}
               </td>
+              <td class="py-3.5 px-4">@include('shared.partials.attendance-timeliness', ['attendance' => $record, 'placements' => $siswa?->penempatans ?? collect()])</td>
               <td class="py-3.5 px-4">
                 @if ($record->status === 'Hadir')
                   <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -440,13 +483,7 @@
                 @endif
               </td>
               <td class="py-3.5 px-4">
-                @if ($record->kondisi === 'baik')
-                  <span class="text-emerald-700 font-bold">Baik</span>
-                @elseif ($record->kondisi === 'kurang_sehat')
-                  <span class="text-amber-700 font-bold">Kurang Sehat</span>
-                @else
-                  <span class="text-rose-700 font-bold">Ada Kendala</span>
-                @endif
+                @include('shared.partials.attendance-condition', ['attendance' => $record])
               </td>
               <td class="py-3.5 px-4 text-slate-600">
                 {{ $record->lokasi ?? '-' }}
@@ -457,7 +494,7 @@
             </tr>
           @empty
             <tr>
-              <td colspan="6" class="text-center py-8 text-slate-400 font-medium">
+              <td colspan="7" class="text-center py-8 text-slate-400 font-medium">
                 Belum ada data presensi yang tercatat.
               </td>
             </tr>
@@ -493,23 +530,23 @@
             @if ($startPage > 1)
               <a href="{{ $attendanceHistory->url(1) }}" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">1</a>
               @if ($startPage > 2)
-                <span aria-hidden="true" class="inline-flex h-9 min-w-8 shrink-0 items-center justify-center border-l border-white/10 px-2 text-xs text-slate-400">…</span>
+                <span aria-hidden="true" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-2 text-xs text-slate-400">...</span>
               @endif
             @endif
 
             @for ($page = $startPage; $page <= $endPage; $page++)
               @if ($page === $currentPage)
-                <span aria-current="page" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 bg-slate-700 px-3 text-xs font-extrabold text-white">{{ $page }}</span>
+                <span aria-current="page" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 bg-sky-600 px-3 text-xs font-bold text-white">{{ $page }}</span>
               @else
-                <a href="{{ $attendanceHistory->url($page) }}" aria-label="Buka halaman {{ $page }}" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">{{ $page }}</a>
+                <a href="{{ $attendanceHistory->url($page) }}" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">{{ $page }}</a>
               @endif
             @endfor
 
             @if ($endPage < $lastPage)
               @if ($endPage < $lastPage - 1)
-                <span aria-hidden="true" class="inline-flex h-9 min-w-8 shrink-0 items-center justify-center border-l border-white/10 px-2 text-xs text-slate-400">…</span>
+                <span aria-hidden="true" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-2 text-xs text-slate-400">...</span>
               @endif
-              <a href="{{ $attendanceHistory->url($lastPage) }}" aria-label="Buka halaman {{ $lastPage }}" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">{{ $lastPage }}</a>
+              <a href="{{ $attendanceHistory->url($lastPage) }}" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">{{ $lastPage }}</a>
             @endif
 
             @if ($attendanceHistory->hasMorePages())
@@ -528,6 +565,263 @@
   </div>
 
   @endif
-
 </div>
+
+<script>
+(() => {
+  // Atur lebar progress bar kehadiran dari data-attribute
+  document.querySelectorAll('[data-attendance-width]').forEach((el) => {
+    const val = Number(el.dataset.attendanceWidth);
+    if (Number.isFinite(val)) {
+      el.style.width = `${Math.min(100, Math.max(0, val))}%`;
+    }
+  });
+
+  // Sorotan visual kartu radio status & kondisi
+  const optionCards = document.querySelectorAll('.checkin-option-card');
+  const syncOptionCards = () => {
+    optionCards.forEach((card) => {
+      const input = card.querySelector('input[type="radio"]');
+      if (!input) return;
+      const checked = input.checked;
+      card.classList.toggle('border-sky-500', checked && input.name === 'status');
+      card.classList.toggle('bg-sky-50/70', checked && input.name === 'status');
+      card.classList.toggle('border-emerald-500', checked && input.name === 'kondisi');
+      card.classList.toggle('bg-emerald-50/70', checked && input.name === 'kondisi');
+      card.classList.toggle('border-slate-200', !checked);
+    });
+  };
+  optionCards.forEach((card) => {
+    const input = card.querySelector('input[type="radio"]');
+    if (input) input.addEventListener('change', syncOptionCards);
+  });
+  syncOptionCards();
+  // Radar Geofence
+  const radarEl = document.getElementById('student-geofence-radar');
+  const formEl = document.getElementById('student-checkin-form');
+  const scanBtn = document.getElementById('scan-student-location');
+  const accuracyEl = document.getElementById('gps-accuracy');
+  const zoneStatusEl = document.getElementById('geofence-zone-status');
+  const markerEl = document.getElementById('student-radar-marker');
+  const messageEl = document.getElementById('geofence-message');
+  const coordsEl = document.getElementById('geofence-coordinates');
+  const distanceEl = document.getElementById('geofence-distance');
+
+  const officeLat = parseFloat(radarEl?.dataset.officeLatitude ?? '');
+  const officeLng = parseFloat(radarEl?.dataset.officeLongitude ?? '');
+  const radiusMeters = Math.max(1, parseFloat(radarEl?.dataset.radiusMeters ?? '100') || 100);
+
+  const haversineMeters = (lat1, lon1, lat2, lon2) => {
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const R = 6371000;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  };
+
+  if (scanBtn && formEl) {
+    scanBtn.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        if (messageEl) messageEl.textContent = 'Browser tidak mendukung Geolocation.';
+        return;
+      }
+      scanBtn.disabled = true;
+      if (messageEl) messageEl.textContent = 'Sedang membaca posisi GPS perangkat...';
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          scanBtn.disabled = false;
+          const { latitude, longitude, accuracy } = pos.coords;
+          const accRounded = Math.round(accuracy || 0);
+
+          formEl.querySelector('input[name="latitude"]').value = latitude.toFixed(6);
+          formEl.querySelector('input[name="longitude"]').value = longitude.toFixed(6);
+          formEl.querySelector('input[name="accuracy_meters"]').value = String(accRounded);
+          formEl.querySelector('input[name="location_checked_at"]').value = new Date().toISOString();
+
+          if (accuracyEl) accuracyEl.textContent = `Akurasi GPS ± ${accRounded} meter`;
+          if (coordsEl) coordsEl.textContent = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+          if (markerEl) markerEl.classList.remove('hidden');
+
+          if (Number.isFinite(officeLat) && Number.isFinite(officeLng)) {
+            const dist = Math.round(haversineMeters(latitude, longitude, officeLat, officeLng));
+            if (distanceEl) distanceEl.textContent = `${dist} meter`;
+            const inside = dist <= radiusMeters;
+            if (zoneStatusEl) {
+              zoneStatusEl.textContent = inside ? 'Dalam radius' : 'Di luar radius';
+              zoneStatusEl.className = inside
+                ? 'absolute right-3 top-3 z-10 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-extrabold text-white'
+                : 'absolute right-3 top-3 z-10 rounded-full bg-rose-600 px-3 py-1 text-[11px] font-extrabold text-white';
+            }
+            if (messageEl) {
+              messageEl.textContent = inside
+                ? `Posisi terdeteksi ${dist} m dari titik DUDI (batas maks. ${radiusMeters} m). Lengkapi form lalu klik Simpan Presensi Hari Ini.`
+                : `Jarak terdeteksi ${dist} m dari titik DUDI (batas maks. ${radiusMeters} m).`;
+            }
+          } else {
+            if (distanceEl) distanceEl.textContent = 'Titik DUDI belum diatur';
+            if (zoneStatusEl) zoneStatusEl.textContent = 'Koordinat terbaca';
+            if (messageEl) messageEl.textContent = 'Koordinat berhasil dibaca. Pastikan titik kantor DUDI sudah disimpan pada menu Pengaturan DUDI.';
+          }
+        },
+        (err) => {
+          scanBtn.disabled = false;
+          if (messageEl) {
+            messageEl.textContent = err.code === err.PERMISSION_DENIED
+              ? 'Izin lokasi ditolak. Aktifkan izin lokasi di browser lalu coba lagi.'
+              : 'Gagal membaca GPS perangkat. Pastikan GPS aktif dan coba kembali.';
+          }
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    });
+  }
+
+  // Kamera Selfie Presensi
+  const startCamBtn = document.getElementById('start-attendance-camera');
+  const captureBtn = document.getElementById('capture-attendance-selfie');
+  const retakeBtn = document.getElementById('retake-attendance-selfie');
+  const chooseBtn = document.getElementById('choose-attendance-selfie');
+  const fileInput = document.getElementById('attendance-selfie-file');
+  const videoEl = document.getElementById('attendance-camera');
+  const previewEl = document.getElementById('attendance-selfie-preview');
+  const placeholderEl = document.getElementById('attendance-camera-placeholder');
+  const canvasEl = document.getElementById('attendance-camera-canvas');
+  const selfieStatusEl = document.getElementById('attendance-selfie-status');
+
+  let mediaStream = null;
+
+  const setSelfieStatus = (text) => {
+    if (selfieStatusEl) selfieStatusEl.textContent = text;
+  };
+
+  const stopCamera = () => {
+    if (mediaStream) {
+      mediaStream.getTracks().forEach((t) => t.stop());
+      mediaStream = null;
+    }
+    if (videoEl) {
+      videoEl.srcObject = null;
+      videoEl.classList.add('hidden');
+    }
+    if (captureBtn) {
+      captureBtn.disabled = true;
+      captureBtn.className = 'cursor-not-allowed rounded-xl bg-sky-100 px-3.5 py-2.5 text-[11px] font-bold text-sky-400';
+    }
+  };
+
+  const openCameraStream = async (constraints) => {
+    return await navigator.mediaDevices.getUserMedia(constraints);
+  };
+
+  if (startCamBtn && videoEl) {
+    startCamBtn.addEventListener('click', async () => {
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+        setSelfieStatus('Browser tidak mendukung kamera langsung; gunakan tombol Pilih foto.');
+        return;
+      }
+
+      startCamBtn.disabled = true;
+      setSelfieStatus('Membuka kamera...');
+
+      try {
+        try {
+          mediaStream = await openCameraStream({ video: { facingMode: 'user' }, audio: false });
+        } catch (_) {
+          mediaStream = await openCameraStream({ video: true, audio: false });
+        }
+
+        videoEl.srcObject = mediaStream;
+        videoEl.classList.remove('hidden');
+        await videoEl.play();
+
+        if (previewEl) previewEl.classList.add('hidden');
+        if (placeholderEl) placeholderEl.classList.add('hidden');
+        if (captureBtn) {
+          captureBtn.disabled = false;
+          captureBtn.className = 'rounded-xl bg-sky-600 px-3.5 py-2.5 text-[11px] font-bold text-white transition hover:bg-sky-700';
+        }
+        setSelfieStatus('Kamera aktif. Tekan Ambil foto.');
+      } catch (err) {
+        stopCamera();
+        if (err && err.name === 'NotAllowedError') {
+          setSelfieStatus('Izin kamera ditolak. Izinkan kamera di browser atau gunakan Pilih foto.');
+        } else if (err && err.name === 'NotFoundError') {
+          setSelfieStatus('Kamera tidak ditemukan pada perangkat. Gunakan tombol Pilih foto.');
+        } else {
+          setSelfieStatus('Kamera gagal dibuka (' + (err?.name || 'error') + '). Gunakan tombol Pilih foto.');
+        }
+      } finally {
+        startCamBtn.disabled = false;
+      }
+    });
+  }
+
+  if (captureBtn && videoEl && canvasEl && fileInput) {
+    captureBtn.addEventListener('click', () => {
+      const w = videoEl.videoWidth || 640;
+      const h = videoEl.videoHeight || 480;
+      canvasEl.width = w;
+      canvasEl.height = h;
+      const ctx = canvasEl.getContext('2d');
+      if (!ctx) return;
+
+      ctx.save();
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(videoEl, 0, 0, w, h);
+      ctx.restore();
+
+      canvasEl.toBlob((blob) => {
+        if (!blob) return;
+        const file = new File([blob], 'selfie-presensi.jpg', { type: 'image/jpeg' });
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        fileInput.files = dt.files;
+
+        if (previewEl) {
+          previewEl.src = URL.createObjectURL(blob);
+          previewEl.classList.remove('hidden');
+        }
+        stopCamera();
+        if (retakeBtn) retakeBtn.classList.remove('hidden');
+        setSelfieStatus('Foto selfie siap dikirim.');
+      }, 'image/jpeg', 0.9);
+    });
+  }
+
+  if (retakeBtn) {
+    retakeBtn.addEventListener('click', () => {
+      if (fileInput) fileInput.value = '';
+      if (previewEl) {
+        previewEl.src = '';
+        previewEl.classList.add('hidden');
+      }
+      if (placeholderEl) placeholderEl.classList.remove('hidden');
+      retakeBtn.classList.add('hidden');
+      setSelfieStatus('Belum ada foto yang diambil.');
+      startCamBtn?.click();
+    });
+  }
+
+  if (chooseBtn && fileInput) {
+    chooseBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      stopCamera();
+      if (placeholderEl) placeholderEl.classList.add('hidden');
+      if (previewEl) {
+        previewEl.src = URL.createObjectURL(file);
+        previewEl.classList.remove('hidden');
+      }
+      if (retakeBtn) retakeBtn.classList.remove('hidden');
+      setSelfieStatus(`Foto dipilih: ${file.name}`);
+    });
+  }
+})();
+</script>
 @endsection
