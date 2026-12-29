@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -17,7 +18,6 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class CheckinController extends Controller
 {
     private const GEOFENCE_RADIUS_METERS = 15;
-
     public function index(Request $request): View
     {
         $user = $request->user();
@@ -205,6 +205,9 @@ class CheckinController extends Controller
             'catatan' => $validated['catatan'] ?? null,
             'lokasi' => $locationText,
             'foto_selifie' => $selfiePath,
+            'sekolah_id' => $penempatanAktif?->sekolah_id ?? $siswa->sekolah_id,
+            'periode_pkl_id' => $penempatanAktif?->periode_pkl_id,
+            'dudi_id' => $penempatanAktif?->dudi_id,
         ]);
         $attendance->save();
 
@@ -304,6 +307,11 @@ class CheckinController extends Controller
 
     private function officeLocationForDudi(int $dudiId): ?object
     {
+        if (! Schema::hasTable('dudi_locations')) {
+            return null;
+        }
+
+
         $officeLocation = DB::table('dudi_locations')->where('dudi_id', $dudiId)->first();
 
         if ($officeLocation) {

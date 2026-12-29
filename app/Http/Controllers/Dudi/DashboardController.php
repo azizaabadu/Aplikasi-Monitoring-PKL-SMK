@@ -32,6 +32,8 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class DashboardController extends Controller
 {
+    private const GEOFENCE_RADIUS_METERS = 100;
+
     public function dashboard(Request $request): View
     {
         $dudi = $this->dudiOrFail($request);
@@ -697,8 +699,9 @@ class DashboardController extends Controller
             ->latest()
             ->paginate(10);
         $user = $request->user();
+        $radiusMeters = self::GEOFENCE_RADIUS_METERS;
 
-        return view('dudi.pengaturan', compact('dudi', 'officeLocation', 'profileHistories', 'user'));
+        return view('dudi.pengaturan', compact('dudi', 'officeLocation', 'profileHistories', 'user', 'radiusMeters'));
     }
 
     public function updateOfficeLocation(Request $request): RedirectResponse
@@ -708,7 +711,7 @@ class DashboardController extends Controller
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
             'source' => ['required', Rule::in(['gps', 'google_maps'])],
-            'accuracy_meters' => [Rule::requiredIf($request->input('source') === 'gps'), 'nullable', 'numeric', 'min:0', 'max:5'],
+            'accuracy_meters' => [Rule::requiredIf($request->input('source') === 'gps'), 'nullable', 'numeric', 'min:0', 'max:'.self::GEOFENCE_RADIUS_METERS],
         ]);
         $now = now();
 

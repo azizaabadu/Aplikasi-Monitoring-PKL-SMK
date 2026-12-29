@@ -190,7 +190,6 @@ class DashboardController extends Controller
         }
 
         return to_route('guru.siswa-dudi')->with('status', 'Umpan balik DUDI ditandai sudah dibaca.');
-
     }
 
     /**
@@ -227,8 +226,14 @@ class DashboardController extends Controller
         $approvedLogbooks = (clone $logbookQuery)->where('status', 'Disetujui')->count();
 
         return view('guru.logbook', compact(
-            'guru', 'siswas', 'totalStudents', 'totalLogbooks', 'pendingLogbooks', 'rejectedLogbooks', 'approvedLogbooks'
-        ));
+            'guru',
+            'siswas',
+            'totalStudents',
+            'totalLogbooks',
+            'pendingLogbooks',
+            'rejectedLogbooks',
+            'approvedLogbooks',
+            'guru', 'siswas', 'totalStudents', 'totalLogbooks', 'pendingLogbooks', 'rejectedLogbooks', 'approvedLogbooks'        ));
     }
 
     /**
@@ -240,7 +245,7 @@ class DashboardController extends Controller
         $guru = Guru::query()->where('user_id', $user->id)->first();
 
         // Batasan server: guru hanya boleh mengomentari logbook siswa bimbingannya
-        if (! $guru || $jurnal->siswa->guru_id !== $guru->id) {
+        if (! $guru || (int) $jurnal->siswa?->guru_id !== (int) $guru->id) {
             abort(403, 'Akses ditolak! Anda hanya berhak memberikan catatan pembinaan pada siswa bimbingan Anda.');
         }
 

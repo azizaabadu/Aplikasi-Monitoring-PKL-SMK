@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Siswa;
 use App\Http\Controllers\Controller;
 use App\Models\Jurnal;
 use App\Models\Siswa;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -24,6 +25,7 @@ class LogbookController extends Controller
             ->where('user_id', $user->id)
             ->with('guru.user')
             ->first();
+
         if (! $siswa) {
             session()->flash('warning', 'Akun Anda belum terhubung dengan data profil siswa. Silakan hubungi Administrator sekolah.');
         }
@@ -57,7 +59,11 @@ class LogbookController extends Controller
         $todayLogbook = $allLogbooks->firstWhere('tanggal', $today);
 
         return view('siswa.logbook', compact(
-            'siswa', 'logbooks', 'stats', 'todayLogbook', 'statusFilter'
+            'siswa',
+            'logbooks',
+            'stats',
+            'todayLogbook',
+            'statusFilter'
         ));
     }
 
@@ -82,6 +88,9 @@ class LogbookController extends Controller
             'jam_selesai.required' => 'Jam selesai kegiatan wajib diisi.',
             'jam_selesai.after' => 'Jam selesai harus setelah jam mulai.',
             'kegiatan.required' => 'Deskripsi pekerjaan/kegiatan wajib diisi minimal 10 karakter.',
+            'kegiatan.min' => 'Deskripsi pekerjaan/kegiatan minimal 10 karakter.',
+            'foto.image' => 'File dokumentasi harus berupa gambar.',
+            'foto.mimes' => 'Format foto dokumentasi harus JPG, JPEG, atau PNG.',
             'foto.max' => 'Ukuran foto dokumentasi maksimal 2MB (2048 KB).',
         ]);
 
@@ -111,9 +120,12 @@ class LogbookController extends Controller
         $terlambat = $tanggalInput->lt($hariIni);
         $isDraft = $validated['action'] === 'draft';
 
+        $schoolFolder = 'sekolah_'.($siswa->sekolah_id ?? $user->sekolah_id ?? 'default');
         $fotoPath = null;
         if ($request->hasFile('foto')) {
-            $fotoPath = $request->file('foto')->store('sekolah_'.$siswa->sekolah_id.'/logbook', 'local');
+            /** @var FilesystemAdapter $localStorage */
+            $localStorage = Storage::disk('local');
+            $fotoPath = $localStorage->putFile($schoolFolder.'/logbook', $request->file('foto'));
         }
 
         Jurnal::create([
@@ -145,7 +157,7 @@ class LogbookController extends Controller
         $user = $request->user();
         $siswa = Siswa::query()->where('user_id', $user->id)->first();
 
-        if (! $siswa || $jurnal->siswa_id !== $siswa->id) {
+        if (! $siswa || (int) $jurnal->siswa_id !== (int) $siswa->id) {
             abort(403, 'Anda tidak berhak melihat atau mengubah logbook ini.');
         }
 
@@ -161,16 +173,30 @@ class LogbookController extends Controller
             'kendala' => ['nullable', 'string', 'max:2000'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
             'action' => ['required', 'in:draft,submit'],
+        ], [
+            'jam_mulai.required' => 'Jam mulai kegiatan wajib diisi.',
+            'jam_selesai.required' => 'Jam selesai kegiatan wajib diisi.',
+            'jam_selesai.after' => 'Jam selesai harus setelah jam mulai.',
+            'kegiatan.required' => 'Deskripsi pekerjaan/kegiatan wajib diisi minimal 10 karakter.',
+            'kegiatan.min' => 'Deskripsi pekerjaan/kegiatan minimal 10 karakter.',
+            'foto.image' => 'File dokumentasi harus berupa gambar.',
+            'foto.mimes' => 'Format foto dokumentasi harus JPG, JPEG, atau PNG.',
+            'foto.max' => 'Ukuran foto dokumentasi maksimal 2MB (2048 KB).',
         ]);
 
+        $schoolFolder = 'sekolah_'.($siswa->sekolah_id ?? $user->sekolah_id ?? 'default');
         if ($request->hasFile('foto')) {
             if ($jurnal->foto !== null) {
                 $disk = str_starts_with($jurnal->foto, 'logbook/') ? 'public' : 'local';
-                if (Storage::disk($disk)->exists($jurnal->foto)) {
-                    Storage::disk($disk)->delete($jurnal->foto);
+                /** @var FilesystemAdapter $oldStorage */
+                $oldStorage = Storage::disk($disk);
+                if ($oldStorage->exists($jurnal->foto)) {
+                    $oldStorage->delete($jurnal->foto);
                 }
             }
-            $jurnal->foto = $request->file('foto')->store('sekolah_'.$siswa->sekolah_id.'/logbook', 'local');
+            /** @var FilesystemAdapter $localStorage */
+            $localStorage = Storage::disk('local');
+            $jurnal->foto = $localStorage->putFile($schoolFolder.'/logbook', $request->file('foto'));
         }
 
         $jurnal->jam_mulai = $validated['jam_mulai'];
@@ -191,11 +217,14 @@ class LogbookController extends Controller
     {
         $siswa = Siswa::query()->where('user_id', $request->user()->id)->firstOrFail();
 
-        abort_unless($jurnal->siswa_id === $siswa->id && $jurnal->foto !== null, 404);
+        abort_unless((int) $jurnal->siswa_id === (int) $siswa->id && $jurnal->foto !== null, 404);
 
         $disk = str_starts_with($jurnal->foto, 'logbook/') ? 'public' : 'local';
-        abort_unless(Storage::disk($disk)->exists($jurnal->foto), 404);
+        /** @var FilesystemAdapter $storage */
+        $storage = Storage::disk($disk);
 
-        return Storage::disk($disk)->response($jurnal->foto, headers: ['Content-Disposition' => 'inline']);
+        abort_unless($storage->exists($jurnal->foto), 404);
+
+        return $storage->response($jurnal->foto, headers: ['Content-Disposition' => 'inline']);
     }
 }

@@ -48,15 +48,17 @@ class DashboardController extends Controller
         $siswa = $request->user()->siswa()->with('dudi')->first();
         $placement = $siswa?->penempatans()
             ->where('status', 'disetujui')
-            ->with('periodePkl')
+            ->with(['periodePkl', 'dudi:id,nama_dudi'])
             ->latest('id')
             ->first();
         $periodePkl = $placement?->periodePkl;
         $nilaiDirilis = $periodePkl?->nilai_dirilis_at !== null;
-        $penilaians = $nilaiDirilis
+        $penilaians = ($nilaiDirilis && $siswa && $periodePkl)
             ? $siswa->penilaians()->where('periode_pkl_id', $periodePkl->id)->get()
             : collect();
-        $nilaiAkhir = $nilaiDirilis ? $calculator->calculate($siswa, $periodePkl, $penilaians) : null;
+        $nilaiAkhir = ($nilaiDirilis && $siswa && $periodePkl)
+            ? $calculator->calculate($siswa, $periodePkl, $penilaians)
+            : null;
         $sertifikats = SertifikatDudi::query()
             ->where('siswa_id', $siswa?->id ?? 0)
             ->with(['siswa:id,nama,nis', 'dudi:id,nama_dudi'])
@@ -64,7 +66,7 @@ class DashboardController extends Controller
             ->paginate(6, ['*'], 'sertifikat_page');
 
         return view('siswa.penilaian', compact(
-            'siswa', 'penilaians', 'periodePkl', 'nilaiDirilis', 'nilaiAkhir', 'sertifikats'
+            'siswa', 'penilaians', 'periodePkl', 'nilaiDirilis', 'nilaiAkhir', 'sertifikats', 'placement'
         ));
     }
 
@@ -189,8 +191,8 @@ class DashboardController extends Controller
             ->when($penempatanAktif && $tanggalMulai, fn ($query) => $query
                 ->whereDate('tanggal', '>=', $tanggalMulai)
                 ->whereDate('tanggal', '<=', min($tanggalSelesai?->toDateString() ?? now()->toDateString(), now()->toDateString())), fn ($query) => $query->whereRaw('1 = 0'));
-        $totalCheckins = $siswa ? (clone $attendanceQuery)->count() : 0;
-        $presentCount = $siswa ? (clone $attendanceQuery)->where('status', 'Hadir')->count() : 0;
+        $totalCheckins = (clone $attendanceQuery)->count();
+        $presentCount = (clone $attendanceQuery)->where('status', 'Hadir')->count();
         $attendanceRate = $hariKerjaTerlewat > 0 ? min(100, round(($presentCount / $hariKerjaTerlewat) * 100, 1)) : 0;
 
         // Statistik Logbook

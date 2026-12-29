@@ -41,11 +41,20 @@ class PresensiController extends Controller
             ->orderBy('nama')
             ->paginate(9, ['*'], 'presensi_page')
             ->withQueryString();
+
         $siswas = Siswa::query()
             ->where('guru_id', $guru->id)
-            ->with(['penempatans' => fn ($query) => $query->where('status', 'disetujui')->latest('id')->limit(1)->with('dudi:id,nama_dudi')])
+            ->with([
+                'dudi:id,nama_dudi',
+                'penempatans' => fn ($query) => $query
+                    ->where('status', 'disetujui')
+                    ->latest('id')
+                    ->limit(1)
+                    ->with('dudi:id,nama_dudi'),
+            ])
             ->orderBy('nama')
-            ->get(['id', 'guru_id', 'nama']);
+            ->get(['id', 'guru_id', 'nama', 'dudi_id']);
+
         $kunjungans = KunjunganMonitoring::query()
             ->where('guru_id', $guru->id)
             ->with(['siswa:id,nama,kelas,jurusan', 'dudi:id,nama_dudi'])

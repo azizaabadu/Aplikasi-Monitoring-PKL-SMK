@@ -15,6 +15,28 @@ class PeriodePklTenantTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_admin_can_update_attendance_day_limits(): void
+    {
+        app(TenantContext::class)->setSekolahId(null);
+        $school = $this->school('Periode Batas', '761003');
+        $admin = User::factory()->create(['peran' => 'admin', 'sekolah_id' => $school->id]);
+        $period = PeriodePkl::factory()->create(['sekolah_id' => $school->id]);
+
+        $this->actingAs($admin)
+            ->patchJson(route('admin.periode-pkl.update', $period), [
+                'batas_hari_tidak_isi' => 5,
+                'batas_hari_isi_mundur' => 7,
+            ])->assertOk()
+            ->assertJsonPath('batas_hari_tidak_isi', 5)
+            ->assertJsonPath('batas_hari_isi_mundur', 7);
+
+        $this->assertDatabaseHas('periode_pkl', [
+            'id' => $period->id,
+            'batas_hari_tidak_isi' => 5,
+            'batas_hari_isi_mundur' => 7,
+        ]);
+    }
+
     public function test_admin_period_index_and_show_count_only_its_school_quotas(): void
     {
         app(TenantContext::class)->setSekolahId(null);

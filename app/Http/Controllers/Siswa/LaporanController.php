@@ -159,7 +159,7 @@ class LaporanController extends Controller
                 'description' => $presentasiTerjadwal
                     ? trim(($periodePkl->presentasi_lokasi ?? 'Lokasi belum ditentukan')
                         .($periodePkl->catatan_presentasi ? ' · '.$periodePkl->catatan_presentasi : ''))
-                    : 'Sekolah belum menetapkan jadwal presentasi untuk periode ini.',
+                                       : 'Sekolah belum menetapkan jadwal presentasi untuk periode ini.',
             ],
             [
                 'title' => 'Rekap Nilai Akhir',
@@ -169,7 +169,7 @@ class LaporanController extends Controller
                 'status_label' => $nilaiFinalTersedia ? 'Selesai' : 'Menunggu',
                 'metric' => $nilaiFinalTersedia ? 'Nilai tersedia' : 'Menunggu rilis nilai',
                 'progress' => $nilaiFinalTersedia ? 100 : 0,
-                'description' => 'Rekap berdasarkan penilaian pada periode PKL ini.',
+                               'description' => 'Rekap berdasarkan penilaian pada periode PKL ini.',
             ],
         ];
         $overallProgress = (int) round(collect($statusCards)->sum('progress') / count($statusCards));

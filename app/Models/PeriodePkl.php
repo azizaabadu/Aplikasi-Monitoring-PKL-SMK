@@ -23,6 +23,8 @@ class PeriodePkl extends Model
         'buka_pengajuan',
         'maks_pilihan_mitra',
         'batas_hari_logbook_terlambat',
+        'batas_hari_tidak_isi',
+        'batas_hari_isi_mundur',
         'sekolah_id',
         'nilai_dirilis_at',
         'nilai_dirilis_oleh',
