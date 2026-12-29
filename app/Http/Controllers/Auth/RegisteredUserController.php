@@ -55,6 +55,8 @@ class RegisteredUserController extends Controller
         $username = Str::lower(trim($data['username']));
 
         if ($registrationCode === '' || !hash_equals($registrationCode, $data['registration_code'])) {
+
+        if ($registrationCode === '' || ! hash_equals($registrationCode, $data['registration_code'])) {
             return back()
                 ->withInput($request->except('password', 'password_confirmation', 'registration_code'))
                 ->withErrors(['registration_code' => 'Kode registrasi tidak cocok.']);

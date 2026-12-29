@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @php($selectedRole = old('peran', $user?->peran ?? 'siswa'))
-@php($selectedStudentIds = array_map('strval', old('siswa_ids', $linkedStudentIds)))
+@php($selectedStudentIds = array_map('strval', old('siswa_ids', $linkedStudentIds ?? [])))
 
 @section('title', $user ? 'Edit Akun - PKL.ID' : 'Tambah Akun - PKL.ID')
 
@@ -28,7 +28,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ $user ? route('admin.accounts.update', $user) : route('admin.accounts.store') }}" class="space-y-6 rounded-xl border border-slate-200 bg-white p-5 sm:p-7">
+        <form id="accountForm" data-initial-role="{{ $selectedRole }}" method="POST" action="{{ $user ? route('admin.accounts.update', $user) : route('admin.accounts.store') }}" class="space-y-6 rounded-xl border border-slate-200 bg-white p-5 sm:p-7">
             @csrf
             @if ($user)
                 @method('PATCH')
@@ -199,111 +199,122 @@
     </div>
 
     <script>
-        const roleSelector = document.getElementById('peran');
-        const rolePanels = document.querySelectorAll('[data-role-fields]');
+        (() => {
+            const accountForm = document.getElementById('accountForm');
+            const roleSelector = document.getElementById('peran');
+            const rolePanels = document.querySelectorAll('[data-role-fields]');
+            const fallbackRole = accountForm?.dataset.initialRole || 'siswa';
 
-        function updateRolePanels() {
-            const role = roleSelector?.value ?? @json($selectedRole);
+            function updateRolePanels() {
+                const role = roleSelector?.value || fallbackRole;
 
-            rolePanels.forEach((panel) => {
-                const visible = panel.dataset.roleFields.split(' ').includes(role);
-                panel.hidden = !visible;
-                panel.querySelectorAll('input, select, textarea').forEach((field) => {
-                    if (!field.dataset.originalName && field.name) {
-                        field.dataset.originalName = field.name;
-                    }
-                    if (!field.dataset.originalRequired && field.required) {
-                        field.dataset.originalRequired = 'true';
-                    }
-                    if (visible) {
-                        field.name = field.dataset.originalName;
-                        field.required = field.dataset.originalRequired === 'true';
-                    } else {
-                        field.removeAttribute('name');
-                        field.required = false;
-                    }
+                rolePanels.forEach((panel) => {
+                    const visible = (panel.dataset.roleFields || '').split(' ').includes(role);
+                    panel.hidden = !visible;
+                    panel.querySelectorAll('input, select, textarea').forEach((field) => {
+                        if (!field.dataset.originalName && field.name) {
+                            field.dataset.originalName = field.name;
+                        }
+                        if (!field.dataset.originalRequired && field.required) {
+                            field.dataset.originalRequired = 'true';
+                        }
+                        if (visible) {
+                            if (field.dataset.originalName) {
+                                field.name = field.dataset.originalName;
+                            }
+                            field.required = field.dataset.originalRequired === 'true';
+                        } else {
+                            field.removeAttribute('name');
+                            field.required = false;
+                        }
+                    });
                 });
-            });
-        }
-
-        roleSelector?.addEventListener('change', updateRolePanels);
-        updateRolePanels();
-
-        const waliStudentPicker = document.getElementById('wali-student-picker');
-        const waliStudentSearch = document.getElementById('wali-student-search');
-        const waliStudentPickerLabel = document.getElementById('wali-student-picker-label');
-        const waliStudentOptions = document.getElementById('wali-student-options');
-        const waliStudentSelected = document.getElementById('wali-student-selected');
-        const waliStudentNoResults = document.getElementById('wali-student-no-results');
-
-        function refreshWaliStudentPicker() {
-            if (!waliStudentPicker || !waliStudentOptions || !waliStudentSelected || !waliStudentPickerLabel) {
-                return;
             }
 
-            const options = [...waliStudentOptions.querySelectorAll('[data-student-option]')];
-            const selectedOptions = options.filter((option) => option.querySelector('input')?.checked);
-            waliStudentPickerLabel.textContent = selectedOptions.length === 0
-                ? 'Pilih siswa'
-                : `${selectedOptions.length} siswa dipilih`;
-            waliStudentSelected.replaceChildren();
+            roleSelector?.addEventListener('change', updateRolePanels);
+            updateRolePanels();
 
-            selectedOptions.forEach((option) => {
-                const checkbox = option.querySelector('input');
-                const studentName = option.querySelector('span span')?.textContent ?? 'Siswa';
-                const chip = document.createElement('span');
-                chip.className = 'inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-800';
+            const waliStudentPicker = document.getElementById('wali-student-picker');
+            const waliStudentSearch = document.getElementById('wali-student-search');
+            const waliStudentPickerLabel = document.getElementById('wali-student-picker-label');
+            const waliStudentOptions = document.getElementById('wali-student-options');
+            const waliStudentSelected = document.getElementById('wali-student-selected');
+            const waliStudentNoResults = document.getElementById('wali-student-no-results');
 
-                const name = document.createElement('span');
-                name.textContent = studentName;
-                chip.append(name);
+            function filterWaliStudentOptions() {
+                if (!waliStudentOptions || !waliStudentSearch || !waliStudentNoResults) {
+                    return;
+                }
 
-                const removeButton = document.createElement('button');
-                removeButton.type = 'button';
-                removeButton.className = 'rounded-full px-0.5 text-sky-700 hover:text-rose-700 focus:outline-none focus:ring-2 focus:ring-sky-600';
-                removeButton.setAttribute('aria-label', `Lepas pilihan ${studentName}`);
-                removeButton.textContent = '×';
-                removeButton.addEventListener('click', () => {
-                    checkbox.checked = false;
-                    refreshWaliStudentPicker();
+                const searchTerm = waliStudentSearch.value.trim().toLocaleLowerCase('id');
+                let visibleOptions = 0;
+
+                waliStudentOptions.querySelectorAll('[data-student-option]').forEach((option) => {
+                    const matches = (option.dataset.search || '').includes(searchTerm);
+                    option.hidden = !matches;
+                    visibleOptions += matches ? 1 : 0;
                 });
-                chip.append(removeButton);
-                waliStudentSelected.append(chip);
+
+                waliStudentNoResults.classList.toggle('hidden', visibleOptions > 0);
+            }
+
+            function refreshWaliStudentPicker() {
+                if (!waliStudentPicker || !waliStudentOptions || !waliStudentSelected || !waliStudentPickerLabel) {
+                    return;
+                }
+
+                const options = [...waliStudentOptions.querySelectorAll('[data-student-option]')];
+                const selectedOptions = options.filter((option) => option.querySelector('input')?.checked);
+                waliStudentPickerLabel.textContent = selectedOptions.length === 0
+                    ? 'Pilih siswa'
+                    : `${selectedOptions.length} siswa dipilih`;
+                waliStudentSelected.replaceChildren();
+
+                selectedOptions.forEach((option) => {
+                    const checkbox = option.querySelector('input');
+                    const studentName = option.querySelector('span span')?.textContent || 'Siswa';
+                    const chip = document.createElement('span');
+                    chip.className = 'inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-800';
+
+                    const name = document.createElement('span');
+                    name.textContent = studentName;
+                    chip.append(name);
+
+                    const removeButton = document.createElement('button');
+                    removeButton.type = 'button';
+                    removeButton.className = 'rounded-full px-0.5 text-sky-700 hover:text-rose-700 focus:outline-none focus:ring-2 focus:ring-sky-600';
+                    removeButton.setAttribute('aria-label', `Lepas pilihan ${studentName}`);
+                    removeButton.textContent = '×';
+                    removeButton.addEventListener('click', () => {
+                        if (checkbox) {
+                            checkbox.checked = false;
+                        }
+                        refreshWaliStudentPicker();
+                    });
+                    chip.append(removeButton);
+                    waliStudentSelected.append(chip);
+                });
+
+                if (waliStudentSearch) {
+                    filterWaliStudentOptions();
+                }
+            }
+
+            waliStudentOptions?.addEventListener('change', refreshWaliStudentPicker);
+            waliStudentSearch?.addEventListener('input', filterWaliStudentOptions);
+            waliStudentPicker?.addEventListener('toggle', () => {
+                if (waliStudentPicker.open) {
+                    waliStudentSearch?.focus();
+                }
             });
+            refreshWaliStudentPicker();
 
-            if (waliStudentSearch) {
-                filterWaliStudentOptions();
-            }
-        }
-
-        function filterWaliStudentOptions() {
-            if (!waliStudentOptions || !waliStudentSearch || !waliStudentNoResults) {
-                return;
-            }
-
-            const searchTerm = waliStudentSearch.value.trim().toLocaleLowerCase('id');
-            let visibleOptions = 0;
-
-            waliStudentOptions.querySelectorAll('[data-student-option]').forEach((option) => {
-                const matches = option.dataset.search.includes(searchTerm);
-                option.hidden = !matches;
-                visibleOptions += matches ? 1 : 0;
+            document.getElementById('generatePassword')?.addEventListener('click', () => {
+                const passwordInput = document.getElementById('password');
+                if (passwordInput && window.crypto?.randomUUID) {
+                    passwordInput.value = window.crypto.randomUUID().replaceAll('-', '');
+                }
             });
-
-            waliStudentNoResults.classList.toggle('hidden', visibleOptions > 0);
-        }
-
-        waliStudentOptions?.addEventListener('change', refreshWaliStudentPicker);
-        waliStudentSearch?.addEventListener('input', filterWaliStudentOptions);
-        waliStudentPicker?.addEventListener('toggle', () => {
-            if (waliStudentPicker.open) {
-                waliStudentSearch?.focus();
-            }
-        });
-        refreshWaliStudentPicker();
-
-        document.getElementById('generatePassword')?.addEventListener('click', () => {
-            document.getElementById('password').value = crypto.randomUUID().replaceAll('-', '');
-        });
+        })();
     </script>
 @endsection

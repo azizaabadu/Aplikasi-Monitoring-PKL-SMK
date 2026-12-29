@@ -4,6 +4,7 @@
 
 @section('content')
 <div class="space-y-4">
+  @include('shared.partials.attendance-alerts')
 
   <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
     <div class="space-y-4 lg:col-span-8">

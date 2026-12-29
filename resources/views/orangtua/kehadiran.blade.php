@@ -1,9 +1,18 @@
 @extends('layouts.orangtua')
 
-@section('title', 'Presensi & Kehadiran Ananda - Portal Orang Tua')
+@section('title', 'Presensi & Kehadiran Anak - Portal Orang Tua')
 
 @section('content')
 <div class="space-y-4">
+    @if (($childOptions ?? collect())->count() > 1)
+        <nav aria-label="Pilih anak" class="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+            <span class="px-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">Pilih anak</span>
+            <a href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $selectedMonth, 'periode_id' => request()->query('periode_id')])) }}" @if ($selectedChildId === null) aria-current="page" @endif class="rounded-full border px-3.5 py-2 text-xs font-bold {{ $selectedChildId === null ? 'border-sky-700 bg-sky-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">Semua anak</a>
+            @foreach ($childOptions as $childOption)
+                <a href="{{ route('orangtua.kehadiran', array_filter(['siswa_id' => $childOption['id'], 'bulan' => $selectedMonth, 'periode_id' => request()->query('periode_id')])) }}" @if ($selectedChildId === $childOption['id']) aria-current="page" @endif class="rounded-full border px-3.5 py-2 text-xs font-bold {{ $selectedChildId === $childOption['id'] ? 'border-sky-700 bg-sky-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">{{ $childOption['nama'] }}</a>
+            @endforeach
+        </nav>
+    @endif
     @forelse ($anakAnak as $anak)
         @php
             $siswa = $anak['student'];
@@ -66,7 +75,7 @@
                 @if ($todayCheckin)
                     <p class="mt-1 text-xs text-slate-700">
                         {{ $todayCheckin->jam_masuk ? 'Dicatat pukul '.substr($todayCheckin->jam_masuk, 0, 5) : 'Waktu masuk tidak tercatat' }}
-                        · Kondisi: {{ $todayCheckin->kondisi ? ucfirst(str_replace('_', ' ', $todayCheckin->kondisi)) : 'Tidak dilaporkan' }}
+                        · Kondisi: @include('shared.partials.attendance-condition', ['attendance' => $todayCheckin])
                     </p>
                 @else
                     <p class="mt-1 text-xs text-slate-600">Tidak ada catatan presensi hari ini dalam periode yang dipilih.</p>
@@ -83,12 +92,13 @@
                     </div>
                     <span class="text-xs font-semibold text-slate-500">{{ $anak['month_label'] }}</span>
                 </div>
-                <div class="mt-4 max-w-full overflow-x-auto">
-                    <table class="w-full min-w-[32rem] text-left text-xs">
+                <div class="mt-4 overflow-x-auto">
+                    <table class="w-full min-w-[44rem] text-left text-xs">
                         <thead class="bg-slate-50 text-[10px] font-bold uppercase tracking-wide text-slate-500">
                             <tr>
                                 <th class="px-3 py-3">Tanggal</th>
                                 <th class="px-3 py-3">Jam masuk</th>
+                                <th class="px-3 py-3">Ketepatan jam</th>
                                 <th class="px-3 py-3">Status</th>
                                 <th class="px-3 py-3">Kondisi</th>
                             </tr>
@@ -106,12 +116,13 @@
                                 <tr>
                                     <td class="px-3 py-3 font-semibold text-slate-900">{{ $attendance->tanggal->translatedFormat('l, d M Y') }}</td>
                                     <td class="px-3 py-3 text-slate-700">{{ $attendance->jam_masuk ? substr($attendance->jam_masuk, 0, 5) : '—' }}</td>
+                                    <td class="px-3 py-3">@include('shared.partials.attendance-timeliness', ['attendance' => $attendance, 'placements' => $anak['student']->penempatans])</td>
                                     <td class="px-3 py-3"><span class="rounded-full px-2.5 py-1 text-[10px] font-bold {{ $statusClass }}">{{ $attendance->status }}</span></td>
-                                    <td class="px-3 py-3 text-slate-700">{{ $attendance->kondisi ? ucfirst(str_replace('_', ' ', $attendance->kondisi)) : '—' }}</td>
+                                    <td class="px-3 py-3 text-slate-700">@include('shared.partials.attendance-condition', ['attendance' => $attendance])</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="px-3 py-8 text-center text-slate-500">Belum ada catatan presensi untuk bulan ini.</td>
+                                    <td colspan="5" class="px-3 py-8 text-center text-slate-500">Belum ada catatan presensi untuk bulan ini.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -127,12 +138,12 @@
                     </div>
                     <nav aria-label="Navigasi bulan kehadiran" class="flex gap-2">
                         @if ($previousMonth)
-                            <a aria-label="Bulan sebelumnya" href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $previousMonth, 'periode_id' => request()->query('periode_id')])) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-50">
+                            <a aria-label="Bulan sebelumnya" href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $previousMonth, 'periode_id' => request()->query('periode_id'), 'siswa_id' => request()->query('siswa_id')])) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-50">
                                 <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
                             </a>
                         @endif
                         @if ($nextMonth)
-                            <a aria-label="Bulan berikutnya" href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $nextMonth, 'periode_id' => request()->query('periode_id')])) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-50">
+                            <a aria-label="Bulan berikutnya" href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $nextMonth, 'periode_id' => request()->query('periode_id'), 'siswa_id' => request()->query('siswa_id')])) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-50">
                                 <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
                             </a>
                         @endif
@@ -141,6 +152,9 @@
                 <form action="{{ route('orangtua.kehadiran') }}" method="GET" class="mt-3 flex flex-wrap items-end gap-2">
                     @if (request()->query->has('periode_id'))
                         <input type="hidden" name="periode_id" value="{{ request()->query('periode_id') }}">
+                    @endif
+                    @if (request()->query->has('siswa_id'))
+                        <input type="hidden" name="siswa_id" value="{{ request()->query('siswa_id') }}">
                     @endif
                     <div class="min-w-0 flex-1">
                         <label for="attendance-month-{{ $siswa->id }}" class="mb-1 block text-[11px] font-semibold text-slate-600">Pilih bulan dan tahun</label>
@@ -177,7 +191,7 @@
                             @endphp
                             @if ($dayInfo['is_available'])
                                 <a
-                                    href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $selectedMonth, 'tanggal' => $dayInfo['date'], 'periode_id' => request()->query('periode_id')])) }}"
+                                    href="{{ route('orangtua.kehadiran', array_filter(['bulan' => $selectedMonth, 'tanggal' => $dayInfo['date'], 'periode_id' => request()->query('periode_id'), 'siswa_id' => request()->query('siswa_id')])) }}"
                                     aria-label="{{ $dayInfo['date'] }}: {{ $dayInfo['status_label'] }}"
                                     @if ($dayInfo['is_selected']) aria-current="date" @endif
                                     title="{{ $dayInfo['status_label'] }}"
@@ -202,7 +216,7 @@
                             <p class="mt-2 text-xs font-bold text-slate-900">Status: {{ $anak['selected_day_attendance']->status }}</p>
                             <p class="mt-1 text-xs text-slate-700">
                                 Jam masuk: {{ $anak['selected_day_attendance']->jam_masuk ? substr($anak['selected_day_attendance']->jam_masuk, 0, 5) : 'Tidak tercatat' }}
-                                · Kondisi: {{ $anak['selected_day_attendance']->kondisi ? ucfirst(str_replace('_', ' ', $anak['selected_day_attendance']->kondisi)) : 'Tidak dilaporkan' }}
+                                · Kondisi: @include('shared.partials.attendance-condition', ['attendance' => $anak['selected_day_attendance']])
                             </p>
                         @else
                             @if ($anak['selected_date_is_workday'])
@@ -214,7 +228,7 @@
                                     <p class="mt-2 text-xs leading-relaxed text-slate-700">Belum ada check-in tercatat pada jadwal hari kerja ini. Status ini belum otomatis ditetapkan sebagai Alfa.</p>
                                 @endif
                             @elseif ($anak['penempatan_aktif'])
-                                <p class="mt-2 text-xs leading-relaxed text-slate-700">Tanggal ini bukan jadwal masuk PKL ananda.</p>
+                                <p class="mt-2 text-xs leading-relaxed text-slate-700">Tanggal ini bukan jadwal masuk PKL anak.</p>
                             @else
                                 <p class="mt-2 text-xs leading-relaxed text-slate-700">Belum ada catatan presensi atau penempatan PKL yang disetujui untuk tanggal ini.</p>
                             @endif
@@ -227,7 +241,7 @@
         </div>
     @empty
         <section class="rounded-2xl border border-amber-200 bg-amber-50 p-8 text-center">
-            <h1 class="text-base font-extrabold text-slate-950">Data ananda belum terhubung</h1>
+            <h1 class="text-base font-extrabold text-slate-950">Data anak belum terhubung</h1>
             <p class="mt-2 text-xs text-slate-700">Hubungi administrator sekolah agar akun orang tua dihubungkan dengan profil siswa.</p>
         </section>
     @endforelse

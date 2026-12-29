@@ -29,9 +29,40 @@
         </form>
 
         <aside class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div><h2 class="text-sm font-black text-slate-900">Format kolom</h2><p class="mt-1 text-xs text-slate-600">Baris pertama harus berisi nama kolom. Kolom wajib: <strong>nis, nama, kelas, jurusan</strong>. Asal sekolah, alamat, dan kontak boleh dikosongkan.</p></div>
-            <a href="{{ route('admin.impor-siswa.template') }}" class="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100"><i class="fa-solid fa-file-excel"></i> Unduh template Excel/CSV</a>
-            <p class="rounded-lg bg-sky-50 p-3 text-[11px] leading-relaxed text-sky-900">Format kolom NIS sebagai teks agar nol di depan tidak hilang. Data impor hanya membuat profil siswa. Penempatan DUDI dan guru pembimbing diatur setelahnya melalui fitur Manajemen Siswa &amp; Penempatan.</p>
+            <div>
+                <h2 class="text-sm font-black text-slate-900">Format kolom template</h2>
+                <p class="mt-1 text-xs text-slate-600">Isi mulai dari baris kedua. Jangan mengubah urutan atau nama header pada baris pertama.</p>
+            </div>
+            <div class="overflow-hidden rounded-xl border border-slate-200">
+                <table class="w-full text-left text-[11px]">
+                    <thead class="bg-slate-50 text-slate-600">
+                        <tr>
+                            <th class="px-3 py-2 font-bold">Kolom</th>
+                            <th class="px-3 py-2 font-bold">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                        @foreach ([
+                            ['nis', 'Wajib'],
+                            ['nama', 'Wajib'],
+                            ['kelas', 'Wajib'],
+                            ['jurusan', 'Wajib'],
+                            ['asal_sekolah', 'Opsional'],
+                            ['alamat', 'Opsional'],
+                            ['kontak', 'Opsional'],
+                        ] as [$column, $status])
+                            <tr>
+                                <td class="px-3 py-2 font-mono">{{ $column }}</td>
+                                <td class="px-3 py-2">
+                                    <span class="{{ $status === 'Wajib' ? 'text-rose-700' : 'text-slate-500' }}">{{ $status }}</span>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <a href="{{ route('admin.impor-siswa.template') }}" class="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100"><i class="fa-solid fa-file-excel"></i> Unduh Template Excel</a>
+            <p class="rounded-lg bg-sky-50 p-3 text-[11px] leading-relaxed text-sky-900">Setel kolom NIS sebagai teks agar angka nol di depan tidak hilang. Jika data dengan NIS yang sama sudah terhubung ke akun siswa, file tidak akan disimpan.</p>
         </aside>
     </section>
     <a href="{{ route('admin.manajemen-siswa') }}" class="inline-flex text-xs font-bold text-sky-700 hover:underline">← Kembali ke manajemen penempatan</a>

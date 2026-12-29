@@ -3,12 +3,15 @@
 namespace App\Providers;
 
 use App\Models\Absensi;
+use App\Models\AbsensiPeringatan;
 use App\Models\DudiSekolah;
 use App\Models\Jurnal;
+use App\Models\ParentMessage;
 use App\Models\Pemberitahuan;
 use App\Models\Penempatan;
 use App\Models\PeriodePkl;
 use App\Support\ActivityNotificationFeed;
+use App\Support\AttendanceAlertService;
 use App\Support\ParentNotificationFeed;
 use App\Support\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -56,10 +59,22 @@ class AppServiceProvider extends ServiceProvider
         ], function (ViewInstance $view): void {
             $user = Auth::user();
             $unreadCount = 0;
+            $unreadParentMessageCount = 0;
             $dudiNavigationCounts = [];
             $dashboardNavigationCounts = [];
 
             if ($user !== null) {
+                if (in_array($user->peran, ['orang_tua', 'guru', 'pembimbing_dudi'], true)) {
+                    $unreadParentMessageCount = ParentMessage::query()
+                        ->whereHas('conversation', fn ($query) => $query->where('peran_penerima', 'dudi'))
+                        ->whereNull('dibaca_pada')
+                        ->where('pengirim_id', '!=', $user->id)
+                        ->whereHas('conversation', fn ($query) => $query
+                            ->where('orang_tua_id', $user->id)
+                            ->orWhere('penerima_id', $user->id))
+                        ->count();
+                }
+
                 $activityNotificationFeed = app(ActivityNotificationFeed::class);
                 $parentNotificationFeed = app(ParentNotificationFeed::class);
                 $activityNotifications = $activityNotificationFeed->forUser($user);
@@ -121,6 +136,10 @@ class AppServiceProvider extends ServiceProvider
                 }
 
                 $unreadCount += $activityNotificationFeed->unreadCount($user, $activityNotifications);
+                $unreadCount += AbsensiPeringatan::query()
+                    ->where('user_id', $user->id)
+                    ->whereNull('read_at')
+                    ->count();
 
                 if ($user->peran === 'pembimbing_dudi') {
                     $dudi = $user->dudiProfiles()->where('dudis.aktif', true)->first();
@@ -200,6 +219,7 @@ class AppServiceProvider extends ServiceProvider
             }
 
             $view->with('jumlahPemberitahuanBelumDibaca', $unreadCount);
+            $view->with('unreadParentMessageCount', $unreadParentMessageCount);
             $view->with('dudiNavigationCounts', $dudiNavigationCounts);
             $view->with('dashboardNavigationCounts', $dashboardNavigationCounts);
             $view->with('sekolahAktif', $user?->peran === 'pembimbing_dudi' ? null : $user?->sekolah);
@@ -217,6 +237,19 @@ class AppServiceProvider extends ServiceProvider
             $view->with('siswa', $siswa);
             $view->with('penempatan', $penempatan);
             $view->with('sekolahAktif', $user?->peran === 'pembimbing_dudi' ? null : $user?->sekolah);
+        });
+
+        View::composer([
+            'siswa.dashboard',
+            'orangtua.dashboard',
+            'guru.dashboard',
+        ], function (ViewInstance $view): void {
+            $user = Auth::user();
+            $attendanceWarnings = $user !== null
+                ? app(AttendanceAlertService::class)->warningsFor($user)
+                : collect();
+
+            $view->with('attendanceWarnings', $attendanceWarnings);
         });
     }
 }

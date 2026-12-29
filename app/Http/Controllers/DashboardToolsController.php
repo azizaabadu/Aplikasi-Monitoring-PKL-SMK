@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Absensi;
+use App\Models\AbsensiPeringatan;
 use App\Models\DudiFeedback;
 use App\Models\Jurnal;
 use App\Models\OrangTua;
@@ -11,6 +12,7 @@ use App\Models\Penempatan;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Support\ActivityNotificationFeed;
+use App\Support\AttendanceAlertService;
 use App\Support\ParentNotificationFeed;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -123,9 +125,14 @@ class DashboardToolsController extends Controller
         ]);
     }
 
-    public function notifications(Request $request, ParentNotificationFeed $parentNotificationFeed, ActivityNotificationFeed $activityNotificationFeed): View
-    {
+    public function notifications(
+        Request $request,
+        ParentNotificationFeed $parentNotificationFeed,
+        ActivityNotificationFeed $activityNotificationFeed,
+        AttendanceAlertService $attendanceAlertService
+    ): View {
         $user = $request->user();
+        $attendanceAlertService->evaluateForUser($user);
         $notifications = collect();
         $targetRole = $user->peran;
         $announcementQuery = Pemberitahuan::query()
@@ -219,6 +226,36 @@ class DashboardToolsController extends Controller
                     'time' => $alert->updated_at,
                 ]);
             }
+        }
+
+        $attendanceWarnings = AbsensiPeringatan::query()
+            ->where('user_id', $user->id)
+            ->with('siswa:id,nama')
+            ->latest()
+            ->take(20)
+            ->get();
+
+        if ($attendanceWarnings->isNotEmpty()) {
+            AbsensiPeringatan::query()
+                ->whereIn('id', $attendanceWarnings->modelKeys())
+                ->whereNull('read_at')
+                ->update(['read_at' => now()]);
+        }
+
+        foreach ($attendanceWarnings as $warning) {
+            $notifications->push([
+                'id' => 'attendance-alert-'.$warning->id,
+                'title' => $warning->judul,
+                'detail' => $warning->pesan,
+                'url' => match ($user->peran) {
+                    'siswa' => route('siswa.checkin'),
+                    'orang_tua' => route('orangtua.kehadiran'),
+                    'guru' => route('guru.presensi'),
+                    default => route('dashboard'),
+                },
+                'time' => $warning->created_at,
+                'severity' => $warning->tingkat,
+            ]);
         }
 
         $activityNotifications = $activityNotificationFeed->forUser($user);
