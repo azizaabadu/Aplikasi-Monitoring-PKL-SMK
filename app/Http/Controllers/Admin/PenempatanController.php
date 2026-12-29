@@ -8,6 +8,7 @@ use App\Models\DudiKuota;
 use App\Models\DudiSekolah;
 use App\Models\Guru;
 use App\Models\Penempatan;
+use App\Models\PenempatanHistory;
 use App\Models\PeriodePkl;
 use App\Models\Siswa;
 use App\Support\TenantContext;
@@ -241,7 +242,14 @@ class PenempatanController extends Controller
             }
 
             foreach ($siswas as $siswa) {
-                Penempatan::query()->updateOrCreate(
+                $existingPenempatan = Penempatan::query()
+                    ->where('sekolah_id', app(TenantContext::class)->sekolahId())
+                    ->where('siswa_id', $siswa->id)
+                    ->where('periode_pkl_id', $periode->id)
+                    ->first();
+                $dudiSebelumId = $existingPenempatan?->dudi_id;
+                $statusSebelum = $existingPenempatan?->status;
+                $penempatan = Penempatan::query()->updateOrCreate(
                     [
                         'sekolah_id' => app(TenantContext::class)->sekolahId(),
                         'siswa_id' => $siswa->id,
@@ -255,12 +263,24 @@ class PenempatanController extends Controller
                         'dudi_dikonfirmasi_pada' => null,
                         'catatan_penolakan' => null,
                         'alasan_perubahan' => $data['alasan'],
-                    ],
-                );
+                    ]);
+                $siswa->dudi_id = null;
+                $siswa->save();
+
+                PenempatanHistory::query()->create([
+                    'penempatan_id' => $penempatan->id,
+                    'user_id' => $request->user()->id,
+                    'aksi' => $dudiSebelumId === null ? 'ditetapkan' : 'diubah',
+                    'dudi_sebelum_id' => $dudiSebelumId,
+                    'dudi_sesudah_id' => $dudi->id,
+                    'status_sebelum' => $statusSebelum,
+                    'status_sesudah' => 'menunggu_dudi',
+                    'alasan' => $data['alasan'],
+                ]);
             }
         });
 
-        return to_route('admin.manajemen-siswa')->with('status', 'Perubahan DUDI diajukan untuk persetujuan kepala sekolah. Alasan perubahan tersimpan pada catatan penempatan.');
+        return to_route('admin.manajemen-siswa')->with('status', 'Perubahan DUDI diajukan untuk konfirmasi mitra sebelum persetujuan Kepala Sekolah. Alasan perubahan tersimpan pada catatan penempatan.');
     }
 
     private function supportsMajor(Dudi $dudi, ?string $major): bool

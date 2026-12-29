@@ -1,9 +1,11 @@
 @extends('layouts.orangtua')
 
-@section('title', 'Ringkasan Magang Ananda - Portal Orang Tua')
+@section('title', 'Ringkasan Magang Anak - Portal Orang Tua')
 
 @section('content')
 <div class="mx-auto w-full max-w-7xl space-y-4 text-xs">
+    @include('shared.partials.attendance-alerts')
+
     @forelse ($anakAnak as $anak)
         @php
             $siswa = $anak['student'];
@@ -16,34 +18,45 @@
             $namaHariMagang = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'];
         @endphp
 
-        <!-- Header / Pemanis (Minimalis tanpa border card) -->
-        <div class="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h1 class="text-base font-extrabold text-slate-900 sm:text-lg">
-                    Halo, {{ $namaOrangTua }}! 👋 <span class="font-normal text-slate-600">Memantau aktivitas magang <span class="font-semibold text-slate-800">{{ $siswa->nama }}</span></span>
-                </h1>
-                <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-                    <span class="inline-flex items-center gap-1 font-medium text-slate-700">
-                        <i class="fa-solid fa-school text-sky-600" aria-hidden="true"></i> {{ $siswa->kelas }} {{ $siswa->jurusan }}
+        <!-- Header / Pemanis (Diberi aksen background tipis & border bawah agar tidak terlalu polos) -->
+        <div class="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-r from-slate-50 via-white to-sky-50/40 p-4 sm:p-5 shadow-sm">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-start gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700 shadow-sm" aria-hidden="true">
+                        <i class="fa-solid fa-graduation-cap text-sm"></i>
                     </span>
-                    <span>·</span>
-                    <span class="inline-flex items-center gap-1 font-medium text-slate-700">
-                        <i class="fa-solid fa-building text-sky-600" aria-hidden="true"></i> {{ $dudi?->nama_dudi ?? 'Belum ada mitra' }}
-                    </span>
-                    @if ($penempatan?->periodePkl)
-                        <span>·</span>
-                        <span class="text-slate-500">
-                            Masa magang: {{ $penempatan->periodePkl->tanggal_mulai->translatedFormat('d M Y') }} – {{ $penempatan->periodePkl->tanggal_selesai->translatedFormat('d M Y') }}
-                        </span>
-                    @endif
-                    @if ($penempatan)
-                        <span>·</span>
-                        <span class="text-slate-500">
-                            Hari kerja: {{ implode(', ', array_map(fn (int $hari): string => $namaHariMagang[$hari] ?? (string) $hari, $penempatan->hari_kerja ?? [1, 2, 3, 4, 5])) }}
-                        </span>
-                        <span>·</span>
-                        <span class="text-slate-500">Hari kerja: {{ collect($penempatan->hari_kerja ?? [1, 2, 3, 4, 5])->map(fn ($hari) => $namaHariMagang[$hari] ?? null)->filter()->implode(', ') }}</span>
-                    @endif
+                    <div>
+                        <h1 class="text-base font-extrabold text-slate-900 sm:text-lg">
+                            Halo, {{ $namaOrangTua }}! 👋 <span class="font-normal text-slate-600">Memantau aktivitas magang <span class="font-semibold text-slate-900">{{ $siswa->nama }}</span></span>
+                        </h1>
+                        <div class="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+                            <span class="inline-flex items-center gap-1.5 rounded-md bg-white px-2 py-1 font-medium border border-slate-200 shadow-2xs text-slate-700">
+                                <i class="fa-solid fa-school text-sky-600" aria-hidden="true"></i> {{ $siswa->kelas }} {{ $siswa->jurusan }}
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 rounded-md bg-white px-2 py-1 font-medium border border-slate-200 shadow-2xs text-slate-700">
+                                <i class="fa-solid fa-building text-sky-600" aria-hidden="true"></i> {{ $dudi?->nama_dudi ?? 'Belum ada mitra' }}
+                            </span>
+                            @if ($penempatan?->periodePkl)
+                                <span class="inline-flex items-center gap-1.5 rounded-md bg-white px-2 py-1 font-medium border border-slate-200 shadow-2xs text-slate-600">
+                                    <i class="fa-regular fa-clock text-sky-600" aria-hidden="true"></i> Masa magang: {{ $penempatan->periodePkl->tanggal_mulai->translatedFormat('d M Y') }} – {{ $penempatan->periodePkl->tanggal_selesai->translatedFormat('d M Y') }}
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 rounded-md bg-white px-2 py-1 font-medium border border-slate-200 shadow-2xs text-slate-600">
+                                    <i class="fa-regular fa-calendar text-sky-600" aria-hidden="true"></i> Hari kerja: {{ collect($anak['hari_kerja'])->map(fn ($hari) => $namaHariMagang[$hari] ?? null)->filter()->join(', ') ?: 'Belum ditetapkan' }}
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2 sm:pt-0">
+                    <a href="{{ route('orangtua.anak', $siswa) }}" class="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800 shadow-sm transition hover:bg-sky-100">
+                        <i class="fa-solid fa-id-card text-sky-600" aria-hidden="true"></i> Profil Anak
+                    </a>
+                    <a href="{{ route('orangtua.kehadiran') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                        <i class="fa-regular fa-calendar-check text-sky-600" aria-hidden="true"></i> Presensi
+                    </a>
+                    <a href="{{ route('orangtua.logbook') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                        <i class="fa-solid fa-book-open text-sky-600" aria-hidden="true"></i> Logbook
+                    </a>
                 </div>
             </div>
         </div>
@@ -61,7 +74,7 @@
                     </h2>
                     <p class="mt-1 text-xs text-slate-700">
                         @if ($todayCheckin)
-                            Dicatat pukul {{ $todayCheckin->jam_masuk ? substr($todayCheckin->jam_masuk, 0, 5).' WIB' : '—' }} · Kondisi: {{ ucfirst(str_replace('_', ' ', $todayCheckin->kondisi ?? 'belum dilaporkan')) }}
+                            Dicatat pukul {{ $todayCheckin->jam_masuk ? substr($todayCheckin->jam_masuk, 0, 5).' WIB' : '—' }} · Kondisi: @include('shared.partials.attendance-condition', ['attendance' => $todayCheckin])
                         @else
                             Belum ada catatan presensi hari ini pada periode terpilih.
                         @endif
@@ -133,11 +146,42 @@
                 <div class="rounded-xl bg-slate-50 p-4">
                     <p class="text-sm font-semibold text-slate-700">Guru pembimbing</p>
                     <p class="mt-1 text-sm font-bold text-slate-950">{{ $guru?->name ?? 'Belum ditetapkan' }}</p>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        @if ($anak['teacher_contact_actions']['telephone'])
+                            <a href="{{ $anak['teacher_contact_actions']['telephone'] }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-100">
+                                <i class="fa-solid fa-phone text-sky-700" aria-hidden="true"></i> Telepon
+                            </a>
+                        @endif
+                        @if ($anak['teacher_contact_actions']['whatsapp'])
+                            <a href="{{ $anak['teacher_contact_actions']['whatsapp'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-100">
+                                <i class="fa-brands fa-whatsapp text-emerald-700" aria-hidden="true"></i> WhatsApp
+                            </a>
+                        @endif
+                        @if ($anak['teacher_can_receive_messages'])
+                        @endif
+                    </div>
                 </div>
                 <div class="rounded-xl bg-slate-50 p-4">
                     <p class="text-sm font-semibold text-slate-700">Pembimbing tempat magang</p>
                     <p class="mt-1 text-sm font-bold text-slate-950">{{ $mentor?->name ?? $dudi?->pimpinan ?? 'Belum ditetapkan' }}</p>
                     <p class="text-sm text-slate-700">{{ $dudi?->nama_dudi ?? 'Mitra belum ditetapkan' }}</p>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        @if ($anak['dudi_contact_actions']['telephone'])
+                            <a href="{{ $anak['dudi_contact_actions']['telephone'] }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-100">
+                                <i class="fa-solid fa-phone text-sky-700" aria-hidden="true"></i> Telepon
+                            </a>
+                        @endif
+                        @if ($anak['dudi_contact_actions']['whatsapp'])
+                            <a href="{{ $anak['dudi_contact_actions']['whatsapp'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-100">
+                                <i class="fa-brands fa-whatsapp text-emerald-700" aria-hidden="true"></i> WhatsApp
+                            </a>
+                        @endif
+                        @if ($anak['dudi_can_receive_messages'])
+                            <a href="{{ route('orangtua.pesan.create', ['siswa' => $siswa, 'recipientRole' => 'dudi']) }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-100">
+                                <i class="fa-regular fa-comment-dots text-sky-700" aria-hidden="true"></i> Kirim pesan
+                            </a>
+                        @endif
+                    </div>
                 </div>
             </div>
             <a href="{{ route('orangtua.mitra') }}" class="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-slate-300 px-4 py-3 text-sm font-bold text-slate-900 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">
@@ -174,7 +218,7 @@
             <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-amber-700" aria-hidden="true">
                 <i class="fa-solid fa-user-group text-lg"></i>
             </span>
-            <h1 class="mt-4 text-base font-extrabold text-slate-950">Data ananda belum terhubung</h1>
+            <h1 class="mt-4 text-base font-extrabold text-slate-950">Data anak belum terhubung</h1>
             <p class="mt-2 text-xs leading-relaxed text-slate-700">Silakan hubungi Tata Usaha atau administrator PKL sekolah agar akun Bapak/Ibu dihubungkan dengan data siswa.</p>
         </section>
     @endforelse

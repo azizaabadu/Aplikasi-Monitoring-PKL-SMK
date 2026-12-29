@@ -1,13 +1,12 @@
 @extends('layouts.guru')
 
-
-@section('title', 'Data Siswa & DUDI - PKL.ID')
+@section('title', 'Siswa Bimbingan & Mitra - PKL.ID')
 
 @section('content')
 <div class="space-y-5">
     <header>
-        <h1 class="text-xl font-black text-slate-900">Data Siswa &amp; DUDI</h1>
-        <p class="mt-1 text-xs text-slate-500">Lihat daftar siswa bimbingan dan mitra tempat mereka melaksanakan PKL.</p>
+        <h1 class="text-xl font-black text-slate-900">Siswa Bimbingan dan Mitra</h1>
+        <p class="mt-1 text-xs text-slate-500">Lihat siswa yang Anda bimbing, mitra penempatan, dan kontak DUDI.</p>
     </header>
 
     @if (session('status'))

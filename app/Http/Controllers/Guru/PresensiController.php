@@ -30,6 +30,13 @@ class PresensiController extends Controller
                     ->limit(1)
                     ->with('dudi:id,nama_dudi'),
                 'absensis' => fn ($query) => $query->whereDate('tanggal', today()),
+                'penempatans' => fn ($query) => $query
+                    ->where('status', 'disetujui')
+                    ->whereHas('periodePkl', fn ($periodQuery) => $periodQuery
+                        ->where('status', 'berjalan')
+                        ->whereDate('tanggal_mulai', '<=', today())
+                        ->whereDate('tanggal_selesai', '>=', today()))
+                    ->with('periodePkl'),
             ])
             ->orderBy('nama')
             ->paginate(9, ['*'], 'presensi_page')

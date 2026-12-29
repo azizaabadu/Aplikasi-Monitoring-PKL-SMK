@@ -15,6 +15,7 @@ class Absensi extends Model
 
     protected $casts = [
         'tanggal' => 'date',
+        'ada_kendala' => 'boolean',
     ];
 
     public function siswa(): BelongsTo

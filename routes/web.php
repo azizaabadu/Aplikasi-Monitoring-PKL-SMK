@@ -27,11 +27,13 @@ use App\Http\Controllers\Guru\LaporanController as GuruLaporanController;
 use App\Http\Controllers\Guru\PresensiController as GuruPresensiController;
 use App\Http\Controllers\Kepsek\DashboardController as KepsekDashboardController;
 use App\Http\Controllers\OrangTua\DashboardController as OrangTuaDashboardController;
+use App\Http\Controllers\ParentConversationController;
 use App\Http\Controllers\SertifikatDudiController;
 use App\Http\Controllers\Siswa\CheckinController as SiswaCheckinController;
 use App\Http\Controllers\Siswa\DashboardController as SiswaDashboardController;
 use App\Http\Controllers\Siswa\LaporanController as SiswaLaporanController;
 use App\Http\Controllers\Siswa\LogbookController as SiswaLogbookController;
+use App\Http\Middleware\EvaluateAttendanceAlerts;
 use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SetCurrentAcademicYear;
 use Illuminate\Http\Request;
@@ -123,6 +125,7 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::post('/rekapitulasi-nilai/{periodePkl}/rilis', [PenilaianRekapController::class, 'release'])->name('rekapitulasi-nilai.release');
         Route::patch('/rekapitulasi-nilai/penempatan/{penempatan}/buka', [PenilaianRekapController::class, 'reopen'])->name('rekapitulasi-nilai.reopen');
         Route::get('/laporan/nilai.csv', [AdminExportController::class, 'grades'])->name('laporan.nilai');
+        Route::redirect('/pengaturan-akun', '/admin/accounts')->name('pengaturan-akun');
         Route::get('/informasi-sekolah', function (Request $request): View {
             return view('admin.informasi-sekolah', [
                 'user' => $request->user(),
@@ -158,7 +161,9 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
 
     // RUTE LENGKAP DASHBOARD & MENU GURU PEMBIMBING (PRD L4, N3, N4)
     Route::prefix('guru')->name('guru.')->middleware('role:guru')->group(function (): void {
-        Route::get('/dashboard', [GuruDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard', [GuruDashboardController::class, 'index'])
+            ->middleware(EvaluateAttendanceAlerts::class)
+            ->name('dashboard');
         Route::get('/presensi', [GuruPresensiController::class, 'index'])->name('presensi');
         Route::post('/presensi', [GuruPresensiController::class, 'store'])->name('presensi.store');
         Route::get('/logbook', [GuruDashboardController::class, 'logbook'])->name('logbook');
@@ -186,6 +191,7 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::post('/sertifikat', [SertifikatDudiController::class, 'store'])->name('sertifikat.store');
         Route::get('/dashboard', [DudiDashboardController::class, 'dashboard'])->name('dashboard');
         Route::get('/penempatan', [DudiDashboardController::class, 'penempatan'])->name('penempatan');
+        Route::get('/penempatan/{penempatan}/proses', [DudiDashboardController::class, 'processPlacement'])->name('penempatan.process');
         Route::post('/penempatan/{penempatan}/terima', [DudiDashboardController::class, 'acceptPlacement'])->name('penempatan.accept');
         Route::post('/penempatan/{penempatan}/tolak', [DudiDashboardController::class, 'rejectPlacement'])->name('penempatan.reject');
         Route::get('/logbook', [DudiDashboardController::class, 'logbook'])->name('logbook');
@@ -203,14 +209,22 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::get('/pengaturan', [DudiDashboardController::class, 'pengaturan'])->name('pengaturan');
         Route::put('/pengaturan', [DudiDashboardController::class, 'updatePengaturan'])->name('pengaturan.update');
         Route::put('/pengaturan/lokasi-kantor', [DudiDashboardController::class, 'updateOfficeLocation'])->name('pengaturan.lokasi');
+        Route::get('/pesan', [ParentConversationController::class, 'index'])->name('pesan.index');
+        Route::get('/pesan/{conversation}', [ParentConversationController::class, 'show'])->name('pesan.show');
+        Route::post('/pesan/{conversation}/balas', [ParentConversationController::class, 'reply'])
+            ->middleware('throttle:10,1')
+            ->name('pesan.reply');
         Route::put('/pengaturan/password', [DudiDashboardController::class, 'updatePassword'])->name('pengaturan.password');
     });
 
     // RUTE DASHBOARD SISWA
     Route::prefix('siswa')->name('siswa.')->middleware('role:siswa')->group(function (): void {
-        Route::get('/dashboard', SiswaDashboardController::class)->name('dashboard');
+        Route::get('/dashboard', SiswaDashboardController::class)
+            ->middleware(EvaluateAttendanceAlerts::class)
+            ->name('dashboard');
         Route::get('/checkin', [SiswaCheckinController::class, 'index'])->name('checkin');
         Route::post('/checkin', [SiswaCheckinController::class, 'store'])->name('checkin.store');
+        Route::post('/checkin/pulang', [SiswaCheckinController::class, 'checkout'])->name('checkin.checkout');
         Route::get('/checkin/{absensi}/foto', [SiswaCheckinController::class, 'foto'])->name('checkin.foto');
         Route::get('/logbook', [SiswaLogbookController::class, 'index'])->name('logbook');
         Route::post('/logbook', [SiswaLogbookController::class, 'store'])->name('logbook.store');
@@ -229,13 +243,25 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
 
     // RUTE DASHBOARD ORANG TUA
     Route::prefix('orangtua')->name('orangtua.')->middleware('role:orang_tua')->group(function (): void {
-        Route::get('/dashboard', [OrangTuaDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard', [OrangTuaDashboardController::class, 'index'])
+            ->middleware(EvaluateAttendanceAlerts::class)
+            ->name('dashboard');
         Route::get('/kehadiran', [OrangTuaDashboardController::class, 'kehadiran'])->name('kehadiran');
         Route::get('/logbook', [OrangTuaDashboardController::class, 'logbook'])->name('logbook');
         Route::get('/penilaian', [OrangTuaDashboardController::class, 'penilaian'])->name('penilaian');
         Route::get('/mitra', [OrangTuaDashboardController::class, 'mitra'])->name('mitra');
         Route::get('/pengaturan', [OrangTuaDashboardController::class, 'pengaturan'])->name('pengaturan');
+        Route::get('/anak/{siswa}', [OrangTuaDashboardController::class, 'show'])->name('anak');
         Route::post('/pengaturan/password', [OrangTuaDashboardController::class, 'updatePassword'])->name('pengaturan.password');
+        Route::get('/pesan', [ParentConversationController::class, 'index'])->name('pesan.index');
+        Route::get('/pesan/anak/{siswa}/{recipientRole}', [ParentConversationController::class, 'create'])->name('pesan.create')->where('recipientRole', 'dudi');
+        Route::post('/pesan/anak/{siswa}/{recipientRole}', [ParentConversationController::class, 'store'])
+            ->middleware('throttle:10,1')
+            ->name('pesan.store')->where('recipientRole', 'dudi');
+        Route::get('/pesan/{conversation}', [ParentConversationController::class, 'show'])->name('pesan.show');
+        Route::post('/pesan/{conversation}/balas', [ParentConversationController::class, 'reply'])
+            ->middleware('throttle:10,1')
+            ->name('pesan.reply');
     });
 
     // RUTE DASHBOARD KEPALA SEKOLAH (PRD T6, 5.8)
@@ -243,6 +269,7 @@ Route::middleware(['auth', ResolveTenant::class, SetCurrentAcademicYear::class, 
         Route::get('/dashboard', [KepsekDashboardController::class, 'dashboard'])->name('dashboard');
         Route::get('/penempatan', [KepsekDashboardController::class, 'penempatan'])->name('penempatan');
         Route::post('/penempatan/setujui', [KepsekDashboardController::class, 'setujuiPenempatan'])->name('penempatan.setujui');
+        Route::get('/siswa/{siswa}', [KepsekDashboardController::class, 'showSiswa'])->name('siswa');
         Route::get('/monitoring', [KepsekDashboardController::class, 'monitoring'])->name('monitoring');
         Route::get('/umpan-balik', [KepsekDashboardController::class, 'feedback'])->name('feedback');
         Route::post('/umpan-balik/{dudiFeedback}/tindak-lanjut', [KepsekDashboardController::class, 'markSchoolFeedbackRead'])->name('feedback.update');

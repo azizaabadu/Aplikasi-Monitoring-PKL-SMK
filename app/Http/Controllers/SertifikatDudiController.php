@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Dudi;
 use App\Models\DudiSekolah;
 use App\Models\OrangTua;
+use App\Models\Penempatan;
 use App\Models\Sekolah;
 use App\Models\SertifikatDudi;
 use App\Models\Siswa;
@@ -38,9 +39,10 @@ class SertifikatDudiController extends Controller
 
         return view('shared.sertifikat-dudi', [
             'dudi' => $dudi,
-            'siswas' => Siswa::query()->forDudi($dudi->id)->orderBy('nama')->get(['id', 'nama', 'nis']),
+            'siswas' => $this->assignedStudentsQuery($dudi)->orderBy('nama')->get(['id', 'nama', 'nis']),
             'certificates' => $dudi->sertifikatDudi()
                 ->forDudi($dudi->id)
+                ->whereIn('siswa_id', $this->assignedStudentsQuery($dudi)->select('id'))
                 ->whereHas('sekolah', fn ($query) => $query->where('aktif', true))
                 ->with('siswa:id,nama,nis')->latest()->paginate(12),
         ]);
@@ -57,7 +59,7 @@ class SertifikatDudiController extends Controller
             'halaman_depan' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
             'halaman_belakang' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
         ]);
-        $student = Siswa::query()->forDudi($dudi->id)->findOrFail($data['siswa_id']);
+        $student = $this->assignedStudentsQuery($dudi)->findOrFail($data['siswa_id']);
         $frontPath = $request->file('halaman_depan')->store('sertifikat-dudi', 'local');
         $backPath = $request->file('halaman_belakang')->store('sertifikat-dudi', 'local');
         SertifikatDudi::query()->create([
@@ -95,7 +97,12 @@ class SertifikatDudiController extends Controller
                 && $user->dudiProfiles()->whereKey($certificate->dudi_id)->where('dudis.aktif', true)->exists()
                 && DudiSekolah::query()->where('dudi_id', $certificate->dudi_id)
                     ->where('sekolah_id', $certificate->sekolah_id)->where('status', 'aktif')->exists()
-                && Sekolah::query()->whereKey($certificate->sekolah_id)->where('aktif', true)->exists(),
+                && Sekolah::query()->whereKey($certificate->sekolah_id)->where('aktif', true)->exists()
+                && Penempatan::query()->forDudi($certificate->dudi_id)
+                    ->where('dudi_id', $certificate->dudi_id)
+                    ->where('siswa_id', $certificate->siswa_id)
+                    ->where('status', 'disetujui')
+                    ->exists(),
             'guru' => (int) $certificate->siswa()->value('guru_id') === (int) $user->guru?->id,
             'siswa' => (int) $certificate->siswa()->value('user_id') === (int) $user->id,
             'orang_tua' => OrangTua::query()->where('user_id', $user->id)->where('siswa_id', $certificate->siswa_id)->exists(),
@@ -112,7 +119,13 @@ class SertifikatDudiController extends Controller
         if ($user->peran === 'pembimbing_dudi') {
             $dudiIds = $user->dudiProfiles()->where('dudis.aktif', true)->pluck('dudis.id')->map(fn ($id): int => (int) $id)->all();
 
-            return Siswa::query()->forDudis($dudiIds)->select('id');
+            return Siswa::query()
+                ->forDudis($dudiIds)
+                ->whereHas('penempatans', fn (Builder $query) => $query
+                    ->forDudis($dudiIds)
+                    ->whereIn('dudi_id', $dudiIds)
+                    ->where('status', 'disetujui'))
+                ->select('id');
         }
         if ($user->peran === 'siswa') {
             return Siswa::query()->where('user_id', $user->id)->select('id');
@@ -122,6 +135,16 @@ class SertifikatDudiController extends Controller
         }
 
         return Siswa::query()->select('id');
+    }
+
+    private function assignedStudentsQuery(Dudi $dudi): Builder
+    {
+        return Siswa::query()
+            ->forDudi($dudi->id)
+            ->whereHas('penempatans', fn (Builder $query) => $query
+                ->forDudi($dudi->id)
+                ->where('dudi_id', $dudi->id)
+                ->where('status', 'disetujui'));
     }
 
     private function dudiFor(Request $request): Dudi

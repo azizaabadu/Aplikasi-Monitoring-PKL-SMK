@@ -123,18 +123,28 @@
             </span>
             <span class="text-xs font-bold text-emerald-800">Jam Masuk: {{ substr($todayCheckin->jam_masuk, 0, 5) }} WIB</span>
           </div>
-          <div class="grid grid-cols-1 gap-3 pt-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span class="font-semibold text-emerald-900">
+              Jam pulang:
+              {{ $todayCheckin->jam_pulang ? substr($todayCheckin->jam_pulang, 0, 5).' WIB' : 'Belum dicatat' }}
+            </span>
+            @if ($todayCheckin->status === 'Hadir' && $todayCheckin->jam_masuk && !$todayCheckin->jam_pulang)
+              <form action="{{ route('siswa.checkin.checkout') }}" method="POST" data-disable-on-submit>
+                @csrf
+                <button type="submit" class="rounded-lg bg-[#0F1E38] px-4 py-2 font-bold text-white transition hover:bg-[#1E3A6D]">
+                  Absen pulang
+                </button>
+              </form>
+            @endif
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-2 text-xs">
             <div class="bg-white/80 p-3 rounded-xl border border-emerald-100">
-              <span class="text-[10px] text-slate-500 uppercase font-bold block">Kondisi Fisik / Lapangan</span>
-              <span class="text-sm font-extrabold text-slate-900">
-                @if ($todayCheckin->kondisi === 'baik')
-                  <span class="text-emerald-700">Baik & Sehat</span>
-                @elseif ($todayCheckin->kondisi === 'kurang_sehat')
-                  <span class="text-amber-700">Kurang Sehat</span>
-                @else
-                  <span class="text-rose-700">Ada Kendala</span>
-                @endif
-              </span>
+              <span class="text-[10px] text-slate-500 uppercase font-bold block">Status Kehadiran</span>
+              <span class="text-sm font-extrabold text-slate-900">{{ $todayCheckin->status }}</span>
+            </div>
+            <div class="bg-white/80 p-3 rounded-xl border border-emerald-100">
+              <span class="text-[10px] text-slate-500 uppercase font-bold block">Kesehatan & Kendala Lapangan</span>
+              <span class="text-sm font-extrabold text-slate-900">@include('shared.partials.attendance-condition', ['attendance' => $todayCheckin])</span>
             </div>
           </div>
           @if ($todayCheckin->catatan)
@@ -188,24 +198,37 @@
           @enderror
         </div>
 
+        @php
+          $selectedHealth = old(
+              'kondisi',
+              in_array($todayCheckin?->kondisi, ['baik', 'kurang_sehat'], true)
+                  ? $todayCheckin->kondisi
+                  : ($todayCheckin ? '' : 'baik'),
+          );
+          $hasFieldIssue = old(
+              'ada_kendala',
+              (bool) ($todayCheckin?->ada_kendala || $todayCheckin?->kondisi === 'ada_kendala'),
+          );
+        @endphp
+
         <div class="space-y-1.5">
           <label class="block text-xs font-bold text-slate-800">2. Kondisi Fisik & Keadaan Lapangan</label>
           <div class="grid grid-cols-3 gap-3">
-            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500">
+            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500 has-checked:border-emerald-600 has-checked:bg-emerald-50 has-checked:text-emerald-900">
               <input type="radio" name="kondisi" value="baik" {{ old('kondisi', $todayCheckin?->kondisi ?? 'baik') === 'baik' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-face-smile text-base mb-1 text-emerald-600"></i>
               <span class="text-xs font-extrabold">Baik & Siap</span>
               <span class="text-[10px] text-slate-500 mt-0.5">Kondisi optimal</span>
             </label>
 
-            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500">
+            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500 has-checked:border-amber-600 has-checked:bg-amber-50 has-checked:text-amber-900">
               <input type="radio" name="kondisi" value="kurang_sehat" {{ old('kondisi', $todayCheckin?->kondisi) === 'kurang_sehat' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-face-meh text-base mb-1 text-amber-600"></i>
               <span class="text-xs font-extrabold">Kurang Sehat</span>
               <span class="text-[10px] text-slate-500 mt-0.5">Flu / pusing / lelah</span>
             </label>
 
-            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500">
+            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500 has-checked:border-rose-600 has-checked:bg-rose-50 has-checked:text-rose-900">
               <input type="radio" name="kondisi" value="ada_kendala" {{ old('kondisi', $todayCheckin?->kondisi) === 'ada_kendala' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-triangle-exclamation text-base mb-1 text-rose-600"></i>
               <span class="text-xs font-extrabold">Ada Kendala</span>
@@ -217,9 +240,20 @@
           @enderror
         </div>
 
+        <div class="space-y-1">
+            <label for="adaKendala" class="block text-xs font-bold text-slate-800">3. Kendala Lapangan <span class="font-normal text-slate-500">(opsional, dapat dipilih bersama kondisi kesehatan)</span></label>
+            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3 transition hover:border-rose-300 hover:bg-rose-50 focus-within:ring-2 focus-within:ring-rose-500 has-checked:border-rose-600 has-checked:bg-rose-50">
+              <input id="adaKendala" type="checkbox" name="ada_kendala" value="1" {{ $hasFieldIssue ? 'checked' : '' }} class="mt-0.5 rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+              <span>
+                <span class="block text-xs font-extrabold text-slate-900">Ada kendala transportasi, sarana, atau kondisi lapangan</span>
+                <span class="mt-0.5 block text-[10px] text-slate-500">Centang jika ada kendala, meskipun kondisi kesehatan Anda baik.</span>
+              </span>
+            </label>
+          </div>
+
         <div class="space-y-1.5">
           <label for="catatanCheckin" class="block text-xs font-bold text-slate-800">
-            3. Catatan Tambahan <span class="text-slate-400 font-normal">(opsional, jelaskan jika izin/sakit/ada kendala)</span>
+            4. Catatan Tambahan <span class="text-slate-400 font-normal">(opsional, jelaskan jika izin/sakit/ada kendala)</span>
           </label>
           <textarea id="catatanCheckin" name="catatan" rows="3" placeholder="Contoh: Mengikuti sesi onboarding divisi engineering di ruang rapat Cyber Tower Lt. 3..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-sky-500">{{ old('catatan', $todayCheckin?->catatan) }}</textarea>
           @error('catatan')
@@ -379,7 +413,13 @@
             <span>Kondisi Diri</span>
             <i class="fa-solid fa-shield-heart text-sky-600" aria-hidden="true"></i>
           </div>
-          <strong class="text-lg font-black text-slate-900">{{ $todayCheckin ? ucfirst(str_replace('_', ' ', $todayCheckin->kondisi)) : 'Belum Lapor' }}</strong>
+          <strong class="text-lg font-black text-slate-900">
+            @if ($todayCheckin)
+              @include('shared.partials.attendance-condition', ['attendance' => $todayCheckin])
+            @else
+              Belum Lapor
+            @endif
+          </strong>
           <p class="text-[10px] text-slate-500">Laporan status hari ini</p>
         </article>
       </section>
@@ -409,6 +449,7 @@
           <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
             <th class="py-3 px-4">Tanggal</th>
             <th class="py-3 px-4">Jam Masuk</th>
+            <th class="py-3 px-4">Ketepatan Jam</th>
             <th class="py-3 px-4">Status Kehadiran</th>
             <th class="py-3 px-4">Kondisi Siswa</th>
             <th class="py-3 px-4">Lokasi / Mitra</th>
@@ -424,6 +465,7 @@
               <td class="py-3.5 px-4 font-semibold text-slate-600">
                 {{ $record->jam_masuk ? substr($record->jam_masuk, 0, 5) . ' WIB' : '-' }}
               </td>
+              <td class="py-3.5 px-4">@include('shared.partials.attendance-timeliness', ['attendance' => $record, 'placements' => $siswa?->penempatans ?? collect()])</td>
               <td class="py-3.5 px-4">
                 @if ($record->status === 'Hadir')
                   <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -440,13 +482,7 @@
                 @endif
               </td>
               <td class="py-3.5 px-4">
-                @if ($record->kondisi === 'baik')
-                  <span class="text-emerald-700 font-bold">Baik</span>
-                @elseif ($record->kondisi === 'kurang_sehat')
-                  <span class="text-amber-700 font-bold">Kurang Sehat</span>
-                @else
-                  <span class="text-rose-700 font-bold">Ada Kendala</span>
-                @endif
+                @include('shared.partials.attendance-condition', ['attendance' => $record])
               </td>
               <td class="py-3.5 px-4 text-slate-600">
                 {{ $record->lokasi ?? '-' }}
@@ -457,7 +493,7 @@
             </tr>
           @empty
             <tr>
-              <td colspan="6" class="text-center py-8 text-slate-400 font-medium">
+              <td colspan="7" class="text-center py-8 text-slate-400 font-medium">
                 Belum ada data presensi yang tercatat.
               </td>
             </tr>

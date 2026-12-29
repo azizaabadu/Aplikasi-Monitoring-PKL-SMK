@@ -5,9 +5,12 @@
 @section('content')
     <div class="mx-auto max-w-7xl space-y-5">
         <div><p class="text-xs font-semibold text-slate-500">DUDI <span class="px-1">/</span> Penilaian Lapangan</p><h1 class="mt-1 text-2xl font-black text-slate-900">Penilaian Lapangan</h1><p class="mt-1 text-sm text-slate-500">Isi nilai kompetensi teknis dan nonteknis siswa. Rentang nilai setiap komponen adalah 0–100.</p></div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            @include('dudi.partials.school-filter', ['action' => route('dudi.penilaian')])
+        </div>
         <div class="grid gap-4 sm:grid-cols-2">
             <div class="rounded-2xl border border-slate-200 bg-white p-4"><p class="text-xs font-bold text-slate-500">Siswa dalam daftar</p><p class="mt-2 text-2xl font-black text-slate-900">{{ $siswas->total() }}</p></div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-4"><p class="text-xs font-bold text-slate-500">Sudah dinilai pihak industri</p><p class="mt-2 text-2xl font-black text-sky-700">{{ $siswas->getCollection()->filter(fn ($siswa) => $siswa->penilaians->isNotEmpty())->count() }}<span class="ml-1 text-sm font-semibold text-slate-400">di halaman ini</span></p></div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4"><p class="text-xs font-bold text-slate-500">Sudah dinilai pihak industri</p><p class="mt-2 text-2xl font-black text-sky-700">{{ $assessedCount }}<span class="ml-1 text-sm font-semibold text-slate-400">dari {{ $siswas->total() }} siswa</span></p></div>
         </div>
 
         <section class="space-y-4">

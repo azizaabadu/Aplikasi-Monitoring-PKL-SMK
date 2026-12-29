@@ -7,6 +7,7 @@ use App\Models\Dudi;
 use App\Models\DudiSekolah;
 use App\Models\Jurnal;
 use App\Models\Penempatan;
+use App\Models\Penilaian;
 use App\Models\PeriodePkl;
 use App\Models\Sekolah;
 use App\Models\Siswa;
@@ -36,6 +37,8 @@ class DudiPeriodFilterTest extends TestCase
             'dudi_id' => $dudi->id,
             'periode_pkl_id' => $period->id,
             'status' => 'disetujui',
+            'hari_kerja' => [1, 2, 3, 4, 5, 6, 7],
+            'jam_masuk' => '08:00:00',
         ]);
         $otherPlacement = Penempatan::factory()->create([
             'dudi_id' => $dudi->id,
@@ -64,6 +67,7 @@ class DudiPeriodFilterTest extends TestCase
             ->assertOk()
             ->assertSee('Lokasi periode aktif')
             ->assertSee('Lokasi periode lama')
+            ->assertSee('Tepat waktu')
             ->assertDontSee('Periode PKL')
             ->assertDontSee('name="periode_pkl_id"', false);
 
@@ -283,6 +287,218 @@ class DudiPeriodFilterTest extends TestCase
             'periode_pkl_id' => $latestPeriod->id,
             'nilai_teknis' => 85,
         ]);
+    }
+
+    public function test_dudi_school_filter_lists_only_active_partners_and_keeps_dashboard_links_filtered(): void
+    {
+        $dudi = Dudi::factory()->create();
+        $user = $this->createDudiUser($dudi);
+        $activePartner = Sekolah::query()->create([
+            'nama_sekolah' => 'SMK Mitra Aktif Filter',
+            'npsn' => '10403985',
+            'aktif' => true,
+        ]);
+        $revokedPartner = Sekolah::query()->create([
+            'nama_sekolah' => 'SMK Mitra Dicabut Filter',
+            'npsn' => '10403986',
+            'aktif' => true,
+        ]);
+        $inactiveSchool = Sekolah::query()->create([
+            'nama_sekolah' => 'SMK Sekolah Nonaktif Filter',
+            'npsn' => '10403987',
+            'aktif' => false,
+        ]);
+        $nonPartner = Sekolah::query()->create([
+            'nama_sekolah' => 'SMK Bukan Mitra Filter',
+            'npsn' => '10403988',
+            'aktif' => true,
+        ]);
+        foreach ([
+            [$activePartner, 'aktif'],
+            [$revokedPartner, 'dicabut'],
+            [$inactiveSchool, 'aktif'],
+        ] as [$school, $status]) {
+            DudiSekolah::query()->create([
+                'sekolah_id' => $school->id,
+                'dudi_id' => $dudi->id,
+                'status' => $status,
+                'tanggal' => today()->toDateString(),
+                'dibuat_oleh' => $school->id,
+            ]);
+        }
+
+        $unfiltered = $this->actingAs($user)->get(route('dudi.dashboard'));
+        $unfiltered->assertOk()
+            ->assertSee('href="'.route('dudi.penilaian').'" aria-label="Siswa Bimbingan: 0"', false)
+            ->assertDontSee('Periode PKL');
+
+        $filtered = $this->get(route('dudi.dashboard', ['sekolah_id' => $activePartner->id]));
+        $filtered->assertOk()
+            ->assertSee('Sekolah Mitra')
+            ->assertSee('Semua sekolah mitra')
+            ->assertSee($activePartner->nama_sekolah)
+            ->assertDontSee($revokedPartner->nama_sekolah)
+            ->assertDontSee($inactiveSchool->nama_sekolah)
+            ->assertDontSee($nonPartner->nama_sekolah)
+            ->assertSee('href="'.route('dudi.penilaian', ['sekolah_id' => $activePartner->id]).'" aria-label="Siswa Bimbingan: 0"', false)
+            ->assertSee('href="'.route('dudi.logbook', ['sekolah_id' => $activePartner->id]).'"', false)
+            ->assertDontSee('Periode PKL')
+            ->assertDontSee('name="periode_pkl_id"', false);
+
+        foreach ([
+            'dudi.penempatan',
+            'dudi.logbook',
+            'dudi.kehadiran',
+            'dudi.feedback',
+            'dudi.penilaian',
+        ] as $routeName) {
+            $this->get(route($routeName, ['sekolah_id' => $activePartner->id]))
+                ->assertOk()
+                ->assertSee('Sekolah Mitra')
+                ->assertSee('Semua sekolah mitra')
+                ->assertSee($activePartner->nama_sekolah)
+                ->assertDontSee($revokedPartner->nama_sekolah)
+                ->assertDontSee($inactiveSchool->nama_sekolah)
+                ->assertDontSee($nonPartner->nama_sekolah)
+                ->assertDontSee('Periode PKL')
+                ->assertDontSee('name="periode_pkl_id"', false);
+        }
+
+        $this->from(route('dudi.dashboard'))
+            ->get(route('dudi.dashboard', ['sekolah_id' => $nonPartner->id]))
+            ->assertRedirect(route('dudi.dashboard'))
+            ->assertSessionHasErrors('sekolah_id');
+    }
+
+    public function test_dudi_logbook_filter_links_and_pagination_preserve_school_selection(): void
+    {
+        $dudi = Dudi::factory()->create();
+        $user = $this->createDudiUser($dudi);
+        $schoolId = (int) app(TenantContext::class)->sekolahId();
+        $period = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => today()->subDays(10)->toDateString(),
+            'tanggal_selesai' => today()->addDays(10)->toDateString(),
+        ]);
+        $placement = Penempatan::factory()->create([
+            'dudi_id' => $dudi->id,
+            'periode_pkl_id' => $period->id,
+            'status' => 'disetujui',
+        ]);
+        for ($index = 0; $index < 11; $index++) {
+            Jurnal::query()->create([
+                'siswa_id' => $placement->siswa_id,
+                'tanggal' => today()->subDays($index)->toDateString(),
+                'kegiatan' => 'Logbook halaman '.($index + 1),
+                'status' => 'Pending',
+                'is_draft' => false,
+                'created_at' => now()->subMinutes($index),
+                'updated_at' => now()->subMinutes($index),
+            ]);
+        }
+
+        $response = $this->actingAs($user)
+            ->get(route('dudi.logbook', ['sekolah_id' => $schoolId, 'urutan' => 'terbaru']));
+        $response->assertOk()
+            ->assertSee('Logbook halaman 1')
+            ->assertDontSee('Logbook halaman 11')
+            ->assertSee('href="'.e(route('dudi.logbook', ['status' => 'Disetujui', 'urutan' => 'terbaru', 'sekolah_id' => $schoolId])).'"', false);
+        $this->assertMatchesRegularExpression(
+            '/href="[^"]*sekolah_id='.$schoolId.'[^"]*page=2[^"]*"/',
+            $response->getContent()
+        );
+
+        $this->get(route('dudi.logbook', ['sekolah_id' => $schoolId, 'urutan' => 'terbaru', 'page' => 2]))
+            ->assertOk()
+            ->assertSee('Logbook halaman 11')
+            ->assertDontSee('Logbook halaman 10');
+    }
+
+    public function test_dudi_assessment_summary_counts_all_filtered_pages_and_scopes_by_school(): void
+    {
+        $dudi = Dudi::factory()->create();
+        $user = $this->createDudiUser($dudi);
+        $defaultSchool = Sekolah::query()->where('npsn', '10403982')->firstOrFail();
+        $period = PeriodePkl::factory()->create([
+            'status' => 'berjalan',
+            'tanggal_mulai' => today()->subDays(10)->toDateString(),
+            'tanggal_selesai' => today()->addDays(10)->toDateString(),
+        ]);
+        $students = collect();
+        for ($index = 1; $index <= 16; $index++) {
+            $student = Siswa::factory()->create(['nama' => sprintf('Siswa Halaman %02d', $index)]);
+            Penempatan::factory()->create([
+                'siswa_id' => $student->id,
+                'dudi_id' => $dudi->id,
+                'periode_pkl_id' => $period->id,
+                'status' => 'disetujui',
+            ]);
+            $students->push($student);
+        }
+        foreach ([$students->first(), $students->last()] as $assessedStudent) {
+            Penilaian::query()->create([
+                'siswa_id' => $assessedStudent->id,
+                'periode_pkl_id' => $period->id,
+                'dudi_id' => $dudi->id,
+                'penilai' => 'Industri',
+                'nilai_teknis' => 80,
+                'nilai_non_teknis' => 85,
+            ]);
+        }
+
+        $pageTwo = $this->actingAs($user)
+            ->get(route('dudi.penilaian', ['sekolah_id' => $defaultSchool->id, 'page' => 2]));
+        $pageTwo->assertOk()
+            ->assertSee('Siswa Halaman 16')
+            ->assertDontSee('Siswa Halaman 01')
+            ->assertSee('2<span class="ml-1 text-sm font-semibold text-slate-400">dari 16 siswa</span>', false);
+        $this->assertMatchesRegularExpression(
+            '/href="[^"]*sekolah_id='.$defaultSchool->id.'[^"]*page=1[^"]*"/',
+            $pageTwo->getContent()
+        );
+
+        app(TenantContext::class)->setSekolahId(null);
+        $partnerSchool = Sekolah::query()->create([
+            'nama_sekolah' => 'SMK Mitra Penilaian B',
+            'npsn' => '10403989',
+            'aktif' => true,
+        ]);
+        DudiSekolah::query()->create([
+            'sekolah_id' => $partnerSchool->id,
+            'dudi_id' => $dudi->id,
+            'status' => 'aktif',
+            'tanggal' => today()->toDateString(),
+            'dibuat_oleh' => $partnerSchool->id,
+        ]);
+        $partnerPeriod = PeriodePkl::factory()->create([
+            'sekolah_id' => $partnerSchool->id,
+            'status' => 'berjalan',
+            'tanggal_mulai' => today()->subDays(10)->toDateString(),
+            'tanggal_selesai' => today()->addDays(10)->toDateString(),
+        ]);
+        $partnerStudent = $this->createStudent($partnerSchool, 'Siswa Penilaian Mitra B', 'SMK Mitra Penilaian B');
+        Penempatan::factory()->create([
+            'sekolah_id' => $partnerSchool->id,
+            'siswa_id' => $partnerStudent->id,
+            'dudi_id' => $dudi->id,
+            'periode_pkl_id' => $partnerPeriod->id,
+            'status' => 'disetujui',
+        ]);
+        Penilaian::query()->create([
+            'sekolah_id' => $partnerSchool->id,
+            'siswa_id' => $partnerStudent->id,
+            'periode_pkl_id' => $partnerPeriod->id,
+            'dudi_id' => $dudi->id,
+            'penilai' => 'Industri',
+            'nilai_teknis' => 75,
+            'nilai_non_teknis' => 80,
+        ]);
+
+        $this->get(route('dudi.penilaian', ['sekolah_id' => $partnerSchool->id]))
+            ->assertOk()
+            ->assertSee('Siswa Penilaian Mitra B')
+            ->assertDontSee('Siswa Halaman 01')
+            ->assertSee('1<span class="ml-1 text-sm font-semibold text-slate-400">dari 1 siswa</span>', false);
     }
 
     private function createDudiUser(Dudi $dudi): User

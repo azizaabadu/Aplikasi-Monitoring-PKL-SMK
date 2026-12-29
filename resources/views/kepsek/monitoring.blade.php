@@ -14,7 +14,7 @@
                 <span class="text-slate-800 font-semibold">Monitoring Kehadiran</span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Monitoring Presensi & Laporan Kendala Lapangan</h1>
-            <p class="text-xs text-slate-500 mt-1">Pemantauan kedisiplinan dan deteksi dini masalah siswa PKL di seluruh mitra industri (PRD K1).</p>
+            <p class="text-xs text-slate-500 mt-1">Pemantauan kedisiplinan dan deteksi dini masalah siswa PKL periode {{ $periodeAktif?->tahun_ajaran ?? 'belum tersedia' }} (PRD K1).</p>
         </div>
         <div class="text-right">
             <span class="text-xs font-bold text-slate-500 block">Hari Ini</span>
@@ -62,10 +62,9 @@
                     <div class="bg-white p-4 rounded-xl border border-rose-100 shadow-xs space-y-2 text-xs">
                         <div class="flex items-center justify-between">
                             <span class="font-extrabold text-slate-900">{{ $item->siswa->nama ?? 'Siswa' }}</span>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-extrabold {{ $item->kondisi === 'ada_kendala' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800' }}">
-                                {{ ucfirst(str_replace('_', ' ', $item->kondisi)) }}
-                            </span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-extrabold {{ in_array(strtolower((string) $item->status), ['sakit', 'izin'], true) ? 'bg-amber-100 text-amber-800' : (strtolower((string) $item->status) === 'hadir' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800') }}">{{ $item->status }}</span>
                         </div>
+                        <p>@include('shared.partials.attendance-condition', ['attendance' => $item])</p>
                         <p class="text-slate-600 text-[11px] font-medium leading-relaxed">
                             <strong>Mitra:</strong> {{ $item->siswa?->penempatans?->first()?->dudi?->nama_dudi ?? '-' }}<br>
                             <strong>Guru Pembimbing:</strong> {{ $item->siswa->guru->nama ?? '-' }}<br>
@@ -103,39 +102,36 @@
                 <tbody class="divide-y divide-slate-100 text-slate-700">
                     @forelse ($absensis as $record)
                         <tr class="hover:bg-slate-50/50 transition">
-                            <td class="py-3.5 px-4 font-bold text-slate-900">{{ $record->siswa->nama ?? 'Siswa' }}</td>
+                            <td class="py-3.5 px-4 font-bold text-slate-900"><a href="{{ route('kepsek.siswa', $record->siswa) }}" class="hover:text-sky-700 hover:underline">{{ $record->siswa->nama ?? 'Siswa' }}</a></td>
                             <td class="py-3.5 px-4 font-semibold text-slate-600">{{ $record->siswa->jurusan ?? 'Belum diatur' }}</td>
-
                             <td class="py-3.5 px-4 font-medium text-slate-800">{{ $record->siswa?->penempatans?->first()?->dudi?->nama_dudi ?? 'Mitra DUDI' }}</td>
-
-                            <td class="py-3.5 px-4 font-medium text-slate-800">{{ $record->siswa->dudi->nama_dudi ?? 'Mitra DUDI' }}</td>
-
                             <td class="py-3.5 px-4 text-slate-600 font-medium">
                                 {{ $record->jam_masuk ? substr($record->jam_masuk, 0, 5) . ' WIB' : '-' }}
                             </td>
                             <td class="py-3.5 px-4">
-                                @if ($record->status === 'Hadir')
+                                @php
+                                    $statusLower = strtolower((string) $record->status);
+                                @endphp
+                                @if ($statusLower === 'hadir')
                                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                         <i class="fa-solid fa-check text-[9px]"></i> Hadir
                                     </span>
-                                @elseif ($record->status === 'Izin')
+                                @elseif ($statusLower === 'izin')
                                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200">
                                         <i class="fa-solid fa-clock text-[9px]"></i> Izin
                                     </span>
-                                @else
+                                @elseif ($statusLower === 'sakit')
                                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200">
                                         <i class="fa-solid fa-heart-pulse text-[9px]"></i> Sakit
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200">
+                                        <i class="fa-solid fa-circle-xmark text-[9px]"></i> {{ $record->status ?: 'Alfa' }}
                                     </span>
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 font-semibold">
-                                @if ($record->kondisi === 'baik')
-                                    <span class="text-emerald-700">Baik</span>
-                                @elseif ($record->kondisi === 'kurang_sehat')
-                                    <span class="text-amber-700">Kurang Sehat</span>
-                                @else
-                                    <span class="text-rose-700">Ada Kendala</span>
-                                @endif
+                                @include('shared.partials.attendance-condition', ['attendance' => $record])
                             </td>
                             <td class="py-3.5 px-4 text-slate-500 max-w-xs truncate">{{ $record->catatan ?? '-' }}</td>
                         </tr>

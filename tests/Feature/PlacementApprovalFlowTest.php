@@ -89,7 +89,11 @@ class PlacementApprovalFlowTest extends TestCase
 
         $this->actingAs($dudiUser)
             ->from(route('dudi.penempatan'))
-            ->post(route('dudi.penempatan.accept', $placementId))
+            ->post(route('dudi.penempatan.accept', $placementId), [
+                'hari_kerja' => [1, 2, 3, 4, 5],
+                'jam_masuk' => '08:00',
+                'jam_pulang' => '17:00',
+            ])
             ->assertRedirect(route('dudi.penempatan'));
         $this->assertDatabaseHas('penempatans', [
             'id' => $placementId,

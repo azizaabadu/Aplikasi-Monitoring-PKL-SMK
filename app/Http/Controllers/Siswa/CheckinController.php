@@ -17,8 +17,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CheckinController extends Controller
 {
-    private const GEOFENCE_RADIUS_METERS = 100;
-
+    private const GEOFENCE_RADIUS_METERS = 15;
     public function index(Request $request): View
     {
         $user = $request->user();
@@ -145,7 +144,8 @@ class CheckinController extends Controller
 
         $validated = $request->validate([
             'status' => ['required', 'in:Hadir,Izin,Sakit'],
-            'kondisi' => ['required', 'in:baik,kurang_sehat,ada_kendala'],
+            'kondisi' => ['required', 'in:baik,kurang_sehat'],
+            'ada_kendala' => ['sometimes', 'boolean'],
             'catatan' => ['nullable', 'string', 'max:500'],
             'foto_selifie' => ['required_if:status,Hadir', 'nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
             'latitude' => ['required_if:status,Hadir', 'nullable', 'numeric', 'between:-90,90'],
@@ -154,7 +154,7 @@ class CheckinController extends Controller
             'location_checked_at' => ['required_if:status,Hadir', 'nullable', 'integer'],
         ], [
             'status.required' => 'Pilih status kehadiran Anda hari ini.',
-            'kondisi.required' => 'Pilih kondisi fisik/keadaan Anda hari ini.',
+            'kondisi.required' => 'Pilih kondisi kesehatan Anda hari ini.',
             'foto_selifie.required_if' => 'Ambil foto selfie melalui kamera sebelum menyimpan presensi Hadir.',
         ]);
 
@@ -192,29 +192,55 @@ class CheckinController extends Controller
             ? $request->file('foto_selifie')->store('absensi', 'local')
             : $previousSelfiePath;
 
-        Absensi::updateOrCreate(
-            [
-                'siswa_id' => $siswa->id,
-                'tanggal' => $today,
-            ],
-            [
-                'jam_masuk' => $nowTime,
-                'status' => $validated['status'],
-                'kondisi' => $validated['kondisi'],
-                'catatan' => $validated['catatan'] ?? null,
-                'lokasi' => $locationText,
-                'foto_selifie' => $selfiePath,
-                'sekolah_id' => $penempatanAktif?->sekolah_id ?? $siswa->sekolah_id,
-                'periode_pkl_id' => $penempatanAktif?->periode_pkl_id,
-                'dudi_id' => $penempatanAktif?->dudi_id,
-            ]
-        );
+        $attendance = $todayAttendance ?? new Absensi([
+            'siswa_id' => $siswa->id,
+            'tanggal' => $today,
+        ]);
+        $attendance->fill([
+            'jam_masuk' => $validated['status'] === 'Hadir' ? ($attendance->jam_masuk ?? $nowTime) : null,
+            'jam_pulang' => $validated['status'] === 'Hadir' ? $attendance->jam_pulang : null,
+            'status' => $validated['status'],
+            'kondisi' => $validated['kondisi'],
+            'ada_kendala' => (bool) ($validated['ada_kendala'] ?? false),
+            'catatan' => $validated['catatan'] ?? null,
+            'lokasi' => $locationText,
+            'foto_selifie' => $selfiePath,
+            'sekolah_id' => $penempatanAktif?->sekolah_id ?? $siswa->sekolah_id,
+            'periode_pkl_id' => $penempatanAktif?->periode_pkl_id,
+            'dudi_id' => $penempatanAktif?->dudi_id,
+        ]);
+        $attendance->save();
 
         if ($request->hasFile('foto_selifie') && $previousSelfiePath) {
             Storage::disk('local')->delete($previousSelfiePath);
         }
 
         return back()->with('status', 'Check-in kehadiran dan kondisi hari ini berhasil dicatat.');
+    }
+
+    public function checkout(Request $request): RedirectResponse
+    {
+        $siswa = Siswa::query()->where('user_id', $request->user()->id)->first();
+
+        if ($siswa === null) {
+            return back()->with('error', 'Profil siswa tidak ditemukan atau belum terhubung dengan akun Anda.');
+        }
+
+        DB::transaction(function () use ($siswa): void {
+            $attendance = Absensi::query()
+                ->where('siswa_id', $siswa->id)
+                ->whereDate('tanggal', today())
+                ->lockForUpdate()
+                ->first();
+
+            abort_if($attendance === null, 404, 'Presensi masuk hari ini belum ditemukan.');
+            abort_unless($attendance->status === 'Hadir' && $attendance->jam_masuk !== null, 409);
+            abort_if($attendance->jam_pulang !== null, 409, 'Absen pulang hari ini sudah tercatat.');
+
+            $attendance->update(['jam_pulang' => now()->format('H:i:s')]);
+        });
+
+        return back()->with('status', 'Absen pulang berhasil dicatat.');
     }
 
     public function foto(Request $request, Absensi $absensi): BinaryFileResponse
@@ -285,7 +311,14 @@ class CheckinController extends Controller
             return null;
         }
 
-        return DB::table('dudi_locations')->where('dudi_id', $dudiId)->first();
+
+        $officeLocation = DB::table('dudi_locations')->where('dudi_id', $dudiId)->first();
+
+        if ($officeLocation) {
+            return $officeLocation;
+        }
+
+        return null;
     }
 
     private function distanceInMeters(float $latitudeA, float $longitudeA, float $latitudeB, float $longitudeB): float

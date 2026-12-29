@@ -38,7 +38,7 @@ class ParentNotificationFeed
                 $key,
                 'Presensi tercatat: '.$attendance->status,
                 implode(' · ', array_filter([
-                    $attendance->siswa?->nama ?? 'Ananda',
+                    $attendance->siswa?->nama ?? 'Anak',
                     $attendance->tanggal->translatedFormat('d M Y'),
                     $attendance->jam_masuk ? substr($attendance->jam_masuk, 0, 5) : null,
                 ])),
@@ -62,7 +62,7 @@ class ParentNotificationFeed
             $notifications->push($this->makeNotification(
                 $key,
                 'Logbook disetujui',
-                ($journal->siswa?->nama ?? 'Ananda').' · '.$journal->tanggal->translatedFormat('d M Y').' · '.$journal->kegiatan,
+                ($journal->siswa?->nama ?? 'Anak').' · '.$journal->tanggal->translatedFormat('d M Y').' · '.$journal->kegiatan,
                 route('orangtua.logbook'),
                 $journal->updated_at,
             ));
@@ -89,7 +89,7 @@ class ParentNotificationFeed
             $notifications->push($this->makeNotification(
                 $key,
                 'Umpan balik DUDI: '.$feedback->kategori,
-                ($feedback->siswa?->nama ?? 'Ananda').' · '.$feedback->judul,
+                ($feedback->siswa?->nama ?? 'Anak').' · '.$feedback->judul,
                 route('orangtua.dashboard'),
                 $feedback->updated_at,
             ));
@@ -97,7 +97,11 @@ class ParentNotificationFeed
 
         $releasedAssessments = Penilaian::query()
             ->whereIn('siswa_id', $this->studentIdsFor($parent))
-            ->whereHas('periodePkl', fn (Builder $query) => $query->where('status', 'selesai'))
+            ->whereHas('periodePkl', fn (Builder $query) => $query->where(
+                fn (Builder $releaseQuery) => $releaseQuery
+                    ->whereNotNull('nilai_dirilis_at')
+                    ->orWhere('nilai_dirilis', true),
+            ))
             ->where(function (Builder $query) use ($updatedSince): void {
                 $query->where('updated_at', '>=', $updatedSince)
                     ->orWhereHas('periodePkl', fn (Builder $periodQuery) => $periodQuery
@@ -117,7 +121,7 @@ class ParentNotificationFeed
             $notifications->push($this->makeNotification(
                 $key,
                 'Nilai PKL tersedia',
-                ($assessment->siswa?->nama ?? 'Ananda').' · Tahun ajaran '.$assessment->periodePkl->tahun_ajaran,
+                ($assessment->siswa?->nama ?? 'Anak').' · Tahun ajaran '.$assessment->periodePkl->tahun_ajaran,
                 route('orangtua.penilaian', ['periode_id' => $assessment->periode_pkl_id]),
                 $time,
             ));
@@ -136,7 +140,7 @@ class ParentNotificationFeed
             $notifications->push($this->makeNotification(
                 $key,
                 'Sertifikat digital tersedia',
-                ($certificate->siswa?->nama ?? 'Ananda').' · '.($certificate->dudi?->nama_dudi ?? 'DUDI'),
+                ($certificate->siswa?->nama ?? 'Anak').' · '.($certificate->dudi?->nama_dudi ?? 'DUDI'),
                 route('sertifikat.index'),
                 $certificate->created_at,
             ));

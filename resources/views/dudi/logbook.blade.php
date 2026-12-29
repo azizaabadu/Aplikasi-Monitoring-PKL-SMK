@@ -19,12 +19,23 @@
                         <option value="terlama" @selected($sortDirection === 'asc')>Terlama</option>
                     </select>
                 </div>
+                @if ($partnerSchools->isNotEmpty())
+                    <div>
+                        <label for="filter-sekolah_id" class="mb-1 block text-[11px] font-bold text-slate-600">Sekolah Mitra</label>
+                        <select id="filter-sekolah_id" name="sekolah_id" class="min-w-52 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" onchange="this.form.submit()">
+                            <option value="">Semua sekolah mitra</option>
+                            @foreach ($partnerSchools as $partnerSchool)
+                                <option value="{{ $partnerSchool->id }}" @selected((int) ($selectedSchoolId ?? 0) === (int) $partnerSchool->id)>{{ $partnerSchool->nama_sekolah }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
                 <button type="submit" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-white">Terapkan</button>
             </form>
 
             <nav class="flex flex-wrap justify-end gap-2" aria-label="Filter status logbook">
                 @foreach (['Pending' => 'Menunggu', 'Disetujui' => 'Disetujui', 'Ditolak' => 'Perlu Revisi', 'all' => 'Semua'] as $value => $label)
-                    <a href="{{ route('dudi.logbook', ['status' => $value, 'urutan' => $sortDirection === 'asc' ? 'terlama' : 'terbaru']) }}" class="rounded-full border px-3.5 py-2 text-xs font-bold {{ $status === $value ? 'border-sky-700 bg-sky-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">{{ $label }}</a>
+                    <a href="{{ route('dudi.logbook', array_filter(['status' => $value, 'urutan' => $sortDirection === 'asc' ? 'terlama' : 'terbaru', 'sekolah_id' => $selectedSchoolId])) }}" class="rounded-full border px-3.5 py-2 text-xs font-bold {{ $status === $value ? 'border-sky-700 bg-sky-700 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">{{ $label }}</a>
                 @endforeach
             </nav>
             </div>

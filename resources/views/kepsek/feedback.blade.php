@@ -26,7 +26,14 @@
                         <div>
                             <span class="rounded-full px-2.5 py-1 text-[10px] font-bold {{ $feedback->kategori === 'Pelanggaran' ? 'bg-rose-100 text-rose-800' : ($feedback->kategori === 'Masukan untuk sekolah' ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800') }}">{{ $feedback->kategori }}</span>
                             <h2 class="mt-2 text-sm font-extrabold text-slate-900">{{ $feedback->judul }}</h2>
-                            <p class="mt-1 text-xs text-slate-500">{{ $feedback->dudi?->nama_dudi }} · {{ $feedback->siswa?->nama ?: $feedback->siswa?->user?->name ?? 'Masukan umum sekolah' }}</p>
+                            <p class="mt-1 text-xs text-slate-500">
+                                {{ $feedback->dudi?->nama_dudi }} ·
+                                @if ($feedback->siswa)
+                                    <a href="{{ route('kepsek.siswa', $feedback->siswa) }}" class="font-semibold hover:text-sky-700 hover:underline">{{ $feedback->siswa->nama ?: $feedback->siswa->user?->name ?? 'Siswa' }}</a>
+                                @else
+                                    Masukan umum sekolah
+                                @endif
+                            </p>
                         </div>
                         <span class="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-bold text-slate-700">{{ ucfirst($feedback->status) }}</span>
                     </div>
@@ -37,7 +44,7 @@
                     @if ($feedback->catatan_tindak_lanjut)
                         <p class="mt-3 rounded-xl bg-sky-50 p-3 text-xs text-sky-900"><strong>Catatan tindak lanjut:</strong> {{ $feedback->catatan_tindak_lanjut }}</p>
                     @endif
-                    @if ($feedback->kategori === 'Masukan untuk sekolah' && $feedback->siswa_id === null && $feedback->status === 'baru')
+                    @if ($feedback->siswa_id === null && $feedback->penempatan_id === null && $feedback->status === 'baru' && in_array(strtolower((string) $feedback->kategori), ['masukan untuk sekolah', 'apresiasi'], true))
                         <form method="POST" action="{{ route('kepsek.feedback.update', $feedback) }}" class="mt-4">
                             @csrf
                             <button type="submit" class="rounded-lg bg-sky-700 px-3 py-2 text-xs font-bold text-white hover:bg-sky-800">Tandai sudah dibaca</button>

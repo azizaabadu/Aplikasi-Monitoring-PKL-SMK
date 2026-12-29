@@ -3,7 +3,8 @@
 @section('title', 'Dashboard Guru Pembimbing - PKL.ID')
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-4">
+    @include('shared.partials.attendance-alerts')
     <section class="flex flex-col justify-between gap-4 rounded-2xl bg-gradient-to-r from-slate-900 to-indigo-950 p-5 text-white shadow-sm sm:flex-row sm:items-center">
         <div>
             <p class="text-sm font-bold text-sky-200">Ringkasan bimbingan</p>
@@ -106,8 +107,14 @@
                 @forelse ($needsAttention as $absensi)
                     <article class="rounded-xl border border-amber-200 bg-amber-50 p-4">
                         <p class="font-bold text-slate-950">{{ $absensi->siswa?->nama ?? 'Siswa' }} · {{ $absensi->status }}</p>
-                        <p class="mt-1 text-sm leading-relaxed text-slate-700">{{ $absensi->catatan ?: ucfirst(str_replace('_', ' ', $absensi->kondisi ?? 'Perlu ditindaklanjuti')) }}</p>
-                        <p class="mt-2 text-xs text-slate-600">{{ $absensi->siswa?->penempatans?->first()?->dudi?->nama_dudi ?? 'Mitra belum terhubung' }}</p>
+                        <p class="mt-1 text-sm leading-relaxed text-slate-700">
+                            @if ($absensi->catatan)
+                                {{ $absensi->catatan }}
+                            @else
+                                @include('shared.partials.attendance-condition', ['attendance' => $absensi])
+                            @endif
+                        </p>
+                        <p class="mt-2 text-xs text-slate-600">{{ $absensi->siswa?->dudi?->nama_dudi ?? 'Mitra belum terhubung' }}</p>
                     </article>
                 @empty
                     <p class="rounded-xl bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-900">Belum ada laporan izin, sakit, atau kendala hari ini.</p>

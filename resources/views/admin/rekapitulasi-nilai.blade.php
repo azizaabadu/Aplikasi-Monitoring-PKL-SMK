@@ -98,7 +98,7 @@
                                     <td class="px-4 py-4"><span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $row['complete'] ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">{{ $row['complete'] ? ($placement->nilai_terkunci_at ? 'Terkunci' : 'Lengkap') : 'Menunggu nilai' }}</span></td>
                                 </tr>
                             @empty
-                                <tr><td colspan="5" class="px-4 py-10 text-center text-sm text-slate-500">Belum ada siswa dengan penempatan disetujui pada periode ini.</td></tr>
+                                <tr><td colspan="5" class="px-4 py-10 text-center text-sm text-slate-500">Belum ada penempatan disetujui pada periode ini.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -119,6 +119,7 @@
             <section class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
                 <h2 class="font-bold text-slate-800">Belum ada periode PKL</h2>
                 <p class="mt-1 text-sm text-slate-500">Rekap nilai akan tersedia setelah periode dibuat oleh sekolah.</p>
+                <p class="mt-1 text-sm text-slate-500">Belum ada penempatan disetujui pada periode ini.</p>
             </section>
         @endif
     </div>

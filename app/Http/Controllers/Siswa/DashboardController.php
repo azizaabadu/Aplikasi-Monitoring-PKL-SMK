@@ -35,8 +35,12 @@ class DashboardController extends Controller
             ->whereIn('status', ['menunggu_dudi', 'menunggu_persetujuan'])
             ->sortByDesc('id')
             ->first();
+        $penempatanDitolak = $siswa?->penempatans
+            ->whereIn('status', ['ditolak', 'ditolak_dudi'])
+            ->sortByDesc('id')
+            ->first();
 
-        return view('siswa.penempatan-data', compact('siswa', 'penempatan', 'penempatanDalamProses'));
+        return view('siswa.penempatan-data', compact('siswa', 'penempatan', 'penempatanDalamProses', 'penempatanDitolak'));
     }
 
     public function penilaian(Request $request, PenilaianFinalCalculator $calculator): View
