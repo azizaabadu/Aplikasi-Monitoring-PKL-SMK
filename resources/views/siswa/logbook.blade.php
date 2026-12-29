@@ -91,7 +91,6 @@
     </div>
   </div>
 
-
   <!-- 3. FILTER TAB -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
     <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
@@ -163,7 +162,19 @@
 
           <div class="flex items-center gap-2">
             @if ($logbook->is_draft || $logbook->status === 'Ditolak')
-              <button type="button" onclick="openEditModal({{ $logbook->toJson() }})" class="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition">
+              <button
+                type="button"
+                data-edit-logbook
+                data-update-url="{{ route('siswa.logbook.update', $logbook) }}"
+                data-logbook="{{ json_encode([
+                  'jam_mulai' => $logbook->jam_mulai ? substr($logbook->jam_mulai, 0, 5) : '08:00',
+                  'jam_selesai' => $logbook->jam_selesai ? substr($logbook->jam_selesai, 0, 5) : '17:00',
+                  'kegiatan' => $logbook->kegiatan ?? '',
+                  'hasil' => $logbook->hasil ?? '',
+                  'kendala' => $logbook->kendala ?? '',
+                ]) }}"
+                class="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition"
+              >
                 <i class="fa-solid {{ $logbook->status === 'Ditolak' ? 'fa-rotate-right' : 'fa-pen-to-square' }} text-sky-600"></i>
                 {{ $logbook->status === 'Ditolak' ? 'Ulangi' : 'Sunting Draf' }}
               </button>
@@ -393,6 +404,5 @@
     </form>
   </div>
 </div>
-
 
 @endsection

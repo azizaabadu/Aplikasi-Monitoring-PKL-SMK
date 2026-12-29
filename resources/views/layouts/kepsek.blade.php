@@ -25,8 +25,8 @@
 
   <div class="h-screen flex overflow-hidden">
 
-    <!-- SIDEBAR NAVIGASI KIRI (SAMA PERSIS DENGAN ROLE LAINNYA) -->
-    <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-screen w-72 shrink-0 -translate-x-full flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 transition-transform duration-300 lg:sticky lg:top-0 lg:z-30 lg:h-screen lg:w-64 lg:translate-x-0">
+    <!-- SIDEBAR NAVIGASI KIRI -->
+    <aside id="mobile-navigation" data-mobile-menu class="fixed inset-y-0 left-0 z-50 flex h-dvh w-72 shrink-0 -translate-x-full flex-col justify-between border-r border-slate-800 bg-[#0F1E38] text-slate-300 transition-transform duration-300 lg:static lg:top-0 lg:z-30 lg:h-dvh lg:w-64 lg:translate-x-0">
       <div class="p-6 space-y-6 overflow-y-auto">
         <!-- Logo Portal -->
         @include('layouts.partials.brand', ['href' => route('kepsek.dashboard'), 'caption' => 'Portal Monitoring Vokasi'])
@@ -72,7 +72,7 @@
           <!-- 5. Data Mitra & DUDI -->
           <a href="{{ route('kepsek.mitra') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('kepsek.mitra') ? 'bg-sky-600 text-white shadow-lg' : 'hover:bg-white/5 text-slate-300' }}">
             <i class="fa-solid fa-building w-4 text-center"></i>
-            <span>Data Mitra & DUDI</span>
+            <span>Data Mitra &amp; DUDI</span>
           </a>
 
           <!-- 6. Pengaturan Profil & Keamanan -->
@@ -105,7 +105,7 @@
 
       <!-- HEADER UTAMA -->
       <header class="sticky top-0 bg-white/95 backdrop-blur border-b border-slate-200/80 shrink-0 z-30 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-        
+
         <!-- Sisi Kiri: Tombol Mobile Menu & Judul Panel -->
         <div class="flex items-center gap-3">
           <button type="button" data-mobile-menu-toggle aria-controls="mobile-navigation" aria-expanded="false" aria-label="Buka menu navigasi" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 lg:hidden">
@@ -124,6 +124,7 @@
             <input type="search" name="q" value="{{ request('q') }}" minlength="2" required placeholder="Cari siswa, mitra, atau tugas..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-11 pr-4 text-sm focus:border-sky-500 focus:bg-white focus:outline-none">
           </div>
         </form>
+
         <!-- Sisi Kanan: Periode Aktif & User Avatar -->
         <div class="flex items-center gap-3 shrink-0">
           <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-extrabold">
@@ -145,6 +146,24 @@
         </div>
       </header>
 
+      @include('layouts.partials.mobile-sidebar', [
+        'id' => 'mobile-sidebar-kepsek',
+        'title' => 'Navigasi Kepala Sekolah',
+        'homeRoute' => 'kepsek.dashboard',
+        'breakpointVisibility' => 'lg:hidden',
+        'footerTitle' => $sekolahAktif?->nama_sekolah ?? 'Sekolah belum diatur',
+        'footerCaption' => $sekolahAktif?->npsn ? 'NPSN: ' . $sekolahAktif->npsn : 'Kepala Sekolah',
+        'items' => [
+          ['route' => 'kepsek.dashboard', 'label' => 'Beranda / Dashboard', 'icon' => 'fa-house'],
+          ['route' => 'kepsek.penempatan', 'label' => 'Persetujuan Penempatan', 'icon' => 'fa-clipboard-check'],
+          ['route' => 'kepsek.monitoring', 'label' => 'Monitoring Kehadiran', 'icon' => 'fa-chart-line'],
+          ['route' => 'kepsek.feedback', 'label' => 'Umpan Balik DUDI', 'icon' => 'fa-comment-dots'],
+          ['route' => 'kepsek.penilaian', 'label' => 'Rekapitulasi Nilai', 'icon' => 'fa-award'],
+          ['route' => 'kepsek.mitra', 'label' => 'Data Mitra & DUDI', 'icon' => 'fa-building'],
+          ['route' => 'kepsek.pengaturan', 'label' => 'Pengaturan', 'icon' => 'fa-gear'],
+        ],
+      ])
+
       <!-- Area Konten yang Bisa Di-scroll -->
       <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
         @yield('content')
@@ -155,6 +174,7 @@
 
   </div>
 
-    @vite('resources/js/app.js')
+  @vite('resources/js/app.js')
+  @stack('scripts')
 </body>
 </html>

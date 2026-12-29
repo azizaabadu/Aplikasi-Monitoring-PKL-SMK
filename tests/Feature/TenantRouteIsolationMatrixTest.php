@@ -444,7 +444,6 @@ class TenantRouteIsolationMatrixTest extends TestCase
             ->assertNotFound();
         $this->postJson(route('admin.penempatan.store', $periodB->id), [])
             ->assertNotFound();
-
     }
 
     public function test_search_notifications_exports_and_certificate_download_hide_school_b_data(): void

@@ -109,13 +109,16 @@
 
             <div class="space-y-4 pt-1">
                 @forelse ($rekapJurusan as $jur)
+                    @php
+                        $persenCapai = min(100, max(0, (float) ($jur['persen'] ?? 0)));
+                    @endphp
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between text-xs">
                             <span class="font-bold text-slate-800">{{ $jur['nama'] }}</span>
                             <span class="font-extrabold text-slate-900">{{ $jur['ditempatkan'] }} / {{ $jur['total_siswa'] }} Siswa ({{ $jur['persen'] }}%)</span>
                         </div>
                         <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
-                            <div class="bg-[#0B1527] h-full rounded-full transition-all duration-300" style="width: {{ min(100, $jur['persen']) }}%"></div>
+                            <div data-progress-width="{{ $persenCapai }}" class="bg-[#0B1527] h-full rounded-full transition-all duration-300"></div>
                         </div>
                     </div>
                 @empty
@@ -228,4 +231,13 @@
     </div>
 
 </div>
+
+<script>
+    document.querySelectorAll('[data-progress-width]').forEach((el) => {
+        const val = Number(el.dataset.progressWidth);
+        if (Number.isFinite(val)) {
+            el.style.width = `${Math.min(100, Math.max(0, val))}%`;
+        }
+    });
+</script>
 @endsection

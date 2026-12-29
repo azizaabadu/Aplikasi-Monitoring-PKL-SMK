@@ -147,16 +147,6 @@ class CheckinController extends Controller
             'status' => ['required', 'in:Hadir,Izin,Sakit'],
             'kondisi' => ['required', 'in:baik,kurang_sehat,ada_kendala'],
             'catatan' => ['nullable', 'string', 'max:500'],
-            'foto_selifie' => ['nullable', 'required_with:latitude,longitude,accuracy_meters,location_checked_at', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
-            'latitude' => ['nullable', 'required_with:foto_selifie,longitude,accuracy_meters,location_checked_at', 'numeric', 'between:-90,90'],
-            'longitude' => ['nullable', 'required_with:foto_selifie,latitude,accuracy_meters,location_checked_at', 'numeric', 'between:-180,180'],
-            'accuracy_meters' => ['nullable', 'required_with:foto_selifie,latitude,longitude,location_checked_at', 'numeric', 'min:0', 'max:10000'],
-            'location_checked_at' => ['nullable', 'required_with:foto_selifie,latitude,longitude,accuracy_meters', 'integer'],
-        ], [
-            'status.required' => 'Pilih status kehadiran Anda hari ini.',
-            'kondisi.required' => 'Pilih kondisi fisik/keadaan Anda hari ini.',
-            'foto_selifie.required_with' => 'Ambil foto selfie melalui kamera sebelum menyimpan presensi Hadir.',
-
             'foto_selifie' => ['required_if:status,Hadir', 'nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
             'latitude' => ['required_if:status,Hadir', 'nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['required_if:status,Hadir', 'nullable', 'numeric', 'between:-180,180'],
@@ -179,12 +169,6 @@ class CheckinController extends Controller
         }
 
         $locationText = $penempatanAktif?->dudi?->nama_dudi ?? 'Lokasi PKL';
-
-        $hasLocationData = $request->hasFile('foto_selifie')
-            || $request->has('latitude')
-            || $request->has('longitude')
-            || $request->has('accuracy_meters')
-            || $request->has('location_checked_at');
 
         if ($validated['status'] === 'Hadir') {
             $location = $this->validateAttendanceLocation($validated, $penempatanAktif?->dudi_id);
@@ -220,6 +204,9 @@ class CheckinController extends Controller
                 'catatan' => $validated['catatan'] ?? null,
                 'lokasi' => $locationText,
                 'foto_selifie' => $selfiePath,
+                'sekolah_id' => $penempatanAktif?->sekolah_id ?? $siswa->sekolah_id,
+                'periode_pkl_id' => $penempatanAktif?->periode_pkl_id,
+                'dudi_id' => $penempatanAktif?->dudi_id,
             ]
         );
 
@@ -298,13 +285,7 @@ class CheckinController extends Controller
             return null;
         }
 
-        $officeLocation = DB::table('dudi_locations')->where('dudi_id', $dudiId)->first();
-
-        if ($officeLocation) {
-            return $officeLocation;
-        }
-
-        return null;
+        return DB::table('dudi_locations')->where('dudi_id', $dudiId)->first();
     }
 
     private function distanceInMeters(float $latitudeA, float $longitudeA, float $latitudeB, float $longitudeB): float

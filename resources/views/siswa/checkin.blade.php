@@ -162,21 +162,21 @@
         <div class="space-y-1.5">
           <label class="block text-xs font-bold text-slate-800">1. Status Kehadiran Hari Ini</label>
           <div class="grid grid-cols-3 gap-3">
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500 has-checked:border-sky-600 has-checked:bg-sky-50 has-checked:text-sky-900">
+            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500">
               <input type="radio" name="status" value="Hadir" {{ old('status', $todayCheckin?->status ?? 'Hadir') === 'Hadir' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-user-check text-base mb-1 text-sky-600"></i>
               <span class="text-xs font-extrabold">Hadir</span>
               <span class="text-[10px] text-slate-500 mt-0.5">Di lokasi PKL</span>
             </label>
 
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500 has-checked:border-amber-600 has-checked:bg-amber-50 has-checked:text-amber-900">
+            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500">
               <input type="radio" name="status" value="Izin" {{ old('status', $todayCheckin?->status) === 'Izin' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-envelope-open-text text-base mb-1 text-amber-600"></i>
               <span class="text-xs font-extrabold">Izin</span>
               <span class="text-[10px] text-slate-500 mt-0.5">Keperluan dinas/keluarga</span>
             </label>
 
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500 has-checked:border-rose-600 has-checked:bg-rose-50 has-checked:text-rose-900">
+            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-sky-500">
               <input type="radio" name="status" value="Sakit" {{ old('status', $todayCheckin?->status) === 'Sakit' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-heart-pulse text-base mb-1 text-rose-600"></i>
               <span class="text-xs font-extrabold">Sakit</span>
@@ -191,21 +191,21 @@
         <div class="space-y-1.5">
           <label class="block text-xs font-bold text-slate-800">2. Kondisi Fisik & Keadaan Lapangan</label>
           <div class="grid grid-cols-3 gap-3">
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500 has-checked:border-emerald-600 has-checked:bg-emerald-50 has-checked:text-emerald-900">
+            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500">
               <input type="radio" name="kondisi" value="baik" {{ old('kondisi', $todayCheckin?->kondisi ?? 'baik') === 'baik' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-face-smile text-base mb-1 text-emerald-600"></i>
               <span class="text-xs font-extrabold">Baik & Siap</span>
               <span class="text-[10px] text-slate-500 mt-0.5">Kondisi optimal</span>
             </label>
 
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500 has-checked:border-amber-600 has-checked:bg-amber-50 has-checked:text-amber-900">
+            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500">
               <input type="radio" name="kondisi" value="kurang_sehat" {{ old('kondisi', $todayCheckin?->kondisi) === 'kurang_sehat' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-face-meh text-base mb-1 text-amber-600"></i>
               <span class="text-xs font-extrabold">Kurang Sehat</span>
               <span class="text-[10px] text-slate-500 mt-0.5">Flu / pusing / lelah</span>
             </label>
 
-            <label class="cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500 has-checked:border-rose-600 has-checked:bg-rose-50 has-checked:text-rose-900">
+            <label class="checkin-option-card cursor-pointer border rounded-xl p-3 flex flex-col items-center justify-center text-center transition hover:bg-slate-50 hover:shadow-sm focus-within:ring-2 focus-within:ring-emerald-500">
               <input type="radio" name="kondisi" value="ada_kendala" {{ old('kondisi', $todayCheckin?->kondisi) === 'ada_kendala' ? 'checked' : '' }} class="sr-only" />
               <i class="fa-solid fa-triangle-exclamation text-base mb-1 text-rose-600"></i>
               <span class="text-xs font-extrabold">Ada Kendala</span>
@@ -233,7 +233,7 @@
             <p id="selfie-help" class="mt-1 text-[10px] leading-relaxed text-slate-500">Foto wajib untuk status Hadir. Aktifkan kamera, lalu ambil foto sebelum menyimpan presensi.</p>
           </div>
           <div class="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-900">
-            <video id="attendance-camera" class="hidden aspect-video w-full object-cover" autoplay playsinline muted></video>
+            <video id="attendance-camera" class="hidden aspect-video w-full -scale-x-100 object-cover" autoplay playsinline muted></video>
             <img id="attendance-selfie-preview" class="hidden aspect-video w-full object-cover" alt="Pratinjau foto selfie presensi">
             <div id="attendance-camera-placeholder" class="flex aspect-video flex-col items-center justify-center gap-2 px-4 text-center text-white/80">
               <i class="fa-solid fa-camera text-2xl" aria-hidden="true"></i>
@@ -346,7 +346,7 @@
             <span class="text-[10px] text-slate-500">{{ $presentCount }} dari {{ $expectedWorkdays }} hari kerja</span>
           </div>
           <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-            <div class="h-full rounded-full bg-emerald-500" style="width: {{ min(100, $attendanceRate) }}%"></div>
+            <div data-attendance-width="{{ min(100, max(0, (float) ($attendanceRate ?? 0))) }}" class="h-full rounded-full bg-emerald-500 transition-all duration-300"></div>
           </div>
         </article>
 
@@ -493,23 +493,23 @@
             @if ($startPage > 1)
               <a href="{{ $attendanceHistory->url(1) }}" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">1</a>
               @if ($startPage > 2)
-                <span aria-hidden="true" class="inline-flex h-9 min-w-8 shrink-0 items-center justify-center border-l border-white/10 px-2 text-xs text-slate-400">…</span>
+                <span aria-hidden="true" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-2 text-xs text-slate-400">...</span>
               @endif
             @endif
 
             @for ($page = $startPage; $page <= $endPage; $page++)
               @if ($page === $currentPage)
-                <span aria-current="page" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 bg-slate-700 px-3 text-xs font-extrabold text-white">{{ $page }}</span>
+                <span aria-current="page" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 bg-sky-600 px-3 text-xs font-bold text-white">{{ $page }}</span>
               @else
-                <a href="{{ $attendanceHistory->url($page) }}" aria-label="Buka halaman {{ $page }}" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">{{ $page }}</a>
+                <a href="{{ $attendanceHistory->url($page) }}" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">{{ $page }}</a>
               @endif
             @endfor
 
             @if ($endPage < $lastPage)
               @if ($endPage < $lastPage - 1)
-                <span aria-hidden="true" class="inline-flex h-9 min-w-8 shrink-0 items-center justify-center border-l border-white/10 px-2 text-xs text-slate-400">…</span>
+                <span aria-hidden="true" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-2 text-xs text-slate-400">...</span>
               @endif
-              <a href="{{ $attendanceHistory->url($lastPage) }}" aria-label="Buka halaman {{ $lastPage }}" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">{{ $lastPage }}</a>
+              <a href="{{ $attendanceHistory->url($lastPage) }}" class="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-l border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">{{ $lastPage }}</a>
             @endif
 
             @if ($attendanceHistory->hasMorePages())
@@ -528,6 +528,37 @@
   </div>
 
   @endif
-
 </div>
+
+<script>
+(() => {
+  // Atur lebar progress bar kehadiran dari data-attribute
+  document.querySelectorAll('[data-attendance-width]').forEach((el) => {
+    const val = Number(el.dataset.attendanceWidth);
+    if (Number.isFinite(val)) {
+      el.style.width = `${Math.min(100, Math.max(0, val))}%`;
+    }
+  });
+
+  // Sorotan visual kartu radio status & kondisi
+  const optionCards = document.querySelectorAll('.checkin-option-card');
+  const syncOptionCards = () => {
+    optionCards.forEach((card) => {
+      const input = card.querySelector('input[type="radio"]');
+      if (!input) return;
+      const checked = input.checked;
+      card.classList.toggle('border-sky-500', checked && input.name === 'status');
+      card.classList.toggle('bg-sky-50/70', checked && input.name === 'status');
+      card.classList.toggle('border-emerald-500', checked && input.name === 'kondisi');
+      card.classList.toggle('bg-emerald-50/70', checked && input.name === 'kondisi');
+      card.classList.toggle('border-slate-200', !checked);
+    });
+  };
+  optionCards.forEach((card) => {
+    const input = card.querySelector('input[type="radio"]');
+    if (input) input.addEventListener('change', syncOptionCards);
+  });
+  syncOptionCards();
+})();
+</script>
 @endsection

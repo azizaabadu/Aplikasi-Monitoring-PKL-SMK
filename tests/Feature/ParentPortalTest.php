@@ -442,6 +442,73 @@ class ParentPortalTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_public_parent_registration_cannot_link_a_student_using_only_their_nis(): void
+    {
+        $student = Siswa::factory()->create(['nis' => 'NIS-PRIV-001']);
+
+        $this->post(route('register.store'), [
+            'peran' => 'orang_tua',
+            'username' => 'wali-terdaftar',
+            'nama' => 'Wali Terdaftar',
+            'email' => 'wali-terdaftar@example.test',
+            'password' => 'Password-12345',
+            'password_confirmation' => 'Password-12345',
+            'nisn_anak' => $student->nis,
+        ])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('users', [
+            'username' => 'wali-terdaftar',
+        ]);
+        $this->assertDatabaseMissing('orang_tuas', [
+            'siswa_id' => $student->id,
+        ]);
+    }
+
+    public function test_admin_can_link_multiple_children_to_one_parent_account(): void
+    {
+        $admin = User::factory()->create(['peran' => 'admin']);
+        $parent = User::factory()->create(['peran' => 'orang_tua']);
+        $firstStudent = Siswa::factory()->create(['nama' => 'Anak Pertama']);
+        $secondStudent = Siswa::factory()->create(['nama' => 'Anak Kedua']);
+        $firstProfile = OrangTua::query()->create([
+            'siswa_id' => $firstStudent->id,
+            'nama_wali' => $parent->name,
+        ]);
+        $secondProfile = OrangTua::query()->create([
+            'siswa_id' => $secondStudent->id,
+            'nama_wali' => $parent->name,
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.users.profile.update', $parent), [
+                'profile_type' => 'orang_tua',
+                'profile_id' => $firstProfile->id,
+            ])
+            ->assertOk();
+
+        $this->put(route('admin.users.profile.update', $parent), [
+            'profile_type' => 'orang_tua',
+            'profile_id' => $secondProfile->id,
+        ])
+            ->assertOk();
+
+        $this->assertDatabaseHas('orang_tuas', [
+            'id' => $firstProfile->id,
+            'user_id' => $parent->id,
+        ]);
+        $this->assertDatabaseHas('orang_tuas', [
+            'id' => $secondProfile->id,
+            'user_id' => $parent->id,
+        ]);
+
+        $this->actingAs($parent)
+            ->get(route('orangtua.dashboard'))
+            ->assertOk()
+            ->assertSee('Anak Pertama')
+            ->assertSee('Anak Kedua');
+    }
+
     /**
      * @return array{parent: User, student: Siswa}
      */
