@@ -26,7 +26,7 @@ class RegisteredUserController extends Controller
             return redirect()->route('admin.dashboard');
         }
 
-        if (! $this->registrationIsEnabled()) {
+        if (!$this->registrationIsEnabled()) {
             return redirect()->route('login')->with('status', 'Pendaftaran sekolah belum dibuka.');
         }
 
@@ -54,7 +54,7 @@ class RegisteredUserController extends Controller
         $registrationCode = (string) config('auth.admin_registration_code', '');
         $username = Str::lower(trim($data['username']));
 
-        if ($registrationCode === '' || ! hash_equals($registrationCode, $data['registration_code'])) {
+        if ($registrationCode === '' || !hash_equals($registrationCode, $data['registration_code'])) {
             return back()
                 ->withInput($request->except('password', 'password_confirmation', 'registration_code'))
                 ->withErrors(['registration_code' => 'Kode registrasi tidak cocok.']);
@@ -86,9 +86,10 @@ class RegisteredUserController extends Controller
 
     private function rejectNonAdminRole(Request $request): void
     {
-        $role = $request->user()?->peran;
-        if ($role !== null && $role !== 'admin') {
-            abort(403);
+        $roles = [$request->user()?->peran, $request->input('role'), $request->input('peran')];
+
+        foreach ($roles as $role) {
+            abort_if($role !== null && $role !== 'admin', 403);
         }
     }
 
